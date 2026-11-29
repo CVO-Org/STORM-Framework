@@ -2,8 +2,8 @@
 # The logic lives centrally in A3-AZ/a3_workflows - this file only sets the values for this mod.
 # Documentation: https://github.com/A3-AZ/a3_workflows/tree/main/release_steam
 #
-# - Pre-release:  updates the DEV item (if workshop-id-dev is set), Discord: "Dev Release!"
-# - Full release: updates the STABLE item and the DEV item, attaches the zip, Discord: "Stable Release!"
+# - Pre-release:  updates the DEV item (if workshop-id-dev is set), Discord: "<mod-name> Dev got updated - Version x.y.z."
+# - Full release: updates the STABLE item and the DEV item, attaches the zip, Discord: "<mod-name> Stable got updated - Version x.y.z."
 # - Title, and if present .steam/description.md + .steam/preview.png, are synced to the Workshop page
 #
 # How to use
@@ -12,7 +12,7 @@
 # 2. Add STEAM_USERNAME and STEAM_PASSWORD as github repo secrets
 # -- Steam account that is a contributor of the Workshop items, with Steam Guard disabled
 # -- Org secrets with these names also work, EXCEPT for private repos in an org on the GitHub Free plan
-# 3. Optional: add DISCORD_WEBHOOK_URL as repo secret and set the discord-* inputs below
+# 3. Optional: add DISCORD_WEBHOOK_URL and/or DISCORD_WEBHOOK_URL_EXTENDED as secrets and set the discord-* inputs below
 # 4. Remove the `if: false` line of the job
 
 name: "Release: Steam"
@@ -38,11 +38,14 @@ jobs:
       workshop-id: '3224327412'
       workshop-id-dev: '3820802190'
       # mod-name-dev: 'Example Mod [DEV]'  # default: "<mod-name> [DEV]"
-      # discord-content-stable: 'Stable Release! ||<@&ROLE_ID>||'
-      # discord-content-dev: 'Dev Release! ||<@&ROLE_ID>||'
+      # discord-message-stable: 'STORM Framework got updated! ||<@&ROLE_ID>||'   # default: '<mod-name> Stable got updated - Version 1.2.3.'
+      # discord-message-dev: 'STORM Framework DEV got updated! ||<@&ROLE_ID>||'
       # discord-avatar-url: 'https://raw.githubusercontent.com/<owner>/<repo>/main/img/<logo>.png'
       # discord-footer-icon-url: 'https://raw.githubusercontent.com/<owner>/<repo>/main/img/<logo>.png'
     secrets:
       steam-username: ${{ secrets.STEAM_USERNAME }}
       steam-password: ${{ secrets.STEAM_PASSWORD }}
-      discord-webhook: ${{ secrets.DISCORD_WEBHOOK_URL }} # shared CVO release channel (org secret)
+      # DISCORD_WEBHOOK_URL is set on CVO-Org (shared CVO release channel); DISCORD_WEBHOOK_URL_EXTENDED can be
+      # added on this repo for a second server. Either may be missing. Every webhook gets the same message.
+      discord-webhook: ${{ secrets.DISCORD_WEBHOOK_URL }} ${{ secrets.DISCORD_WEBHOOK_URL_EXTENDED }}
+      # No arma3-tools-url: this mod has no .p3d/.rtm/.wrp files to binarize.
