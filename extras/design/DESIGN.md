@@ -223,7 +223,7 @@ Rules for effect functions:
 - `onRemove` can come without an `onApply` for the way down, after a stop with duration 0. It then has to restore everything itself.
 - Presets are only read through the loader function in `core`, never directly from config. Further sources can then be added in one place.
 - `onApply` must work with `from` = `to` and a duration of 0, and show the effect at that intensity at once.
-- Client effects ask `core` for the object to follow (`storm_core_fnc_getFollowObject`) instead of using the player directly. That is the player's unit or vehicle, and later the Eden camera. It is an object and not a position, because effects also need its velocity. It can be `objNull` for a moment.
+- Client effects ask `core` for the object to follow (`storm_core_fnc_getFollowObject`) instead of using the player directly. It is an object and not a position, because effects also need its velocity. It can be `objNull` for a moment. See [Object to follow](#object-to-follow).
 - Effect functions run unscheduled. They may send a request, which is handled in the next run of the loop.
 
 The loop in `core` runs once per second, and only while there are slots. A new state is applied in the next frame. When the last slot has reached 0, every machine ends its loop and clears its state on its own, and the server also removes the JIP event. Effects that need a finer step (wind) or their own timing (sound) handle that themselves and stop in `onRemove`.
@@ -455,9 +455,63 @@ Not built yet (#96). How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.m
 
 ## Client effects
 
-- **Particles:** one local source per slot, placed ahead of the player based on movement and wind. Intensity controls the drop interval. A client setting scales the amount for weaker PCs.
+- **Particles:** one local source per slot, placed ahead of the player based on movement and wind. Intensity controls the drop interval. Client settings scale the amount for weaker PCs. Details: [Particles](#particles).
 - **Sound:** random sounds from the preset, at a distance and interval that depend on intensity. Uses `say3D` on a local helper.
 - **Post-processing:** the engine does the transition with `ppEffectCommit`. Colour corrections keep their minimum of 50 % from the old beta, because weaker values looked wrong. The minimum must not apply on the way to 0.
+
+### Object to follow
+
+`storm_core_fnc_getFollowObject` returns what the player sees the world from:
+
+| View | Object |
+|---|---|
+| Normal | The unit, or the vehicle it is in |
+| Zeus | The curator camera |
+| Zeus remote control, drones | The controlled unit, or its vehicle |
+| Spectator (base game and ACE) | The free camera, otherwise the watched unit or its vehicle |
+| Any other scripted camera, for example in a cutscene | Still the unit. The game has no command that returns the active camera |
+
+### Particles
+
+Values of a particle preset. How a single particle looks and moves is in the `CfgCloudlets` class.
+
+| Entry | Meaning |
+|---|---|
+| `cloudlet` | `CfgCloudlets` class from a loaded mod or the base game |
+| `interval` | Seconds between two particles at intensity 1 |
+| `leadTime`, `leadTimeAir` | How many seconds the source is ahead of the player, on the ground and in aircraft |
+| `windTime` | How many seconds the source is upwind |
+| `height` | Metres above the player |
+
+- **Amount:** the number of particles is proportional to intensity and client setting: half the intensity, half the particles. The old beta changed the interval in a straight line instead, so nearly nothing was visible until shortly before full intensity.
+- **Frame rate:** below 30 FPS the amount goes down by 5 % per second, to no less than half of what the client setting allows. Above 40 FPS it comes back. A second client setting turns this off.
+- **Late joiners** get the right drop rate at once. The air around them still needs a few seconds to fill.
+- **Placement:** every frame and in world directions, not with `attachTo`. A banking aircraft or a tilted camera would swing an attached source around.
+- **Height:** a cloudlet with a `circleRadius` needs `onSurface = "false"`, like the classes of STORM. Otherwise the game puts its particles on the ground, far below an aircraft.
+- **Distance:** the game drops fewer particles the further away a source is, only a quarter beyond 500 m. Fast aircraft have their source that far ahead, so the classes of STORM turn this off with `smokeIntervalCoef = 1`.
+- Particles that are already in the air when a source is removed live on until their time is up.
+
+#### Particle limit
+
+The game allows 18,000 particles at once according to the BI wiki, for everything together. When the limit is reached, the oldest ones disappear first, also the smoke of grenades and fires. Short effects like muzzle flashes aren't affected.
+
+A source has about `lifeTime / interval` live particles at full intensity. All slots of a storm add up, and during a cross-fade the old slots count as well.
+
+| Preset | Live particles at full intensity |
+|---|---|
+| `Dust_35`, `Dust_50`, `Dust_100`, each | 3,000 |
+| `SnowBurst_35`, `SnowBurst_50`, `SnowBurst_75`, each | 3,000 |
+| `Branches` | 540 |
+| `Snow`, `Snow_25`, each | 12,000 |
+
+**Keep a storm at 15,000 or less.** In the measurement, 12,000 flakes plus a snow burst left a smoke of 20 seconds alone. With 15,000 flakes and about 450 other particles it was gone after about 14 seconds, so in practice the limit comes earlier than 18,000.
+
+| Storm of the old beta | Presets | Live particles | Now |
+|---|---|---|---|
+| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | The same |
+| SnowStorm | `Snow` | 30,000, far over the limit | 12,000, because the flakes live for 12 seconds instead of 30 |
+
+`Snow` and `Snow_25` together are over the limit.
 
 ## AI skill
 
