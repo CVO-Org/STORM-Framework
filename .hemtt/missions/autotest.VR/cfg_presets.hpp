@@ -2,6 +2,7 @@
 
 class CfgStorm_EffectPresets {
     #include "cfg_weather_effects.hpp"
+    #include "cfg_example_effects.hpp"
 
     class autotest_fx_base {
         scope = 0;
@@ -44,6 +45,7 @@ class CfgStorm_EffectPresets {
 
 class CfgStorm_Presets {
     #include "cfg_weather_storms.hpp"
+    #include "cfg_example_storms.hpp"
 
     class autotest_storm_base {
         scope = 0;

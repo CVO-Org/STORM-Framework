@@ -19,7 +19,7 @@ class EditorData
 	};
 };
 binarizationWanted=0;
-sourceName="particleshots";
+sourceName="pictures";
 addons[]=
 {
 	"A3_Characters_F"

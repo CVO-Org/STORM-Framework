@@ -27,13 +27,16 @@ autotest_helper_fnc_handles = {
     _handles
 };
 
-// a priority can only be used once, so this also finds effects that nobody has a handle of any more
+// Creating an effect with a type and priority that exist returns the existing handle. New handles always have a higher number
+// than all before them, so a marker shows which one it is. This also finds effects that nobody has a handle of any more
 autotest_helper_fnc_isFree = {
     params ["_type", "_priority"];
+    private _marker = ppEffectCreate [_type, 900001];
     private _handle = ppEffectCreate [_type, _priority];
-    if ( _handle < 0 ) exitWith { false };
-    ppEffectDestroy _handle;
-    true
+    private _isNew = _handle > _marker;
+    if ( _isNew ) then { ppEffectDestroy _handle };
+    ppEffectDestroy _marker;
+    _isNew
 };
 
 // [type, first priority] of the presets that are free right now
@@ -295,6 +298,17 @@ autotest_helper_fnc_checkValues = {
         ["the other effect is still there", ppEffectEnabled _other] call autotest_fnc_check;
         ppEffectDestroy _other;
         [_ctx] call autotest_helper_fnc_checkNoHandles;
+
+        // the same number, but another type
+        _other = ppEffectCreate ["DynamicBlur", 1530];
+        _other ppEffectEnable true;
+        _handle = ["ColorCorrections", 1530] call storm_fx_post_fnc_createHandle;
+        ["other type: an effect of its own", _handle >= 0 && { _handle isNotEqualTo _other }, [_handle, _other]] call autotest_fnc_check;
+        [format ["other type: the same priority is %1", ["used by STORM", "still free"] select (["ColorCorrections", 1530] call autotest_helper_fnc_isFree)]] call autotest_fnc_log;
+        ppEffectDestroy _handle;
+        ["other type: still there", ppEffectEnabled _other] call autotest_fnc_check;
+        ppEffectDestroy _other;
+        [_ctx] call autotest_helper_fnc_checkNoHandles;
     }],
 
     ["Presets that don't fit", {
@@ -425,5 +439,20 @@ autotest_helper_fnc_checkValues = {
 
         // later suites load everything from config again
         storm_core_classCache = nil;
+    }],
+
+    ["Numbers of handles in the game", {
+        // storm_fx_post_fnc_createHandle relies on this
+        isNil {
+            private _first = ppEffectCreate ["ColorCorrections", 900002];
+            private _again = ppEffectCreate ["ColorCorrections", 900002];
+            ["same type and priority: the existing handle", _again, _first] call autotest_fnc_checkEqual;
+            ppEffectDestroy _first;
+
+            private _second = ppEffectCreate ["ColorCorrections", 900002];
+            private _third = ppEffectCreate ["FilmGrain", 900003];
+            ["a number isn't used again, and they go up", _first < _second && { _second < _third }, [_first, _second, _third]] call autotest_fnc_check;
+            ppEffectDestroy [_second, _third];
+        };
     }]
 ]

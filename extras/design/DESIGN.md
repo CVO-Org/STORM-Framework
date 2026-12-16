@@ -272,7 +272,29 @@ class CfgStorm_Presets {
 - The target intensity of a slot is `request intensity * coef`, limited to 0..1.
 - Effects that are not loaded are skipped with a log line. The rest of the storm still works.
 
+### Storms of the mod
+
+All in the addon `presets`, taken over from the old beta. Their looks are not tuned yet.
+
+| `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur (`storm_fx_post_`) | Differences |
+|---|---|---|---|---|---|
+| `Sandstorm` | `Sandstorm` | `Static_90` | `Branches`, `Dust_35`, `Dust_100` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
+| `Sandstorm_Light` | Same | Same | Same | `CC_01`, `FG_Storm`, `DB_20` | |
+| `Duststorm_Green` | Same | Same | Same | `CC_Alias`, `FG_Storm`, `DB_20` | |
+| `SnowStorm` | `SnowStorm` | `Static_90` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
+| `SnowStorm_lessFog` | Same | `Static_70` | Same | Same | `coef` of `ai_skill` 0.5 |
+| `SnowStorm_Bleak` | Same | `Static_90` | Same | `CC_ColdSnow_Bleak`, `FG_Storm_10`, `DB_20` | |
+| `SnowStorm_Calm` | `SnowStorm_Calm` | `Static_90` | Same | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `coef` of `sound` 0.3 |
+| `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Static_90` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
+
+- The fog is the simple one, see [Fog](#fog). 0.9 is an estimate that still has to be seen in game.
+- All use the sounds `WindLong` and `WindBursts`, and `reducedVisibility` for the AI with `coef` 0.8.
+- A sandstorm has about 6,500 live particles, a snowstorm 12,000 (see [Particle limit](#particle-limit)).
+- The autotest suite `stormPresets` starts every one of them with all effects.
+
 ## Presets in missions
+
+Example to copy: `extras/examples/description.ext`.
 
 A mission can define its own storms **and** its own effect presets in `description.ext`, with the same classes as the mod. Both can be mixed freely: a mission storm can use effect presets from the mod, from the mission, or both.
 
@@ -462,13 +484,17 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
 | `base` | Altitude above sea level |
 | `dynamic` | 1: `base` is above the ground where most players are, and follows them |
 
-- **Static** (`storm_fx_weather_fog_Static_30`, `_50`, `_70`): the same density at every altitude.
+**Simple fog is the default (decided by Zorn):** the storms of the mod use the static presets, `[density, 0, 0]`. All players see the same fog, no matter their altitude. The dynamic presets stay as an optional advanced fog, which still needs tuning on different terrains.
+
+- **Static** (`storm_fx_weather_fog_Static_30`, `_50`, `_70`, `_90`): the same density at every altitude, so aircraft are in it too.
 - **Dynamic** (`storm_fx_weather_fog_Dynamic_20`, `_40`): thinner with altitude, so mountains and aircraft can be above it. The decay is 0.0157 and not 0.013 as in the old beta. This is what clients always got from 0.013 in multiplayer, and now singleplayer looks the same.
 - **Altitude of the players:** the median of the ground below them, so a few players on a mountain don't move the fog of all others. Zeus and headless clients don't count, unless there is nobody else. It is never below sea level (#81), and moves by about 5 m per second at most.
 - **Intensity and transitions:** the density changes evenly. Decay and base altitude follow the fog that is denser at that moment. If all three changed evenly, new fog would climb up from sea level, and players on a high terrain would see nothing until shortly before the end.
 - **Holding:** the server sets the fog again every few seconds, always for a bit longer than that. So a change never ends, and the engine never picks its own forecast.
 - **After the storm** the server sets the fog from before the storm once more with a duration of an hour. Otherwise the engine picks a new forecast for the clouds too, and they would never get back to their baseline.
-- Fog looks different on some terrains, for example Livonia (#63). `tools\fogshots.ps1` takes pictures of all presets on Altis, Livonia and Lythium.
+- **High terrains** need no extra values. The old beta raised the base by up to 230 m there, but in pictures from Lythium the fog at 1294 m was as dense as at 32 m, and hid everything with the raised base.
+- **Livonia:** the same preset gives much thinner fog, because the terrain sets a ten times lower maximum (`fogBeta0Max`, #63). STORM doesn't correct this yet.
+- `tools\pictures.ps1 fog -Terrain altis,livonia,lythium` takes pictures of all presets.
 
 ## Client effects
 
@@ -483,7 +509,12 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
   - There is no volume setting: `say3D` has no argument for it, and `fadeSound` would change the whole game.
 - **Post-processing:** the engine does the transition with `ppEffectCommit`, from what is on the screen to the new target. Intensity scales between a neutral look and the preset.
   - **Minimum:** colour corrections keep their minimum of 50 % from the old beta, because weaker values looked wrong. It only applies to the two ends of a transition, and 0 stays 0. A storm that goes from 0 to 20 % therefore moves the look from 0 to 50 % in a straight line, without a step, and back the same way.
-  - **Handles:** one per slot, with the next free priority from the number in the preset. These numbers are not the usual ones (1500, 2000, 400), so that mods with a fixed priority still get theirs.
+  - **Handles:** one per slot, with the next free priority from the number in the preset. STORM never touches the effect of another mod that exists already. It can't protect mods that create theirs later with the same number, because they would get the one of STORM. Its numbers are therefore not the usual ones (1500, 2000, 400).
+  - **`ppEffectCreate`**, measured in game and different from the BI wiki:
+    - If an effect with the same type and priority exists, it returns the handle of that effect, not -1.
+    - New handles count up by one for all types together, and a number isn't used again after `ppEffectDestroy`. STORM creates a marker effect first: only a handle with a higher number is new.
+    - An unknown type is a script error. STORM checks the type before.
+    - The same priority with another type: the effect isn't created, and the game writes an error line to the log. STORM then takes the next number.
   - **Late joiners** get the strength of the moment at once and blend over the remaining time. Two cases are only close, because the state doesn't hold what was before the last request: during a change between two looks they start with the new look, and if a request came in the middle of a transition below the minimum, they start at the minimum.
   - **Second layer:** a preset with its own `slot`, for example `post_ColorCorrections_1`, is shown on top of the others.
 
@@ -550,11 +581,12 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 - The original skills are stored on the unit as a public variable (`storm_fx_ai_skill_original`), so a new owner can restore them.
 - With another preset, the factors move from the current ones to the new ones over the duration of the request.
 - Every machine goes through its local AI in rounds, about one per second and 10 units per frame. A round finds new units and units that have changed the owner, so there are no event handlers on units.
-- `setSkill` is only called for a difference of 0.01 or more. After the storm the skills are exactly the original ones.
+- `setSkill` is only called for a difference of 0.01 or more. After the storm the skills are the original ones.
+- **Rounding:** the game sends skills over the network in steps of 1/127, and a client also rounds the skills of its own units a moment after `setSkill`. A new owner therefore knows the skills with an error of up to 0.004. Differences below 0.01 never count as a change by someone else, otherwise every rounding would make a reduced skill the new original.
 
 | Case | What happens |
 |---|---|
-| Zeus or another mod sets a skill during the storm | The new value counts as the original one. The storm reduces it, and it stays after the storm |
+| Zeus or another mod sets a skill during the storm | The new value counts as the original one, if it differs by more than 0.01. The storm reduces it, and it stays after the storm |
 | A unit changes the owner during the storm | The new owner uses the stored skills. For 5 seconds it doesn't look for changes by others, because late updates of the old owner would look the same |
 | A unit changes the owner while the storm ends | Every machine goes on restoring until no unit in the game has the variable any more, for at least 5 and at most 60 seconds |
 | A player takes over an AI unit, or leaves one | It gets its original skills back, or is handled like a new unit |
@@ -617,6 +649,7 @@ What works in Eden has to be tested first. Together with the modules, this allow
 | `hemtt check` | Every PR |
 | Automated in singleplayer (`autotest`) | Config loading, intensity calculation, slot comparison, baseline and restore, cleanup |
 | Automated with a local dedicated server (`mptest`) | Late join, rain parameters, AI on other machines |
+| Pictures (`tools\pictures.ps1`) | Look of complete storms, particles, post-processing and fog. It runs without anyone at the PC |
 | By hand | Look and sound, fog on different terrains, performance |
 
 Minimum scenarios for 0.6:

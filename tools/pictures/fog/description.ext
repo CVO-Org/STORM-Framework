@@ -1,8 +1,6 @@
-// Fog shots: pictures of the fog presets on different terrains, to review them without playing. Not a test: run it on demand.
-// tools\fogshots.ps1 runs it on Altis, Livonia and Lythium, with a copy of this folder for each terrain.
-// init3DEN.sqf starts the preview, init.sqf takes the screenshots, init3DEN.sqf quits the game once they are done.
+// Pictures of the fog presets. tools\pictures.ps1 fog runs it.
 
-onLoadName = "Fog shots";
+onLoadName = "Fog pictures";
 author = "Zorn";
 enableDebugConsole = 1;
 debriefing = 0;
@@ -26,6 +24,7 @@ class CfgStorm_Presets {
     class shots_Static_30        { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_30"}; }; };
     class shots_Static_50        { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_50"}; }; };
     class shots_Static_70        { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_70"}; }; };
+    class shots_Static_90        { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_90"}; }; };
     class shots_Dynamic_20       { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Dynamic_20"}; }; };
     class shots_Dynamic_40       { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Dynamic_40"}; }; };
     class shots_Dynamic_40_up115 { scope = 2; class fog { presets[] = {"shots_fx_Dynamic_40_up115"}; }; };

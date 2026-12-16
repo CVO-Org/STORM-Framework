@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="presets">
+        <Container name="Storms">
+            <Key ID="STR_storm_presets_Duststorm_Green">
+                <English>Dust storm, green</English>
+                <German>Staubsturm, grün</German>
+            </Key>
+            <Key ID="STR_storm_presets_Sandstorm">
+                <English>Sandstorm</English>
+                <German>Sandsturm</German>
+            </Key>
+            <Key ID="STR_storm_presets_Sandstorm_Light">
+                <English>Sandstorm, light</English>
+                <German>Sandsturm, hell</German>
+            </Key>
+            <Key ID="STR_storm_presets_SnowStorm">
+                <English>Snowstorm</English>
+                <German>Schneesturm</German>
+            </Key>
+            <Key ID="STR_storm_presets_SnowStorm_Bleak">
+                <English>Snowstorm, bleak</English>
+                <German>Schneesturm, trostlos</German>
+            </Key>
+            <Key ID="STR_storm_presets_SnowStorm_Calm">
+                <English>Snowstorm, calm</English>
+                <German>Schneesturm, ruhig</German>
+            </Key>
+            <Key ID="STR_storm_presets_SnowStorm_Calm_Bleak">
+                <English>Snowstorm, calm and bleak</English>
+                <German>Schneesturm, ruhig und trostlos</German>
+            </Key>
+            <Key ID="STR_storm_presets_SnowStorm_lessFog">
+                <English>Snowstorm, less fog</English>
+                <German>Schneesturm, weniger Nebel</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>
