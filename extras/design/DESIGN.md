@@ -469,8 +469,29 @@ Values of a particle preset. How a single particle looks and moves is in the `Cf
 - **Placement:** every frame and in world directions, not with `attachTo`. A banking aircraft or a tilted camera would swing an attached source around.
 - **Height:** a cloudlet with a `circleRadius` needs `onSurface = "false"`, like the classes of STORM. Otherwise the game puts its particles on the ground, far below an aircraft.
 - **Distance:** the game drops fewer particles the further away a source is, only a quarter beyond 500 m. Fast aircraft have their source that far ahead, so the classes of STORM turn this off with `smokeIntervalCoef = 1`.
-- **Limit:** the game allows a limited number of particles at once, for everything together (18,000 according to the BI wiki). When it is reached, the oldest ones disappear, also the smoke of grenades and fires. A source needs `lifeTime / interval` particles. Measured with snow at full intensity: with 15,000, smoke was gone after about 14 of its 20 seconds, with 12,000 it stayed. The flakes of the old beta lived for 30 seconds and filled the limit, so they now live for 12.
 - Particles that are already in the air when a source is removed live on until their time is up.
+
+#### Particle limit
+
+The game allows 18,000 particles at once according to the BI wiki, for everything together. When the limit is reached, the oldest ones disappear first, also the smoke of grenades and fires. Short effects like muzzle flashes aren't affected.
+
+A source has about `lifeTime / interval` live particles at full intensity. All slots of a storm add up, and during a cross-fade the old slots count as well.
+
+| Preset | Live particles at full intensity |
+|---|---|
+| `Dust_35`, `Dust_50`, `Dust_100`, each | 3,000 |
+| `SnowBurst_35`, `SnowBurst_50`, `SnowBurst_75`, each | 3,000 |
+| `Branches` | 540 |
+| `Snow`, `Snow_25`, each | 12,000 |
+
+**Keep a storm at 15,000 or less.** In the measurement, 12,000 flakes plus a snow burst left a smoke of 20 seconds alone. With 15,000 flakes and about 450 other particles it was gone after about 14 seconds, so in practice the limit comes earlier than 18,000.
+
+| Storm of the old beta | Presets | Live particles | Now |
+|---|---|---|---|
+| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | The same |
+| SnowStorm | `Snow` | 30,000, far over the limit | 12,000, because the flakes live for 12 seconds instead of 30 |
+
+`Snow` and `Snow_25` together are over the limit.
 
 ## AI skill
 
