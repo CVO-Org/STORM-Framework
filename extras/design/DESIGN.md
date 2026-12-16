@@ -280,15 +280,16 @@ All in the addon `presets`, taken over from the old beta. Their looks are not tu
 
 | `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur (`storm_fx_post_`) | Differences |
 |---|---|---|---|---|---|
-| `Sandstorm` | `Sandstorm` | `Dynamic_40` | `Branches`, `Dust_35`, `Dust_100` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
+| `Sandstorm` | `Sandstorm` | `Static_90` | `Branches`, `Dust_35`, `Dust_100` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
 | `Sandstorm_Light` | Same | Same | Same | `CC_01`, `FG_Storm`, `DB_20` | |
 | `Duststorm_Green` | Same | Same | Same | `CC_Alias`, `FG_Storm`, `DB_20` | |
-| `SnowStorm` | `SnowStorm` | `Dynamic_40` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
-| `SnowStorm_lessFog` | Same | `Dynamic_20` | Same | Same | `coef` of `ai_skill` 0.5 |
-| `SnowStorm_Bleak` | Same | `Dynamic_40` | Same | `CC_ColdSnow_Bleak`, `FG_Storm_10`, `DB_20` | |
-| `SnowStorm_Calm` | `SnowStorm_Calm` | `Dynamic_40` | Same | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `coef` of `sound` 0.3 |
-| `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Dynamic_40` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
+| `SnowStorm` | `SnowStorm` | `Static_90` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
+| `SnowStorm_lessFog` | Same | `Static_70` | Same | Same | `coef` of `ai_skill` 0.5 |
+| `SnowStorm_Bleak` | Same | `Static_90` | Same | `CC_ColdSnow_Bleak`, `FG_Storm_10`, `DB_20` | |
+| `SnowStorm_Calm` | `SnowStorm_Calm` | `Static_90` | Same | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `coef` of `sound` 0.3 |
+| `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Static_90` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
 
+- The fog is the simple one, see [Fog](#fog). 0.9 is an estimate that still has to be seen in game.
 - All use the sounds `WindLong` and `WindBursts`, and `reducedVisibility` for the AI with `coef` 0.8.
 - A sandstorm has about 6,500 live particles, a snowstorm 12,000 (see [Particle limit](#particle-limit)).
 - The autotest suite `stormPresets` starts every one of them with all effects.

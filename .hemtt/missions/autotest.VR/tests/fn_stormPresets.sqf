@@ -22,14 +22,14 @@
 // What every storm has to do at intensity 1, written down here on purpose and not read from the mod:
 // [name, weather, overcast, rain, wind, fog density, particles, sound coef, post, skill coef]
 autotest_presets_expected = [
-    ["Sandstorm",            "Sandstorm",      1, 0, 10,  0.4, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],        0.8],
-    ["Sandstorm_Light",      "Sandstorm",      1, 0, 10,  0.4, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_01", "FG_Storm", "DB_20"],                0.8],
-    ["Duststorm_Green",      "Sandstorm",      1, 0, 10,  0.4, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_Alias", "FG_Storm", "DB_20"],             0.8],
-    ["SnowStorm",            "SnowStorm",      1, 1, 7.5, 0.4, ["Snow"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       0.8],
-    ["SnowStorm_lessFog",    "SnowStorm",      1, 1, 7.5, 0.2, ["Snow"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       0.5],
-    ["SnowStorm_Bleak",      "SnowStorm",      1, 1, 7.5, 0.4, ["Snow"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm_10", "DB_20"], 0.8],
-    ["SnowStorm_Calm",       "SnowStorm_Calm", 1, 1, 5,   0.4, ["Snow"],                            0.3, ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       0.8],
-    ["SnowStorm_Calm_Bleak", "SnowStorm_Calm", 1, 1, 5,   0.4, ["Snow"],                            0.3, ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"],    0.8]
+    ["Sandstorm",            "Sandstorm",      1, 0, 10,  0.9, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],        0.8],
+    ["Sandstorm_Light",      "Sandstorm",      1, 0, 10,  0.9, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_01", "FG_Storm", "DB_20"],                0.8],
+    ["Duststorm_Green",      "Sandstorm",      1, 0, 10,  0.9, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_Alias", "FG_Storm", "DB_20"],             0.8],
+    ["SnowStorm",            "SnowStorm",      1, 1, 7.5, 0.9, ["Snow"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       0.8],
+    ["SnowStorm_lessFog",    "SnowStorm",      1, 1, 7.5, 0.7, ["Snow"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       0.5],
+    ["SnowStorm_Bleak",      "SnowStorm",      1, 1, 7.5, 0.9, ["Snow"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm_10", "DB_20"], 0.8],
+    ["SnowStorm_Calm",       "SnowStorm_Calm", 1, 1, 5,   0.9, ["Snow"],                            0.3, ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       0.8],
+    ["SnowStorm_Calm_Bleak", "SnowStorm_Calm", 1, 1, 5,   0.9, ["Snow"],                            0.3, ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"],    0.8]
 ];
 
 // slot IDs of an effect that are active right now, sorted
@@ -153,6 +153,7 @@ autotest_presets_fnc_checkValues = {
     private _fogValue = _fogBase + (_fog - _fogBase) * _intensity;
     private _fogReached = [{ abs ((fogParams select 0) - _this) < 0.02 }, 8, _fogValue] call autotest_fnc_waitFor;
     ["fog in the game", _fogReached, format ["%1, expected %2", fogParams, _fogValue]] call autotest_fnc_check;
+    ["the same fog at every altitude", (storm_fx_weather_fog get "preset") select 1, 0] call autotest_fnc_checkEqual;
 
     private _snow = _rain > 0;
     ["snow instead of rain", (rainParams select 15) || { !_snow }, rainParams] call autotest_fnc_check;
@@ -270,7 +271,7 @@ _tests append [
         } forEach [ ["myMission_WhiteOut", 8], ["myMission_DustOnly", 3] ];
 
         private _fog = ["CfgStorm_EffectPresets", "myMission_fog_WhiteOut"] call storm_core_fnc_getPreset;
-        ["own fog: changed value and inherited ones", [_fog get "value", _fog get "base", _fog get "dynamic"], [0.6, 180, 1]] call autotest_fnc_checkEqual;
+        ["own fog: changed value and inherited ones", [_fog get "value", _fog get "decay", _fog get "dynamic"], [1, 0, 0]] call autotest_fnc_checkEqual;
         private _post = ["CfgStorm_EffectPresets", "myMission_post_Dark"] call storm_core_fnc_getPreset;
         ["own colours: changed value", _post get "brightness", 0.6] call autotest_fnc_checkEqual;
         ["own colours: complete", [_post] call storm_fx_post_fnc_isComplete] call autotest_fnc_check;
@@ -285,7 +286,7 @@ _tests append [
         private _unit = call autotest_presets_fnc_createUnit;
         ["myMission_WhiteOut", 4, 1] call storm_core_fnc_request;
         uiSleep 5;
-        ["fog of the mission preset", [{ abs ((fogParams select 0) - 0.6) < 0.02 }, 8] call autotest_fnc_waitFor, fogParams] call autotest_fnc_check;
+        ["fog of the mission preset", [{ abs ((fogParams select 0) - 1) < 0.02 }, 8] call autotest_fnc_waitFor, fogParams] call autotest_fnc_check;
 
         ["myMission_DustOnly", 4, 1] call storm_core_fnc_request;
         uiSleep 6;
