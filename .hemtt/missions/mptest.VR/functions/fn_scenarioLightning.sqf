@@ -89,21 +89,33 @@ deleteVehicle _tower;
 private _fnc_unit = {
     params ["_offset"];
     private _unit = createGroup [east, true] createUnit ["O_Soldier_F", SITE, [], 0, "CAN_COLLIDE"];
-    _unit disableAI "all";
+    _unit disableAI "MOVE";
     _unit setPosATL (SITE vectorAdd _offset);
     _unit
 };
 private _units = [[0, 8, 0], [0, -8, 0]] apply { [_x] call _fnc_unit };
 _units params ["_unitServer", "_unitClient"];
-(group _unitClient) setGroupOwner owner _player1;
-private _moved = [{ owner _unitClient isEqualTo owner _player1 }, 15] call _fnc_waitFor;
-["L02", _moved, format ["one unit belongs to client 1 | owners %1", _units apply { owner _x }]] call _fnc_check;
+
+// once, in the same moment as the unit was created, didn't work: wait for the unit, then try again until the owner has changed
+private _ownerClient = owner _player1;
+private _attempts = 0;
+while { owner _unitClient isNotEqualTo _ownerClient && { _attempts < 10 } } do {
+    uiSleep 2;
+    _attempts = _attempts + 1;
+    (group _unitClient) setGroupOwner _ownerClient;
+    [{ owner _unitClient isEqualTo _ownerClient }, 2] call _fnc_waitFor;
+};
+private _moved = owner _unitClient isEqualTo _ownerClient;
+["L02", _moved, format ["one unit belongs to client 1 | owners %1, client 1 is %2, attempts %3", _units apply { owner _x }, _ownerClient, _attempts]] call _fnc_check;
 uiSleep 3;
 
-// how often an object got damage, on all machines together
+// [machine, object] for every damage event, from all machines
 private _fnc_hits = {
-    private _all = +((["read"] call mptest_fnc_lightningClient) select 1);
-    { _all append (([_x select 0, "lightning", ["read"]] call _fnc_ask) param [1, []]) } forEach _clients;
+    private _all = ((["read"] call mptest_fnc_lightningClient) select 1) apply { ["server", _x] };
+    {
+        _x params ["_client", "_machine"];
+        _all append ((([_client, "lightning", ["read"]] call _fnc_ask) param [1, []]) apply { [_machine, _x] });
+    } forEach _clients;
     _all
 };
 
@@ -113,12 +125,14 @@ uiSleep 4;
 private _hits = call _fnc_hits;
 {
     private _unit = _x;
-    private _count = { _x isEqualTo _unit } count _hits;
+    private _machines = (_hits select { (_x select 1) isEqualTo _unit }) apply { _x select 0 };
     private _wounds = 0;
     { _wounds = _wounds + _x } forEach (_unit getVariable ["ace_medical_bodyPartDamage", []]);
-    private _name = ["AI of the server", "AI of client 1"] select _forEachIndex;
+    // where it really is, so a unit that has stayed on the server isn't reported as one of the client
+    private _machine = ["server", "client 1"] select (owner _unit isEqualTo _ownerClient);
+    private _name = "AI of " + _machine;
 
-    ["L02", _count isEqualTo 1, format ["%1 one damage event on all machines | %2", _name, _count]] call _fnc_check;
+    ["L02", _machines isEqualTo [_machine], format ["%1 one damage event and only there | %2", _name, _machines]] call _fnc_check;
     // damage 2 at the strike, 0.4 at 8 m, with the factor for ACE and 10 % by chance
     ["L02", _wounds > 0.3 && { _wounds < 0.65 }, format ["%1 wounds in ACE | %2", _name, _wounds]] call _fnc_check;
 } forEach _units;
@@ -131,4 +145,4 @@ call _fnc_start;
 [_player1, "lightning", ["strike", (getPosASL _player2) vectorAdd [8, 0, 0]]] call _fnc_ask;
 uiSleep 4;
 _hits = call _fnc_hits;
-["L02", _hits isEqualTo [_player2], format ["a strike near client 2 harms only this player and once | %1", _hits]] call _fnc_check;
+["L02", _hits isEqualTo [["client 2", _player2]], format ["a strike near client 2 harms only this player and once | %1", _hits]] call _fnc_check;
