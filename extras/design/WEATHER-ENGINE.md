@@ -14,10 +14,11 @@ Every statement has a source:
 ## Short version
 
 1. In singleplayer an overcast change takes at least 60 minutes, even if you ask for 10 seconds.
-2. On a dedicated server the server follows the given duration, but **connected clients hardly follow at all**. After a 5 minute change from 0.1 to 0.9, the server was at 0.90 and the client at 0.14, with a blue sky and no rain.
-3. `0 setOvercast x; forceWeatherChange;` on the server is the only tested way that brings value and clouds to all connected clients at once. It costs one long frame of 0.3 to 0.5 s.
-4. Rain and snow need overcast of 0.5. Above that, the engine also starts rain on its own.
-5. A player who joins during a forced storm has the right values but **no clouds**. One short local command repairs it.
+2. On a dedicated server, `setOvercast` run **on the server** changes the server in the given time. Its clients follow much more slowly and need up to an hour. After a 5 minute change from 0.1 to 0.9, the server was at 0.90 and the clients at 0.13, with a blue sky and no rain.
+3. Running `setOvercast` **on the client as well** changes nothing, not even when repeated every 10 s.
+4. `0 setOvercast x; forceWeatherChange;` on the server brings value and clouds to all connected clients at once. It costs one long frame of 0.3 to 0.5 s and is clearly visible. **STORM doesn't use it in normal play** (decided, see DESIGN.md).
+5. Many short time skips on a client raise its overcast within about two minutes, without a long frame. Light and rain follow, but **no clouds** appear.
+6. Rain and snow need overcast of 0.5 **on the client**. Above that, the engine also starts rain on its own.
 
 ## How it was tested
 
@@ -36,6 +37,15 @@ Every statement has a source:
 - The long singleplayer rates ran at `setAccTime 4`. A control run at normal speed gave the same rate per minute of game time (0.01668 and 0.01667). **M**
 - Don't judge clouds with accelerated time: the value moves, but the sky stays clear. **M**
 - `VR` has no clouds, so cloud tests need a real terrain. **M**
+
+How often each test was run:
+
+| Test | Runs |
+|---|---|
+| Natural change in singleplayer | Once per row of the table |
+| Single force in singleplayer, from 0.1 to 0.9 | Once without fog, and once each with fog 0.3, 0.5 and 0.7 |
+| `skipTime` variants in singleplayer | Once per row, the day variants several times with different values |
+| Dedicated server | Three rounds: 1 = forces, steps, late joiner. 2 = natural change on the server only, late joiner and repair. 3 = natural change on the server and one client, small skips |
 
 The test missions and runners are on the branch `overcast-test-mission`. It exists only locally and is not part of the repository. To repeat a test, the description above and the commands below are enough.
 
@@ -66,28 +76,74 @@ Plain `time setOvercast value`, rate per minute of game time. All **M**.
 
 ### Natural change on a dedicated server
 
-`300 setOvercast 0.9` on the server, starting at 0.1. All **M**.
+Always starting at 0.1, with `300 setOvercast 0.9`. All **M**.
 
-| Time after the command | Server | Client 1 | Client 2, joined after 3.5 min |
-|---|---|---|---|
-| 0 min | 0.10 | 0.098 | - |
-| 3.5 min | 0.66 | 0.115 | 0.654 |
-| 5.3 min | 0.90 | 0.138 | 0.658 |
-| Rain at 5.3 min | 0.54 | **0** | 0.55 |
+| Round | Run on the server | Run on client 1 | Run on client 2 | Server after 5 min | Client 1 | Client 2 |
+|---|---|---|---|---|---|---|
+| 2 | Yes | No | No, joined after 3.5 min | 0.90 | 0.13 | 0.66 |
+| 3 | Yes | No | Yes, in the same moment | 0.90 | 0.13 | 0.13 |
 
-- The server follows the given duration. This is different from singleplayer. A second run with `600 setOvercast 1` showed the same.
-- The server sends its current value every few seconds. Each client then seems to start a new 60 minute change towards it, over and over.
-- The client can be calculated. Every second it moves by `(server - client) / 3600`. Over the 5 minutes this was right to within 0.003 for both clients.
-- Two players can therefore have completely different weather for a long time, depending on when they joined.
-- After the server has reached the target, a client needs about `60 min * ln((target - start) / (target - 0.5))` until overcast 0.5: about 42 min from 0.1 to 0.9, and about 108 min from 0 to 0.6. **A**, calculated from the formula above, not watched that long.
+Round 3 in detail. Both clients were connected before it started, and nothing was forced, not even at the start:
+
+| Time after the command | Server | Client 1, no command | Client 2, same command | Rain on the server | Rain on the clients |
+|---|---|---|---|---|---|
+| 0 min | 0.100 | 0.098 | 0.098 | 0 | 0 |
+| 2 min | 0.43 | 0.104 | 0.105 | 0 | 0 |
+| 5 min | 0.90 | 0.134 | 0.134 | 0.55 | **0** |
+| 9 min | 0.90 | 0.191 | 0.191 | 0.47 | **0** |
+| 12 min, client 2 repeated the command every 10 s for the last 3 min | 0.90 | 0.233 | 0.233 | 0.41 | **0** |
+
+- **The server** follows the given duration. This is different from singleplayer. Seen in all three rounds.
+- **The command on a client has no effect.** Both clients stayed within 0.0002 of each other, with a single call and with repeated ones. The server sends its value every few seconds and overwrites the client's own target. Tested in one round, on one client.
+- **How the client follows:** it moves in a straight line towards the latest value from the server, and would arrive one hour after the mission start. After a force, the hour seems to start again (round 2). As a formula, per second: `(server - client) / (3600 - seconds since the mission start or the last force)`.
+- This formula was within 0.0003 of the logs over 14 minutes (round 3, both clients) and 5 minutes (round 2). It replaces the one in the first version of this document, which was only right for the first minutes.
+- What happens after the hour was not tested. Probably the next hour starts (**A**). A change late in such an hour would then reach the clients sooner.
+- The worst case for a client is therefore close to singleplayer: `60 min * (0.5 - start) / (target - start)`, plus up to half of the duration, until it can rain. From 0.1 to 0.9 that is about 33 min. **A**, calculated. The longest observation was 14 minutes.
+- A client that joins later starts with the server's current value. Two players can have completely different weather, depending on when they joined.
+- The sky stayed clear on both clients in all pictures of round 3, which went up to overcast 0.26.
+- After the change, the server kept 0.90 for the remaining 9 minutes, although its forecast had moved to random values (0.81 and 0.70). Its rain fell slowly, from 0.60 to 0.37.
 
 ![A client before and after a force on the server](weather-engine/client-lag.jpg)
 
-Left: the server is at 0.90 after a natural change. Right: the same client, 5 s after `forceWeatherChange` on the server.
+Round 2. Left: the server is at 0.90 after a natural change run on the server only. Right: the same client, 5 s after `forceWeatherChange` on the server.
+
+### Small time skips on a client
+
+Run on client 1 only, at the end of round 3. The server was at 0.90, the client at 0.28. One run, all **M**.
+
+```sqf
+// on the client, scheduled. 50 times, every 2 s
+isNil { 0 setOvercast 0.9; skipTime 0.05 };     // 3 minutes ahead
+private _frame = diag_frameNo;
+waitUntil { diag_frameNo > _frame + 1 };
+skipTime -0.05;                                 // and back
+```
+
+| What | Result |
+|---|---|
+| Overcast on this client | 0.28 -> 0.51 after 14 s, 0.80 after 54 s, 0.88 after 100 s |
+| Longest frame | 0.06 s, the same as on the client without skips. No stall |
+| Rain | Started by itself when the client passed 0.5, up to 0.40. It jumps a little with each skip (0.35 to 0.40) |
+| Light | Gets darker and greyer |
+| Clouds | **None**, also 20 s after the last skip |
+| Time of day | 3 minutes ahead for about two frames each time, correct afterwards |
+| The other client | Not affected |
+
+- Each skip covers `180 s / remaining seconds of the hour` of the gap, about 6 % here. This is the same rule as above, only with skipped time.
+- `setOvercast` in this code is probably not needed, because the server's value is the target anyway. **A**
+- A long skip of one hour does create clouds, but with a stall (see below). So the stall seems to be the price of clouds that appear at once, whatever the command. **A**
+- Not tested: whether fog hides the missing clouds well enough, whether snow works the same, the way back, singleplayer, and other scripts that read the time during a skip.
+
+![A client without and with small time skips](weather-engine/small-skips.jpg)
+
+Both pictures are from the same moment.
 
 ### `forceWeatherChange`
 
+Not used by STORM in normal play. This section shows what it would do, for example behind a black screen.
+
 ```sqf
+// singleplayer, or on the server
 0 setOvercast 0.9;
 forceWeatherChange;
 ```
@@ -138,6 +194,7 @@ Snow is rain with other parameters. The engine treats both the same.
 | Fact | |
 |---|---|
 | No rain at overcast 0.48 and below, whatever `setRain` says | **M** |
+| In multiplayer, the overcast **of the client** counts. With rain 0.55 on the server, clients below 0.5 had none | **M**, two rounds |
 | At exactly 0.5 it rains, but unsteadily (0.83 to 0.97 instead of 1) | **M** |
 | From 0.52 it is steady (0.995) | **M** |
 | `0 setRain 1` below 0.5 isn't lost: the rain starts by itself once overcast passes 0.5 | **M** |
@@ -167,7 +224,7 @@ The content of the 17 values on the server was not checked. They are probably th
 | Clients follow the fog of the server within seconds, not exactly | **M** |
 
 ```sqf
-// on the server, all in one frame (isNil { ... } in a scheduled script)
+// on the server, only together with a force, all in one frame (isNil { ... } in a scheduled script)
 private _fog = fogParams;
 0 setOvercast 0.8;
 forceWeatherChange;
@@ -192,7 +249,7 @@ On the server the fog continued without a jump. Clients jumped a little, from 0.
 
 ## Multiplayer
 
-Dedicated server with two clients, all **M**. A hosted server was not tested.
+Dedicated server with two clients, all **M**. A hosted server was not tested. This table is about forces. For a change without a force, see [above](#natural-change-on-a-dedicated-server).
 
 | Question | Answer |
 |---|---|
@@ -208,7 +265,7 @@ Dedicated server with two clients, all **M**. A hosted server was not tested.
 
 ### Players who join later
 
-A player who joins during a forced storm gets the right overcast, fog and rain, but a **clear sky**. This happened in both rounds. All **M**.
+A player who joins during a forced storm gets the right overcast, fog and rain, but a **clear sky**. This happened in rounds 1 and 2. All **M**.
 
 | Attempt | Result |
 |---|---|
@@ -233,8 +290,9 @@ The test used the storm's value (0.9) instead of `overcast`, which is nearly the
 
 ## The way back
 
+- Without a force, singleplayer needs at least 60 min. **M**
+- Clients of a dedicated server need up to an hour as well. **A**, only the way up was watched.
 - A force works in both directions, with the same cost. **M**
-- Without a force, singleplayer needs at least 60 min. Clients of a dedicated server approach the old value more and more slowly, and without another force they practically don't reach it. **A**
 - In singleplayer, snow and its amount survived a force up and down again, as long as overcast stayed above 0.5. **M**
 - If the baseline is below 0.5, the rain ends by itself when overcast gets there. **M**
 
@@ -243,8 +301,9 @@ The test used the storm's value (0.9) instead of `overcast`, which is nearly the
 | Biki | Our test in 2.22 |
 |---|---|
 | `setOvercast`: "Zero time means immediate change" | Takes 60 min in singleplayer without a force |
-| `setOvercast`: the duration isn't respected | True in singleplayer. A dedicated server does respect it, only its clients don't |
+| `setOvercast`: the duration isn't respected | True in singleplayer and for clients. The dedicated server itself does respect it |
 | `setOvercast`: weather is "periodically synchronised with the server" | The client gets the value, but only moves towards it very slowly |
+| `setOvercast`: local effect | On a client of a dedicated server it has no effect, because the server's value overwrites the target |
 | `setOvercast`, notes from 2013: `skipTime` by a day gives instant clouds | The value changes, the clouds don't |
 | `setRain`: rain isn't possible below 0.7. A note on the same page says 0.5 | 0.5 is right |
 | `skipTime`: server only | It also works locally on a client, long enough to repair the clouds |
@@ -256,28 +315,33 @@ The test used the storm's value (0.9) instead of `overcast`, which is nearly the
 
 **Do**
 
-1. Change overcast on the server, with `0 setOvercast x; forceWeatherChange;`.
-2. Split a large change into small steps. Choose as few as look good, because each one costs the same stall.
-3. Set the fog again in the same frame as every force.
+1. Run `setOvercast` on the server. Running it on the clients as well is useless.
+2. Expect clients to need up to an hour. Start early, or warn.
+3. Check overcast on the **client** if something depends on it, for example whether it can rain there.
 4. Set rain again regularly while overcast is 0.5 or higher.
-5. Repair the clouds of every player who joins while a storm is active.
-6. Keep overcast at 0.52 or higher if it should rain or snow.
-7. Judge clouds with your eyes or a screenshot, not with `overcast`.
+5. Keep overcast at 0.52 or higher if it should rain or snow.
+6. Judge clouds with your eyes or a screenshot, not with `overcast`.
 
 **Avoid**
 
-1. A natural change on a dedicated server. The players see different weather.
+1. `forceWeatherChange` in normal play. At most behind a black screen, if somebody asks for it explicitly.
 2. `skipTime` by a day.
-3. `forceWeatherChange` on clients, or forcing the same value twice.
-4. Many tiny steps: 40 steps are 40 stalls.
-5. Testing clouds on `VR` or with accelerated time.
+3. Expecting that all players of a dedicated server see the same weather during a natural change.
+4. Testing clouds on `VR` or with accelerated time.
+
+**If a force is used behind a black screen**
+
+1. Run it on the server, not on clients. Forcing the same value twice has no effect.
+2. Set the fog again in the same frame.
+3. Repair the clouds of every player who joins afterwards.
 
 ## Not tested
 
 - A hosted server (a player as the server).
+- What a client does after the first hour of a mission, and a natural change watched until the client arrives.
+- Small time skips with snow, with fog, on the way back, in singleplayer, or on more than one client.
 - A real network, more than two clients, weaker PCs. The stall may well be longer there.
 - Other terrains, other cloud quality settings, night.
-- A client that stays connected for hours without a force.
 - The snow mission with a way back on a dedicated server.
 - Wind on a server with ACE.
 - Other mods that change the weather.
