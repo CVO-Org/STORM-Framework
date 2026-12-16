@@ -418,7 +418,7 @@ temperature = day and night value of the month
 
 - **Cause:** an instant change and a finished one are stored as a plain number. The update only accepts the number 0 and reads everything else as a list of four values.
 - **Way around it:** set `ace_weather_temperatureShiftAPI = -5` directly on the server. This worked (**M**), but only as long as nothing in the mission, other mods included, has called the function. A smooth change then has to be done by our own code.
-- **Other way around it:** never let a change finish. This is what STORM does, see [DESIGN.md](DESIGN.md#temperature). From reading the code it works as long as no other change finishes at a value other than 0 (**C**).
+- **Other way around it:** never let a change finish. This is what STORM does, see [DESIGN.md](DESIGN.md#temperature). The temperature was never lost in over 160 updates, with changes, a hold of 30 s, several storms in a row and the way back to 0 (**M**, singleplayer, ACE 3.21.4). From reading the code it only works as long as no other change finishes at a value other than 0 (**C**).
 - **Fix:** [acemod/ACE3#11588](https://github.com/acemod/ACE3/pull/11588), open and not released (2026-12-16). The same calls worked with it.
 - **How it was tested:** one run in singleplayer on VR with ACE 3.21.4 from the Workshop. The test mission called ACE's update itself once per second, because ACE's weather was switched off in the profile. The fix was tested with copies of the two functions, not with a built ACE. No dedicated server.
 
