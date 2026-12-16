@@ -171,7 +171,7 @@
         ["request with intensity 0", storm_core_revision, _revision] call autotest_fnc_checkEqual;
         ["fake_Empty", 10, 1] call storm_core_fnc_request;
         ["storm without effects", storm_core_revision, _revision] call autotest_fnc_checkEqual;
-        call autotest_helper_fnc_checkClean;
+        [] call autotest_helper_fnc_checkClean;
     }],
 
     ["Duration 0", {
@@ -195,13 +195,13 @@
         uiSleep 0.5;
         ["fake_Snow", 1, 0] call storm_core_fnc_request;
         ["intensity 0: every slot fades out", values (storm_core_state get "slots") findIf { (_x select 3) isNotEqualTo 0 }, -1] call autotest_fnc_checkEqual;
-        call autotest_helper_fnc_checkClean;
+        [] call autotest_helper_fnc_checkClean;
 
         ["fake_Snow", 0, 1] call storm_core_fnc_request;
         uiSleep 0.5;
         ["fake_Empty", 1, 1] call storm_core_fnc_request;
         ["preset without effects replaces the running storm", values (storm_core_state get "slots") findIf { (_x select 3) isNotEqualTo 0 }, -1] call autotest_fnc_checkEqual;
-        call autotest_helper_fnc_checkClean;
+        [] call autotest_helper_fnc_checkClean;
 
         autotest_calls = [];
         isNil {
@@ -233,7 +233,7 @@
         ["old slot was removed", count (["onremove", SLOT_A] call autotest_helper_fnc_calls), 1] call autotest_fnc_checkEqual;
 
         [0] call storm_core_fnc_stop;
-        call autotest_helper_fnc_checkClean;
+        [] call autotest_helper_fnc_checkClean;
     }],
 
     ["New storm just as the old one is cleared", {
@@ -254,7 +254,7 @@
         ["one loop", call autotest_helper_fnc_loops, 1] call autotest_fnc_checkEqual;
 
         [0] call storm_core_fnc_stop;
-        call autotest_helper_fnc_checkClean;
+        [] call autotest_helper_fnc_checkClean;
     }],
 
     ["Exclusive slot goes to another effect", {
@@ -271,7 +271,7 @@
         ["from 0", (_arguments param [2, 1]) < 0.2, _arguments] call autotest_fnc_check;
 
         [0] call storm_core_fnc_stop;
-        call autotest_helper_fnc_checkClean;
+        [] call autotest_helper_fnc_checkClean;
     }],
 
     ["Late and repeated updates", {
@@ -284,12 +284,12 @@
         ["the same state again isn't applied", ["onapply"] call autotest_helper_fnc_calls, []] call autotest_fnc_checkEqual;
 
         [0] call storm_core_fnc_stop;
-        call autotest_helper_fnc_checkClean;
+        [] call autotest_helper_fnc_checkClean;
         autotest_calls = [];
         isNil { [_state] call storm_core_fnc_handleUpdate };
         uiSleep 1.5;
         ["an old state doesn't bring back the storm", autotest_calls, []] call autotest_fnc_checkEqual;
-        call autotest_helper_fnc_checkClean;
+        [] call autotest_helper_fnc_checkClean;
     }],
 
     ["State as a late joiner gets it", {
@@ -319,11 +319,11 @@
             [_slot + ": remaining duration", abs ((_arguments param [4, -1]) - 4) < 0.6, _arguments] call autotest_fnc_check;
         } forEach [ [SLOT_B, 0.6], [SLOT_C, 0.4] ];
         [0] call storm_core_fnc_stop;
-        call autotest_helper_fnc_checkClean;
+        [] call autotest_helper_fnc_checkClean;
 
         [-6, -1, [ [SLOT_C, ["autotest_client", "client_C", 1, 0]] ]] call _fnc_receive;
         ["a slot that has already faded out isn't applied", autotest_calls, []] call autotest_fnc_checkEqual;
-        call autotest_helper_fnc_checkClean;
+        [] call autotest_helper_fnc_checkClean;
     }],
 
     ["Client effects wait for the player unit", {
@@ -343,7 +343,7 @@
         ["client effect starts with the unit", count (["onapply", SLOT_C] call autotest_helper_fnc_calls), 1] call autotest_fnc_checkEqual;
 
         [0] call storm_core_fnc_stop;
-        call autotest_helper_fnc_checkClean;
+        [] call autotest_helper_fnc_checkClean;
     }],
 
     ["Object that client effects follow", {

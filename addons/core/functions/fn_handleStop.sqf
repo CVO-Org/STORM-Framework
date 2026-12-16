@@ -19,7 +19,7 @@
 params [ ["_duration", -1] ];
 
 if !( [_duration] call FUNC(isValidDuration) ) exitWith {
-    WARNING_1("Stop rejected: the duration has to be a number of seconds from 0, got %1",_duration);
+    WARNING_1("Stop rejected: the duration has to be a number of seconds from 0 - got %1",_duration);
     false
 };
 

@@ -37,7 +37,7 @@ private _slots = [_runningSlots, _presetSlots, _intensity] call FUNC(mergeSlots)
 
 // with a storm, an empty list still has to be sent: the other machines have effects to remove
 if ( !_active && { count _slots isEqualTo 0 } ) exitWith {
-    INFO_1("Nothing to do for '%1': there is no storm, and the request doesn't start one",_preset);
+    INFO_1("Nothing to do: there is no storm and the request doesn't start one (preset '%1')",_preset);
 };
 
 private _state = createHashMapFromArray [
@@ -48,6 +48,6 @@ private _state = createHashMapFromArray [
     ["slots",     _slots]
 ];
 
-INFO_4("New state %1: preset '%2', intensity %3 in %4 s",GVAR(revision) + 1,_preset,_intensity,_duration);
+INFO_4("New state %1: preset '%2' - intensity %3 in %4 s",GVAR(revision) + 1,_preset,_intensity,_duration);
 
 [QGVAR(update), [_state], QGVAR(update)] call CBA_fnc_globalEventJIP;
