@@ -73,6 +73,8 @@ autotest_temp_check = {
     ["Back to normal after the storm", {
         [10] call storm_core_fnc_stop;
         [14] call autotest_helper_fnc_checkClean;
+        // the next update
+        uiSleep 2;
         ["no shift", abs (call autotest_temp_shift) < 0.1, call autotest_temp_shift] call autotest_fnc_check;
         ["nothing left", isNil "storm_fx_weather_temperature"] call autotest_fnc_check;
         uiSleep 10;
