@@ -26,7 +26,9 @@ if ( _current param [0, ""] isEqualTo _name ) exitWith { [_slot, _name, _intensi
 // another preset takes over the slot
 if ( _current isNotEqualTo [] ) then { [_slot] call FUNC(remove) };
 
-private _preset = ["CfgStorm_EffectPresets", _name] call EFUNC(core,getPreset);
+// a preset in a mission may leave out values: start with a copy of the base class, then overwrite it
+private _preset = +(["CfgStorm_EffectPresets", QGVAR(base)] call EFUNC(core,loadClass));
+_preset merge [["CfgStorm_EffectPresets", _name] call EFUNC(core,getPreset), true];
 
 // the game stops with a popup if setParticleClass gets an unknown class
 private _cloudlet = _preset getOrDefault ["cloudlet", ""];

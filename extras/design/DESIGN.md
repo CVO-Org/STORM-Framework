@@ -453,7 +453,7 @@ How ACE calculates it, and a possible bug in the function that has to be checked
 
 ### Particles
 
-Values of a particle preset. How a single particle looks and moves is in the `CfgCloudlets` class.
+Values of a particle preset. Only `cloudlet` is necessary, missing values come from `storm_fx_particle_base`. How a single particle looks and moves is in the `CfgCloudlets` class.
 
 | Entry | Meaning |
 |---|---|
