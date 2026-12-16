@@ -18,8 +18,8 @@
 */
 
 #define JOIN_TIMEOUT 420
-// longer than a client needs to join, so it arrives in the middle of the transition
-#define LONG 900
+// a client needs about 30 s to join, so it arrives in the middle of the transition
+#define LONG 300
 
 #define SLOT_A "mptest_client_mptest_fx_OnlyA"
 #define SLOT_B "mptest_client_mptest_fx_OnlyB"
@@ -99,7 +99,8 @@ private _fnc_clean = {
     [_test, _left isEqualTo [], format ["%1 cleanup | left: %2", _name, _left]] call _fnc_check;
 };
 
-private _slotsA = [SLOT_ALL, SLOT_A, SLOT_BOTH];
+// sorted by name, like the lists they are compared with
+private _slotsA = [SLOT_ALL, SLOT_BOTH, SLOT_A];
 private _slotsB = [SLOT_ALL, SLOT_BOTH, SLOT_B];
 
 // ---------------------------------------------------------------- a client starts a storm
