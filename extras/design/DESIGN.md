@@ -342,7 +342,7 @@ With intensity 0 this gives exactly the baseline. A light storm is also a small 
 
 ### Rain parameters
 
-They decide whether it rains or snows, are **local** to each client, and a **dedicated server doesn't know them**: `setRain` with parameters is ignored there. `rainParams` returned 17 values on the server in our test (the Biki says an empty array), probably the terrain default. The server therefore can't store them itself, and an empty array is no sign for a dedicated server.
+They decide whether it rains or snows, are **local** to each client, and a **dedicated server doesn't know them**, so it can't store them itself (facts: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#rain-parameters)).
 
 - Baseline: on a hosted server read directly; on a dedicated server ask one connected client through a CBA event. Without an answer use `[]`, which resets to the terrain default - correct for snow terrains unless the mission set its own parameters.
 - The request may come before the client has answered. That is fine, because the parameters are only switched halfway through the transition.
@@ -359,7 +359,7 @@ They decide whether it rains or snows, are **local** to each client, and a **ded
 | Rain and snow need overcast of at least 0.5 | With a clear sky, snow starts late. In multiplayer the overcast of the client counts |
 | `forceWeatherChange` applies clouds at once, for all connected clients | Visible jump, and one long frame of 0.3 to 0.5 s per call. Not used in normal play |
 | It also ends a running fog change at its target | Fog must be set again in the same frame |
-| Players who join during a forced storm have a clear sky | Their clouds must be repaired on their own client |
+| Players who join during a forced storm have a clear sky | STORM doesn't repair it, because that needs `skipTime`. One more reason not to force |
 | With overcast of 0.5 or more, the engine starts rain on its own | Rain must be re-applied while the storm holds, even if it is 0 |
 | When a `setFog` transition ends, the engine picks a new random forecast | Fog must be re-applied while the storm holds |
 | Fog with a transition time is capped at `1 - windStr`, but only if `setWindStr` was used | Don't use `setWindStr`. Storm wind and high overcast are fine |
@@ -369,24 +369,23 @@ The overcast limit was the **largest technical risk**. It was tested in game for
 
 ### Overcast
 
-**Decided (Zorn, 2026-12-16):** no `forceWeatherChange` in normal play. It is allowed at most as an explicit option for a moment when nobody sees the sky, for example a cutscene with a black screen. The earlier recommendation, small forced steps, is rejected.
+**Decided (Zorn, 2026-12-16):** overcast changes naturally, and the user is warned if rain or snow will be late. STORM doesn't speed the clouds up:
 
-What is left without a force:
+| Rejected | Why |
+|---|---|
+| `forceWeatherChange`, once or in small steps | The clouds jump, and every call costs a long frame. Allowed at most as an explicit option for a moment when nobody sees the sky, for example a cutscene with a black screen |
+| `skipTime`, in any form and on any machine | It changes the time for everything else as well, so it can interfere with mechanics of the mission or of other mods. It also creates no clouds, or costs a long frame |
 
-| | Way | Good | Bad |
-|---|---|---|---|
-| **A** | **Natural change and a warning** | No jump, no long frame, nothing special to clean up | Clouds, rain and snow come late, on a dedicated server up to an hour. Players who joined at different times see different weather |
-| B | A, plus small time skips on each client | In the test, rain and the darker light came within 15 s (from overcast 0.28), without a long frame | No clouds appear. The clock jumps 3 minutes ahead for two frames each time. Tried once, on one client |
-| C | `skipTime` by a day | No long frame | Doesn't create clouds, ruins fog and rain |
+What was tried, with all results, stays documented in [WEATHER-ENGINE.md](WEATHER-ENGINE.md#overcast).
 
-**Recommended: A now, and a look at B before the weather presets are tuned.**
+What this means:
 
+- There is no jump and no long frame, but clouds, rain and snow come late, on a dedicated server up to an hour. Players who joined at different times see different weather.
 - The server runs `setOvercast` with the duration of the transition. The clients need no command, it has no effect there.
 - Rain and fog are re-applied while the storm holds. Rain only becomes visible on a client once its own overcast is 0.5 or higher.
 - Fog, wind, particles, sound and post-processing don't depend on overcast, so the storm itself still starts on time. Only clouds, rain and snow are late.
 - The way back to the baseline is a natural change as well, and just as slow.
-- B could bring snow on time. It only makes sense if the storm hides the sky, because the sky stays clear. Fog does that from about 0.5. Open questions: does it look right with fog, does it work with snow and on the way back, and does it disturb other scripts that read the time?
-- If a force is ever used behind a black screen, the rules for it are in [WEATHER-ENGINE.md](WEATHER-ENGINE.md#practical-rules).
+- If a force is ever used behind a black screen, the rules for it are in [WEATHER-ENGINE.md](WEATHER-ENGINE.md#practical-rules). Players who join afterwards keep a clear sky, because the only local repair uses `skipTime`.
 
 #### When the warning appears
 
@@ -415,13 +414,13 @@ dedicated server:  wait = 60 * part + (1 - part) * duration / 2
 - Dedicated server: calculated from the measured behaviour of the clients, for durations well below an hour. It is the worst case. The clients were watched for 14 minutes, not until it rained.
 - The server's overcast can't be used as `start` after a recent change, because the clients are behind it. How STORM gets the value of the clients is open.
 
-If B is adopted, the delay disappears and only the first case of the table is left.
-
 ### Wind
 
 `setWind` has no transition time, so `fx_weather` interpolates the vector every frame. ACE's wind simulation writes the wind as well and has to stay paused **for the whole storm**. The current `setWindGradual` draft resumes it at the end of each transition, which would let ACE overwrite the storm wind.
 
 ### Temperature
+
+How ACE calculates it, and a possible bug in the function that has to be checked first: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
 
 `ace_weather_fnc_setTemperatureShift` is part of ACE since 3.21.3. It sets a separate value on top of ACE's own random shift.
 
@@ -516,6 +515,6 @@ Minimum scenarios for 0.6:
 
 ## Open points
 
-1. Overcast (#94): decided not to force the clouds. Still open: whether small time skips on the clients may bring rain and snow on time, with a clear sky hidden by fog, see [Overcast](#overcast).
+1. Overcast (#94): decided, see [Overcast](#overcast). Only open: how STORM gets the overcast of the clients for the warning.
 2. Zeus module on ZEN (proposed) or with own dialogs.
 3. An option to keep the storm's weather at the end (#74). Not planned for 0.6; the previous weather is always restored.
