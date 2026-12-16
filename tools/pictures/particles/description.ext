@@ -1,0 +1,49 @@
+// Pictures of the particle presets. tools\pictures.ps1 particles runs it.
+
+onLoadName = "Particle pictures";
+author = "Zorn";
+enableDebugConsole = 1;
+debriefing = 0;
+
+// one storm per picture subject, with nothing but particles
+class CfgStorm_Presets {
+    class shots_base {
+        scope = 0;
+        displayName = "";
+        class particle { presets[] = {}; coef = 1; };
+    };
+
+    class shots_Dust_35: shots_base {
+        scope = 2;
+        class particle: particle { presets[] = {"storm_fx_particle_Dust_35"}; };
+    };
+    class shots_Dust_50: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_Dust_50"}; };
+    };
+    class shots_Dust_100: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_Dust_100"}; };
+    };
+    class shots_SnowBurst_35: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_SnowBurst_35"}; };
+    };
+    class shots_SnowBurst_50: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_SnowBurst_50"}; };
+    };
+    class shots_SnowBurst_75: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_SnowBurst_75"}; };
+    };
+    class shots_Branches: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_Branches"}; };
+    };
+    class shots_Snow: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_Snow"}; };
+    };
+    class shots_Snow_25: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_Snow_25"}; };
+    };
+
+    // the particles of the old sandstorm
+    class shots_Sandstorm: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_Branches", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_100"}; };
+    };
+};

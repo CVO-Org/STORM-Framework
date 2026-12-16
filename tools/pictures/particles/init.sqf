@@ -1,0 +1,132 @@
+// Pictures of the particle presets. tools\pictures.ps1 particles runs it:
+//   foot_none                     the scene without a storm
+//   foot_<preset>_<intensity>     every preset, standing still
+//   foot_Snow_100_<seconds>       snow at full intensity over time: it must not come and go in waves
+//   car_, heli_, jet_<storm>_out  on the move, from outside
+//   car_, heli_, jet_<storm>_in   the same from the inside
+
+call compile preprocessFileLineNumbers "common.sqf";
+if !( hasInterface ) exitWith {};
+
+#define WIND [4, 4, true]
+
+// ends the storm and moves the player away from the particles that are still in the air
+particleshots_fnc_next = {
+    [0] call storm_core_fnc_stop;
+    waitUntil { isNil "storm_core_state" };
+    particleshots_spot = (particleshots_spot + 1) mod 2;
+    player setPosATL ((getPosATL particleshots_runway) getPos [[-350, 350] select particleshots_spot, particleshots_dir]);
+    player setDir (particleshots_dir + 40);
+    private _position = getPosASL player getPos [5, particleshots_dir + 220];
+    _position set [2, (getPosASL player select 2) + 2.2];
+    [_position, particleshots_dir + 40, 2] call pictures_fnc_camera;
+};
+
+[] spawn {
+    call pictures_fnc_ready;
+
+    // fixed light and weather, so pictures of different runs compare. forceWeatherChange is fine here, it is no storm
+    setDate [2035, 6, 21, 10, 0];
+    0 setFog 0;
+    0 setOvercast 0.3;
+    forceWeatherChange;
+    setWind WIND;
+
+    // --- scene: the runway, with the hills behind it
+    ([] call pictures_fnc_runway) params ["_position", "_direction"];
+    particleshots_dir = _direction;
+    particleshots_runway = "Land_HelipadEmpty_F" createVehicleLocal [0, 0, 0];
+    particleshots_runway setPosATL _position;
+    particleshots_spot = 0;
+    call particleshots_fnc_next;
+    uiSleep 3;
+    ["foot_none"] call pictures_fnc_shot;
+
+    // --- standing still: [storm, seconds until the air is full, intensities]
+    {
+        _x params ["_storm", "_seconds", "_intensities"];
+        {
+            ["shots_" + _storm, 0, _x] call storm_core_fnc_request;
+            uiSleep _seconds;
+            [format ["foot_%1_%2", _storm, _x * 100]] call pictures_fnc_shot;
+        } forEach _intensities;
+        call particleshots_fnc_next;
+        uiSleep 1;
+    } forEach ([[
+        ["Dust_35",      30, [0.25, 0.5, 1]],
+        ["Dust_50",      30, [1]],
+        ["Dust_100",     30, [1]],
+        ["SnowBurst_35", 30, [0.5, 1]],
+        ["SnowBurst_50", 30, [1]],
+        ["SnowBurst_75", 30, [1]],
+        ["Branches",     25, [0.25, 0.5, 1]],
+        ["Snow",         10, [0.25, 0.5]],
+        ["Snow_25",      12, [1]],
+        ["Sandstorm",    30, [0.5, 1]]
+    ], { _x select 0 }] call pictures_fnc_only);
+
+    // --- snow over time
+    if ( [["Snow"]] call pictures_fnc_only isNotEqualTo [] ) then {
+        ["shots_Snow", 0, 1] call storm_core_fnc_request;
+        {
+            // a picture takes about 3 of the 6 seconds
+            uiSleep 3.4;
+            [format ["foot_Snow_100_%1", [_x, "0" + str _x] select (_x < 10)]] call pictures_fnc_shot;
+        } forEach [6, 12, 18, 24, 30, 36, 42];
+        call particleshots_fnc_next;
+    };
+
+    // --- on the move: [name, class, speed in m/s, height in m, metres before the runway]
+    {
+        _x params ["_name", "_class", "_speed", "_height", "_before"];
+        {
+            private _storm = _x;
+            private _from = (getPosATL particleshots_runway) getPos [_before, particleshots_dir + 180];
+            private _vehicle = createVehicle [_class, [0, 0, 1000], [], 0, ["NONE", "FLY"] select ( _height > 0 )];
+            _vehicle allowDamage false;
+            _vehicle setDir particleshots_dir;
+            _vehicle setPosATL [_from select 0, _from select 1, 0.2 + _height];
+            player moveInDriver _vehicle;
+            _vehicle engineOn true;
+
+            particleshots_outside = true;
+            private _handle = [{
+                (_this select 0) params ["_vehicle", "_speed", "_height", "_start", "_startTime"];
+                private _velocity = [_speed * sin particleshots_dir, _speed * cos particleshots_dir, 0];
+                if ( _height > 0 ) then {
+                    // calculated from the start: a position read from the aircraft and set again holds it in place
+                    _vehicle setPosASL (_start vectorAdd (_velocity vectorMultiply (time - _startTime)));
+                    _vehicle setVectorDirAndUp [vectorNormalized _velocity, [0, 0, 1]];
+                } else {
+                    _velocity set [2, velocity _vehicle select 2];
+                };
+                _vehicle setVelocity _velocity;
+                if ( particleshots_outside ) then { [_vehicle, 12, 4, -8] call pictures_fnc_followCamera };
+            }, 0, [_vehicle, _speed, _height, getPosASL _vehicle, time]] call CBA_fnc_addPerFrameHandler;
+
+            ["shots_" + _storm, 0, 1] call storm_core_fnc_request;
+            uiSleep 16;
+            [format ["%1_%2_out", _name, _storm]] call pictures_fnc_shot;
+            particleshots_outside = false;
+            call pictures_fnc_endCamera;
+            _vehicle switchCamera "INTERNAL";
+            uiSleep 0.5;
+            [format ["%1_%2_in", _name, _storm]] call pictures_fnc_shot;
+            ["check", _name, "velocity " + str velocity _vehicle, "height " + str (getPosATL _vehicle select 2), "travelled " + str (_vehicle distance2D _from)] call pictures_fnc_log;
+
+            [_handle] call CBA_fnc_removePerFrameHandler;
+            moveOut player;
+            deleteVehicle _vehicle;
+            player setVelocity [0, 0, 0];
+            call particleshots_fnc_next;
+            // dust stays in the air for up to 40 seconds and would be in the next pictures
+            uiSleep ([10, 40] select ( _storm == "Sandstorm" ));
+        } forEach ([["Snow", "Sandstorm"]] call pictures_fnc_only);
+    } forEach [
+        ["car",  "B_MRAP_01_F",          20,  0,   300 ],
+        ["heli", "B_Heli_Light_01_F",    55,  80,  900 ],
+        ["jet",  "B_Plane_CAS_01_dynamicLoadout_F", 180, 300, 2900]
+    ];
+
+    call pictures_fnc_done;
+};

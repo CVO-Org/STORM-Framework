@@ -1,0 +1,6 @@
+// Pictures of the complete storms, with all effects. tools\pictures.ps1 storms runs it.
+
+onLoadName = "Storm pictures";
+author = "Zorn";
+enableDebugConsole = 1;
+debriefing = 0;

@@ -8,7 +8,7 @@ class EditorData
 	toggles=1;
 	class ItemIDProvider
 	{
-		nextID=5;
+		nextID=9;
 	};
 	class Camera
 	{
@@ -22,7 +22,8 @@ binarizationWanted=0;
 sourceName="mptest";
 addons[]=
 {
-	"A3_Characters_F"
+	"A3_Characters_F",
+	"storm_modules"
 };
 class AddonsMetaData
 {
@@ -68,7 +69,7 @@ class Mission
 	};
 	class Entities
 	{
-		items=1;
+		items=5;
 		class Item0
 		{
 			dataType="Group";
@@ -154,6 +155,197 @@ class Mission
 			{
 			};
 			id=0;
+		};
+		class Item1
+		{
+			dataType="Trigger";
+			position[]={1701,5,5190};
+			class Attributes
+			{
+				condition="missionNamespace getVariable ['mptest_moduleStart', false]";
+				sizeA=0;
+				sizeB=0;
+				repeatable=1;
+			};
+			id=5;
+			type="EmptyDetector";
+		};
+		class Item2
+		{
+			dataType="Trigger";
+			position[]={1705,5,5190};
+			class Attributes
+			{
+				condition="missionNamespace getVariable ['mptest_moduleStop', false]";
+				sizeA=0;
+				sizeB=0;
+				repeatable=1;
+			};
+			id=6;
+			type="EmptyDetector";
+		};
+		class Item3
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1701,5,5195};
+			};
+			id=7;
+			type="storm_modules_Storm";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="storm_modules_Storm_Action";
+					expression="_this setVariable ['Action',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="START";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="storm_modules_Storm_Preset";
+					expression="_this setVariable ['Preset',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="mptest_storm_A";
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="storm_modules_Storm_Duration";
+					expression="_this setVariable ['Duration',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="SCALAR";
+							value=300;
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="storm_modules_Storm_Intensity";
+					expression="_this setVariable ['Intensity',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="SCALAR";
+							value=0.8;
+						};
+					};
+				};
+				nAttributes=4;
+			};
+		};
+		class Item4
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1705,5,5195};
+			};
+			id=8;
+			type="storm_modules_Storm";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="storm_modules_Storm_Action";
+					expression="_this setVariable ['Action',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="STOP";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="storm_modules_Storm_Preset";
+					expression="_this setVariable ['Preset',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="mptest_storm_A";
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="storm_modules_Storm_Duration";
+					expression="_this setVariable ['Duration',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="SCALAR";
+							value=5;
+						};
+					};
+				};
+				class Attribute3
+				{
+					property="storm_modules_Storm_Intensity";
+					expression="_this setVariable ['Intensity',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="SCALAR";
+							value=1;
+						};
+					};
+				};
+				nAttributes=4;
+			};
+		};
+	};
+	class Connections
+	{
+		class LinkIDProvider
+		{
+			nextID=2;
+		};
+		class Links
+		{
+			items=2;
+			class Item0
+			{
+				linkID=0;
+				item0=5;
+				item1=7;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
+			class Item1
+			{
+				linkID=1;
+				item0=6;
+				item1=8;
+				class CustomData
+				{
+					type="Sync";
+				};
+			};
 		};
 	};
 };

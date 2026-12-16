@@ -76,6 +76,12 @@ private _fnc_test = {
     ["K02", STORMS, "wait", [], [["task", false]]] call _fnc_test,
     ["K03", STORMS, "wait", [], [["task", false]]] call _fnc_test,
 
+    // modules: only with the option "modules" (fn_scenarioModules.sqf)
+    ["M01", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["M02", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["M03", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["M04", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+
     // lightning: only with the option "lightning" (fn_scenarioLightning.sqf)
     ["L01", STORMS, "wait", [], [["task", false]]] call _fnc_test,
     ["L02", STORMS, "wait", [], [["task", false]]] call _fnc_test

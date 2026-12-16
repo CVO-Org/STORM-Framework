@@ -207,6 +207,22 @@
             <English>AI skill: change of the owner at the end, everything restored</English>
             <German>KI-Skill: Besitzerwechsel am Ende, alles wiederhergestellt</German>
         </Key>
+        <Key ID="STR_mptest_M01_title">
+            <English>Modules: storm module of the mission with a trigger</English>
+            <German>Module: Sturm-Modul der Mission mit Auslöser</German>
+        </Key>
+        <Key ID="STR_mptest_M02_title">
+            <English>Modules: late joiner</English>
+            <German>Module: später beigetretener Spieler</German>
+        </Key>
+        <Key ID="STR_mptest_M03_title">
+            <English>Modules: Zeus dialog on a client</English>
+            <German>Module: Zeus-Dialog auf einem Client</German>
+        </Key>
+        <Key ID="STR_mptest_M04_title">
+            <English>Modules: a second module ends the storm</English>
+            <German>Module: ein zweites Modul beendet den Sturm</German>
+        </Key>
         <Key ID="STR_mptest_L01_title">
             <English>Lightning: the same strikes for everyone</English>
             <German>Blitze: dieselben Einschläge für alle</German>

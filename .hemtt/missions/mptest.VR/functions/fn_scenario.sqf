@@ -110,6 +110,7 @@ if !( "only" in mptest_options ) then { call mptest_fnc_scenarioStorm };
 if ( "weather" in mptest_options ) then { call mptest_fnc_scenarioWeather };
 if ( "fog" in mptest_options ) then { call mptest_fnc_scenarioFog };
 if ( "skill" in mptest_options ) then { call mptest_fnc_scenarioSkill };
+if ( "modules" in mptest_options ) then { call mptest_fnc_scenarioModules };
 // the last one, it injures the players
 if ( "lightning" in mptest_options ) then { call mptest_fnc_scenarioLightning };
 

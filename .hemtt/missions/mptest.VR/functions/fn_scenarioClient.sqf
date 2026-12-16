@@ -6,7 +6,7 @@
 *
 * Arguments:
 * 0: Name of the answer variable <STRING>
-* 1: Action: "ready", "tasks", "storm", "weather", "fog", "skills", "lightning", "request", "stop" <STRING>
+* 1: Action: "ready", "tasks", "storm", "weather", "fog", "skills", "module", "lightning", "request", "stop" <STRING>
 * 2: Arguments of the action <ARRAY>
 *
 * Return Value:
@@ -45,6 +45,9 @@ private _result = switch ( _action ) do {
 
     // the AI units of the skill scenario
     case "skills": { _arguments call mptest_fnc_skillClient };
+
+    // the Zeus dialog of the storm module
+    case "module": { _arguments call mptest_fnc_moduleClient };
 
     // strikes and damage on this client
     case "lightning": { _arguments call mptest_fnc_lightningClient };
