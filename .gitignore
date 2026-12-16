@@ -9,3 +9,9 @@ hemtt.exe
 .hemttprivatekey
 meta.cpp
 *.drawio.bkp
+
+# 3DEN temporary mission copies
+/.hemtt/missions/**/~*
+
+# tools\autotest.ps1 -Suite: the suites of one run, deleted after it
+/.hemtt/missions/*/suites.txt
