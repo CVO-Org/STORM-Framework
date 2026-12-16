@@ -274,7 +274,28 @@ class CfgStorm_Presets {
 - The target intensity of a slot is `request intensity * coef`, limited to 0..1.
 - Effects that are not loaded are skipped with a log line. The rest of the storm still works.
 
+### Storms of the mod
+
+All in the addon `presets`, taken over from the old beta. Their looks are not tuned yet.
+
+| `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur (`storm_fx_post_`) | Differences |
+|---|---|---|---|---|---|
+| `Sandstorm` | `Sandstorm` | `Dynamic_40` | `Branches`, `Dust_35`, `Dust_100` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
+| `Sandstorm_Light` | Same | Same | Same | `CC_01`, `FG_Storm`, `DB_20` | |
+| `Duststorm_Green` | Same | Same | Same | `CC_Alias`, `FG_Storm`, `DB_20` | |
+| `SnowStorm` | `SnowStorm` | `Dynamic_40` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
+| `SnowStorm_lessFog` | Same | `Dynamic_20` | Same | Same | `coef` of `ai_skill` 0.5 |
+| `SnowStorm_Bleak` | Same | `Dynamic_40` | Same | `CC_ColdSnow_Bleak`, `FG_Storm_10`, `DB_20` | |
+| `SnowStorm_Calm` | `SnowStorm_Calm` | `Dynamic_40` | Same | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `coef` of `sound` 0.3 |
+| `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Dynamic_40` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
+
+- All use the sounds `WindLong` and `WindBursts`, and `reducedVisibility` for the AI with `coef` 0.8.
+- A sandstorm has about 6,500 live particles, a snowstorm 12,000 (see [Particle limit](#particle-limit)).
+- The autotest suite `stormPresets` starts every one of them with all effects.
+
 ## Presets in missions
+
+Example to copy: `extras/examples/description.ext`.
 
 A mission can define its own storms **and** its own effect presets in `description.ext`, with the same classes as the mod. Both can be mixed freely: a mission storm can use effect presets from the mod, from the mission, or both.
 

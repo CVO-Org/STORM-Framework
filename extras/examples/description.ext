@@ -1,0 +1,56 @@
+// Example for mission makers: own storms with STORM Framework.
+//
+// Copy the two classes into the description.ext of your mission and change the values. Start a storm on any machine with:
+//   ["myMission_WhiteOut", 600, 0.8] call storm_core_fnc_request;     preset, duration of the change in seconds, intensity 0 to 1
+//   [600] call storm_core_fnc_stop;                                   end it within 10 minutes
+//
+// Rules:
+// - "import" copies a class of the mod into your mission, so that you can change single values of it.
+//   Import every class only once per mission.
+// - Give your classes a prefix of your own. A class with the same name as one of the mod replaces it.
+// - Every list presets[] can mix presets of the mod and of your mission.
+// - Only one preset is possible for weather, fog and ai_skill, and one per type (CC, FG, DB) for post.
+// - Keep a storm at about 15,000 particles or less: Snow has 12,000, every Dust and SnowBurst 3,000, Branches 540.
+//
+// All presets of the mod:  CfgStorm_Presets and CfgStorm_EffectPresets in the config viewer
+
+
+// Own presets for single effects
+class CfgStorm_EffectPresets {
+    import storm_fx_weather_fog_Dynamic_40 from CfgStorm_EffectPresets;
+    import storm_fx_post_CC_ColdSnow from CfgStorm_EffectPresets;
+
+    // denser fog, everything else as in the mod
+    class myMission_fog_WhiteOut: storm_fx_weather_fog_Dynamic_40 {
+        value = 0.6;                                // density, 0 to 1
+    };
+
+    // a darker picture
+    class myMission_post_Dark: storm_fx_post_CC_ColdSnow {
+        brightness = 0.6;
+    };
+};
+
+
+// Own storms
+class CfgStorm_Presets {
+    import storm_presets_SnowStorm from CfgStorm_Presets;
+
+    // The snowstorm of the mod with three changes. What isn't here stays as it is
+    class myMission_WhiteOut: storm_presets_SnowStorm {
+        displayName = "White-out";                  // name in the lists of the modules
+
+        class fog: fog           { presets[] = {"myMission_fog_WhiteOut"}; };
+        class post: post         { presets[] = {"myMission_post_Dark", "storm_fx_post_FG_Storm_10"}; };
+        class ai_skill: ai_skill { coef = 1; };     // full effect. 0.5 is half of it, also at full intensity of the storm
+    };
+
+    // A storm from nothing: effects that aren't in the list are not changed. Here weather and AI stay as they are
+    class myMission_DustOnly {
+        scope = 2;                                  // 2: can be used, 0: only a base for other classes
+        displayName = "Dust";
+
+        class particle { presets[] = {"storm_fx_particle_Dust_50", "storm_fx_particle_Branches"}; coef = 1; };
+        class sound    { presets[] = {"storm_fx_sound_WindBursts"}; coef = 0.5; };
+    };
+};
