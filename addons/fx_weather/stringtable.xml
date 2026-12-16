@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="fx_weather">
+        <Container name="CBA_Settings">
+            <Key ID="STR_storm_fx_weather_set_enable">
+                <English>Enable</English>
+            </Key>
+            <Key ID="STR_storm_fx_weather_set_enable_desc">
+                <English>Will Enable the fx_weather System.</English>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings_Categories">
+            <Key ID="STR_storm_fx_weather_set_cat_main">
+                <English>storm - Effects: Weather</English>
+            </Key>
+        </Container>
+    </Package>
+</Project>
