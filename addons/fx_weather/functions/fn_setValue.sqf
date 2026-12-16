@@ -1,0 +1,34 @@
+#include "..\script_component.hpp"
+
+/*
+* Author: Zorn
+* Server: changes one weather value.
+*
+* Notes:
+* - Not for overcast: it needs the whole duration at once, see storm_fx_weather_fnc_weatherApply.
+* - Waves and lightnings only have a visible effect with "Manual Override" in the Eden intel settings.
+*
+* Arguments:
+* 0: "rain", "gusts", "waves", "lightnings" or "wind" <STRING>
+* 1: Value, see storm_fx_weather_fnc_getCurrent <NUMBER, ARRAY>
+* 2: Duration in seconds. Not for wind, which the engine always moves at its own speed <NUMBER>
+*
+* Return Value:
+* None
+*
+* Example:
+* ["rain", 0.5, 1] call storm_fx_weather_fnc_setValue
+*
+* Public: No
+*/
+
+params ["_key", "_value", "_duration"];
+
+switch ( _key ) do {
+    case "rain":       { _duration setRain       _value };
+    case "gusts":      { _duration setGusts      _value };
+    case "waves":      { _duration setWaves      _value };
+    case "lightnings": { _duration setLightnings _value };
+    // locked, otherwise the engine changes it again
+    case "wind":       { setWind [_value select 0, _value select 1, true] };
+};
