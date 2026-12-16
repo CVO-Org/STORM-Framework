@@ -33,7 +33,7 @@ class CfgFunctions {
     class autotest_suite {
         class suites {
             file = "tests";
-            class example {};
+            class main {};
             class presets {};
         };
     };
