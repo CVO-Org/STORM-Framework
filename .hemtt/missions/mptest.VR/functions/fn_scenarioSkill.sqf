@@ -19,7 +19,10 @@
 
 // factors of storm_fx_ai_skill_reducedVisibility at intensity 1, written down here on purpose
 #define FACTORS [0.4, 0.3, 0.15, 0.5, 0.4, 0.4, 0.1, 0.1, 0.5]
-#define TOLERANCE 0.011
+// 0.01 is not set, plus the rounding of the game: up to 0.004 for a new owner, up to 0.002 after setSkill
+#define TOLERANCE 0.016
+// an original skill that went over the network
+#define TOLERANCE_ORIGINAL 0.005
 
 private _names = ["general", "courage", "aimingAccuracy", "aimingShake", "aimingSpeed", "commanding", "spotDistance", "spotTime", "reloadSpeed"];
 
@@ -61,13 +64,13 @@ private _fnc_skillCompare = {
             _error = _error max abs ((_skills param [_forEachIndex, -1]) - _expected);
         } forEach FACTORS;
 
-        private _ok = _error < ([TOLERANCE, 0.0001] select (_intensity isEqualTo 0)) && { _owner isNotEqualTo "nobody" };
+        private _ok = _error < ([TOLERANCE, TOLERANCE_ORIGINAL] select (_intensity isEqualTo 0)) && { _owner isNotEqualTo "nobody" };
         [_test, _ok, format ["%1, unit %2 of %3 | largest difference %4, skills %5", _name, _index, _owner, _error, _skills]] call _fnc_check;
 
         // both machines need the originals, the other one can get the unit at any time
         if ( _intensity > 0 ) then {
             private _stored = [_onServer select 1, _onClient select 1];
-            private _same = _stored findIf { count _x isNotEqualTo count _original || { (_x vectorDiff _original) findIf { abs _x > 0.0001 } isNotEqualTo -1 } } isEqualTo -1;
+            private _same = _stored findIf { count _x isNotEqualTo count _original || { (_x vectorDiff _original) findIf { abs _x > TOLERANCE_ORIGINAL } isNotEqualTo -1 } } isEqualTo -1;
             [_test, _same, format ["%1, unit %2 stored skills | server %3, client 1 %4, expected %5", _name, _index, _stored select 0, _stored select 1, _original]] call _fnc_check;
         };
     } forEach _originals;
@@ -76,6 +79,12 @@ private _fnc_skillCompare = {
 if ( isNull _player1 ) exitWith { ["K01", false, "client 1 is there | no"] call _fnc_check };
 [{ isNil "storm_core_state" }, 15] call _fnc_waitFor;
 
+// ---------------------------------------------------------------- what the game does with the skills of a client's own unit
+// The effect takes a difference of more than 0.01 for a change by someone else. No storm is running here
+([_player1, "skills", ["probe"]] call _fnc_ask) params [["_probe", []]];
+private _moved = _probe apply { _x select 2 };
+["K01", _moved isNotEqualTo [] && { selectMax _moved < 0.01 }, format ["the game changes set skills only a little | largest %1, [set, after s, difference]: %2", selectMax (_moved + [0]), _probe]] call _fnc_check;
+
 // ---------------------------------------------------------------- AI of the server and of a client
 private _groupA = [0.9, [2000, 5200, 0]] call _fnc_skillGroup;
 private _groupB = [0.7, [2000, 5300, 0]] call _fnc_skillGroup;
@@ -83,8 +92,8 @@ private _units = units _groupA + units _groupB;
 missionNamespace setVariable ["mptest_skillUnits", _units, true];
 private _originals = _units apply { private _unit = _x; _names apply { _unit skill _x } };
 
-private _moved = [_groupB, owner _player1] call _fnc_skillOwner;
-["K01", _moved, format ["group B belongs to client 1 | owners %1", _units apply { owner _x }]] call _fnc_check;
+private _movedB = [_groupB, owner _player1] call _fnc_skillOwner;
+["K01", _movedB, format ["group B belongs to client 1 | owners %1", _units apply { owner _x }]] call _fnc_check;
 uiSleep 5;
 // condition of the test: the new owner has to know the skills before STORM does anything
 ["K01", "before the storm", 0] call _fnc_skillCompare;
@@ -95,7 +104,7 @@ uiSleep 6;
 
 // ---------------------------------------------------------------- change of the owner, and a unit created by the client
 private _movedA = [_groupA, owner _player1] call _fnc_skillOwner;
-private _movedB = [_groupB, 2] call _fnc_skillOwner;
+_movedB = [_groupB, 2] call _fnc_skillOwner;
 ["K02", _movedA && _movedB, format ["owners swapped | %1", _units apply { owner _x }]] call _fnc_check;
 
 [_player1, "skills", ["create"]] call _fnc_ask;
