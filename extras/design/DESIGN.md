@@ -492,7 +492,7 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
 
 ### Particles
 
-Values of a particle preset. How a single particle looks and moves is in the `CfgCloudlets` class.
+Values of a particle preset. Only `cloudlet` is necessary, missing values come from `storm_fx_particle_base`. How a single particle looks and moves is in the `CfgCloudlets` class.
 
 | Entry | Meaning |
 |---|---|
