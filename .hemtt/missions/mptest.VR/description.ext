@@ -63,11 +63,13 @@ class CfgFunctions {
         class core {
             file = "functions";
             class fakeEffects { preInit = 1; };
+            class lightningClient {};
             class preInit { preInit = 1; };
             class runChecks {};
             class scenario {};
             class scenarioClient {};
             class scenarioFog {};
+            class scenarioLightning {};
             class scenarioSkill {};
             class scenarioStorm {};
             class scenarioWeather {};

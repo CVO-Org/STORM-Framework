@@ -1,0 +1,134 @@
+/*
+* Author: Zorn
+* The lightning part of the scenario (dedicated server, scheduled): two clients get the same strikes, and a lethal strike harms
+* every unit once, wherever it is local. Only with the word "lightning" in the options of tools\mptest-local.ps1.
+* Runs last, because it injures the players.
+* Called by mptest_fnc_scenario and uses its helpers (_fnc_ask, _fnc_check, _fnc_waitFor, _fnc_runner, _fnc_players, _fnc_clientUp)
+* and _player1.
+*
+* Arguments:
+* None
+*
+* Return Value:
+* None
+*
+* Example:
+* call mptest_fnc_scenarioLightning;
+*
+* Public: No
+*/
+
+#define JOIN_TIMEOUT 180
+#define SITE [2300, 5200, 0]
+
+if ( isNull _player1 ) exitWith { ["L01", false, "client 1 is there | no"] call _fnc_check };
+[{ isNil "storm_core_state" }, 15] call _fnc_waitFor;
+
+// ---------------------------------------------------------------- a second client, if no other part has left one behind
+if ( count (call _fnc_players) < 2 ) then {
+    "START client9" call _fnc_runner;
+    [{ count (call _fnc_players) >= 2 }, JOIN_TIMEOUT] call _fnc_waitFor;
+};
+private _player2 = ((call _fnc_players) - [_player1]) param [0, objNull];
+["L01", !isNull _player2, format ["second client | %1", _player2]] call _fnc_check;
+if ( isNull _player2 ) exitWith {};
+[_player2] call _fnc_clientUp;
+uiSleep 5;
+
+private _clients = [[_player1, "client 1"], [_player2, "client 2"]];
+private _fnc_start = {
+    ["start"] call mptest_fnc_lightningClient;
+    { [_x select 0, "lightning", ["start"]] call _fnc_ask } forEach _clients;
+};
+
+// ---------------------------------------------------------------- the same strikes for everyone
+call _fnc_start;
+["mptest_storm_Lightning", 0, 1] call storm_core_fnc_request;
+uiSleep 11;
+[0] call storm_core_fnc_stop;
+// the storm ends with the next run of the loop
+[{ isNil "storm_core_state" }, 5] call _fnc_waitFor;
+uiSleep 2;
+
+private _strikes = (["read"] call mptest_fnc_lightningClient) select 0;
+// both players are in one group: together they get one strike per second, not two
+["L01", count _strikes >= 6 && { count _strikes <= 13 }, format ["strikes in 11 s | %1", count _strikes]] call _fnc_check;
+{
+    _x params ["_unit", "_name"];
+    ([_unit, "lightning", ["read"]] call _fnc_ask) params [["_got", []], "", ["_objects", -1]];
+
+    private _same = count _got isEqualTo count _strikes && {
+        _got findIf {
+            private _expected = _strikes select (_got find _x);
+            (_x select 0) vectorDistance (_expected select 0) > 0.1
+            || { (_x select 1) isNotEqualTo (_expected select 1) }
+            || { abs ((_x select 2) - (_expected select 2)) > 0.1 }
+            || { (_x select 3) isNotEqualTo (_expected select 3) }
+        } isEqualTo -1
+    };
+    ["L01", _same, format ["%1 got the same strikes | %2 of %3", _name, count _got, count _strikes]] call _fnc_check;
+    ["L01", _objects isEqualTo 0, format ["%1 no bolt or light left | %2", _name, _objects]] call _fnc_check;
+} forEach _clients;
+
+private _stored = allVariables cba_events_eventNamespaceJIP select { "lightning" in toLowerANSI _x };
+["L01", _stored isEqualTo [], format ["nothing stored for late joiners | %1", _stored]] call _fnc_check;
+
+uiSleep 5;
+private _later = count ((["read"] call mptest_fnc_lightningClient) select 0);
+["L01", _later isEqualTo count _strikes, format ["no strike after the storm | %1, before %2", _later, count _strikes]] call _fnc_check;
+
+// a dedicated server draws nothing, but it has to know how tall objects are
+private _tower = createVehicle ["Land_TTowerBig_2_F", SITE, [], 0, "CAN_COLLIDE"];
+uiSleep 1;
+private _point = [SITE vectorAdd [30, 0, 0], 50] call storm_fx_lightning_fnc_getStrikePoint;
+private _height = (_point select 2) - getTerrainHeightASL _point;
+["L01", _point distance2D _tower < 1 && { _height > 20 } && { _height < 100 }, format ["a mast draws the strike | %1 m high, %2", _height, _point]] call _fnc_check;
+deleteVehicle _tower;
+
+// ---------------------------------------------------------------- damage once, AI of the server and of client 1
+private _fnc_unit = {
+    params ["_offset"];
+    private _unit = createGroup [east, true] createUnit ["O_Soldier_F", SITE, [], 0, "CAN_COLLIDE"];
+    _unit disableAI "all";
+    _unit setPosATL (SITE vectorAdd _offset);
+    _unit
+};
+private _units = [[0, 8, 0], [0, -8, 0]] apply { [_x] call _fnc_unit };
+_units params ["_unitServer", "_unitClient"];
+(group _unitClient) setGroupOwner owner _player1;
+private _moved = [{ owner _unitClient isEqualTo owner _player1 }, 15] call _fnc_waitFor;
+["L02", _moved, format ["one unit belongs to client 1 | owners %1", _units apply { owner _x }]] call _fnc_check;
+uiSleep 3;
+
+// how often an object got damage, on all machines together
+private _fnc_hits = {
+    private _all = +((["read"] call mptest_fnc_lightningClient) select 1);
+    { _all append (([_x select 0, "lightning", ["read"]] call _fnc_ask) param [1, []]) } forEach _clients;
+    _all
+};
+
+call _fnc_start;
+[_player2, "lightning", ["strike", AGLToASL SITE]] call _fnc_ask;
+uiSleep 4;
+private _hits = call _fnc_hits;
+{
+    private _unit = _x;
+    private _count = { _x isEqualTo _unit } count _hits;
+    private _wounds = 0;
+    { _wounds = _wounds + _x } forEach (_unit getVariable ["ace_medical_bodyPartDamage", []]);
+    private _name = ["AI of the server", "AI of client 1"] select _forEachIndex;
+
+    ["L02", _count isEqualTo 1, format ["%1 one damage event on all machines | %2", _name, _count]] call _fnc_check;
+    // damage 2 at the strike, 0.4 at 8 m, with the factor for ACE and 10 % by chance
+    ["L02", _wounds > 0.3 && { _wounds < 0.65 }, format ["%1 wounds in ACE | %2", _name, _wounds]] call _fnc_check;
+} forEach _units;
+{ deleteVehicle _x } forEach _units;
+
+// ---------------------------------------------------------------- damage once for a player, client 2 alone
+[_player2, "lightning", ["move", AGLToASL (SITE vectorAdd [100, 0, 0])]] call _fnc_ask;
+uiSleep 3;
+call _fnc_start;
+[_player1, "lightning", ["strike", (getPosASL _player2) vectorAdd [8, 0, 0]]] call _fnc_ask;
+uiSleep 4;
+_hits = call _fnc_hits;
+["L02", _hits isEqualTo [_player2], format ["a strike near client 2 harms only this player and once | %1", _hits]] call _fnc_check;

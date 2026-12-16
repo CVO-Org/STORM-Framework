@@ -1,0 +1,420 @@
+/*
+* Author: Zorn
+* The effect "lightning": how often and where strikes come, what a strike shows, what it harms, and the cleanup.
+* What a strike looks and sounds like is nothing a test can tell.
+*
+* Notes:
+* - The strikes that harm something are at [3000, 3000], far from the player and the units of the mission.
+*
+* Arguments:
+* None
+*
+* Return Value:
+* Tests <ARRAY>
+*
+* Example:
+* [["lightning"]] spawn autotest_fnc_runAll;
+*
+* Public: No
+*/
+
+#define SITE [3000, 3000, 0]
+
+// starts to record the events of the effect: strikes, and the damage that arrives on this machine
+autotest_helper_fnc_lightningRecord = {
+    autotest_strikes = [];
+    autotest_damages = [];
+    if ( !isNil "autotest_lightningHandlers" ) exitWith {};
+    autotest_lightningHandlers = [
+        ["storm_fx_lightning_show",   { autotest_strikes pushBack [_this select 0, CBA_missionTime] }] call CBA_fnc_addEventHandler,
+        ["storm_fx_lightning_damage", { autotest_damages pushBack _this }] call CBA_fnc_addEventHandler
+    ];
+};
+
+// damage events for an object
+autotest_helper_fnc_lightningHits = {
+    params ["_object"];
+    { (_x select 0) isEqualTo _object } count autotest_damages
+};
+
+// everything that can tell that an object was harmed. The sum of the wounds comes from ACE medical
+autotest_helper_fnc_lightningState = {
+    params ["_object"];
+    private _wounds = 0;
+    { _wounds = _wounds + _x } forEach (_object getVariable ["ace_medical_bodyPartDamage", []]);
+    [alive _object, damage _object, (getAllHitPointsDamage _object) param [2, []], _wounds]
+};
+
+autotest_helper_fnc_lightningUnit = {
+    params ["_offset"];
+    private _unit = createGroup civilian createUnit ["C_man_1", SITE, [], 0, "CAN_COLLIDE"];
+    _unit disableAI "all";
+    _unit setPosATL (SITE vectorAdd _offset);
+    autotest_lightningObjects pushBack _unit;
+    _unit
+};
+
+autotest_helper_fnc_lightningObject = {
+    params ["_class", "_offset"];
+    private _object = createVehicle [_class, SITE vectorAdd _offset, [], 0, "CAN_COLLIDE"];
+    autotest_lightningObjects pushBack _object;
+    _object
+};
+
+autotest_helper_fnc_lightningDelete = {
+    { deleteVehicle _x } forEach autotest_lightningObjects;
+    autotest_lightningObjects = [];
+};
+
+autotest_helper_fnc_lightningBolts = { allMissionObjects "Lightning1_F" + allMissionObjects "Lightning2_F" };
+
+autotest_helper_fnc_checkNoLightning = {
+    ["no bolt left", [{ call autotest_helper_fnc_lightningBolts isEqualTo [] }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
+    ["no light left", [{ allMissionObjects "#lightpoint" isEqualTo [] }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
+    ["no sound left", [{ allMissionObjects "#soundonvehicle" isEqualTo [] }, 25] call autotest_fnc_waitFor] call autotest_fnc_check;
+    ["no helper left", [{ allMissionObjects "Helper_Base_F" isEqualTo [] }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
+    private _variables = allVariables missionNamespace select {
+        (_x select [0, 19]) == "storm_fx_lightning_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
+    };
+    ["no variables left", _variables, []] call autotest_fnc_checkEqual;
+};
+
+[
+    ["Presets", {
+        autotest_lightningObjects = [];
+        call autotest_helper_fnc_lightningRecord;
+
+        // storms of this suite
+        storm_core_classCache = createHashMap;
+        {
+            _x params ["_name", "_presets"];
+            storm_core_classCache set ["cfgstorm_presets/" + toLowerANSI _name, createHashMapFromArray [
+                ["classname", _name], ["scope", 2], ["displayname", ""],
+                ["lightning", createHashMapFromArray [ ["presets", _presets], ["coef", 1] ]]
+            ]];
+        } forEach [
+            ["lightning_Both", ["storm_fx_lightning_NonLethal", "storm_fx_lightning_Lethal"]],
+            ["lightning_Fast", ["autotest_lightning_fast"]]
+        ];
+
+        // like classes in a mission that don't inherit from the base class: the other values are missing
+        {
+            _x params ["_name", "_values"];
+            storm_core_classCache set ["cfgstorm_effectpresets/" + _name, createHashMapFromArray ([
+                ["classname", _name], ["scope", 2], ["effect", "lightning"], ["slot", ""]
+            ] + _values)];
+        } forEach [
+            // a strike with nearly every run of the loop
+            ["autotest_lightning_fast", [["intervalmin", 1], ["intervalmax", 1], ["distancemin", 200], ["distancemax", 300], ["attraction", 0]]],
+            // too far away to be shown, for tests with hundreds of strikes
+            ["autotest_lightning_far",  [["distancemin", 6000], ["distancemax", 6500], ["attraction", 0]]]
+        ];
+
+        private _names = "getText (_x >> 'effect') == 'lightning' && { getNumber (_x >> 'scope') == 2 }" configClasses (configFile >> "CfgStorm_EffectPresets");
+        _names = _names apply { configName _x };
+        _names sort true;
+        ["all presets", _names, ["storm_fx_lightning_Lethal", "storm_fx_lightning_NonLethal"]] call autotest_fnc_checkEqual;
+
+        private _keys = ["intervalmin", "intervalmax", "distancemin", "distancemax", "attraction", "damage", "damagevehicle", "damageradius"];
+        {
+            private _values = [_x] call storm_fx_lightning_fnc_getValues;
+            [_x + ": all values are numbers", _keys select { !((_values getOrDefault [_x, ""]) isEqualType 0) }, []] call autotest_fnc_checkEqual;
+        } forEach (_names + ["autotest_lightning_fast"]);
+
+        private _harmless = ["storm_fx_lightning_NonLethal"] call storm_fx_lightning_fnc_getValues;
+        ["NonLethal has no damage", [_harmless get "damage", _harmless get "damagevehicle"], [0, 0]] call autotest_fnc_checkEqual;
+        private _lethal = ["storm_fx_lightning_Lethal"] call storm_fx_lightning_fnc_getValues;
+        ["Lethal kills", (_lethal get "damage") >= 1] call autotest_fnc_check;
+
+        storm_core_classCache set ["cfgstorm_effectpresets/autotest_other", createHashMapFromArray [["classname", "autotest_other"], ["scope", 2], ["effect", "sound"]]];
+        ["a preset of another effect is rejected", count (["autotest_other"] call storm_fx_lightning_fnc_getValues), 0] call autotest_fnc_checkEqual;
+
+        {
+            private _file = (getArray (configFile >> "CfgSounds" >> _x >> "sound") param [0, ""]) trim ["\", 1];
+            [_x + ": the file exists", _file isNotEqualTo "" && { fileExists _file }, _file] call autotest_fnc_check;
+        } forEach ["storm_fx_lightning_Thunder1", "storm_fx_lightning_Thunder2", "storm_fx_lightning_Thunder3"];
+        {
+            [_x + " exists", isClass (configFile >> "CfgVehicles" >> _x)] call autotest_fnc_check;
+        } forEach ["Lightning1_F", "Lightning2_F"];
+    }],
+
+    ["The interval follows the intensity", {
+        private _values = ["storm_fx_lightning_NonLethal"] call storm_fx_lightning_fnc_getValues;
+        {
+            _x params ["_intensity", "_expected"];
+            private _got = [_values, _intensity] call storm_fx_lightning_fnc_getInterval;
+            [format ["intensity %1", _intensity], abs (_got - _expected) < 0.1, _got] call autotest_fnc_check;
+        } forEach [ [0, 180], [0.5, 36], [1, 20] ];
+
+        // 4000 seconds of a storm at once. The strikes come by chance, so only roughly as many as expected
+        private _fnc_count = {
+            params ["_intensity"];
+            isNil {
+                autotest_strikes = [];
+                ["autotest_slot", "autotest_lightning_far"] call storm_fx_lightning_fnc_apply;
+                for "_i" from 1 to 4000 do {
+                    (storm_fx_lightning_slots get "autotest_slot") set [1, CBA_missionTime - 1];
+                    ["autotest_slot", "autotest_lightning_far", _intensity] call storm_fx_lightning_fnc_update;
+                };
+                ["autotest_slot"] call storm_fx_lightning_fnc_remove;
+            };
+            count autotest_strikes
+        };
+        {
+            _x params ["_intensity", "_expected"];
+            private _got = [_intensity] call _fnc_count;
+            [format ["strikes in 4000 s at intensity %1, about %2", _intensity, _expected], abs (_got - _expected) <= _expected * 0.35, _got] call autotest_fnc_check;
+        } forEach [ [0, 0], [0.5, 111], [1, 200] ];
+    }],
+
+    ["Distances", {
+        private _units = [[0, 0, 0], [30, 0, 0], [2000, 0, 0]] apply { [_x] call autotest_helper_fnc_lightningUnit };
+        private _values = +(["storm_fx_lightning_NonLethal"] call storm_fx_lightning_fnc_getValues);
+        _values set ["attraction", 0];
+
+        private _center = _units select 0;
+        private _positions = [];
+        for "_i" from 1 to 300 do { _positions pushBack ([_values, _center, _units] call storm_fx_lightning_fnc_getPosition) };
+        _positions = _positions select { _x isNotEqualTo [] };
+        ["nearly always finds a place", count _positions > 290, count _positions] call autotest_fnc_check;
+
+        private _distances = _positions apply { _center distance2D _x };
+        ["not further than distanceMax", selectMax _distances <= 601, selectMax _distances] call autotest_fnc_check;
+        ["uses the whole range", selectMin _distances < 120 && { selectMax _distances > 500 }, [selectMin _distances, selectMax _distances]] call autotest_fnc_check;
+        private _closest = selectMin (_positions apply { private _position = _x; selectMin (_units apply { _x distance2D _position }) });
+        ["never closer than distanceMin to any player", _closest >= 49.9, _closest] call autotest_fnc_check;
+
+        private _groups = [_units, 600] call storm_fx_lightning_fnc_groupTargets;
+        ["two players close to each other and one far away are two groups", count _groups, 2] call autotest_fnc_checkEqual;
+        ["the one far away is its own group", (_units select 2) in _groups] call autotest_fnc_check;
+        ["no players, no groups", [[], 600] call storm_fx_lightning_fnc_groupTargets, []] call autotest_fnc_checkEqual;
+
+        call autotest_helper_fnc_lightningDelete;
+    }],
+
+    ["Who can be a target", {
+        ["the player", [player] call storm_fx_lightning_fnc_isTarget] call autotest_fnc_check;
+        ["the player is in the list", call storm_fx_lightning_fnc_getTargets, [player]] call autotest_fnc_checkEqual;
+
+        private _unit = [[0, 0, 0]] call autotest_helper_fnc_lightningUnit;
+        _unit setVariable ["ace_spectator_isSet", true];
+        ["not a spectator", [_unit] call storm_fx_lightning_fnc_isTarget, false] call autotest_fnc_checkEqual;
+        _unit setVariable ["ace_spectator_isSet", nil];
+        ["a normal unit", [_unit] call storm_fx_lightning_fnc_isTarget] call autotest_fnc_check;
+        _unit hideObjectGlobal true;
+        ["not a hidden unit", [_unit] call storm_fx_lightning_fnc_isTarget, false] call autotest_fnc_checkEqual;
+        _unit hideObjectGlobal false;
+        _unit setDamage 1;
+        ["not a dead one", [_unit] call storm_fx_lightning_fnc_isTarget, false] call autotest_fnc_checkEqual;
+
+        {
+            [_x + " is left out by its class", _x isKindOf ["VirtualMan_F", configFile >> "CfgVehicles"]] call autotest_fnc_check;
+        } forEach ["HeadlessClient_F", "VirtualCurator_F", "VirtualSpectator_F"];
+
+        private _curator = createGroup sideLogic createUnit ["ModuleCurator_F", [0, 0, 0], [], 0, "NONE"];
+        player assignCurator _curator;
+        private _assigned = [{ !isNull getAssignedCuratorLogic player }, 5] call autotest_fnc_waitFor;
+        ["the player is Zeus", _assigned] call autotest_fnc_check;
+        ["not a Zeus player", [player] call storm_fx_lightning_fnc_isTarget, false] call autotest_fnc_checkEqual;
+        unassignCurator _curator;
+        deleteVehicle _curator;
+        ["the player is no Zeus any more", [{ [player] call storm_fx_lightning_fnc_isTarget }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        call autotest_helper_fnc_lightningDelete;
+    }],
+
+    ["Tall objects draw the strike", {
+        private _tower = ["Land_TTowerBig_2_F", [0, 0, 0]] call autotest_helper_fnc_lightningObject;
+        uiSleep 0.5;
+        private _place = SITE vectorAdd [30, 0, 0];
+
+        private _point = [_place, 50] call storm_fx_lightning_fnc_getStrikePoint;
+        ["within the radius: at the mast", _point distance2D _tower < 1, _point] call autotest_fnc_check;
+        private _height = (_point select 2) - getTerrainHeightASL _point;
+        ["at its top", _height > 20 && { _height < 100 }, _height] call autotest_fnc_check;
+
+        {
+            _x params ["_name", "_radius"];
+            _point = [_place, _radius] call storm_fx_lightning_fnc_getStrikePoint;
+            [_name + ": stays at its place", _point distance2D _place < 0.1, _point] call autotest_fnc_check;
+            [_name + ": on the ground", abs ((_point select 2) - getTerrainHeightASL _point) < 0.2, _point] call autotest_fnc_check;
+        } forEach [["out of the radius", 10], ["attraction 0", 0]];
+
+        call autotest_helper_fnc_lightningDelete;
+    }],
+
+    ["What a strike shows", {
+        call autotest_helper_fnc_checkNoLightning;
+        call autotest_helper_fnc_lightningRecord;
+
+        // the thunder needs two seconds
+        private _position = (getPosASL player) vectorAdd [686, 0, 0];
+        _position set [2, getTerrainHeightASL _position];
+        private _start = CBA_missionTime;
+        [_position] call storm_fx_lightning_fnc_strike;
+
+        ["a light", [{ allMissionObjects "#lightpoint" isNotEqualTo [] }, 1] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["a bolt", [{ call autotest_helper_fnc_lightningBolts isNotEqualTo [] }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
+        private _bolt = (call autotest_helper_fnc_lightningBolts) param [0, objNull];
+        uiSleep 0.1;
+        ["the bolt is at the position", _bolt distance2D _position < 1, getPosASL _bolt] call autotest_fnc_check;
+        ["its lower end is on the ground", abs (((getPosASL _bolt) select 2) - (_position select 2)) < 1, [getPosASL _bolt, getPosWorld _bolt, _position]] call autotest_fnc_check;
+        ["one strike", count autotest_strikes, 1] call autotest_fnc_checkEqual;
+        ["no thunder yet", allMissionObjects "#soundonvehicle", []] call autotest_fnc_checkEqual;
+
+        ["thunder", [{ allMissionObjects "#soundonvehicle" isNotEqualTo [] }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+        private _delay = CBA_missionTime - _start;
+        ["after about 2 seconds", _delay > 1.8 && { _delay < 2.8 }, _delay] call autotest_fnc_check;
+        ["the bolt is gone by then", isNull _bolt] call autotest_fnc_check;
+
+        call autotest_helper_fnc_checkNoLightning;
+    }, 60],
+
+    ["NonLethal harms nothing", {
+        call autotest_helper_fnc_lightningRecord;
+        private _objects = [
+            [[0, 0, 0]] call autotest_helper_fnc_lightningUnit,
+            ["C_Offroad_01_F", [5, 0, 0]] call autotest_helper_fnc_lightningObject,
+            ["Land_i_House_Small_01_V1_F", [20, 0, 0]] call autotest_helper_fnc_lightningObject,
+            ["DemoCharge_Remote_Ammo", [1, 0, 0]] call autotest_helper_fnc_lightningObject,
+            ["ATMine_Range_Ammo", [0, 4, 0]] call autotest_helper_fnc_lightningObject,
+            ["APERSMine_Range_Ammo", [-4, 0, 0]] call autotest_helper_fnc_lightningObject
+        ];
+        uiSleep 2;
+        private _before = _objects apply { [_x] call autotest_helper_fnc_lightningState };
+        ["all objects are there", _objects findIf { isNull _x }, -1] call autotest_fnc_checkEqual;
+
+        for "_i" from 1 to 5 do {
+            [AGLToASL SITE] call storm_fx_lightning_fnc_strike;
+            uiSleep 0.5;
+        };
+        uiSleep 2;
+        ["five strikes", count autotest_strikes, 5] call autotest_fnc_checkEqual;
+        ["no damage was sent", autotest_damages, []] call autotest_fnc_checkEqual;
+        {
+            [format ["%1 is unharmed", typeOf _x], [_x] call autotest_helper_fnc_lightningState, _before select _forEachIndex] call autotest_fnc_checkEqual;
+        } forEach _objects;
+        ["explosives are still there", _objects findIf { isNull _x }, -1] call autotest_fnc_checkEqual;
+        ["no crater", allMissionObjects "#crater", []] call autotest_fnc_checkEqual;
+
+        call autotest_helper_fnc_lightningDelete;
+    }, 40],
+
+    ["Lethal harms once", {
+        private _medical = !isNil "ace_medical_fnc_addDamageToUnit";
+        [["ACE medical is not loaded", "with ACE medical"] select _medical] call autotest_fnc_log;
+
+        private _hit      = [[0, 0, 0]]   call autotest_helper_fnc_lightningUnit;
+        private _near     = [[0, 8, 0]]   call autotest_helper_fnc_lightningUnit;
+        private _far      = [[0, 15, 0]]  call autotest_helper_fnc_lightningUnit;
+        private _immortal = [[-2, 0, 0]]  call autotest_helper_fnc_lightningUnit;
+        private _hidden   = [[0, -2, 0]]  call autotest_helper_fnc_lightningUnit;
+        private _driver   = [[10, 10, 0]] call autotest_helper_fnc_lightningUnit;
+        _immortal allowDamage false;
+        _hidden hideObjectGlobal true;
+
+        private _car = ["C_Offroad_01_F", [5, 0, 0]] call autotest_helper_fnc_lightningObject;
+        _driver moveInDriver _car;
+        private _untouched = [
+            ["Land_i_House_Small_01_V1_F", [20, 0, 0]] call autotest_helper_fnc_lightningObject,
+            ["DemoCharge_Remote_Ammo", [1, 0, 0]] call autotest_helper_fnc_lightningObject
+        ];
+        uiSleep 3;
+        ["the driver is in the car", vehicle _driver isEqualTo _car] call autotest_fnc_check;
+        _untouched append [_far, _immortal, _hidden, _driver];
+        private _before = _untouched apply { [_x] call autotest_helper_fnc_lightningState };
+        private _carBefore = selectMax (([_car] call autotest_helper_fnc_lightningState) select 2);
+
+        call autotest_helper_fnc_lightningRecord;
+        [AGLToASL SITE, "storm_fx_lightning_Lethal"] call storm_fx_lightning_fnc_strike;
+
+        ["the unit at the strike dies", [{ !alive _this }, 10, _hit] call autotest_fnc_waitFor, [_hit] call autotest_helper_fnc_lightningState] call autotest_fnc_check;
+        uiSleep 2;
+
+        // 8 m away: damage 2 * 0.2, with ACE also its factor and 10 % by chance
+        private _state = [_near] call autotest_helper_fnc_lightningState;
+        private _wounds = [_state select 1, _state select 3] select _medical;
+        ["the unit 8 m away lives", _state select 0] call autotest_fnc_check;
+        ["it is injured, and only once", _wounds > 0.3 && { _wounds < 0.65 }, _state] call autotest_fnc_check;
+
+        private _carState = [_car] call autotest_helper_fnc_lightningState;
+        ["the car is damaged, but not destroyed", (_carState select 0) && { selectMax (_carState select 2) > _carBefore + 0.1 }, _carState] call autotest_fnc_check;
+
+        ["one damage event each", [_hit, _near, _car] apply { [_x] call autotest_helper_fnc_lightningHits }, [1, 1, 1]] call autotest_fnc_checkEqual;
+        {
+            [format ["%1 is unharmed", ["house", "explosive", "unit 15 m away", "invulnerable unit", "hidden unit", "driver"] select _forEachIndex],
+                [_x] call autotest_helper_fnc_lightningState, _before select _forEachIndex] call autotest_fnc_checkEqual;
+        } forEach _untouched;
+
+        // a single object, directly
+        [_car, 1] call storm_fx_lightning_fnc_damageObject;
+        ["damage 1 destroys a car", !alive _car] call autotest_fnc_check;
+
+        call autotest_helper_fnc_lightningDelete;
+    }, 60],
+
+    ["Below a treetop and in a house", {
+        // the strike is 20 m up: what counts is the distance from the line down to the ground
+        private _below = [[0, 8, 0]] call autotest_helper_fnc_lightningUnit;
+        private _house = ["Land_i_House_Small_01_V1_F", [60, 0, 0]] call autotest_helper_fnc_lightningObject;
+        private _inside = [[60, 0, 0]] call autotest_helper_fnc_lightningUnit;
+        _inside setPosATL (_house buildingPos 0);
+        uiSleep 2;
+        private _before = [_inside] call autotest_helper_fnc_lightningState;
+        call autotest_helper_fnc_lightningRecord;
+
+        [(AGLToASL SITE) vectorAdd [0, 0, 20], "storm_fx_lightning_Lethal"] call storm_fx_lightning_fnc_strike;
+        uiSleep 1;
+        ["the unit on the ground is hit", [_below] call autotest_helper_fnc_lightningHits, 1] call autotest_fnc_checkEqual;
+
+        private _roof = getPosASL _inside vectorAdd [0, 0, 5];
+        ["condition: the game says the unit is inside", insideBuilding _inside > 0.5, insideBuilding _inside] call autotest_fnc_check;
+        [_roof, "storm_fx_lightning_Lethal"] call storm_fx_lightning_fnc_strike;
+        uiSleep 2;
+        ["the damage is sent to the unit inside", [_inside] call autotest_helper_fnc_lightningHits, 1] call autotest_fnc_checkEqual;
+        ["but the house protects it", [_inside] call autotest_helper_fnc_lightningState, _before] call autotest_fnc_checkEqual;
+
+        call autotest_helper_fnc_lightningDelete;
+    }],
+
+    ["A storm with strikes", {
+        call autotest_helper_fnc_checkNoLightning;
+        call autotest_helper_fnc_lightningRecord;
+
+        ["lightning_Fast", 0, 1] call storm_core_fnc_request;
+        uiSleep 11;
+        private _strikes = +autotest_strikes;
+        ["about one strike per second", count _strikes >= 7 && { count _strikes <= 12 }, count _strikes] call autotest_fnc_check;
+        private _distances = _strikes apply { player distance2D (_x select 0) };
+        ["at the distances of the preset", _distances findIf { _x < 199 || { _x > 301 } } isEqualTo -1, _distances] call autotest_fnc_check;
+        ["not all at the same place", count (_strikes arrayIntersect _strikes) isEqualTo count _strikes] call autotest_fnc_check;
+
+        [0] call storm_core_fnc_stop;
+        [] call autotest_helper_fnc_checkClean;
+        private _count = count autotest_strikes;
+        uiSleep 5;
+        ["no strike after the storm", count autotest_strikes, _count] call autotest_fnc_checkEqual;
+        call autotest_helper_fnc_checkNoLightning;
+    }, 90],
+
+    ["Two presets and another storm", {
+        ["lightning_Both", 0, 0.5] call storm_core_fnc_request;
+        uiSleep 1.5;
+        private _slots = keys (missionNamespace getVariable ["storm_fx_lightning_slots", createHashMap]);
+        _slots sort true;
+        ["two slots", _slots, ["lightning_storm_fx_lightning_Lethal", "lightning_storm_fx_lightning_NonLethal"]] call autotest_fnc_checkEqual;
+
+        ["lightning_Fast", 2, 0.5] call storm_core_fnc_request;
+        uiSleep 4;
+        ["only the new one afterwards", keys (missionNamespace getVariable ["storm_fx_lightning_slots", createHashMap]), ["lightning_autotest_lightning_fast"]] call autotest_fnc_checkEqual;
+
+        [0] call storm_core_fnc_stop;
+        [] call autotest_helper_fnc_checkClean;
+        call autotest_helper_fnc_checkNoLightning;
+
+        ["storm_fx_lightning_show",   autotest_lightningHandlers select 0] call CBA_fnc_removeEventHandler;
+        ["storm_fx_lightning_damage", autotest_lightningHandlers select 1] call CBA_fnc_removeEventHandler;
+        autotest_lightningHandlers = nil;
+        storm_core_classCache = nil;
+    }, 60]
+]

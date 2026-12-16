@@ -12,6 +12,17 @@ class CfgStorm_EffectPresets {
     class mptest_fx_OnlyB: mptest_fx_base  { scope = 2; };
     class mptest_fx_All: mptest_fx_base    { scope = 2; effect = "mptest_all"; };
     class mptest_fx_Server: mptest_fx_base { scope = 2; effect = "mptest_server"; };
+
+    // a strike with nearly every run of the loop, see fn_scenarioLightning.sqf. The other values come from the base class of the mod
+    class mptest_fx_Lightning {
+        scope = 2;
+        effect = "lightning";
+        intervalMin = 1;
+        intervalMax = 1;
+        distanceMin = 100;
+        distanceMax = 300;
+        attraction = 0;
+    };
 };
 
 class CfgStorm_Presets {
@@ -37,5 +48,9 @@ class CfgStorm_Presets {
     class mptest_storm_Skill {
         scope = 2;
         class ai_skill { presets[] = {"storm_fx_ai_skill_reducedVisibility"}; coef = 1; };
+    };
+    class mptest_storm_Lightning {
+        scope = 2;
+        class lightning { presets[] = {"mptest_fx_Lightning"}; coef = 1; };
     };
 };
