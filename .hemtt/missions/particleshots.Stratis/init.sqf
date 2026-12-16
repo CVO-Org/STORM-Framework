@@ -110,18 +110,17 @@ particleshots_fnc_next = {
             _vehicle engineOn true;
 
             private _handle = [{
-                (_this select 0) params ["_vehicle", "_speed", "_height", "_altitude"];
+                (_this select 0) params ["_vehicle", "_speed", "_height", "_start", "_startTime"];
                 private _velocity = [_speed * sin particleshots_dir, _speed * cos particleshots_dir, 0];
                 if ( _height > 0 ) then {
-                    private _position = getPosASL _vehicle;
-                    _position set [2, _altitude];
-                    _vehicle setPosASL _position;
+                    // calculated from the start: a position read from the aircraft and set again holds it in place
+                    _vehicle setPosASL (_start vectorAdd (_velocity vectorMultiply (time - _startTime)));
                     _vehicle setVectorDirAndUp [vectorNormalized _velocity, [0, 0, 1]];
                 } else {
                     _velocity set [2, velocity _vehicle select 2];
                 };
                 _vehicle setVelocity _velocity;
-            }, 0, [_vehicle, _speed, _height, getPosASL _vehicle select 2]] call CBA_fnc_addPerFrameHandler;
+            }, 0, [_vehicle, _speed, _height, getPosASL _vehicle, time]] call CBA_fnc_addPerFrameHandler;
 
             ["shots_" + _storm, 0, 1] call storm_core_fnc_request;
             _vehicle switchCamera "EXTERNAL";
@@ -130,15 +129,16 @@ particleshots_fnc_next = {
             _vehicle switchCamera "INTERNAL";
             uiSleep 0.5;
             [format ["%1_%2_in", _name, _storm]] call particleshots_fnc_shot;
-            ["vehicle", _name, "velocity " + str velocity _vehicle, "height " + str (getPosATL _vehicle select 2)] call particleshots_fnc_log;
+            ["vehicle", _name, "velocity " + str velocity _vehicle, "height " + str (getPosATL _vehicle select 2), "travelled " + str (_vehicle distance2D _from)] call particleshots_fnc_log;
 
             [_handle] call CBA_fnc_removePerFrameHandler;
             moveOut player;
             deleteVehicle _vehicle;
             player setVelocity [0, 0, 0];
             call particleshots_fnc_next;
-            uiSleep 1;
-        } forEach ["Sandstorm", "Snow"];
+            // dust stays in the air for up to 40 seconds and would be in the next pictures
+            uiSleep ([10, 40] select ( _storm == "Sandstorm" ));
+        } forEach ["Snow", "Sandstorm"];
     } forEach [
         ["car",  "B_MRAP_01_F",          20,  0,   300 ],
         ["heli", "B_Heli_Light_01_F",    55,  80,  900 ],
