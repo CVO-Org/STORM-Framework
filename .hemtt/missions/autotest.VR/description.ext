@@ -48,6 +48,7 @@ class CfgFunctions {
             class presets {};
             class state {};
             class storm {};
+            class post {};
         };
     };
 };

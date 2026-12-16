@@ -1,0 +1,16 @@
+class CfgFunctions {
+    class ADDON {
+        class COMPONENT {
+
+            file = PATH_TO_FUNC;
+
+            class apply {};
+            class createHandle {};
+            class getStartStrength {};
+            class getStrength {};
+            class getValues {};
+            class remove {};
+
+        };
+    };
+};

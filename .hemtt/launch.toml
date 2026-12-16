@@ -45,3 +45,9 @@ mission = "mptest.VR"
 # tools\autotest.ps1 runs it and reports the result. The game starts the preview and quits by itself.
 [autotest]
 mission = "autotest.VR"
+
+# Pictures of the post-processing presets. Run it with the script, the game can't take these pictures itself:
+#   tools\postshots.ps1
+# The pictures go to .hemttout\postshots.
+[postshots]
+mission = "postshots.Stratis"
