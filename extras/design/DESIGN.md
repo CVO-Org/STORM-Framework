@@ -325,7 +325,7 @@ With intensity 0 this gives exactly the baseline. A light storm is also a small 
 
 ### Rain parameters
 
-They decide whether it rains or snows, are **local** to each client, and a **dedicated server doesn't know them**: `setRain` with parameters is ignored there. `rainParams` returned 17 values on the server in our test (the Biki says an empty array), probably the terrain default. The server therefore can't store them itself, and an empty array is no sign for a dedicated server.
+They decide whether it rains or snows, are **local** to each client, and a **dedicated server doesn't know them**, so it can't store them itself (facts: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#rain-parameters)).
 
 - Baseline: on a hosted server read directly; on a dedicated server ask one connected client through a CBA event. Without an answer use `[]`, which resets to the terrain default - correct for snow terrains unless the mission set its own parameters.
 - The request may come before the client has answered. That is fine, because the parameters are only switched halfway through the transition.
@@ -405,6 +405,8 @@ If B is adopted, the delay disappears and only the first case of the table is le
 `setWind` has no transition time, so `fx_weather` interpolates the vector every frame. ACE's wind simulation writes the wind as well and has to stay paused **for the whole storm**. The current `setWindGradual` draft resumes it at the end of each transition, which would let ACE overwrite the storm wind.
 
 ### Temperature
+
+How ACE calculates it, and a possible bug in the function that has to be checked first: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
 
 `ace_weather_fnc_setTemperatureShift` is part of ACE since 3.21.3. It sets a separate value on top of ACE's own random shift.
 
