@@ -13,8 +13,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 - Cross-fading between storm presets.
 - Missions can bring their own storms and effect presets.
 - Return to the weather from before the storm.
-- A simple Zeus module to start, change and stop a storm.
-- An Eden module to set up a storm in the editor.
+- A module to start, change and stop a storm, for Zeus and the Eden editor.
 - Blinking without eye protection (#2).
 
 ### Not in 0.6
@@ -634,7 +633,7 @@ Effects can ask `[unit] call storm_core_fnc_isExposed`: the unit is outside and 
 - A helmet of a mod that only covers the jaw can count as closed because of 4. The mod can set 2 to 0.
 - **Night vision goggles don't protect.** They leave gaps at the sides, and otherwise everyone would turn them on in a storm. A single model can be added with 1 or 2.
 
-## Zeus module
+## Storm module
 
 One module for Eden (#105) and Zeus (#103) in the addon `modules`: start or change a storm with preset, duration and intensity, or end it. It only calls the public functions.
 
