@@ -28,6 +28,13 @@ private _fnc_fog = {
     [_test, _ok, format ["%1 | %2, expected %3, server %4", _name, _got, _expected, fogParams]] call _fnc_check;
 };
 
+// the client that the weather part leaves behind: more than three at once don't fit into memory
+if ( "weather" in mptest_options ) then {
+    private _count = count (call _fnc_players);
+    "STOP client7" call _fnc_runner;
+    [{ count (call _fnc_players) < _count }, 60] call _fnc_waitFor;
+};
+
 // ---------------------------------------------------------------- dynamic fog, above the ground of the players
 0 setFog BEFORE;
 uiSleep 25;

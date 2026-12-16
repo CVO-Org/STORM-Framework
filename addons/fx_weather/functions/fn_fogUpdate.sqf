@@ -32,6 +32,12 @@ if ( CBA_missionTime < (GVAR(fog) get "nextSet") ) exitWith {};
 private _remaining = (GVAR(fog) get "timeEnd") - CBA_missionTime;
 private _step = if ( _remaining > 0 ) then { _remaining max STEP_MIN min STEP } else { STEP };
 
+// The last setFog of a transition took a bit longer than the transition. Only about a second of change is missing, so nobody sees this
+if ( _remaining <= 0 && { !(GVAR(fog) get "arrived") } ) then {
+    0 setFog ([] call FUNC(getFog));
+    GVAR(fog) set ["arrived", true];
+};
+
 if ( GVAR(fog) get "dynamic" ) then {
     private _altitude = GVAR(fog) get "altitude";
     private _players = [] call FUNC(getPlayerAltitude);

@@ -309,6 +309,9 @@ All **B**. With a positive decay, the fog **below** the base is denser than `val
 | The limit does **not** apply if `windStr` comes from overcast: fog reached 0.6 at `windStr` 0.6 | **M** |
 | From about 0.5, fog (without decay) hides the sky | **M** |
 | `setTimeMultiplier` speeds up a fog change | **B** |
+| Set again every 7 to 8 s with `15 setFog`, fog stayed within 0.01 of its value for 5 minutes, and the engine never picked its own forecast | **M**, singleplayer, one run |
+| `0 setFog x` and `3600 setFog x` in the same frame: the fog is at `x` within 2 s and stays there for at least 2 minutes. `overcastForecast` doesn't change either | **M**, singleplayer, one run |
+| While fog is set every few seconds, overcast still moves to its target, and even faster: 0.0083 per minute instead of 0.0058 without fog, and 0.02 in the first 14 s. The reason is unknown | **M**, singleplayer, one run |
 
 ```sqf
 // on the server, only together with a force, all in one frame (isNil { ... } in a scheduled script)
