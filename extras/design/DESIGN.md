@@ -341,7 +341,7 @@ With intensity 0 this gives exactly the baseline. A light storm is also a small 
 | Overcast, rain, gusts, waves, lightning | Engine value | |
 | Fog | `fogParams` | All three values |
 | Wind | `wind` | Vector, so the direction is restored too |
-| Temperature | None | Not built yet. STORM will have its own shift in ACE, which goes back to 0. See [below](#temperature) |
+| Temperature | Always 0 | STORM has its own shift in ACE. See [below](#temperature) |
 | Rain parameters (rain or snow) | See below | Not a number, can't be interpolated |
 
 - **Each effect takes its own baseline** in its first `onApply`, one frame after the request. Nothing has changed the weather by then, so `core` doesn't need to know about it. If the weather effect only joins in with a later preset, its values are still untouched at that moment.
