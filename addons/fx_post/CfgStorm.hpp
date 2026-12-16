@@ -17,7 +17,7 @@ class CfgStorm_EffectPresets {
 
         // effect type for ppEffectCreate
         type = "";
-        // Order of the effects on the screen. The next free number is used if another mod has this one already
+        // order of the effects on the screen. The next free number is used if an effect of the same type has this one already
         priority = 0;
         // lowest strength while a storm holds its intensity. It doesn't apply on the way from and to 0
         minimum = 0;
@@ -33,7 +33,7 @@ class CfgStorm_EffectPresets {
     class GVAR(CC_base): GVAR(base) {
         slot = "post_ColorCorrections_0";
         type = "ColorCorrections";
-        // not the usual 1500: mods with a fixed number wouldn't get their effect any more
+        // not the usual 1500: another mod that creates its effect later with the same number would get the one of STORM
         priority = 1530;
         // weaker values looked wrong
         minimum = 0.5;

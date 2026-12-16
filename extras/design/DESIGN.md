@@ -511,7 +511,12 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
   - There is no volume setting: `say3D` has no argument for it, and `fadeSound` would change the whole game.
 - **Post-processing:** the engine does the transition with `ppEffectCommit`, from what is on the screen to the new target. Intensity scales between a neutral look and the preset.
   - **Minimum:** colour corrections keep their minimum of 50 % from the old beta, because weaker values looked wrong. It only applies to the two ends of a transition, and 0 stays 0. A storm that goes from 0 to 20 % therefore moves the look from 0 to 50 % in a straight line, without a step, and back the same way.
-  - **Handles:** one per slot, with the next free priority from the number in the preset. These numbers are not the usual ones (1500, 2000, 400), so that mods with a fixed priority still get theirs.
+  - **Handles:** one per slot, with the next free priority from the number in the preset. STORM never touches the effect of another mod that exists already. It can't protect mods that create theirs later with the same number, because they would get the one of STORM. Its numbers are therefore not the usual ones (1500, 2000, 400).
+  - **`ppEffectCreate`**, measured in game and different from the BI wiki:
+    - If an effect with the same type and priority exists, it returns the handle of that effect, not -1.
+    - New handles count up by one for all types together, and a number isn't used again after `ppEffectDestroy`. STORM creates a marker effect first: only a handle with a higher number is new.
+    - An unknown type is a script error. STORM checks the type before.
+    - The same priority with another type: the effect isn't created, and the game writes an error line to the log. STORM then takes the next number.
   - **Late joiners** get the strength of the moment at once and blend over the remaining time. Two cases are only close, because the state doesn't hold what was before the last request: during a change between two looks they start with the new look, and if a request came in the middle of a transition below the minimum, they start at the minimum.
   - **Second layer:** a preset with its own `slot`, for example `post_ColorCorrections_1`, is shown on top of the others.
 
