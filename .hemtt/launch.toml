@@ -64,6 +64,7 @@ mission = "fogshots.Enoch"
 [fogshots_lythium]
 workshop = [
     "909547724", # Lythium, up to high altitudes
+    "520618345", # JBAD, the buildings of Lythium
 ]
 mission = "fogshots.lythium"
 
