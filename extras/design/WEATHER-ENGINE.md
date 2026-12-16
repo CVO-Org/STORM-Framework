@@ -379,7 +379,7 @@ The wind in our server rounds was ACE's. It replaced the value of our reset, as 
 
 ## Temperature (ACE)
 
-The engine has no temperature. This is ACE's, calculated on the server once per update interval (default 60 s) and sent to all clients. All **C**.
+The engine has no temperature. This is ACE's, calculated on the server once per update interval (default 60 s) and sent to all clients. All **C**, unless marked otherwise.
 
 ```
 temperature = day and night value of the month
@@ -391,11 +391,30 @@ temperature = day and night value of the month
 - `ace_weather_temperatureShift` is ACE's own random value. Reading it and writing it back through the API counts it twice.
 - Overcast already makes it colder. ACE uses the overcast of the **server**, so it gets colder while the clients still have a blue sky.
 - `[shift, duration, id] call ace_weather_fnc_setTemperatureShift` (server, since 3.21.3) stores one shift **per id**. `ace_weather_temperatureShiftAPI` is the sum of all of them.
-- Without an id, every call gets a new one, so the shifts **add up**. `[0] call ...` without an id, as shown in the ACE documentation, doesn't reset an earlier shift. Use a fixed id, or keep the returned one.
+- Without an id, every call gets a new one, so the shifts **add up**. `[0] call ...` without an id, as shown in the ACE documentation, doesn't reset an earlier shift: after `[-5]` and `[0]` the shift was still -5 (**M**). Use a fixed id, or keep the returned one.
 - After the first call of the function, a value written directly to `ace_weather_temperatureShiftAPI` is replaced at the next update.
 - A change becomes visible with the next update, so up to 60 s later, and a transition moves in such steps.
-- **Possible bug:** an instant change, and a finished transition, are stored as a plain number. The update only handles the number 0 and treats everything else as a list of four values. From reading the code, any shift other than 0 should end in a script error and no temperature at all. The code is the same in 3.21.3, 3.21.4 and on ACE's `master` (2026-12-16). Test this before using the function for a storm (#96).
+- If the ACE setting "Weather" (`ace_weather_enabled`) is off, nothing is calculated and a shift has no effect. It is on by default.
 - Maps and missions can bring their own data (`ACE_TempDay`, `ACE_TempNight`, `ACE_Humidity`, `ACE_Wind...` in `CfgWorlds`, also in `description.ext`). Terrains with snow in their rain parameters, or "winter" in the name, get winter temperatures if nothing else is defined.
+
+### Bug in ACE's temperature shift
+
+`ace_weather_fnc_setTemperatureShift` is broken in ACE 3.21.3 and 3.21.4, the only releases that have it so far. It was confirmed in game with 3.21.4 on 2026-12-16 (**M**). 3.21.3 has the same code (**C**).
+
+| Call, always with the same id | Result in 3.21.4 (**M**) |
+|---|---|
+| Change to -5 over some seconds, while it runs | Right, 17.7 to 12.6 degrees |
+| After it has finished | One more right update, then broken |
+| Instant change to -5 | Broken from the next update |
+| New change to -10 after a finished one | Broken, also after it has finished |
+| Change back to 0 after a finished one | Broken while it runs, right again at the end |
+
+"Broken" means: `ace_weather_currentTemperature`, `ace_weather_currentHumidity` and `ace_weather_temperatureShiftAPI` are undefined on the server, and every update writes a script error to the RPT.
+
+- **Cause:** an instant change and a finished one are stored as a plain number. The update only accepts the number 0 and reads everything else as a list of four values.
+- **Way around it:** set `ace_weather_temperatureShiftAPI = -5` directly on the server. This worked (**M**), but only as long as nothing in the mission, other mods included, has called the function. A smooth change then has to be done by our own code.
+- **Fix:** [acemod/ACE3#11588](https://github.com/acemod/ACE3/pull/11588), open and not released (2026-12-16). The same calls worked with it.
+- **How it was tested:** one run in singleplayer on VR with ACE 3.21.4 from the Workshop. The test mission called ACE's update itself once per second, because ACE's weather was switched off in the profile. The fix was tested with copies of the two functions, not with a built ACE. No dedicated server.
 
 ## Multiplayer
 
@@ -496,7 +515,7 @@ Known from the old beta and the issues, not tested again (**O**):
 7. Set the fog again before its timer runs out, and limit a base that follows the players at sea level.
 8. Switch rain parameters while it doesn't rain, and set `humidity` for snow.
 9. Pause ACE's wind simulation for the whole storm, and bring the wind back before it resumes.
-10. Use one fixed id for ACE's temperature shift.
+10. Always use the same id for ACE's temperature shift, and mind [the bug](#bug-in-aces-temperature-shift) in 3.21.3 and 3.21.4.
 
 **Avoid**
 
@@ -523,7 +542,7 @@ Known from the old beta and the issues, not tested again (**O**):
 - Other terrains, other cloud quality settings, night.
 - The snow mission with a way back on a dedicated server.
 - Our own wind on a server with ACE, and what it looks like when ACE's wind resumes.
-- Everything marked **C**, above all ACE's temperature shift.
+- Everything marked **C**, and ACE's temperature shift on a dedicated server.
 - Why fog looks different on Livonia.
 - `setGusts`, `setWaves` and `setLightnings` with "Manual Override".
 - Other mods that change the weather.

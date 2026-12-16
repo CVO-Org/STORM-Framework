@@ -420,7 +420,7 @@ dedicated server:  wait = 60 * part + (1 - part) * duration / 2
 
 ### Temperature
 
-How ACE calculates it, and a possible bug in the function that has to be checked first: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
+How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace). **ACE's function is broken in 3.21.3 and 3.21.4**, the temperature is lost as soon as a change has finished. Details: [Bug in ACE's temperature shift](WEATHER-ENGINE.md#bug-in-aces-temperature-shift).
 
 `ace_weather_fnc_setTemperatureShift` is part of ACE since 3.21.3. It sets a separate value on top of ACE's own random shift.
 
