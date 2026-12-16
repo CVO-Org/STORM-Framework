@@ -398,7 +398,6 @@ temperature = day and night value of the month
 - Maps and missions can bring their own data (`ACE_TempDay`, `ACE_TempNight`, `ACE_Humidity`, `ACE_Wind...` in `CfgWorlds`, also in `description.ext`). Terrains with snow in their rain parameters, or "winter" in the name, get winter temperatures if nothing else is defined.
 
 ## Multiplayer
-## Multiplayer
 
 Dedicated server with two clients, all **M**. A hosted server was not tested. This table is about forces. For a change without a force, see [above](#natural-change-on-a-dedicated-server).
 
