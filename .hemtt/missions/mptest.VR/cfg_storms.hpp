@@ -1,6 +1,8 @@
 // Storms of the scenario, included in description.ext. Their fake effects are in functions\fn_fakeEffects.sqf
 
 class CfgStorm_EffectPresets {
+    #include "cfg_weather_effects.hpp"
+
     class mptest_fx_base {
         scope = 0;
         effect = "mptest_client";
@@ -13,6 +15,8 @@ class CfgStorm_EffectPresets {
 };
 
 class CfgStorm_Presets {
+    #include "cfg_weather_storms.hpp"
+
     class mptest_storm_base {
         scope = 0;
         class mptest_client { presets[] = {}; coef = 1; };

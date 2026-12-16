@@ -1,0 +1,357 @@
+/*
+* Author: Zorn
+* The effect "particle" through the whole chain: request, loop of core, sources, client setting and cleanup.
+* What it looks like is shown by the mission particleshots.
+*
+* Arguments:
+* None
+*
+* Return Value:
+* Tests <ARRAY>
+*
+* Example:
+* [["particle"]] spawn autotest_fnc_runAll;
+*
+* Public: No
+*/
+
+#define SLOT(var1) ("particle_storm_fx_particle_" + var1)
+
+// sources that STORM holds: slot ID -> source
+autotest_helper_fnc_sources = {
+    private _sources = createHashMap;
+    { _sources set [_x, _y select 2] } forEach (missionNamespace getVariable ["storm_fx_particle_sources", createHashMap]);
+    _sources
+};
+
+// handlers that move the sources. Newer versions of CBA have a list of their own for handlers that run every frame
+autotest_helper_fnc_moveHandlers = {
+    private _handlers = cba_common_perFrameHandlerArray + (missionNamespace getVariable ["cba_common_eachFrameHandlerArray", []]);
+    { (_x select 0) isEqualTo storm_fx_particle_fnc_moveSources } count _handlers
+};
+
+autotest_helper_fnc_checkNoSources = {
+    ["no source left in the game", [{ allMissionObjects "#particlesource" isEqualTo [] }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
+    private _variables = allVariables missionNamespace select {
+        (_x select [0, 18]) == "storm_fx_particle_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
+    };
+    _variables = _variables apply { toLowerANSI _x };
+    _variables sort true;
+    ["only the settings are left", _variables, ["storm_fx_particle_set_adaptive", "storm_fx_particle_set_amount"]] call autotest_fnc_checkEqual;
+    ["no handler left", call autotest_helper_fnc_moveHandlers, 0] call autotest_fnc_checkEqual;
+};
+
+// distance between a source and where it belongs, calculated here on purpose and not with the function of the mod
+autotest_helper_fnc_sourceError = {
+    params ["_source", "_object", "_lead", "_windTime", "_height"];
+    private _expected = getPosASL _object;
+    _expected = _expected vectorAdd (velocity _object vectorMultiply _lead);
+    _expected = _expected vectorDiff (wind vectorMultiply _windTime);
+    _expected = _expected vectorAdd [0, 0, _height];
+    getPosASL _source distance _expected
+};
+
+[
+    ["Presets", {
+        params ["_ctx"];
+
+        // the frame rate of the test run must not change the numbers
+        ["adapts to the frame rate by default", storm_fx_particle_set_adaptive] call autotest_fnc_check;
+        ["storm_fx_particle_set_adaptive", false, 0, "client"] call CBA_settings_fnc_set;
+
+        // storms of this suite, the effect presets are the real ones
+        storm_core_classCache = createHashMap;
+        {
+            _x params ["_name", "_presets"];
+            storm_core_classCache set ["cfgstorm_presets/" + toLowerANSI _name, createHashMapFromArray [
+                ["classname", _name], ["scope", 2], ["displayname", ""],
+                ["particle", createHashMapFromArray [ ["presets", _presets apply { "storm_fx_particle_" + _x }], ["coef", 1] ]]
+            ]];
+        } forEach [
+            ["particle_Sand", ["Branches", "Dust_35", "Dust_100"]],
+            ["particle_Snow", ["Snow", "Dust_35"]],
+            ["particle_Dust", ["Dust_35"]],
+            ["particle_Own1", ["Own1"]],
+            ["particle_Own2", ["Own2"]],
+            ["particle_Bad",  ["Bad"]]
+        ];
+
+        // two presets that share a slot, and one with a class that doesn't exist
+        {
+            _x params ["_name", "_slot", "_cloudlet"];
+            private _preset = +(["CfgStorm_EffectPresets", "storm_fx_particle_Dust_35"] call storm_core_fnc_getPreset);
+            _preset set ["classname", "storm_fx_particle_" + _name];
+            _preset set ["slot", _slot];
+            _preset set ["cloudlet", _cloudlet];
+            storm_core_classCache set ["cfgstorm_effectpresets/storm_fx_particle_" + toLowerANSI _name, _preset];
+        } forEach [
+            ["Own1", "autotest_own", "storm_fx_particle_Dust_35"],
+            ["Own2", "autotest_own", "storm_fx_particle_Dust_50"],
+            ["Bad",  "",             "autotest_doesNotExist"    ]
+        ];
+
+        private _names = "getText (_x >> 'effect') == 'particle' && { getNumber (_x >> 'scope') == 2 }" configClasses (configFile >> "CfgStorm_EffectPresets");
+        _names = _names apply { configName _x };
+        _names sort true;
+        ["all presets", _names, [
+            "storm_fx_particle_Branches",
+            "storm_fx_particle_Dust_100", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_50",
+            "storm_fx_particle_Snow", "storm_fx_particle_Snow_25",
+            "storm_fx_particle_SnowBurst_35", "storm_fx_particle_SnowBurst_50", "storm_fx_particle_SnowBurst_75"
+        ]] call autotest_fnc_checkEqual;
+
+        {
+            private _preset = ["CfgStorm_EffectPresets", _x] call storm_core_fnc_getPreset;
+            private _cloudlet = configFile >> "CfgCloudlets" >> _preset get "cloudlet";
+            [_x + ": the cloudlet exists", isClass _cloudlet] call autotest_fnc_check;
+            // or an aircraft flies above its own storm
+            [_x + ": starts at the height of the source", getText (_cloudlet >> "onSurface"), "false"] call autotest_fnc_checkEqual;
+            [_x + ": stackable slot", ([_x] call storm_core_fnc_resolveEffectPreset) param [1, ""], "particle_" + _x] call autotest_fnc_checkEqual;
+
+            private _needed = getNumber (_cloudlet >> "lifeTime") / (_preset get "interval");
+            [_x + ": leaves room for other particles", _needed < 12001, _needed] call autotest_fnc_check;
+
+            private _missing = ["interval", "leadtime", "leadtimeair", "windtime", "height"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
+            [_x + ": all values are numbers", _missing, []] call autotest_fnc_checkEqual;
+        } forEach _names;
+    }],
+
+    ["Interval follows intensity and setting", {
+        private _fnc = storm_fx_particle_fnc_getInterval;
+        private _check = {
+            params ["_name", "_got", "_expected"];
+            [_name, abs (_got - _expected) < 0.00001, [_got, _expected]] call autotest_fnc_check;
+        };
+
+        ["setting is 100 % by default", storm_fx_particle_set_amount, 1] call autotest_fnc_checkEqual;
+        ["full",            [0.01, 1]    call _fnc, 0.01] call _check;
+        ["half",            [0.01, 0.5]  call _fnc, 0.02] call _check;
+        ["a tenth",         [0.01, 0.1]  call _fnc, 0.1 ] call _check;
+        ["nearly nothing",  [0.01, 1e-5] call _fnc, 1   ] call _check;
+        ["nothing",         [0.01, 0]    call _fnc, 0   ] call _check;
+        ["not too short",   [0, 1]       call _fnc, 0.001] call _check;
+
+        ["storm_fx_particle_set_amount", 0.5, 0, "client"] call CBA_settings_fnc_set;
+        ["setting 50 %",    [0.01, 1]    call _fnc, 0.02] call _check;
+        ["setting 50 % at half intensity", [0.01, 0.5] call _fnc, 0.04] call _check;
+        ["setting can't go to 0", ["storm_fx_particle_set_amount", 0, 0, "client"] call CBA_settings_fnc_set, false] call autotest_fnc_checkEqual;
+        ["storm_fx_particle_set_amount", 1, 0, "client"] call CBA_settings_fnc_set;
+    }],
+
+    ["Amount adapts to the frame rate", {
+        private _adapt = {
+            params ["_fps", "_times"];
+            for "_i" from 1 to _times do { [_fps] call storm_fx_particle_fnc_adaptAmount };
+            round (storm_fx_particle_fpsFactor * 100)
+        };
+
+        isNil {
+            ["turned off: no change", [10, 5] call _adapt, 100] call autotest_fnc_checkEqual;
+            ["storm_fx_particle_set_adaptive", true, 0, "client"] call CBA_settings_fnc_set;
+            ["small steps down", [20, 1] call _adapt, 95] call autotest_fnc_checkEqual;
+            ["never below a half", [20, 30] call _adapt, 50] call autotest_fnc_checkEqual;
+            ["interval at a half", abs (([0.01, 1] call storm_fx_particle_fnc_getInterval) - 0.02) < 0.00001] call autotest_fnc_check;
+            ["no change in between", [35, 5] call _adapt, 50] call autotest_fnc_checkEqual;
+            ["small steps up", [60, 1] call _adapt, 55] call autotest_fnc_checkEqual;
+            ["back to full", [60, 30] call _adapt, 100] call autotest_fnc_checkEqual;
+            ["storm_fx_particle_set_adaptive", false, 0, "client"] call CBA_settings_fnc_set;
+            storm_fx_particle_fpsFactor = nil;
+        };
+    }],
+
+    ["One source per slot", {
+        call autotest_helper_fnc_checkNoSources;
+
+        ["particle_Sand", 4, 1] call storm_core_fnc_request;
+        uiSleep 1.5;
+
+        private _sources = call autotest_helper_fnc_sources;
+        private _slots = keys _sources;
+        _slots sort true;
+        ["three presets, three slots", _slots, [SLOT("Branches"), SLOT("Dust_100"), SLOT("Dust_35")]] call autotest_fnc_checkEqual;
+        private _objects = values _sources;
+        ["three different sources", count (_objects arrayIntersect _objects), 3] call autotest_fnc_checkEqual;
+        ["all of them exist", _objects findIf { isNull _x }, -1] call autotest_fnc_checkEqual;
+        ["no other source in the game", count allMissionObjects "#particlesource", 3] call autotest_fnc_checkEqual;
+
+        ["one handler for all", call autotest_helper_fnc_moveHandlers, 1] call autotest_fnc_checkEqual;
+
+        private _before = +_sources;
+        ["particle_Sand", 2, 0.5] call storm_core_fnc_request;
+        uiSleep 1.5;
+        ["a new request keeps the sources", call autotest_helper_fnc_sources, _before] call autotest_fnc_checkEqual;
+    }],
+
+    ["Another storm", {
+        private _before = call autotest_helper_fnc_sources;
+        ["particle_Snow", 3, 1] call storm_core_fnc_request;
+        uiSleep 1.5;
+
+        private _slots = keys (call autotest_helper_fnc_sources);
+        _slots sort true;
+        ["old and new during the transition", _slots, [SLOT("Branches"), SLOT("Dust_100"), SLOT("Dust_35"), SLOT("Snow")]] call autotest_fnc_checkEqual;
+
+        uiSleep 3;
+        private _after = call autotest_helper_fnc_sources;
+        _slots = keys _after;
+        _slots sort true;
+        ["only the new ones afterwards", _slots, [SLOT("Dust_35"), SLOT("Snow")]] call autotest_fnc_checkEqual;
+        ["the preset in both storms keeps its source", _after get SLOT("Dust_35"), _before get SLOT("Dust_35")] call autotest_fnc_checkEqual;
+        ["the old sources are deleted", isNull (_before get SLOT("Branches")) && { isNull (_before get SLOT("Dust_100")) }] call autotest_fnc_check;
+
+        [0] call storm_core_fnc_stop;
+        uiSleep 1.5;
+        call autotest_helper_fnc_checkNoSources;
+    }],
+
+    ["Another preset in the same slot", {
+        ["particle_Own1", 0, 1] call storm_core_fnc_request;
+        uiSleep 1.5;
+        private _first = (call autotest_helper_fnc_sources) getOrDefault ["autotest_own", objNull];
+        ["first source", !isNull _first] call autotest_fnc_check;
+
+        ["particle_Own2", 0, 1] call storm_core_fnc_request;
+        uiSleep 1.5;
+        private _second = (call autotest_helper_fnc_sources) getOrDefault ["autotest_own", objNull];
+        ["replaced by the second", !isNull _second && { _second isNotEqualTo _first }] call autotest_fnc_check;
+        ["first source is deleted", isNull _first] call autotest_fnc_check;
+
+        [0] call storm_core_fnc_stop;
+        uiSleep 1.5;
+        call autotest_helper_fnc_checkNoSources;
+    }],
+
+    ["Unknown cloudlet", {
+        ["particle_Bad", 0, 1] call storm_core_fnc_request;
+        uiSleep 2.5;
+        ["the storm runs", !isNil "storm_core_state"] call autotest_fnc_check;
+        call autotest_helper_fnc_checkNoSources;
+
+        [0] call storm_core_fnc_stop;
+        [] call autotest_helper_fnc_checkClean;
+    }],
+
+    ["Number of particles in the game", {
+        // also what a late joiner gets: the effect starts in the middle of a storm
+        ["particle_Dust", 0, 0.5] call storm_core_fnc_request;
+        uiSleep 1.5;
+        private _source = (call autotest_helper_fnc_sources) get SLOT("Dust_35");
+
+        private _rate = [_source] call autotest_helper_fnc_countParticles;
+        ["intensity 0.5: about 50 per second", abs (_rate - 50) < 10, _rate] call autotest_fnc_check;
+
+        ["particle_Dust", 0, 1] call storm_core_fnc_request;
+        uiSleep 1.5;
+        _rate = [_source] call autotest_helper_fnc_countParticles;
+        ["intensity 1: about 100 per second", abs (_rate - 100) < 20, _rate] call autotest_fnc_check;
+
+        ["storm_fx_particle_set_amount", 0.2, 0, "client"] call CBA_settings_fnc_set;
+        _rate = [_source] call autotest_helper_fnc_countParticles;
+        ["setting 20 % during the storm: about 20 per second", abs (_rate - 20) < 6, _rate] call autotest_fnc_check;
+        ["storm_fx_particle_set_amount", 1, 0, "client"] call CBA_settings_fnc_set;
+
+        [0] call storm_core_fnc_stop;
+        uiSleep 1.5;
+        call autotest_helper_fnc_checkNoSources;
+    }],
+
+    ["No burst at intensity 0", {
+        // what the loop calls at the start of a storm, but the source is ours alone, so nothing changes its interval
+        private _arguments = ["autotest_zero", "storm_fx_particle_Snow", 0, 1, 600];
+        isNil { _arguments call storm_fx_particle_fnc_apply };
+        private _source = (call autotest_helper_fnc_sources) get "autotest_zero";
+        private _rate = [_source] call autotest_helper_fnc_countParticles;
+        ["not a single particle", _rate, 0] call autotest_fnc_checkEqual;
+
+        ["autotest_zero", "storm_fx_particle_Snow"] call storm_fx_particle_fnc_remove;
+        call autotest_helper_fnc_checkNoSources;
+    }],
+
+    ["Sources fly ahead", {
+        setWind [6, -4, true];
+        uiSleep 0.5;
+        ["particle_Snow", 0, 0.2] call storm_core_fnc_request;
+        uiSleep 1.5;
+        private _sources = call autotest_helper_fnc_sources;
+        private _snow = _sources get SLOT("Snow");
+        private _dust = _sources get SLOT("Dust_35");
+
+        [format ["wind %1", wind]] call autotest_fnc_log;
+        isNil { autotest_error = [_snow, player, 2, 1.5, 11] call autotest_helper_fnc_sourceError };
+        ["on foot: snow", autotest_error < 1, autotest_error] call autotest_fnc_check;
+        isNil { autotest_error = [_dust, player, 5, 2, 2] call autotest_helper_fnc_sourceError };
+        ["on foot: dust", autotest_error < 1, autotest_error] call autotest_fnc_check;
+
+        {
+            _x params ["_name", "_class", "_height", "_speed", "_lead"];
+            private _vehicle = createVehicle [_class, [0, 0, 500], [], 0, "FLY"];
+            _vehicle allowDamage false;
+            player moveInDriver _vehicle;
+            private _handle = [{
+                (_this select 0) params ["_vehicle", "_speed", "_height"];
+                private _position = getPosASL _vehicle;
+                _position set [2, 5 + _height];
+                _vehicle setPosASL _position;
+                _vehicle setVelocity [0, _speed, 0];
+            }, 0, [_vehicle, _speed, _height]] call CBA_fnc_addPerFrameHandler;
+            uiSleep 2;
+
+            isNil { autotest_error = [_dust, _vehicle, _lead, 2, 2] call autotest_helper_fnc_sourceError };
+            // one frame of movement is fine
+            [format ["%1: distance from the place it belongs", _name], autotest_error < _speed / 5, autotest_error] call autotest_fnc_check;
+            [format ["%1: velocity %2, source %3 m ahead", _name, velocity _vehicle, (getPosASL _dust select 1) - (getPosASL _vehicle select 1)]] call autotest_fnc_log;
+
+            [_handle] call CBA_fnc_removePerFrameHandler;
+            moveOut player;
+            deleteVehicle _vehicle;
+            player setPosATL [0, 0, 0];
+            player setVelocity [0, 0, 0];
+        } forEach [
+            ["car",        "B_MRAP_01_F",          1,   25, 5],
+            ["helicopter", "B_Heli_Light_01_F",    100, 60, 9]
+        ];
+
+        [0] call storm_core_fnc_stop;
+        uiSleep 1.5;
+        call autotest_helper_fnc_checkNoSources;
+
+        autotest_error = nil;
+        storm_core_classCache = nil;
+        ["storm_fx_particle_set_adaptive", true, 0, "client"] call CBA_settings_fnc_set;
+    }],
+
+    ["Preset with only the necessary values", {
+        // like a class in a mission that doesn't inherit from the base class
+        storm_core_classCache = createHashMap;
+        private _bare = createHashMapFromArray [
+            ["classname", "autotest_bare"], ["scope", 2], ["effect", "particle"], ["cloudlet", "storm_fx_particle_Dust_35"]
+        ];
+        storm_core_classCache set ["cfgstorm_effectpresets/autotest_bare", _bare];
+        storm_core_classCache set ["cfgstorm_presets/autotest_barestorm", createHashMapFromArray [
+            ["classname", "autotest_bareStorm"], ["scope", 2], ["displayname", ""],
+            ["particle", createHashMapFromArray [ ["presets", ["autotest_bare"]], ["coef", 1] ]]
+        ]];
+
+        ["autotest_bareStorm", 0, 1] call storm_core_fnc_request;
+        uiSleep 1.5;
+        private _source = (call autotest_helper_fnc_sources) getOrDefault ["particle_autotest_bare", objNull];
+        ["the source exists", !isNull _source] call autotest_fnc_check;
+
+        isNil { autotest_error = [_source, player, 5, 2, 2] call autotest_helper_fnc_sourceError };
+        ["placed with the values of the base class", autotest_error < 1, autotest_error] call autotest_fnc_check;
+
+        private _rate = [_source] call autotest_helper_fnc_countParticles;
+        ["interval of the base class: about 100 per second", _rate > 45 && { _rate < 120 }, _rate] call autotest_fnc_check;
+
+        private _base = ["CfgStorm_EffectPresets", "storm_fx_particle_base"] call storm_core_fnc_loadClass;
+        ["the preset of the loader is unchanged", count _bare, 4] call autotest_fnc_checkEqual;
+        ["the base class as well", [_base get "scope", _base get "cloudlet"], [0, ""]] call autotest_fnc_checkEqual;
+
+        [0] call storm_core_fnc_stop;
+        uiSleep 1.5;
+        call autotest_helper_fnc_checkNoSources;
+
+        autotest_error = nil;
+        storm_core_classCache = nil;
+    }]
+]

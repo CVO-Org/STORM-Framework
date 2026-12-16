@@ -17,7 +17,7 @@
 * Public: No
 */
 
-#define JOIN_TIMEOUT 420
+#define JOIN_TIMEOUT 180
 // a client needs about 30 s to join, so it arrives in the middle of the transition
 #define LONG 300
 

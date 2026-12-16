@@ -1,0 +1,139 @@
+class CfgStorm_Effects {
+    // clouds, rain or snow, wind, gusts, waves, lightning and temperature. The server changes them for everyone
+    class weather {
+        runOn = "server";
+        onApply  = QFUNC(weatherApply);
+        onUpdate = QFUNC(weatherUpdate);
+        onRemove = QFUNC(weatherRemove);
+        slot = "weather";
+        getWarnings = QFUNC(weatherGetWarnings);
+    };
+
+    class fog {
+        runOn = "server";
+        onApply  = QFUNC(fogApply);
+        onUpdate = QFUNC(fogUpdate);
+        onRemove = QFUNC(fogRemove);
+        slot = "fog";
+    };
+};
+
+class CfgStorm_EffectPresets {
+    // All values are those at intensity 1. With less they are between the weather from before the storm and the preset.
+    // "" leaves a value as it is.
+    class GVAR(base) {
+        scope = 0;
+        effect = "weather";
+
+        overcast = "";      // 0..1. Rain and snow need at least 0.5, better 0.52
+        rain = "";          // 0..1, also the amount of snow. 0 keeps it dry. With "", the engine starts rain on its own above overcast 0.5
+        wind = "";          // speed in m/s, the direction stays. 10 is a fresh breeze, 20 a gale, 32 a hurricane
+        gusts = "";         // 0..1
+        waves = "";         // 0..1. Only visible with "Manual Override" in the Eden intel settings
+        lightnings = "";    // 0..1. Same, and never with snow
+        temperature = "";   // change in degrees Celsius, on top of the temperature of ACE. -15 is 15 degrees colder
+
+        // Optional, how a drop or flake looks and moves. Without this class, rain stays rain and snow stays snow. Missing values are those of normal rain
+        // https://community.bistudio.com/wiki/Arma_3:_CfgWorlds_Config_Reference#class_RainParticles
+        // class RainParticles {};
+    };
+
+    class GVAR(ClearSky): GVAR(base) {
+        scope = 2;
+        overcast = 0;
+        rain = 0;
+        wind = 0;
+        gusts = 0;
+        waves = 0;
+        lightnings = 0;
+    };
+
+    class GVAR(Sandstorm): GVAR(base) {
+        scope = 2;
+        overcast = 1;
+        rain = 0;
+        wind = 10;
+        gusts = 1;
+        waves = 1;
+        lightnings = 0;
+    };
+
+    class GVAR(SnowStorm): GVAR(base) {
+        scope = 2;
+        overcast = 1;
+        rain = 1;
+        wind = 7.5;
+        gusts = 1;
+        waves = 0.5;
+        lightnings = 0;
+        temperature = -15;
+
+        class RainParticles {
+            rainDropTexture = "a3\data_f\snowflake16_ca.paa";
+            texDropCount = 16;                  // has to match the texture
+            minRainDensity = 0.001;
+            effectRadius = 25;
+            windCoef = 0.1;
+            dropSpeed = 6;
+            rndSpeed = 0.5;
+            rndDir = 0.5;
+            dropWidth = 0.2;
+            dropHeight = 0.2;
+            dropColor[] = {0.1, 0.1, 0.1, 0.5};
+            lumSunFront = 0.3;
+            lumSunBack = 0.3;
+            refractCoef = 0.5;
+            refractSaturation = 0.3;
+            snow = 1;                           // sound of snow, no thunder
+            dropColorStrong = 0;
+        };
+    };
+
+    class GVAR(SnowStorm_Calm): GVAR(SnowStorm) {
+        wind = 5;
+        gusts = 0.3;
+
+        class RainParticles: RainParticles {
+            dropSpeed = 4;
+        };
+    };
+
+    // Fog. Less intensity means less density, between the fog from before the storm and the preset
+    class GVAR(fog_base) {
+        scope = 0;
+        effect = "fog";
+
+        value = 0;          // 0..1, density at the base altitude. From about 0.5 it also hides the sky
+        decay = 0;          // -1..1, how fast it gets thinner with altitude. 0 is the same everywhere, 0.0157 halves it about every 160 m.
+                            // Clients in multiplayer only get multiples of 1/127: 0.0079, 0.0157, 0.0236 and so on
+        base = 0;           // altitude in m above sea level. Doesn't matter with a decay of 0
+        dynamic = 0;        // 1: base is above the ground where most players are, and follows them
+    };
+
+    // Simple fog, the default for storms: the same density everywhere, so all players see the same at any altitude
+    class GVAR(fog_Static_30): GVAR(fog_base) {
+        scope = 2;
+        value = 0.3;
+    };
+    class GVAR(fog_Static_50): GVAR(fog_Static_30) {
+        value = 0.5;
+    };
+    class GVAR(fog_Static_70): GVAR(fog_Static_30) {
+        value = 0.7;
+    };
+    class GVAR(fog_Static_90): GVAR(fog_Static_30) {
+        value = 0.9;
+    };
+
+    // Advanced fog, optional: thinner with altitude, so mountains and aircraft are above it. Harder to control on different terrains
+    class GVAR(fog_Dynamic_20): GVAR(fog_base) {
+        scope = 2;
+        value = 0.2;
+        decay = 0.0157;
+        base = 180;
+        dynamic = 1;
+    };
+    class GVAR(fog_Dynamic_40): GVAR(fog_Dynamic_20) {
+        value = 0.4;
+    };
+};

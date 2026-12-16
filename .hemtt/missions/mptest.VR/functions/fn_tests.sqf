@@ -31,6 +31,7 @@
 
 #define GETTING_STARTED "STR_mptest_group_start"
 #define STORMS "STR_mptest_group_storm"
+#define WEATHER "STR_mptest_group_weather"
 
 private _fnc_test = {
     params ["_id", "_group", "_type", "_steps", ["_more", []]];
@@ -57,6 +58,18 @@ private _fnc_test = {
     ["S04", STORMS, "wait", [], [["task", false]]] call _fnc_test,
     ["S05", STORMS, "wait", [], [["task", false]]] call _fnc_test,
     ["S06", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+
+    // weather: the same, only with the option "weather" (fn_scenarioWeather.sqf)
+    ["W01", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+    ["W02", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+    ["W03", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+    ["W04", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+    ["W05", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+
+    // fog: only with the option "fog" (fn_scenarioFog.sqf)
+    ["F01", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+    ["F02", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+    ["F03", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
 
     // AI skill: only with the option "skill" (fn_scenarioSkill.sqf)
     ["K01", STORMS, "wait", [], [["task", false]]] call _fnc_test,

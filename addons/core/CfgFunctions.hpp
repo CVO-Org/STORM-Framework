@@ -10,12 +10,14 @@ class CfgFunctions {
             class getIntensity {};
             class getPreset {};
             class getStormSlots {};
+            class getWarnings {};
             class handleRequest {};
             class handleStop {};
             class handleUpdate {};
             class isValidDuration {};
             class listPresets {};
             class loadClass {};
+            class logWarnings {};
             class loop {};
             class mergeSlots {};
             class readClass {};
