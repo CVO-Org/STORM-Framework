@@ -143,11 +143,12 @@ autotest_presets_fnc_checkValues = {
     private _rainReached = [{ abs (rain - _this) < 0.15 }, 10, _target get "rain"] call autotest_fnc_waitFor;
     ["rain or snow in the game", _rainReached, format ["%1, expected %2", rain, _target get "rain"]] call autotest_fnc_check;
 
-    // gusts change the wind all the time
     private _baseWind = vectorMagnitude (_baseline get "wind");
     private _windSpeed = _baseWind + (_wind - _baseWind) * _intensity;
-    private _windReached = [{ abs (vectorMagnitude wind - _this) < 2 }, 5, _windSpeed] call autotest_fnc_waitFor;
-    ["wind in the game", _windReached, format ["%1 m/s, expected %2", vectorMagnitude wind, _windSpeed]] call autotest_fnc_check;
+    ["wind at the target", abs (vectorMagnitude (_target get "wind") - _windSpeed) < 0.01, format ["got %1 m/s, expected %2", vectorMagnitude (_target get "wind"), _windSpeed]] call autotest_fnc_check;
+    // with gusts, the game goes up to 40 % above the wind that was set: see "Wind and gusts" in WEATHER-ENGINE.md
+    private _windReached = [{ private _speed = vectorMagnitude wind; _speed > 0.7 * _this && { _speed < 1.5 * _this } }, 5, _windSpeed] call autotest_fnc_waitFor;
+    ["wind in the game", _windReached, format ["%1 m/s, set %2", vectorMagnitude wind, _windSpeed]] call autotest_fnc_check;
 
     private _fogBase = storm_fx_weather_fogBaseline select 0;
     private _fogValue = _fogBase + (_fog - _fogBase) * _intensity;
