@@ -439,7 +439,7 @@ How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace). *
 - **Sound:** random sounds from the preset, at a distance and interval that depend on intensity. Uses `say3D` on a local helper.
 - **Post-processing:** the engine does the transition with `ppEffectCommit`, from what is on the screen to the new target. Intensity scales between a neutral look and the preset.
   - **Minimum:** colour corrections keep their minimum of 50 % from the old beta, because weaker values looked wrong. It only applies to the two ends of a transition, and 0 stays 0. A storm that goes from 0 to 20 % therefore moves the look from 0 to 50 % in a straight line, without a step, and back the same way.
-  - **Handles:** one per slot, with the next free priority from the number in the preset. These numbers are not the usual ones (1500, 2000, 400), so that mods with a fixed priority still get theirs.
+  - **Handles:** one per slot, with the next free priority from the number in the preset. The game returns the existing handle if an effect with the same type and priority exists, so two mods with the same number would share one effect. STORM notices that and takes the next number. It can't protect mods that come later, so its numbers are not the usual ones (1500, 2000, 400).
   - **Late joiners** get the strength of the moment at once and blend over the remaining time. Two cases are only close, because the state doesn't hold what was before the last request: during a change between two looks they start with the new look, and if a request came in the middle of a transition below the minimum, they start at the minimum.
   - **Second layer:** a preset with its own `slot`, for example `post_ColorCorrections_1`, is shown on top of the others.
 
