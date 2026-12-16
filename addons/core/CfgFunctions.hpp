@@ -6,10 +6,8 @@ class CfgFunctions {
 
             class getPreset {};
             class getStormSlots {};
-            class isCopy {};
             class listPresets {};
             class loadClass {};
-            class parentClass {};
             class readClass {};
             class readValue {};
             class resolveEffectPreset {};

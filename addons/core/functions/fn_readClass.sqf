@@ -4,6 +4,9 @@
 * Author: Zorn
 * Reads a config class into a HashMap, including inherited values and sub classes.
 *
+* Notes:
+* - Classes imported in description.ext need no special handling: the engine copies the inherited values into them.
+*
 * Arguments:
 * 0: Class <CONFIG>
 *
@@ -19,7 +22,7 @@
 params [ ["_class", configNull, [configNull]] ];
 
 // start with the values of the parent, then overwrite them with the own ones
-private _parent = [_class] call FUNC(parentClass);
+private _parent = inheritsFrom _class;
 private _values = if ( isNull _parent ) then { createHashMap } else { [_parent] call FUNC(readClass) };
 
 {

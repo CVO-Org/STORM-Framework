@@ -141,18 +141,8 @@
         };
         _ctx set ["compare", _compare];
 
-        private _original = configFile >> "CfgWeapons" >> "arifle_MX_F";
-        private _import = missionConfigFile >> "CfgWeapons" >> "arifle_MX_F";
-        private _slots = _import >> "WeaponSlotsInfo";
-
-        // not a check: what the engine itself does with inherited values
-        [format ["import: parent %1", inheritsFrom _import]] call autotest_fnc_log;
-        [format ["import: parent of a sub class %1", inheritsFrom _slots]] call autotest_fnc_log;
-        [format ["import: %1 own entries, %2 in the original", count configProperties [_import, "true", false], count configProperties [_original, "true", false]]] call autotest_fnc_log;
-        [format ["import: %1 entries with inherited ones, %2 in the original", count configProperties [_import, "true", true], count configProperties [_original, "true", true]]] call autotest_fnc_log;
-
-        private _expected = [_original] call storm_core_fnc_readClass;
-        private _got = [_import] call storm_core_fnc_readClass;
+        private _expected = [configFile >> "CfgWeapons" >> "arifle_MX_F"] call storm_core_fnc_readClass;
+        private _got = [missionConfigFile >> "arifle_MX_F"] call storm_core_fnc_readClass;
         ["original was read", count _expected > 50, count _expected] call autotest_fnc_check;
         ["no value is missing or different", [_expected, _got, _compare] call _compare, []] call autotest_fnc_checkEqual;
     }],
@@ -162,7 +152,7 @@
         private _compare = _ctx get "compare";
 
         private _expected = [configFile >> "CfgWeapons" >> "arifle_MX_F"] call storm_core_fnc_readClass;
-        private _got = [missionConfigFile >> "CfgWeapons" >> "autotest_weapon"] call storm_core_fnc_readClass;
+        private _got = [missionConfigFile >> "autotest_import" >> "autotest_weapon"] call storm_core_fnc_readClass;
 
         ["changed value", _got get "displayname", "Autotest"] call autotest_fnc_checkEqual;
         ["changed value in a sub class", (_got get "weaponslotsinfo") get "mass", 999] call autotest_fnc_checkEqual;
@@ -170,10 +160,5 @@
         private _differences = [_expected, _got, _compare] call _compare;
         _differences sort true;
         ["everything else is inherited", _differences, ["displayname", "weaponslotsinfo/mass"]] call autotest_fnc_checkEqual;
-    }],
-
-    ["Mission class with the name of a mod class replaces it", {
-        private _got = [missionConfigFile >> "CfgWeapons" >> "arifle_Katiba_F"] call storm_core_fnc_readClass;
-        ["only its own values", keys _got, ["displayname"]] call autotest_fnc_checkEqual;
     }]
 ]

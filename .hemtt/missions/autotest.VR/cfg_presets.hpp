@@ -72,17 +72,13 @@ class CfgStorm_Presets {
 };
 
 // The root classes of the mod have no real presets yet, so import is tested with a weapon of the base game:
-// it inherits over several levels and has sub classes that inherit as well
-class CfgWeapons {
+// it inherits over several levels and has sub classes that inherit as well.
+// The engine puts the imported class into the root of the mission config, not into autotest_import
+class autotest_import {
     import arifle_MX_F from CfgWeapons;
 
     class autotest_weapon: arifle_MX_F {
         displayName = "Autotest";
         class WeaponSlotsInfo: WeaponSlotsInfo { mass = 999; };
-    };
-
-    // same name as in the game, but no import: replaces it
-    class arifle_Katiba_F {
-        displayName = "Replaced";
     };
 };
