@@ -49,10 +49,10 @@ class Mission
 	class Intel
 	{
 		timeOfChanges=1800.0002;
-		startWeather=0;
+		startWeather=0.7;
 		startWind=0;
 		startWaves=0;
-		forecastWeather=0;
+		forecastWeather=0.7;
 		forecastWind=0;
 		forecastWaves=0;
 		forecastLightnings=0;

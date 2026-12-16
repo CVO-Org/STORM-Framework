@@ -1,0 +1,130 @@
+/*
+* Author: Zorn
+* The weather part of the scenario (dedicated server, scheduled): a snowy mission, a snowstorm, rain instead of snow, and back.
+* Only with the word "weather" in the options of tools\mptest-local.ps1. The mission starts with overcast 0.7, so it can snow on the
+* clients at once.
+* Called by mptest_fnc_scenario and uses its helpers (_fnc_ask, _fnc_check, _fnc_waitFor, _fnc_runner, _fnc_players, _fnc_clientUp)
+* and _player1.
+*
+* Arguments:
+* None
+*
+* Return Value:
+* None
+*
+* Example:
+* call mptest_fnc_scenarioWeather;
+*
+* Public: No
+*/
+
+#define JOIN_TIMEOUT 420
+#define SPEED_MISSION 2.5
+#define SPEED_STORM 6
+#define SPEED_RAIN 25
+
+private _fnc_weatherJoin = {
+    params ["_number", "_test"];
+    private _before = call _fnc_players;
+    (format ["START client%1", _number]) call _fnc_runner;
+    private _joined = [{ ((call _fnc_players) - _before) isNotEqualTo [] }, JOIN_TIMEOUT] call _fnc_waitFor;
+    [_test, _joined, format ["client %1 joined | %2", _number, _joined]] call _fnc_check;
+    if ( !_joined ) exitWith { objNull };
+    private _unit = ((call _fnc_players) - _before) select 0;
+    [_unit] call _fnc_clientUp;
+    uiSleep 5;
+    _unit
+};
+
+private _fnc_weatherLeave = {
+    params ["_number"];
+    private _count = count (call _fnc_players);
+    (format ["STOP client%1", _number]) call _fnc_runner;
+    [{ count (call _fnc_players) < _count }, 60] call _fnc_waitFor;
+};
+
+// snapshot of a client, written to the log next to the one of the server
+private _fnc_weather = {
+    params ["_unit", "_test", "_name"];
+    private _client = [_unit, "weather"] call _fnc_ask;
+    [_test, "INFO", format ["2P %1 | %2 - server %3", _name, _client, call mptest_fnc_weatherSnapshot]] call mptest_fnc_log;
+    _client
+};
+
+private _fnc_weatherParams = {
+    params ["_unit", "_test", "_name", "_speed"];
+    private _got = ([_unit, _test, _name] call _fnc_weather) param [4, -1];
+    [_test, abs (_got - _speed) < 0.01, format ["%1 rain parameters | fall speed %2, expected %3", _name, _got, _speed]] call _fnc_check;
+};
+
+// ---------------------------------------------------------------- snowy mission
+["a3\data_f\snowflake4_ca.paa", 4, 0.01, 25, 0.05, 2.5, 0.5, 0.5, 0.07, 0.07, [1, 1, 1, 0.5], 0, 0.2, 0.5, 0.5, true, false] call BIS_fnc_setRain;
+0 setRain 0.4;
+uiSleep 15;
+private _before = [_player1, "W01", "client 1 before"] call _fnc_weather;
+["W01", (_before param [1, 0]) > 0.5, format ["enough clouds on the client | overcast %1", _before param [1, 0]]] call _fnc_check;
+["W01", missionNamespace getVariable ["ace_weather_enabled", false], "ACE's weather is on |"] call _fnc_check;
+["W01", (_before param [4, 0]) isEqualTo SPEED_MISSION, format ["snow of the mission | fall speed %1", _before param [4, 0]]] call _fnc_check;
+
+// ---------------------------------------------------------------- snowstorm
+["mptest_storm_Snow", 60, 1] call storm_core_fnc_request;
+uiSleep 4;
+private _baseline = storm_fx_weather_baseline getOrDefault ["rainParams", []];
+["W01", (_baseline param [5, 0]) isEqualTo SPEED_MISSION, format ["the server knows the rain parameters of the mission | %1", _baseline]] call _fnc_check;
+
+for "_i" from 1 to 8 do {
+    uiSleep 7;
+    [_player1, "W01", format ["client 1 starting %1", _i]] call _fnc_weather;
+};
+uiSleep 8;
+[_player1, "W01", "client 1 storm", SPEED_STORM] call _fnc_weatherParams;
+private _storm = [_player1, "W01", "client 1 storm"] call _fnc_weather;
+["W01", (_storm param [2, 0]) > 0.85, format ["client 1 heavy snow | rain %1", _storm param [2, 0]]] call _fnc_check;
+["W01", abs ((_storm param [3, 1]) - 0.25) < 0.05, format ["client 1 dry footsteps | humidity %1", _storm param [3, 1]]] call _fnc_check;
+["W01", overcast > 0.97, format ["clouds of the server keep the duration | overcast %1", overcast]] call _fnc_check;
+["W01", missionNamespace getVariable ["ace_weather_disableWindSimulation", false], format ["ACE's wind is paused | wind %1", wind]] call _fnc_check;
+
+// ---------------------------------------------------------------- client 6 joins during the storm
+private _player6 = [6, "W02"] call _fnc_weatherJoin;
+if ( isNull _player6 ) exitWith {};
+[_player6, "W02", "late joiner", SPEED_STORM] call _fnc_weatherParams;
+
+// ---------------------------------------------------------------- rain instead of snow, for all of them
+["mptest_storm_Rain", 30, 1] call storm_core_fnc_request;
+uiSleep 12;
+{
+    _x params ["_unit", "_name"];
+    private _rain = ([_unit, "W03", _name + " before the switch"] call _fnc_weather) param [2, 1];
+    ["W03", _rain < 0.1, format ["%1 no rain at the switch | rain %2", _name, _rain]] call _fnc_check;
+} forEach [ [_player1, "client 1"], [_player6, "client 6"] ];
+uiSleep 28;
+{
+    _x params ["_unit", "_name"];
+    [_unit, "W03", _name, SPEED_RAIN] call _fnc_weatherParams;
+} forEach [ [_player1, "client 1"], [_player6, "client 6"] ];
+
+// ---------------------------------------------------------------- stop: it snows as before
+["mptest_storm_Snow", 10, 1] call storm_core_fnc_request;
+uiSleep 15;
+[30] call storm_core_fnc_stop;
+["W04", [{ isNil "storm_core_state" }, 45] call _fnc_waitFor, "storm has ended | on the server"] call _fnc_check;
+uiSleep 15;
+{
+    _x params ["_unit", "_name"];
+    private _after = [_unit, "W04", _name + " after"] call _fnc_weather;
+    ["W04", (_after param [4, 0]) isEqualTo SPEED_MISSION, format ["%1 snow of the mission | fall speed %2", _name, _after param [4, 0]]] call _fnc_check;
+    ["W04", abs ((_after param [2, 0]) - 0.4) < 0.12, format ["%1 amount of snow | %2", _name, _after param [2, 0]]] call _fnc_check;
+} forEach [ [_player1, "client 1"], [_player6, "client 6"] ];
+["W04", abs (overcast - (_before param [1, 0])) < 0.05, format ["clouds of the server | %1, client before the storm %2", overcast, _before param [1, 0]]] call _fnc_check;
+["W04", !(missionNamespace getVariable ["ace_weather_disableWindSimulation", false]), "ACE's wind runs again |"] call _fnc_check;
+["W04", isNil { cba_events_eventNamespaceJIP getVariable "storm_fx_weather_rainParams" }, "no JIP event left |"] call _fnc_check;
+
+// ---------------------------------------------------------------- a storm without enough clouds, and a client that joins after all of it
+// only for the warning, see "Not enough clouds" in the RPT of the server
+["mptest_storm_NoClouds", 2, 1] call storm_core_fnc_request;
+uiSleep 5;
+[0] call storm_core_fnc_stop;
+[6] call _fnc_weatherLeave;
+private _player7 = [7, "W04"] call _fnc_weatherJoin;
+if ( isNull _player7 ) exitWith {};
+[_player7, "W04", "client 7 after the storm", SPEED_MISSION] call _fnc_weatherParams;
