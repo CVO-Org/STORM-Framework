@@ -21,7 +21,7 @@ Contents: [Short version](#short-version) - [How it was tested](#how-it-was-test
 2. On a dedicated server, `setOvercast` run **on the server** changes the server in the given time. Its clients follow much more slowly and need up to an hour. After a 5 minute change from 0.1 to 0.9, the server was at 0.90 and the clients at 0.13, with a blue sky and no rain.
 3. Running `setOvercast` **on the client as well** changes nothing, not even when repeated every 10 s.
 4. `0 setOvercast x; forceWeatherChange;` on the server brings value and clouds to all connected clients at once. It costs one long frame of 0.3 to 0.5 s and is clearly visible. **STORM doesn't use it in normal play** (decided, see DESIGN.md).
-5. Many short time skips on a client raise its overcast within about two minutes, without a long frame. Light and rain follow, but **no clouds** appear.
+5. Many short time skips on a client raise its overcast within about two minutes, without a long frame. Light and rain follow, but **no clouds** appear. **STORM doesn't use `skipTime` in any form**, because it can interfere with the mission and other mods (decided, see DESIGN.md).
 6. Rain and snow need overcast of 0.5 **on the client**. Above that, the engine also starts rain on its own.
 7. Whenever a weather change runs out, the engine rolls a new random forecast. Values that should stay have to be set again.
 8. ACE writes the wind every second, and adds its own temperature on top. Both have to be handled separately.
@@ -115,6 +115,8 @@ Round 2. Left: the server is at 0.90 after a natural change run on the server on
 
 ### Small time skips on a client
 
+Not used by STORM. `skipTime` can interfere with mechanics of the mission or of other mods that depend on the time (decided, see DESIGN.md). The results are kept here for reference.
+
 Run on client 1 only, at the end of round 3. The server was at 0.90, the client at 0.28. One run, all **M**.
 
 ```sqf
@@ -178,6 +180,8 @@ Singleplayer, all **M**:
 ![Overcast raised in small forced steps](weather-engine/force-steps.jpg)
 
 ### `skipTime`
+
+Not used by STORM. `skipTime` can interfere with mechanics of the mission or of other mods that depend on the time (decided, see DESIGN.md).
 
 Singleplayer, all **M**. The target was 0.9, starting at 0.1.
 
@@ -420,7 +424,9 @@ A player who joins during a forced storm gets the right overcast, fog and rain, 
 | `simulWeatherSync` on the clients | No effect |
 | Force the **same** value again on the server | No effect |
 | Force a **different** value on the server | Works, but every client has the stall |
-| Local repair on the new client | **Works**, only this client has a stall (0.32 s) |
+| Local repair on the new client, with `skipTime` | **Works**, only this client has a stall (0.32 s). **Not used by STORM** |
+
+The repair, for reference only. STORM doesn't use it, for the same reason as every other `skipTime`.
 
 ```sqf
 // on the new client, scheduled, after the mission is running
@@ -496,7 +502,7 @@ Known from the old beta and the issues, not tested again (**O**):
 **Avoid**
 
 1. `forceWeatherChange` in normal play. At most behind a black screen, if somebody asks for it explicitly.
-2. `skipTime` by a day.
+2. `skipTime` in any form, also locally on one client. Other scripts and mods see the wrong time, and a day also ruins fog and rain.
 3. Expecting that all players of a dedicated server see the same weather during a natural change.
 4. Testing clouds on `VR` or with accelerated time.
 5. `setWindStr`, because it limits the fog.
@@ -506,13 +512,14 @@ Known from the old beta and the issues, not tested again (**O**):
 
 1. Run it on the server, not on clients. Forcing the same value twice has no effect.
 2. Set the fog again in the same frame.
-3. Repair the clouds of every player who joins afterwards.
+3. Players who join afterwards have a clear sky until overcast is forced to a different value again. The local repair uses `skipTime`, so STORM doesn't do it.
 
 ## Not tested
 
 - A hosted server (a player as the server).
 - What a client does after the first hour of a mission, and a natural change watched until the client arrives.
-- Small time skips with snow, with fog, on the way back, in singleplayer, or on more than one client.
+- Small time skips with snow, with fog, on the way back, in singleplayer, or on more than one client. No test is planned, because STORM doesn't use them.
+- How much a time skip really disturbs other scripts and mods.
 - A real network, more than two clients, weaker PCs. The stall may well be longer there.
 - Other terrains, other cloud quality settings, night.
 - The snow mission with a way back on a dedicated server.
