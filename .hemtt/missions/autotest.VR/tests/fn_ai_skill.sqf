@@ -333,5 +333,48 @@ autotest_helper_fnc_checkSkillsClean = {
 
         { if ( side group _x isEqualTo west ) then { deleteVehicle _x } } forEach _units;
         deleteVehicle (_ctx getOrDefault ["car", objNull]);
-    }]
+    }],
+
+    // a client in multiplayer does this a moment after setSkill. It must not count as a change by someone else
+    ["The game rounds the skills", {
+        private _units = [[
+            [0.9, 0.85, 0.8, 0.75, 0.7, 0.65, 0.6, 0.55, 0.5],
+            [0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8]
+        ]] call autotest_helper_fnc_skillUnits;
+        private _originals = _units apply { [_x] call autotest_helper_fnc_readSkills };
+
+        private _handle = [{
+            params ["_units"];
+            {
+                private _unit = _x;
+                { _unit setSkill [_x, round ((_unit skill _x) * 127) / 127] } forEach SKILLS;
+            } forEach _units;
+        }, 0.2, _units] call CBA_fnc_addPerFrameHandler;
+
+        ["skill_Low", 8, 1] call storm_core_fnc_request;
+        uiSleep 11;
+        private _stored = _units apply { _x getVariable ["storm_fx_ai_skill_original", []] };
+        private _worst = 0;
+        {
+            private _original = _originals select _forEachIndex;
+            { _worst = _worst max abs (_x - (_original param [_forEachIndex, -1])) } forEach _x;
+        } forEach _stored;
+        ["stored skills stay the original ones", _worst < 0.005 && { !([] in _stored) }, _stored] call autotest_fnc_check;
+
+        private _error = 0;
+        {
+            private _expected = [_originals select _forEachIndex, LOW, 1] call autotest_helper_fnc_expectedSkills;
+            _error = _error max ([_x, _expected] call autotest_helper_fnc_skillError);
+        } forEach _units;
+        // not set below 0.01, plus the rounding twice
+        ["skills are reduced only once", _error < 0.02, _error] call autotest_fnc_check;
+
+        [_handle] call CBA_fnc_removePerFrameHandler;
+        [0] call storm_core_fnc_stop;
+        ["effect has ended", [{ isNil "storm_fx_ai_skill_handle" }, 20] call autotest_fnc_waitFor] call autotest_fnc_check;
+        _error = 0;
+        { _error = _error max ([_x, _originals select _forEachIndex] call autotest_helper_fnc_skillError) } forEach _units;
+        ["original skills are back", _error < 0.005, _error] call autotest_fnc_check;
+        { deleteVehicle _x } forEach _units;
+    }, 60]
 ]
