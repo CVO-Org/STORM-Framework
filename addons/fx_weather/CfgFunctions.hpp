@@ -13,6 +13,7 @@ class CfgFunctions {
             class getValue {};
             class localLoop {};
             class sendLocalValues {};
+            class setTemperature {};
             class setValue {};
             class switchRainParams {};
             class takeBaseline {};

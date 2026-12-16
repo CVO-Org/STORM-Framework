@@ -63,5 +63,6 @@ private _fnc_test = {
     ["W01", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
     ["W02", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
     ["W03", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
-    ["W04", WEATHER, "wait", [], [["task", false]]] call _fnc_test
+    ["W04", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+    ["W05", WEATHER, "wait", [], [["task", false]]] call _fnc_test
 ]

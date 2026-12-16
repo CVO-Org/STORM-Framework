@@ -341,7 +341,7 @@ With intensity 0 this gives exactly the baseline. A light storm is also a small 
 | Overcast, rain, gusts, waves, lightning | Engine value | |
 | Fog | `fogParams` | All three values |
 | Wind | `wind` | Vector, so the direction is restored too |
-| Temperature | None | Not built yet. STORM will have its own shift in ACE, which goes back to 0. See [below](#temperature) |
+| Temperature | Always 0 | STORM has its own shift in ACE. See [below](#temperature) |
 | Rain parameters (rain or snow) | See below | Not a number, can't be interpolated |
 
 - **Each effect takes its own baseline** in its first `onApply`, one frame after the request. Nothing has changed the weather by then, so `core` doesn't need to know about it. If the weather effect only joins in with a later preset, its values are still untouched at that moment.
@@ -440,12 +440,20 @@ dedicated server:  wait = 60 * part + (1 - part) * duration / 2
 
 ### Temperature
 
-Not built yet (#96). How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace). **ACE's function is broken in 3.21.3 and 3.21.4**, the temperature is lost as soon as a change has finished. Details: [Bug in ACE's temperature shift](WEATHER-ENGINE.md#bug-in-aces-temperature-shift).
+A preset gives the change in degrees Celsius (`temperature = -15`), on top of ACE's temperature. How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
 
-`ace_weather_fnc_setTemperatureShift` is part of ACE since 3.21.3. It sets a separate value on top of ACE's own random shift.
+- STORM uses `ace_weather_fnc_setTemperatureShift` with one fixed id of its own. It never reads or changes the shift of ACE or of other mods, so its baseline is always 0.
+- ACE updates the temperature once per interval, 60 seconds by default, so it moves in steps.
+- With ACE's weather setting off there is no temperature, and the change has no effect.
 
-- Require ACE 3.21.3 (`REQUIRED_ACE_VERSION`) and drop the fallback in `fx_weather_fnc_setTemperatureShift`.
-- STORM uses one fixed id of its own, so it never reads or changes the shift of ACE or of other mods, and needs no baseline.
+**Workaround for a bug in ACE (decided 2026-12-16).** In ACE 3.21.3 and 3.21.4 the temperature is lost as soon as a change other than 0 has finished, or if it is instant. Details: [Bug in ACE's temperature shift](WEATHER-ENGINE.md#bug-in-aces-temperature-shift). So `storm_fx_weather_fnc_setTemperature` never lets a change finish:
+
+1. A change is sent to ACE with twice the difference and twice the duration. Halfway it has reached the real target.
+2. There it is replaced by a change to the same value that takes over 11 days. This holds the value, also at 0 after a storm.
+
+- A duration under 5 seconds takes 5 seconds, because ACE treats less than 1 second as instant, and a stuttering server needs some time for step 2.
+- It can't protect against other mods or scripts: if one of their changes finishes at another value than 0, ACE still loses the temperature.
+- Once STORM requires an ACE version with the fix, a plain call is enough (#121).
 
 ### Fog
 

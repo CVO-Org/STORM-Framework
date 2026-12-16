@@ -11,7 +11,7 @@
 * 3: Values that are included even if the preset doesn't set them. They go back to the baseline <ARRAY> (default: [])
 *
 * Return Value:
-* Values like in storm_fx_weather_fnc_getCurrent, only those that the storm changes <HASHMAP>
+* Values like in storm_fx_weather_fnc_getCurrent and "temperature" (change in degrees Celsius), only those that the storm changes <HASHMAP>
 *
 * Example:
 * [_preset, 0.5, _baseline] call storm_fx_weather_fnc_getTargets
@@ -42,6 +42,6 @@ private _targets = createHashMap;
     };
 
     _targets set [_key, _base + (_value - _base) * _intensity];
-} forEach ["overcast", "rain", "gusts", "waves", "lightnings", "wind"];
+} forEach ["overcast", "rain", "gusts", "waves", "lightnings", "wind", "temperature"];
 
 _targets
