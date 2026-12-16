@@ -1,0 +1,47 @@
+#include "..\script_component.hpp"
+
+/*
+* Author: Zorn
+* Calculates the weather at an intensity: baseline + (preset value - baseline) * intensity.
+*
+* Arguments:
+* 0: Effect preset, see storm_core_fnc_getPreset <HASHMAP>
+* 1: Intensity, 0..1 <NUMBER>
+* 2: Baseline, see storm_fx_weather_fnc_takeBaseline <HASHMAP>
+* 3: Values that are included even if the preset doesn't set them. They go back to the baseline <ARRAY> (default: [])
+*
+* Return Value:
+* Values like in storm_fx_weather_fnc_getCurrent, only those that the storm changes <HASHMAP>
+*
+* Example:
+* [_preset, 0.5, _baseline] call storm_fx_weather_fnc_getTargets
+*
+* Public: No
+*/
+
+params ["_preset", "_intensity", "_baseline", ["_always", []]];
+
+private _targets = createHashMap;
+
+{
+    private _key = _x;
+    private _base = _baseline get _key;
+    private _value = _preset getOrDefault [_key, ""];
+
+    if !( _value isEqualType 0 ) then {
+        if ( _key in _always ) then { _targets set [_key, _base] };
+        continue
+    };
+
+    if ( _key isEqualTo "wind" ) then {
+        // the preset only has the speed. Without wind there is no direction to keep
+        private _direction = [vectorNormalized _base, [sin windDir, cos windDir, 0]] select (vectorMagnitude _base < 0.1);
+        private _difference = (_direction vectorMultiply _value) vectorDiff _base;
+        _targets set [_key, _base vectorAdd (_difference vectorMultiply _intensity)];
+        continue
+    };
+
+    _targets set [_key, _base + (_value - _base) * _intensity];
+} forEach ["overcast", "rain", "gusts", "waves", "lightnings", "wind"];
+
+_targets

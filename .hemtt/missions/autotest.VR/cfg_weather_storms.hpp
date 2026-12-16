@@ -1,0 +1,7 @@
+// Storms for the weather suite (tests\fn_weather.sqf), included in CfgStorm_Presets (cfg_presets.hpp)
+
+class weathertest_Sand     { scope = 2; class weather { presets[] = {"storm_fx_weather_Sandstorm"}; }; };
+class weathertest_Snow     { scope = 2; class weather { presets[] = {"storm_fx_weather_SnowStorm"}; }; };
+class weathertest_Rain     { scope = 2; class weather { presets[] = {"weathertest_fx_Rain"}; }; };
+class weathertest_OnlyWind { scope = 2; class weather { presets[] = {"weathertest_fx_OnlyWind"}; }; };
+class weathertest_HalfSnow { scope = 2; class weather { presets[] = {"storm_fx_weather_SnowStorm"}; coef = 0.5; }; };

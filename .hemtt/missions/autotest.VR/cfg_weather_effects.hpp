@@ -1,0 +1,18 @@
+// Effect presets for the weather suite (tests\fn_weather.sqf), included in CfgStorm_EffectPresets (cfg_presets.hpp)
+
+import storm_fx_weather_Sandstorm from CfgStorm_EffectPresets;
+import storm_fx_weather_SnowStorm from CfgStorm_EffectPresets;
+
+class weathertest_fx_Rain: storm_fx_weather_Sandstorm {
+    rain = 0.8;
+    wind = 4;
+    class RainParticles {};
+};
+class weathertest_fx_OnlyWind {
+    scope = 2;
+    effect = "weather";
+    wind = 12;
+};
+class weathertest_fx_Flakes: storm_fx_weather_SnowStorm {
+    class RainParticles: RainParticles { dropSpeed = 3; };
+};

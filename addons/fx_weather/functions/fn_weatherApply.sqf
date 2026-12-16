@@ -1,0 +1,76 @@
+#include "..\script_component.hpp"
+
+/*
+* Author: Zorn
+* Server: onApply of the effect "weather". Starts a transition from the weather right now to the values of the preset.
+*
+* Notes:
+* - storm_fx_weather_transition holds the running transition: start and target per value, the times, and the rain parameters.
+* - During a storm it continues from the value that was set last, not from what the engine returns: wind never matches exactly,
+*   and rain is 0 without enough clouds.
+* - Overcast changes in the engine. In singleplayer and for clients that takes up to an hour, see WEATHER-ENGINE.md.
+*
+* Arguments:
+* 0: Slot ID <STRING>
+* 1: Effect preset <STRING>
+* 2: Intensity right now, 0..1 <NUMBER>
+* 3: Target intensity, 0..1 <NUMBER>
+* 4: Remaining duration in seconds <NUMBER>
+*
+* Return Value:
+* None
+*
+* Example:
+* ["weather", "storm_fx_weather_SnowStorm", 0, 0.8, 600] call storm_fx_weather_fnc_weatherApply
+*
+* Public: No
+*/
+
+params ["", "_name", "", "_to", "_remaining"];
+
+private _preset = ["CfgStorm_EffectPresets", _name] call EFUNC(core,getPreset);
+private _baseline = [] call FUNC(takeBaseline);
+private _running = !isNil QGVAR(transition);
+
+// for the warnings on other machines
+if ( !_running ) then { missionNamespace setVariable [QGVAR(baselineOvercast), _baseline get "overcast", true] };
+
+// "" is the baseline
+private _activeParams = if ( _running ) then { GVAR(transition) get "activeParams" } else { "" };
+private _rainParams = if ( _to > 0 ) then { [_preset] call FUNC(getRainParams) } else { "" };
+
+// what the storm has changed has to go back, also if the new preset doesn't use it
+private _always = if ( _running ) then { keys (GVAR(transition) get "target") } else { [] };
+if ( _rainParams isNotEqualTo "" ) then { _always pushBackUnique "rain" };
+
+private _target = [_preset, _to, _baseline, _always] call FUNC(getTargets);
+
+private _start = [] call FUNC(getCurrent);
+if ( _running ) then {
+    { if ( _x isNotEqualTo "overcast" ) then { _start set [_x, [_x] call FUNC(getValue)] } } forEach keys (GVAR(transition) get "target");
+};
+
+GVAR(transition) = createHashMapFromArray [
+    ["start",        _start],
+    ["target",       _target],
+    ["timeStart",    CBA_missionTime],
+    ["timeEnd",      CBA_missionTime + _remaining],
+    ["rainParams",   _rainParams],
+    ["activeParams", _activeParams],
+    ["switchRain",   _rainParams isNotEqualTo _activeParams]
+];
+
+[_target, CBA_missionTime + _remaining, false] call FUNC(sendLocalValues);
+
+if ( "overcast" in _target ) then { _remaining setOvercast (_target get "overcast") };
+
+if ( "wind" in _target ) then {
+    // only read by the server. It stays paused until the end of the storm, otherwise ACE replaces the wind every second
+    if ( isNil QGVAR(aceWindDisabled) ) then {
+        GVAR(aceWindDisabled) = missionNamespace getVariable ["ace_weather_disableWindSimulation", false];
+        ace_weather_disableWindSimulation = true;
+    };
+
+    // every frame, because steps of a second are visible in the vegetation
+    if ( isNil QGVAR(windHandle) ) then { GVAR(windHandle) = [FUNC(windLoop)] call CBA_fnc_addPerFrameHandler };
+};

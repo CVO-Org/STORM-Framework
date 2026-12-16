@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="fx_weather">
+        <Container name="Warnings">
+            <Key ID="STR_storm_fx_weather_warning_late">
+                <English>Clouds change slowly: rain or snow can start up to %1 minutes late.</English>
+            </Key>
+            <Key ID="STR_storm_fx_weather_warning_noRain">
+                <English>Not enough clouds for rain or snow: they need an overcast of at least 50 percent, and this storm only reaches %1 percent.</English>
+            </Key>
+        </Container>
+    </Package>
+</Project>
