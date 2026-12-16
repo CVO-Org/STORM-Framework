@@ -464,7 +464,9 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
 | `base` | Altitude above sea level |
 | `dynamic` | 1: `base` is above the ground where most players are, and follows them |
 
-- **Static** (`storm_fx_weather_fog_Static_30`, `_50`, `_70`): the same density at every altitude.
+**Simple fog is the default (decided by Zorn):** the storms of the mod use the static presets, `[density, 0, 0]`. All players see the same fog, no matter their altitude. The dynamic presets stay as an optional advanced fog, which still needs tuning on different terrains.
+
+- **Static** (`storm_fx_weather_fog_Static_30`, `_50`, `_70`, `_90`): the same density at every altitude, so aircraft are in it too.
 - **Dynamic** (`storm_fx_weather_fog_Dynamic_20`, `_40`): thinner with altitude, so mountains and aircraft can be above it. The decay is 0.0157 and not 0.013 as in the old beta. This is what clients always got from 0.013 in multiplayer, and now singleplayer looks the same.
 - **Altitude of the players:** the median of the ground below them, so a few players on a mountain don't move the fog of all others. Zeus and headless clients don't count, unless there is nobody else. It is never below sea level (#81), and moves by about 5 m per second at most.
 - **Intensity and transitions:** the density changes evenly. Decay and base altitude follow the fog that is denser at that moment. If all three changed evenly, new fog would climb up from sea level, and players on a high terrain would see nothing until shortly before the end.
