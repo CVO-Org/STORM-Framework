@@ -11,6 +11,9 @@ enableDebugConsole = 1;
 // https://community.bistudio.com/wiki/Arma_3:_Debriefing
 debriefing = 0;
 
+// test classes for the presets suite
+#include "cfg_presets.hpp"
+
 class CfgFunctions {
     // the framework - shared through the template, don't edit per mod
     class autotest {
@@ -31,6 +34,7 @@ class CfgFunctions {
         class suites {
             file = "tests";
             class main {};
+            class presets {};
         };
     };
 };
