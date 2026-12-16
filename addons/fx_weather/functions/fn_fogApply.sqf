@@ -1,0 +1,49 @@
+#include "..\script_component.hpp"
+
+/*
+* Author: Zorn
+* Server: onApply of the effect "fog". Starts a transition from the fog right now to the values of the preset.
+*
+* Notes:
+* - storm_fx_weather_fog holds the running transition. The fog itself is set in storm_fx_weather_fnc_fogUpdate.
+* - storm_fx_weather_fogBaseline is the fog from before the storm. It stays the same for the whole storm.
+*
+* Arguments:
+* 0: Slot ID <STRING>
+* 1: Effect preset <STRING>
+* 2: Intensity right now, 0..1 <NUMBER>
+* 3: Target intensity, 0..1 <NUMBER>
+* 4: Remaining duration in seconds <NUMBER>
+*
+* Return Value:
+* None
+*
+* Example:
+* ["fog", "storm_fx_weather_fog_Dynamic_40", 0, 0.8, 600] call storm_fx_weather_fnc_fogApply
+*
+* Public: No
+*/
+
+params ["", "_name", "", "_to", "_remaining"];
+
+private _preset = ["CfgStorm_EffectPresets", _name] call EFUNC(core,getPreset);
+private _running = !isNil QGVAR(fog);
+
+if ( !_running ) then { GVAR(fogBaseline) = fogParams };
+
+// during a storm from the value that was set last
+private _start = if ( _running ) then { [] call FUNC(getFog) } else { fogParams };
+private _altitude = if ( _running ) then { GVAR(fog) get "altitude" } else { ([] call FUNC(getPlayerAltitude)) max 0 };
+
+GVAR(fog) = createHashMapFromArray [
+    ["start",     _start],
+    ["preset",    [_preset getOrDefault ["value", 0], _preset getOrDefault ["decay", 0], _preset getOrDefault ["base", 0]]],
+    ["dynamic",   (_preset getOrDefault ["dynamic", 0]) isEqualTo 1],
+    ["altitude",  _altitude],
+    ["intensity", _to],
+    ["timeStart", CBA_missionTime],
+    ["timeEnd",   CBA_missionTime + _remaining],
+    ["nextSet",   0]
+];
+
+if ( _remaining isEqualTo 0 ) then { 0 setFog ([] call FUNC(getFog)) };

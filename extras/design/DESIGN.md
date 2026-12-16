@@ -284,7 +284,7 @@ class CfgStorm_EffectPresets {
     import storm_fx_weather_fog_Static_70 from CfgStorm_EffectPresets;
 
     class myMission_thinFog: storm_fx_weather_fog_Static_70 {
-        fog_value_max = 0.25;                       // everything else comes from the mod's preset
+        value = 0.25;                               // everything else comes from the mod's preset
     };
 };
 
@@ -339,7 +339,7 @@ With intensity 0 this gives exactly the baseline. A light storm is also a small 
 | Value | Baseline | Note |
 |---|---|---|
 | Overcast, rain, gusts, waves, lightning | Engine value | |
-| Fog | `fogParams` | All three values |
+| Fog | `fogParams` | Density with the formula above. Decay and base altitude: see [Fog](#fog) |
 | Wind | `wind` | Vector, so the direction is restored too |
 | Temperature | Always 0 | STORM has its own shift in ACE. See [below](#temperature) |
 | Rain parameters (rain or snow) | See below | Not a number, can't be interpolated |
@@ -457,9 +457,20 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
 
 ### Fog
 
-- **Static**: same density at every altitude.
-- **Dynamic**: uses decay and a base altitude that follows the players' average height. The average is capped at sea level from below (#81).
-- Fog looks different on some terrains, for example Livonia (#63).
+| Entry of a fog preset | Meaning |
+|---|---|
+| `value` | Density at the base altitude, 0 to 1 |
+| `decay` | How fast the fog gets thinner with altitude. 0 is the same everywhere |
+| `base` | Altitude above sea level |
+| `dynamic` | 1: `base` is above the ground where most players are, and follows them |
+
+- **Static** (`storm_fx_weather_fog_Static_30`, `_50`, `_70`): the same density at every altitude.
+- **Dynamic** (`storm_fx_weather_fog_Dynamic_20`, `_40`): thinner with altitude, so mountains and aircraft can be above it.
+- **Altitude of the players:** the median of the ground below them, so a few players on a mountain don't move the fog of all others. Zeus and headless clients don't count, unless there is nobody else. It is never below sea level (#81), and moves by about 5 m per second at most.
+- **Intensity and transitions:** the density changes evenly. Decay and base altitude follow the fog that is denser at that moment. If all three changed evenly, new fog would climb up from sea level, and players on a high terrain would see nothing until shortly before the end.
+- **Holding:** the server sets the fog again every few seconds, always for a bit longer than that. So a change never ends, and the engine never picks its own forecast.
+- **After the storm** the server sets the fog from before the storm once more with a duration of an hour. Otherwise the engine picks a new forecast for the clouds too, and they would never get back to their baseline.
+- Fog looks different on some terrains, for example Livonia (#63). `tools\fogshots.ps1` takes pictures of all presets on Altis, Livonia and Lythium.
 
 ## Client effects
 

@@ -8,6 +8,14 @@ class CfgStorm_Effects {
         slot = "weather";
         getWarnings = QFUNC(weatherGetWarnings);
     };
+
+    class fog {
+        runOn = "server";
+        onApply  = QFUNC(fogApply);
+        onUpdate = QFUNC(fogUpdate);
+        onRemove = QFUNC(fogRemove);
+        slot = "fog";
+    };
 };
 
 class CfgStorm_EffectPresets {
@@ -88,5 +96,40 @@ class CfgStorm_EffectPresets {
         class RainParticles: RainParticles {
             dropSpeed = 4;
         };
+    };
+
+    // Fog. Less intensity means less density, between the fog from before the storm and the preset
+    class GVAR(fog_base) {
+        scope = 0;
+        effect = "fog";
+
+        value = 0;          // 0..1, density at the base altitude. From about 0.5 it also hides the sky
+        decay = 0;          // -1..1, how fast it gets thinner with altitude. 0 is the same everywhere, 0.013 halves it about every 190 m
+        base = 0;           // altitude in m above sea level. Doesn't matter with a decay of 0
+        dynamic = 0;        // 1: base is above the ground where most players are, and follows them
+    };
+
+    // the same density everywhere
+    class GVAR(fog_Static_30): GVAR(fog_base) {
+        scope = 2;
+        value = 0.3;
+    };
+    class GVAR(fog_Static_50): GVAR(fog_Static_30) {
+        value = 0.5;
+    };
+    class GVAR(fog_Static_70): GVAR(fog_Static_30) {
+        value = 0.7;
+    };
+
+    // thinner with altitude, so mountains and aircraft are above it
+    class GVAR(fog_Dynamic_20): GVAR(fog_base) {
+        scope = 2;
+        value = 0.2;
+        decay = 0.013;
+        base = 180;
+        dynamic = 1;
+    };
+    class GVAR(fog_Dynamic_40): GVAR(fog_Dynamic_20) {
+        value = 0.4;
     };
 };

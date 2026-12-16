@@ -64,5 +64,10 @@ private _fnc_test = {
     ["W02", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
     ["W03", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
     ["W04", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
-    ["W05", WEATHER, "wait", [], [["task", false]]] call _fnc_test
+    ["W05", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+
+    // fog: only with the option "fog" (fn_scenarioFog.sqf)
+    ["F01", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+    ["F02", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+    ["F03", WEATHER, "wait", [], [["task", false]]] call _fnc_test
 ]
