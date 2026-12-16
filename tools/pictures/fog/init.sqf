@@ -1,30 +1,16 @@
-// Fog shots: the fog presets on this terrain, in Screenshots\storm_fog\<terrain>_<spot>_<preset>_<intensity>.png:
+// Pictures of the fog presets on one terrain. tools\pictures.ps1 fog runs it: <terrain>_<spot>_<preset>_<intensity>
 //   low    the lowest open ground near the middle of the terrain
 //   high   the highest ground
 //   air    300 m above the low spot, only for the dynamic fog
 //   none   the same view without fog
-// The RPT gets "[storm][fogshots] ..." lines: one "shot|<name>|true" per picture, "check|..." for values, "done|true" at the end.
-// Screenshots need HDR quality >= 16 and no -profiles parameter.
-//
-// Run it with tools\fogshots.ps1, or on Altis alone:  hemtt launch default fogshots
 
+call compile preprocessFileLineNumbers "common.sqf";
 if !( hasInterface ) exitWith {};
 
-// the backslash written as a character code, so no tool reads it as an escape
-#define FOLDER ("storm_fog" + toString [92])
-
-fogshots_fnc_log = { diag_log text ("[storm][fogshots] " + (_this joinString "|")); };
-
-// a moment for the fog and the motion blur to settle, and a few frames after the shot, as the file is written a few frames later
 fogshots_fnc_shot = {
     params ["_name"];
-    uiSleep 1.5;
-    private _file = format ["%1_%2", toLowerANSI worldName, _name];
-    private _ok = screenshot (FOLDER + _file + ".png");
-    if !( _ok ) then { ["ERROR", "screenshot failed", _file] call fogshots_fnc_log; };
-    private _frame = diag_frameNo;
-    waitUntil { diag_frameNo > _frame + 2 };
-    ["shot", _file, str _ok, "fog " + str fogParams, "camera " + str (getPosASL fogshots_cam select 2)] call fogshots_fnc_log;
+    uiSleep 1;
+    [format ["%1_%2", toLowerANSI worldName, _name], ["fogParams " + str fogParams, "camera " + str (getPosASL fogshots_cam select 2)]] call pictures_fnc_shot;
 };
 
 // ends the storm and waits for the old fog
@@ -48,15 +34,12 @@ fogshots_fnc_spot = {
         uiSleep 1.5;
         [format ["%1_%2_%3", _spot, _storm, _intensity * 100]] call fogshots_fnc_shot;
         call fogshots_fnc_stop;
-    } forEach _storms;
+    } forEach ([_storms, { _x select 0 }] call pictures_fnc_only);
 };
 
 [] spawn {
-    waitUntil { missionNamespace getVariable ["cba_settings_ready", false] };
-    waitUntil { !isNull player && { time > 1 } };
-    player allowDamage false;
+    call pictures_fnc_ready;
     player enableSimulation false;
-    uiSleep 1;
 
     // fixed light and weather, so pictures of different runs compare. forceWeatherChange is fine here, it is no storm
     setDate [2035, 6, 21, 10, 0];
@@ -66,7 +49,7 @@ fogshots_fnc_spot = {
 
     private _world = configFile >> "CfgWorlds" >> worldName;
     ["check", "world", worldName, "fogBeta0Min " + str getNumber (_world >> "fogBeta0Min"), "fogBeta0Max " + str getNumber (_world >> "fogBeta0Max"),
-        "fogHeight " + str getNumber (_world >> "fogHeight"), "hazeFogCoef " + str getNumber (_world >> "hazeFogCoef"), "hazeDistCoef " + str getNumber (_world >> "hazeDistCoef")] call fogshots_fnc_log;
+        "fogHeight " + str getNumber (_world >> "fogHeight"), "hazeFogCoef " + str getNumber (_world >> "hazeFogCoef"), "hazeDistCoef " + str getNumber (_world >> "hazeDistCoef")] call pictures_fnc_log;
 
     // --- the spots, from a grid over the middle of the terrain
     private _grid = [];
@@ -86,7 +69,7 @@ fogshots_fnc_spot = {
     _lows = _lows apply { [(_x select 1) distance2D _center, _x select 1] };
     _lows sort true;
     private _low = (_lows select 0) select 1;
-    ["check", "altitudes", "low " + str getTerrainHeightASL _low, "high " + str getTerrainHeightASL _high, "low at " + str _low, "high at " + str _high] call fogshots_fnc_log;
+    ["check", "altitudes", "low " + str getTerrainHeightASL _low, "high " + str getTerrainHeightASL _high, "low at " + str _low, "high at " + str _high] call pictures_fnc_log;
 
     showCinemaBorder false;
     fogshots_cam = "camera" camCreate (_low + [100]);
@@ -121,26 +104,21 @@ fogshots_fnc_spot = {
         player setPosASL (_position + [0]);
         ["shots_Dynamic_40", 0, 1] call storm_core_fnc_request;
         uiSleep 2;
-        ["check", "sea", "ground " + str getTerrainHeightASL _position, "base " + str (fogParams select 2) + ", expected 180"] call fogshots_fnc_log;
+        ["check", "sea", "ground " + str getTerrainHeightASL _position, "base " + str (fogParams select 2) + ", expected 180"] call pictures_fnc_log;
         call fogshots_fnc_stop;
     };
 
     // --- temperature with the settings of this PC: nothing may break if ACE's weather is off
     private _fnc_temperature = { str (missionNamespace getVariable ["ace_weather_currentTemperature", "none"]) + ", shift " + str (missionNamespace getVariable ["ace_weather_temperatureShiftAPI", "none"]) };
-    ["check", "ace_weather_enabled", str ace_weather_enabled, "temperature before " + call _fnc_temperature] call fogshots_fnc_log;
+    ["check", "ace_weather_enabled", str ace_weather_enabled, "temperature before " + call _fnc_temperature] call pictures_fnc_log;
     ["shots_Cold", 2, 1] call storm_core_fnc_request;
     uiSleep 12;
-    ["check", "temperature during the storm", call _fnc_temperature] call fogshots_fnc_log;
+    ["check", "temperature during the storm", call _fnc_temperature] call pictures_fnc_log;
     [2] call storm_core_fnc_stop;
     uiSleep 12;
-    ["check", "temperature after the storm", call _fnc_temperature, "nothing left " + str isNil "storm_fx_weather_temperature"] call fogshots_fnc_log;
+    ["check", "temperature after the storm", call _fnc_temperature, "nothing left " + str isNil "storm_fx_weather_temperature"] call pictures_fnc_log;
 
-    ["done", "true"] call fogshots_fnc_log;
-    // flag for init3DEN.sqf: the editor quits the game once the preview has ended
-    uiNamespace setVariable ["fogshots_done", true];
     fogshots_cam cameraEffect ["terminate", "back"];
     camDestroy fogshots_cam;
-    endMission "END1";
-    uiSleep 10;
-    forceEnd;
+    call pictures_fnc_done;
 };

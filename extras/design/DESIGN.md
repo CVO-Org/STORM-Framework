@@ -491,7 +491,7 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
 - **Intensity and transitions:** the density changes evenly. Decay and base altitude follow the fog that is denser at that moment. If all three changed evenly, new fog would climb up from sea level, and players on a high terrain would see nothing until shortly before the end.
 - **Holding:** the server sets the fog again every few seconds, always for a bit longer than that. So a change never ends, and the engine never picks its own forecast.
 - **After the storm** the server sets the fog from before the storm once more with a duration of an hour. Otherwise the engine picks a new forecast for the clouds too, and they would never get back to their baseline.
-- Fog looks different on some terrains, for example Livonia (#63). `tools\fogshots.ps1` takes pictures of all presets on Altis, Livonia and Lythium.
+- Fog looks different on some terrains, for example Livonia (#63). `tools\pictures.ps1 fog -Terrain altis,livonia,lythium` takes pictures of all presets.
 
 ## Client effects
 
@@ -629,6 +629,7 @@ What works in Eden has to be tested first. Together with the modules, this allow
 | `hemtt check` | Every PR |
 | Automated in singleplayer (`autotest`) | Config loading, intensity calculation, slot comparison, baseline and restore, cleanup |
 | Automated with a local dedicated server (`mptest`) | Late join, rain parameters, AI on other machines |
+| Pictures (`tools\pictures.ps1`) | Look of complete storms, particles, post-processing and fog. It runs without anyone at the PC |
 | By hand | Look and sound, fog on different terrains, performance |
 
 Minimum scenarios for 0.6:

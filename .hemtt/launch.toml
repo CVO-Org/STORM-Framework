@@ -46,29 +46,20 @@ mission = "mptest.VR"
 [autotest]
 mission = "autotest.VR"
 
-# Pictures of the particle presets. Takes them by itself and quits the game. Chain it last, after a modset:
-#   hemtt launch default particleshots
-# The pictures go to <profile>\Screenshots\storm_particles.
-[particleshots]
-mission = "particleshots.Stratis"
+# Pictures of storms and single effects. Only for tools\pictures.ps1, which makes the missions (tools\pictures) and takes the pictures:
+#   tools\pictures.ps1 storms
+# The pictures go to .hemttout\pictures.
+[pictures_altis]
+mission = "pictures.Altis"
 
-# Pictures of the fog presets on three terrains. tools\fogshots.ps1 runs all of them, and makes the missions for the other two terrains.
-# Altis alone:  hemtt launch default fogshots
-# The pictures go to <profile>\Screenshots\storm_fog.
-[fogshots]
-mission = "fogshots.Altis"
+[pictures_stratis]
+mission = "pictures.Stratis"
 
-[fogshots_livonia]
-mission = "fogshots.Enoch"
+[pictures_livonia]
+mission = "pictures.Enoch"
 
-[fogshots_lythium]
+[pictures_lythium]
 workshop = [
     "909547724", # Lythium, up to high altitudes
 ]
-mission = "fogshots.lythium"
-
-# Pictures of the post-processing presets. Run it with the script, the game can't take these pictures itself:
-#   tools\postshots.ps1
-# The pictures go to .hemttout\postshots.
-[postshots]
-mission = "postshots.Stratis"
+mission = "pictures.lythium"
