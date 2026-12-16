@@ -45,3 +45,9 @@ mission = "mptest.VR"
 # tools\autotest.ps1 runs it and reports the result. The game starts the preview and quits by itself.
 [autotest]
 mission = "autotest.VR"
+
+# Pictures of the particle presets. Takes them by itself and quits the game. Chain it last, after a modset:
+#   hemtt launch default particleshots
+# The pictures go to <profile>\Screenshots\storm_particles.
+[particleshots]
+mission = "particleshots.Stratis"

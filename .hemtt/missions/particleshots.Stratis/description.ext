@@ -1,0 +1,51 @@
+// Particle shots: pictures of the particle presets in game, to review them without playing. Not a test: run it on demand.
+// Run it chained last, after a modset:  hemtt launch default particleshots
+// init3DEN.sqf starts the preview, init.sqf takes the screenshots, init3DEN.sqf quits the game once they are done.
+
+onLoadName = "Particle shots";
+author = "Zorn";
+enableDebugConsole = 1;
+debriefing = 0;
+
+// one storm per picture subject, with nothing but particles
+class CfgStorm_Presets {
+    class shots_base {
+        scope = 0;
+        displayName = "";
+        class particle { presets[] = {}; coef = 1; };
+    };
+
+    class shots_Dust_35: shots_base {
+        scope = 2;
+        class particle: particle { presets[] = {"storm_fx_particle_Dust_35"}; };
+    };
+    class shots_Dust_50: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_Dust_50"}; };
+    };
+    class shots_Dust_100: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_Dust_100"}; };
+    };
+    class shots_SnowBurst_35: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_SnowBurst_35"}; };
+    };
+    class shots_SnowBurst_50: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_SnowBurst_50"}; };
+    };
+    class shots_SnowBurst_75: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_SnowBurst_75"}; };
+    };
+    class shots_Branches: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_Branches"}; };
+    };
+    class shots_Snow: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_Snow"}; };
+    };
+    class shots_Snow_25: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_Snow_25"}; };
+    };
+
+    // the particles of the old sandstorm
+    class shots_Sandstorm: shots_Dust_35 {
+        class particle: particle { presets[] = {"storm_fx_particle_Branches", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_100"}; };
+    };
+};

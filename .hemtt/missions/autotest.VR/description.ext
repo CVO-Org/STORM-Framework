@@ -35,6 +35,7 @@ class CfgFunctions {
             file = "helpers";
             class calls {};
             class checkClean {};
+            class countParticles {};
             class fakeEffects {};
             class loops {};
         };
@@ -48,6 +49,8 @@ class CfgFunctions {
             class presets {};
             class state {};
             class storm {};
+            class particle {};
+            class follow {};
         };
     };
 };
