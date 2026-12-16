@@ -438,7 +438,7 @@ dedicated server:  wait = 60 * part + (1 - part) * duration / 2
 
 ### Temperature
 
-**Not built yet (#96).** It waits for a bug in ACE 3.21.4: a shift other than 0 that is set at once or has finished its transition leaves ACE without a temperature. How ACE calculates it, and the test: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
+Not built yet (#96). How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace). **ACE's function is broken in 3.21.3 and 3.21.4**, the temperature is lost as soon as a change has finished. Details: [Bug in ACE's temperature shift](WEATHER-ENGINE.md#bug-in-aces-temperature-shift).
 
 `ace_weather_fnc_setTemperatureShift` is part of ACE since 3.21.3. It sets a separate value on top of ACE's own random shift.
 
