@@ -54,7 +54,7 @@ flowchart TD
     B --> C{Valid?}
     C -->|no| X[Log the reason, change nothing]
     C -->|yes| D{Storm active?}
-    D -->|no| E[Store weather baseline]
+    D -->|no| E["Store weather baseline (#95)"]
     D -->|yes| F[Current intensities become start values]
     E --> G[Build new state]
     F --> G
@@ -81,6 +81,10 @@ flowchart TD
 - Durations are in **seconds**, like the engine commands. The old beta used minutes.
 - A request during a running transition is allowed and continues from the current intensity.
 - `storm_core_fnc_stop` without an active storm does nothing except write a log line.
+- A request is rejected with a log line, and changes nothing, if the preset is unknown or a base class, the duration is not a number from 0, or the intensity is not a number from 0 to 1. All three arguments are required.
+- A duration of 0 changes everything at once.
+- Intensity 0 ends the storm, like `storm_core_fnc_stop`.
+- A valid preset replaces the running storm even if none of its effects can be used. The running storm then fades out, with a log line.
 
 ## State
 
@@ -88,15 +92,18 @@ The server builds one HashMap per request and sends it as the event payload.
 
 | Key | Meaning |
 |---|---|
-| `preset` | Storm preset class |
+| `revision` | Number of the state, one higher with every request |
+| `preset` | Storm preset class, `""` after a stop |
 | `timeStart`, `timeEnd` | Transition in `CBA_missionTime` |
-| `slots` | HashMap: slot ID -> `[effect, effectPreset, from, to]` |
+| `slots` | HashMap: slot ID -> `[effect, effectPreset, from, to]`. `from` and `to` are 0..1 and already contain the `coef` of the storm preset |
 
 Sending the state inside the event means it cannot arrive later than the event, so no machine has to wait for a second variable.
 
-Two details when implementing this:
-- `CBA_fnc_globalEvent` hands the **same HashMap reference** to local handlers. Handlers must copy it (`+_state`) before changing anything.
-- The current intensity of a slot is `linearConversion [timeStart, timeEnd, CBA_missionTime, from, to, true]`. It is never stored or broadcast.
+Details:
+- `to` is `request intensity * coef`, limited to 0..1. The state doesn't hold the request intensity or the `coef`, so no other machine has to know the rule.
+- `CBA_fnc_globalEvent` hands the **same HashMap reference** to local handlers. Every machine keeps its own copy and never changes it. What is active on a machine is kept separately.
+- The current intensity of a slot is `linearConversion [timeStart, timeEnd, CBA_missionTime, from, to, true]`, and `to` from `timeEnd` on. It is never stored or broadcast.
+- A machine ignores a state whose `revision` is not higher than the last one it has seen. A joining machine can get the same state twice, and an update that arrives late can't bring back a storm that has ended. This number is the only thing that stays after a storm.
 
 ### Slots
 
@@ -118,6 +125,8 @@ The state therefore has one entry per active effect preset, called a slot. Its I
 
 If a storm preset lists two presets for the same exclusive slot, the first one is used and the other is skipped with a log line.
 
+An effect preset that is listed under another effect than its own, for example a fog preset in `class particle`, is also skipped with a log line.
+
 The slot ID comes from the `slot` entry of the effect preset, so `core` doesn't need to know the effects. The effect class can set a default for all its presets. Presets with the same `slot` are exclusive. Without any entry it is `<effect>_<preset>`, which makes the preset stackable.
 
 ### Preset change
@@ -129,6 +138,10 @@ The server compares the slots of the running storm with those of the new preset:
 | Both | `from` = current intensity, `to` = new target, effect preset replaced if it is a different one |
 | New only | `from` = 0, `to` = new target |
 | Old only | `from` = current intensity, `to` = 0, removed when it gets there |
+
+- A slot whose target would be 0 (`coef = 0`) counts as not in the new preset.
+- An old slot that is already at 0 is not part of the new state. Every machine removes an active slot that is missing in the state.
+- If another **effect** takes over the slot ID, the old effect is removed at once and the new one starts at 0. This only happens if two effects share a `slot`.
 
 Example for particles, sandstorm at 80 % to snowstorm at 60 %:
 
@@ -148,6 +161,7 @@ Stopping a storm is the same operation with an empty new preset. This fixes the 
 | Event | Sent with | Purpose |
 |---|---|---|
 | `storm_core_request` | `CBA_fnc_serverEvent` | A request from any machine |
+| `storm_core_stop` | `CBA_fnc_serverEvent` | A stop from any machine. Separate from the request, so an empty preset name is always an error |
 | `storm_core_update` | `CBA_fnc_globalEventJIP`, fixed JIP ID | New state for every machine |
 | `storm_fx_weather_rainParams` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Switch between rain and snow, see [Rain parameters](#rain-parameters) |
 
@@ -155,7 +169,7 @@ Stopping a storm is the same operation with an empty new preset. This fixes the 
 - Handlers are registered in **preInit**, because CBA replays JIP events one frame after its postInit.
 - `CBA_fnc_globalEventJIP` also runs on dedicated servers and headless clients. `runOn` decides which effects a machine handles.
 - `CBA_fnc_removeGlobalEventJIP` only affects future joiners. Connected machines end the storm on their own when `to` = 0 is reached.
-- Client effects wait until the player unit exists.
+- Client effects wait until the player unit exists. All effects on a client wait for the mission time of the server: `CBA_missionTime` is -1 until it arrives.
 
 This replaces `jipMonitor` and `jipExists` from the old code.
 
@@ -191,19 +205,22 @@ class CfgStorm_EffectPresets {
 
 | Function | Arguments |
 |---|---|
-| `onApply` | `[slot ID, effect preset, from, to, remaining duration]` |
+| `onApply` | `[slot ID, effect preset, from, to, remaining duration]`. `from` is the intensity at this moment |
 | `onUpdate` | `[slot ID, effect preset, current intensity]` |
 | `onRemove` | `[slot ID, effect preset]` |
 
 Rules for effect functions:
 - `onApply` can be called at any time for a slot that already exists, also in the middle of a transition.
-- `onApply` can be called late. A joining client gets the remaining duration, not the full one.
+- `onApply` can be called with another effect preset for a slot that already exists, if the slot is exclusive. There is no `onRemove` in between, so `onApply` replaces what is left of the old preset. `onRemove` gets the preset of the last `onApply`.
+- `onApply` can be called late. A joining client gets the current intensity and the remaining duration, not the full one.
+- `onUpdate` also runs right after `onApply`, and goes on every second while the storm holds its intensity.
 - `onRemove` leaves nothing behind: no objects, handlers or variables.
 - Presets are only read through the loader function in `core`, never directly from config. Further sources can then be added in one place.
 - `onApply` must work with `from` = `to` and a duration of 0, and show the effect at that intensity at once.
-- Client effects ask `core` for the position to follow instead of using the player directly. That is the player's unit or vehicle, and later the Eden camera.
+- Client effects ask `core` for the object to follow (`storm_core_fnc_getFollowObject`) instead of using the player directly. That is the player's unit or vehicle, and later the Eden camera. It is an object and not a position, because effects also need its velocity. It can be `objNull` for a moment.
+- Effect functions run unscheduled. They may send a request, which is handled in the next run of the loop.
 
-The loop in `core` runs once per second, and only while there are slots. Effects that need a finer step (wind) or their own timing (sound) handle that themselves and stop in `onRemove`.
+The loop in `core` runs once per second, and only while there are slots. A new state is applied in the next frame. When the last slot has reached 0, every machine ends its loop and clears its state on its own, and the server also removes the JIP event. Effects that need a finer step (wind) or their own timing (sound) handle that themselves and stop in `onRemove`.
 
 ## Warnings before a transition
 
@@ -246,7 +263,7 @@ class CfgStorm_Presets {
 };
 ```
 
-- The target intensity of a slot is `request intensity * coef`.
+- The target intensity of a slot is `request intensity * coef`, limited to 0..1.
 - Effects that are not loaded are skipped with a log line. The rest of the storm still works.
 
 ## Presets in missions
