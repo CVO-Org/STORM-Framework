@@ -109,7 +109,6 @@ if !( "only" in mptest_options ) then { call mptest_fnc_scenarioStorm };
 // more parts, each with its own word in the options
 if ( "weather" in mptest_options ) then { call mptest_fnc_scenarioWeather };
 if ( "fog" in mptest_options ) then { call mptest_fnc_scenarioFog };
-call mptest_fnc_scenarioStorm;
-call mptest_fnc_scenarioSkill;
+if ( "skill" in mptest_options ) then { call mptest_fnc_scenarioSkill };
 
 "DONE" call _fnc_runner;

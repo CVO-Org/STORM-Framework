@@ -66,6 +66,7 @@ workshop = [
     "909547724", # Lythium, up to high altitudes
 ]
 mission = "fogshots.lythium"
+
 # Pictures of the post-processing presets. Run it with the script, the game can't take these pictures itself:
 #   tools\postshots.ps1
 # The pictures go to .hemttout\postshots.

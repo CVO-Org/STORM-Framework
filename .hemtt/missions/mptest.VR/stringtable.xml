@@ -194,6 +194,7 @@
         <Key ID="STR_mptest_F03_title">
             <English>After the storm the fog is as before</English>
             <German>Nach dem Sturm ist der Nebel wie vorher</German>
+        </Key>
         <Key ID="STR_mptest_K01_title">
             <English>AI skill: AI of the server and of a client</English>
             <German>KI-Skill: KI des Servers und eines Clients</German>
