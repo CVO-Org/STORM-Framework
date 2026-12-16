@@ -68,8 +68,10 @@ class CfgFunctions {
             class scenario {};
             class scenarioClient {};
             class scenarioFog {};
+            class scenarioSkill {};
             class scenarioStorm {};
             class scenarioWeather {};
+            class skillClient {};
             class stormSnapshot {};
             class tests {};
             class weatherSnapshot {};
