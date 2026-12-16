@@ -448,11 +448,12 @@ How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace). *
 - The original skills are stored on the unit as a public variable (`storm_fx_ai_skill_original`), so a new owner can restore them.
 - With another preset, the factors move from the current ones to the new ones over the duration of the request.
 - Every machine goes through its local AI in rounds, about one per second and 10 units per frame. A round finds new units and units that have changed the owner, so there are no event handlers on units.
-- `setSkill` is only called for a difference of 0.01 or more. After the storm the skills are exactly the original ones.
+- `setSkill` is only called for a difference of 0.01 or more. After the storm the skills are the original ones.
+- **Rounding:** the game sends skills over the network in steps of 1/127, and a client also rounds the skills of its own units a moment after `setSkill`. A new owner therefore knows the skills with an error of up to 0.004. Differences below 0.01 never count as a change by someone else, otherwise every rounding would make a reduced skill the new original.
 
 | Case | What happens |
 |---|---|
-| Zeus or another mod sets a skill during the storm | The new value counts as the original one. The storm reduces it, and it stays after the storm |
+| Zeus or another mod sets a skill during the storm | The new value counts as the original one, if it differs by more than 0.01. The storm reduces it, and it stays after the storm |
 | A unit changes the owner during the storm | The new owner uses the stored skills. For 5 seconds it doesn't look for changes by others, because late updates of the old owner would look the same |
 | A unit changes the owner while the storm ends | Every machine goes on restoring until no unit in the game has the variable any more, for at least 5 and at most 60 seconds |
 | A player takes over an AI unit, or leaves one | It gets its original skills back, or is handled like a new unit |

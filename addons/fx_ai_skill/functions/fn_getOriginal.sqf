@@ -1,7 +1,8 @@
 #include "..\script_component.hpp"
 
-// smaller differences between two readings are no change
-#define TOLERANCE 0.001
+// A smaller difference between two readings is no change by someone else. It has to be above the rounding of the game:
+// a moment after setSkill, a client in multiplayer rounds the skills of its own units to steps of about 0.004
+#define TOLERANCE 0.01
 
 /*
 * Author: Zorn
