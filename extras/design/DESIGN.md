@@ -14,10 +14,11 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 - Missions can bring their own storms and effect presets.
 - Return to the weather from before the storm.
 - A module to start, change and stop a storm, for Zeus and the Eden editor.
+- Lightning strikes near the players (#3), the first special effect.
 - Blinking without eye protection (#2).
 
 ### Not in 0.6
-- Special effects. They follow in 0.7, lightning strikes (#3) first.
+- The other special effects, for example leaves (#40). They follow in 0.7.
 - A template for extension mods.
 - Compatibility with the old beta. Function names, class names and config paths change without shims.
 
@@ -40,6 +41,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `fx_sound` | 3D sounds around the player |
 | `fx_post` | Post-processing |
 | `fx_ai_skill` | AI sub-skills |
+| `fx_lightning` | Lightning strikes near the players |
 | `fx_blink` | Blinking of players without eye protection |
 | `presets` | The storm presets that ship with the mod |
 | `modules` | Storm module for Zeus and Eden |
@@ -77,6 +79,9 @@ flowchart TD
 
 // texts about what can't work in time, before the request
 ["storm_presets_SnowStorm", 600, 0.75] call storm_core_fnc_getWarnings;
+
+// a single lightning strike at a position ASL, with or without a storm. Harmless without the second argument
+[getPosASL myTower, "storm_fx_lightning_Lethal"] call storm_fx_lightning_fnc_strike;
 ```
 
 - All can be called on any machine. `request` and `stop` raise a server event; the server validates and decides.
@@ -121,9 +126,10 @@ The state therefore has one entry per active effect preset, called a slot. Its I
 | `weather` | `weather` | One | Values move from the current ones to the new targets |
 | `fog` | `fog` | One | Same |
 | `ai_skill` | `ai_skill` | One | Same |
+| `lightning` | `lightning_<preset>` | Any number | Strikes of the old one get rarer, those of the new one more frequent |
 | `blink` | `blink` | One | The new preset goes on with the running pause |
 
-- **Stackable:** particles and sounds. Any number of presets can be active together.
+- **Stackable:** particles, sounds and lightning strikes. Any number of presets can be active together.
 - **Exclusive:** weather, fog and AI skill. They change values that exist only once, so two presets would overwrite each other's wind, for example. Post-processing is exclusive per type and layer.
 
 If a storm preset lists two presets for the same exclusive slot, the first one is used and the other is skipped with a log line.
@@ -169,6 +175,9 @@ Stopping a storm is the same operation with an empty new preset. This fixes the 
 | `storm_core_askOvercast`, `storm_core_answerOvercast` | `CBA_fnc_globalEvent`, then `CBA_fnc_serverEvent` | Overcast of the clients for the warning in the log, see [below](#warnings-before-a-transition) |
 | `storm_fx_weather_rainParams` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Switch between rain and snow, see [Rain parameters](#rain-parameters) |
 | `storm_fx_weather_localValues` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Targets of gusts, waves and lightning for the clients, which the engine doesn't synchronise |
+| `storm_fx_lightning_strike` | `CBA_fnc_serverEvent` | A single strike, requested on any machine |
+| `storm_fx_lightning_show` | `CBA_fnc_globalEvent` | A strike as every player sees it. Not for late joiners, they see the next one |
+| `storm_fx_lightning_damage` | `CBA_fnc_targetEvent` | Damage for one unit or vehicle, to the machine where it is local |
 | `storm_fx_weather_askRainParams`, `storm_fx_weather_answerRainParams` | `CBA_fnc_targetEvent`, then `CBA_fnc_serverEvent` | A dedicated server asks one client for the rain parameters of the mission |
 
 - The fixed JIP ID means each update overwrites the previous one. A late joiner gets only the latest state.
@@ -260,6 +269,7 @@ class CfgStorm_Presets {
         class sound    { presets[] = {}; coef = 1; };
         class post     { presets[] = {}; coef = 1; };
         class ai_skill { presets[] = {}; coef = 1; };
+        class lightning { presets[] = {}; coef = 1; };
     };
 
     class storm_presets_SnowStorm: storm_presets_base {
@@ -595,6 +605,43 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | A player takes over an AI unit, or leaves one | It gets its original skills back, or is handled like a new unit |
 | A unit dies during the storm | Its body loses the variable after the storm |
 | A new storm starts while units are still being restored | Units that aren't restored yet keep their stored skills, the others are new units again |
+
+## Lightning strikes
+
+Real strikes near the players. The distant lightning of the engine is part of the `weather` effect (`lightnings`), the two don't depend on each other.
+
+| Entry of a preset | Meaning | `NonLethal` | `Lethal` |
+|---|---|---|---|
+| `intervalMin`, `intervalMax` | Average seconds between two strikes at intensity 1 and near 0, for every group of players. At least 1 | 20, 180 | 20, 180 |
+| `distanceMin`, `distanceMax` | Metres from a player | 50, 600 | 0, 400 |
+| `attraction` | The tallest object within this many metres draws the strike. 0 for none | 50 | 50 |
+| `damage` | Damage for units right at the strike. 1 or more kills | 0 | 2 |
+| `damageVehicle` | The same for vehicles. 1 or more destroys | 0 | 0.6 |
+| `damageRadius` | Metres at which the damage has gone down to 0 | 10 | 10 |
+
+The names are `storm_fx_lightning_NonLethal` and `storm_fx_lightning_Lethal`. Missing values come from `storm_fx_lightning_base`, which is harmless.
+
+- **No storm preset of the mod uses them yet.** With snow, strikes are unusual, so the storm preset decides. A storm can use both presets, for example many harmless strikes and a few lethal ones.
+- **Time:** the server decides once per second, by chance. The interval is an average, so two strikes can follow each other closely. The number of strikes is proportional to the intensity: at 0.5 the presets have one every 36 seconds.
+- **Groups:** players within `distanceMax` of each other share their strikes. A hundred players in one place cause as many strikes as one.
+- **Place:** at a random distance between the two limits, in a random direction. `distanceMin` counts for every player. `attraction` can move a strike a bit beyond `distanceMax`.
+- **Tall objects** are trees, masts, towers and buildings from 5 m height on.
+- **No targets:** Zeus players, spectators, headless clients, the dead and hidden units. Strikes don't look for them, and don't harm them either. Everyone with a Zeus logic counts as Zeus, so somebody who tests a storm alone as Zeus sees no strikes.
+
+### What a strike does
+
+| Part | How |
+|---|---|
+| Flash and bolt | Local on every client, with the light and the models of the game's own strike. Gone within a second |
+| Thunder | Local, with the delay of the distance (343 m per second). Shakes the camera within 150 m. Nothing is shown or played beyond 5 km |
+| Damage | Only with a preset that has damage. The server finds the units and vehicles and sends each one its damage, so it counts once |
+
+- **The game's own strike isn't used.** `BIS_fnc_moduleLightning` creates the ammo `LightningBolt`, which always explodes: damage, crater, and it can set off explosives. The function also sets the lightning of the engine to 0, against the `weather` effect.
+- **Distance for damage:** the current goes down to the ground. A strike in a treetop also hits those standing below it.
+- **Units** get a burn with ACE medical. From damage 1 on it is at the head, which is fatal unless the settings of ACE say otherwise. Without ACE medical it is normal damage.
+- **Vehicles** get damage to all parts, at most 85 % each, so they don't explode. Damage of 1 or more destroys them. The crew is safe as long as the vehicle isn't destroyed.
+- **Never harmed:** units inside a building, everything invulnerable, buildings, mines and explosives. There are no craters and no fire.
+- **At the end of the storm** there are no new strikes. The thunder of the last one is still heard.
 
 ## Blinking
 

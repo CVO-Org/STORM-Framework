@@ -223,5 +223,13 @@
             <English>Modules: a second module ends the storm</English>
             <German>Module: ein zweites Modul beendet den Sturm</German>
         </Key>
+        <Key ID="STR_mptest_L01_title">
+            <English>Lightning: the same strikes for everyone</English>
+            <German>Blitze: dieselben Einschläge für alle</German>
+        </Key>
+        <Key ID="STR_mptest_L02_title">
+            <English>Lightning: damage only once</English>
+            <German>Blitze: Schaden nur einmal</German>
+        </Key>
     </Package>
 </Project>

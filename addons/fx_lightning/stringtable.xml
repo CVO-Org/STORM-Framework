@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="fx_lightning">
+        <Container name="CfgSounds">
+            <Key ID="STR_storm_fx_lightning_Thunder1">
+                <English>STORM: Thunder 1</English>
+                <German>STORM: Donner 1</German>
+            </Key>
+            <Key ID="STR_storm_fx_lightning_Thunder2">
+                <English>STORM: Thunder 2</English>
+                <German>STORM: Donner 2</German>
+            </Key>
+            <Key ID="STR_storm_fx_lightning_Thunder3">
+                <English>STORM: Thunder 3</English>
+                <German>STORM: Donner 3</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>
