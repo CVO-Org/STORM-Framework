@@ -104,6 +104,8 @@ private _state1 = [_player1, "E01"] call _fnc_taskState;
 
 // the rest of the round: storms, with four clients that join at different times
 call mptest_fnc_scenarioStorm;
-call mptest_fnc_scenarioSkill;
+
+// more parts, each with its own word in the options
+if ( "skill" in mptest_options ) then { call mptest_fnc_scenarioSkill };
 
 "DONE" call _fnc_runner;
