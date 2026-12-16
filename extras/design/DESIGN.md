@@ -217,7 +217,7 @@ Rules for effect functions:
 - `onRemove` leaves nothing behind: no objects, handlers or variables.
 - Presets are only read through the loader function in `core`, never directly from config. Further sources can then be added in one place.
 - `onApply` must work with `from` = `to` and a duration of 0, and show the effect at that intensity at once.
-- Client effects ask `core` for the object to follow (`storm_core_fnc_getFollowObject`) instead of using the player directly. That is the player's unit or vehicle, and later the Eden camera. It is an object and not a position, because effects also need its velocity. It can be `objNull` for a moment.
+- Client effects ask `core` for the object to follow (`storm_core_fnc_getFollowObject`) instead of using the player directly. It is an object and not a position, because effects also need its velocity. It can be `objNull` for a moment. See [Object to follow](#object-to-follow).
 - Effect functions run unscheduled. They may send a request, which is handled in the next run of the loop.
 
 The loop in `core` runs once per second, and only while there are slots. A new state is applied in the next frame. When the last slot has reached 0, every machine ends its loop and clears its state on its own, and the server also removes the JIP event. Effects that need a finer step (wind) or their own timing (sound) handle that themselves and stop in `onRemove`.
@@ -435,9 +435,41 @@ How ACE calculates it, and a possible bug in the function that has to be checked
 
 ## Client effects
 
-- **Particles:** one local source per slot, placed ahead of the player based on movement and wind. Intensity controls the drop interval. A client setting scales the amount for weaker PCs.
+- **Particles:** one local source per slot, placed ahead of the player based on movement and wind. Intensity controls the drop interval. A client setting scales the amount for weaker PCs. Details: [Particles](#particles).
 - **Sound:** random sounds from the preset, at a distance and interval that depend on intensity. Uses `say3D` on a local helper.
 - **Post-processing:** the engine does the transition with `ppEffectCommit`. Colour corrections keep their minimum of 50 % from the old beta, because weaker values looked wrong. The minimum must not apply on the way to 0.
+
+### Object to follow
+
+`storm_core_fnc_getFollowObject` returns what the player sees the world from:
+
+| View | Object |
+|---|---|
+| Normal | The unit, or the vehicle it is in |
+| Zeus | The curator camera |
+| Zeus remote control, drones | The controlled unit, or its vehicle |
+| Spectator (base game and ACE) | The free camera, otherwise the watched unit or its vehicle |
+| Any other scripted camera, for example in a cutscene | Still the unit. The game has no command that returns the active camera |
+
+### Particles
+
+Values of a particle preset. How a single particle looks and moves is in the `CfgCloudlets` class.
+
+| Entry | Meaning |
+|---|---|
+| `cloudlet` | `CfgCloudlets` class from a loaded mod or the base game |
+| `interval` | Seconds between two particles at intensity 1 |
+| `leadTime`, `leadTimeAir` | How many seconds the source is ahead of the player, on the ground and in aircraft |
+| `windTime` | How many seconds the source is upwind |
+| `height` | Metres above the player |
+
+- **Amount:** the number of particles is proportional to intensity and client setting: half the intensity, half the particles. The old beta changed the interval in a straight line instead, so nearly nothing was visible until shortly before full intensity.
+- **Late joiners** get the right drop rate at once. The air around them still needs a few seconds to fill.
+- **Placement:** every frame and in world directions, not with `attachTo`. A banking aircraft or a tilted camera would swing an attached source around.
+- **Height:** the game puts the particles of a source with a `circleRadius` on the ground, no matter how high the source is. That is right on foot, but an aircraft would fly above the storm. From 5 m above the ground they start at the height of the source instead (`ignoreSurfaces` of `setParticleCircle`, since Arma 3 2.22).
+- **Distance:** the game drops fewer particles the further away a source is, only a quarter beyond 500 m. Fast aircraft have their source that far ahead, so the classes of STORM turn this off with `smokeIntervalCoef = 1`.
+- **Limit:** 18,000 particles can exist at once, for everything in the game together. `lifeTime / interval` of all presets in a storm should stay well below that.
+- Particles that are already in the air when a source is removed live on until their time is up.
 
 ## AI skill
 

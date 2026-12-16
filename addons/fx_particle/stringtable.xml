@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="fx_particle">
+        <Container name="CBA_Settings">
+            <Key ID="STR_storm_fx_particle_set_amount">
+                <English>Particle amount</English>
+                <German>Partikelmenge</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_set_amount_desc">
+                <English>How many dust, snow and other particles a storm creates on your PC. Lower it if your frame rate drops during a storm. Also works while a storm is running.</English>
+                <German>Wie viele Staub-, Schnee- und andere Partikel ein Sturm auf deinem PC erzeugt. Niedriger einstellen, wenn die Bildrate im Sturm einbricht. Wirkt auch während eines laufenden Sturms.</German>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings_Categories">
+            <Key ID="STR_storm_fx_particle_set_cat_main">
+                <English>storm - FX Particle</English>
+            </Key>
+        </Container>
+    </Package>
+</Project>

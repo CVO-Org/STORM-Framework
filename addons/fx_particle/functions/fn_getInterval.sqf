@@ -1,0 +1,30 @@
+#include "..\script_component.hpp"
+
+// limits in seconds. A longer interval would only delay the start of a storm, a shorter one hits the particle limit of the game
+#define MAX_INTERVAL 1
+#define MIN_INTERVAL 0.001
+
+/*
+* Author: Zorn
+* Calculates the drop interval of a particle source. The number of particles is proportional to the intensity and to
+* the client setting for the particle amount.
+*
+* Arguments:
+* 0: Interval of the effect preset, at intensity 1 <NUMBER>
+* 1: Intensity, 0..1 <NUMBER>
+*
+* Return Value:
+* Seconds between two particles. 0 at intensity 0, the game drops nothing then <NUMBER>
+*
+* Example:
+* [0.01, 0.5] call storm_fx_particle_fnc_getInterval
+*
+* Public: No
+*/
+
+params ["_interval", "_intensity"];
+
+private _amount = _intensity * SET(amount);
+if ( _amount <= 0 ) exitWith { 0 };
+
+((_interval / _amount) min MAX_INTERVAL) max MIN_INTERVAL

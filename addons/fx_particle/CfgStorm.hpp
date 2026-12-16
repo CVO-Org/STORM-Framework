@@ -1,0 +1,75 @@
+class CfgStorm_Effects {
+    class particle {
+        runOn = "client";
+        onApply = QFUNC(apply);
+        onUpdate = QFUNC(update);
+        onRemove = QFUNC(remove);
+    };
+};
+
+class CfgStorm_EffectPresets {
+    class GVAR(base) {
+        scope = 0;
+        effect = "particle";
+
+        // class in CfgCloudlets of any loaded mod or the base game. It can't come from a mission
+        cloudlet = "";
+        // seconds between two particles at intensity 1. Half the intensity gives half the particles
+        interval = 0.01;
+
+        // The source flies ahead, so that the particles are there when the player arrives
+        // seconds ahead of the player
+        leadTime = 5;
+        // the same in aircraft
+        leadTimeAir = 9;
+        // seconds upwind of the player
+        windTime = 2;
+        // metres above the player. On the ground it only counts for a cloudlet without circleRadius
+        height = 2;
+    };
+
+
+    class GVAR(Dust_35): GVAR(base) {
+        scope = 2;
+        cloudlet = QGVAR(Dust_35);
+    };
+    class GVAR(Dust_50): GVAR(Dust_35) {
+        cloudlet = QGVAR(Dust_50);
+    };
+    class GVAR(Dust_100): GVAR(Dust_35) {
+        cloudlet = QGVAR(Dust_100);
+    };
+
+
+    class GVAR(SnowBurst_35): GVAR(base) {
+        scope = 2;
+        cloudlet = QGVAR(SnowBurst_35);
+    };
+    class GVAR(SnowBurst_50): GVAR(SnowBurst_35) {
+        cloudlet = QGVAR(SnowBurst_50);
+    };
+    class GVAR(SnowBurst_75): GVAR(SnowBurst_35) {
+        cloudlet = QGVAR(SnowBurst_75);
+    };
+
+
+    class GVAR(Branches): GVAR(base) {
+        scope = 2;
+        cloudlet = QGVAR(Branches);
+        interval = 0.05;
+    };
+
+
+    class GVAR(Snow): GVAR(base) {
+        scope = 2;
+        cloudlet = QGVAR(Snow);
+        interval = 0.001;
+        leadTime = 2;
+        leadTimeAir = 3;
+        windTime = 1.5;
+        height = 11;
+    };
+    class GVAR(Snow_25): GVAR(Snow) {
+        cloudlet = QGVAR(Snow_25);
+    };
+};
