@@ -1,7 +1,7 @@
 /*
 * Author: Zorn
 * The effect "particle" through the whole chain: request, loop of core, sources, client setting and cleanup.
-* What it looks like is shown by the mission particleshots.
+* What it looks like is shown by tools\pictures.ps1 particles.
 *
 * Arguments:
 * None

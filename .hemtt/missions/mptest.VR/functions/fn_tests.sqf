@@ -74,5 +74,11 @@ private _fnc_test = {
     // AI skill: only with the option "skill" (fn_scenarioSkill.sqf)
     ["K01", STORMS, "wait", [], [["task", false]]] call _fnc_test,
     ["K02", STORMS, "wait", [], [["task", false]]] call _fnc_test,
-    ["K03", STORMS, "wait", [], [["task", false]]] call _fnc_test
+    ["K03", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+
+    // modules: only with the option "modules" (fn_scenarioModules.sqf)
+    ["M01", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["M02", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["M03", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["M04", STORMS, "wait", [], [["task", false]]] call _fnc_test
 ]

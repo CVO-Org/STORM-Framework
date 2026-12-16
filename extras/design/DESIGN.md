@@ -43,8 +43,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `fx_ai_skill` | AI sub-skills |
 | `fx_blink` | Blinking of players without eye protection |
 | `presets` | The storm presets that ship with the mod |
-| `zeus` | Zeus module |
-| `eden` | Eden module |
+| `modules` | Storm module for Zeus and Eden |
 
 Effect addons depend on `core`, never on each other. `core` does not know any effect by name. Only `presets` depends on all of them.
 
@@ -277,7 +276,29 @@ class CfgStorm_Presets {
 - The target intensity of a slot is `request intensity * coef`, limited to 0..1.
 - Effects that are not loaded are skipped with a log line. The rest of the storm still works.
 
+### Storms of the mod
+
+All in the addon `presets`, taken over from the old beta. Their looks are not tuned yet.
+
+| `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur (`storm_fx_post_`) | Differences |
+|---|---|---|---|---|---|
+| `Sandstorm` | `Sandstorm` | `Static_90` | `Branches`, `Dust_35`, `Dust_100` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
+| `Sandstorm_Light` | Same | Same | Same | `CC_01`, `FG_Storm`, `DB_20` | |
+| `Duststorm_Green` | Same | Same | Same | `CC_Alias`, `FG_Storm`, `DB_20` | |
+| `SnowStorm` | `SnowStorm` | `Static_90` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
+| `SnowStorm_lessFog` | Same | `Static_70` | Same | Same | `coef` of `ai_skill` 0.5 |
+| `SnowStorm_Bleak` | Same | `Static_90` | Same | `CC_ColdSnow_Bleak`, `FG_Storm_10`, `DB_20` | |
+| `SnowStorm_Calm` | `SnowStorm_Calm` | `Static_90` | Same | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `coef` of `sound` 0.3 |
+| `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Static_90` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
+
+- The fog is the simple one, see [Fog](#fog). 0.9 is an estimate that still has to be seen in game.
+- All use the sounds `WindLong` and `WindBursts`, and `reducedVisibility` for the AI with `coef` 0.8.
+- A sandstorm has about 6,500 live particles, a snowstorm 12,000 (see [Particle limit](#particle-limit)).
+- The autotest suite `stormPresets` starts every one of them with all effects.
+
 ## Presets in missions
+
+Example to copy: `extras/examples/description.ext`.
 
 A mission can define its own storms **and** its own effect presets in `description.ext`, with the same classes as the mod. Both can be mixed freely: a mission storm can use effect presets from the mod, from the mission, or both.
 
@@ -477,7 +498,7 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
 - **After the storm** the server sets the fog from before the storm once more with a duration of an hour. Otherwise the engine picks a new forecast for the clouds too, and they would never get back to their baseline.
 - **High terrains** need no extra values. The old beta raised the base by up to 230 m there, but in pictures from Lythium the fog at 1294 m was as dense as at 32 m, and hid everything with the raised base.
 - **Livonia:** the same preset gives much thinner fog, because the terrain sets a ten times lower maximum (`fogBeta0Max`, #63). STORM doesn't correct this yet.
-- `tools\fogshots.ps1` takes pictures of all presets on Altis, Livonia and Lythium.
+- `tools\pictures.ps1 fog -Terrain altis,livonia,lythium` takes pictures of all presets.
 
 ## Client effects
 
@@ -564,11 +585,12 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 - The original skills are stored on the unit as a public variable (`storm_fx_ai_skill_original`), so a new owner can restore them.
 - With another preset, the factors move from the current ones to the new ones over the duration of the request.
 - Every machine goes through its local AI in rounds, about one per second and 10 units per frame. A round finds new units and units that have changed the owner, so there are no event handlers on units.
-- `setSkill` is only called for a difference of 0.01 or more. After the storm the skills are exactly the original ones.
+- `setSkill` is only called for a difference of 0.01 or more. After the storm the skills are the original ones.
+- **Rounding:** the game sends skills over the network in steps of 1/127, and a client also rounds the skills of its own units a moment after `setSkill`. A new owner therefore knows the skills with an error of up to 0.004. Differences below 0.01 never count as a change by someone else, otherwise every rounding would make a reduced skill the new original.
 
 | Case | What happens |
 |---|---|
-| Zeus or another mod sets a skill during the storm | The new value counts as the original one. The storm reduces it, and it stays after the storm |
+| Zeus or another mod sets a skill during the storm | The new value counts as the original one, if it differs by more than 0.01. The storm reduces it, and it stays after the storm |
 | A unit changes the owner during the storm | The new owner uses the stored skills. For 5 seconds it doesn't look for changes by others, because late updates of the old owner would look the same |
 | A unit changes the owner while the storm ends | Every machine goes on restoring until no unit in the game has the variable any more, for at least 5 and at most 60 seconds |
 | A player takes over an AI unit, or leaves one | It gets its original skills back, or is handled like a new unit |
@@ -614,15 +636,26 @@ Effects can ask `[unit] call storm_core_fnc_isExposed`: the unit is outside and 
 
 ## Zeus module
 
-One module with a dialog for preset, duration and intensity, plus a stop option. It only calls the public functions. Proposal: build it on ZEN as an optional dependency. The addon is skipped when ZEN isn't loaded, and no own dialogs have to be maintained.
+One module for Eden (#105) and Zeus (#103) in the addon `modules`: start or change a storm with preset, duration and intensity, or end it. It only calls the public functions.
 
-If there are warnings, the module asks before it sends the request (see [Warnings before a transition](#warnings-before-a-transition)).
+**Decided (Zorn, 2026-12-16):** a vanilla module, because Eden and Zeus can share it. There is no dependency on ZEN, not even an optional one.
 
-## Eden module
+| | Eden | Zeus |
+|---|---|---|
+| Input | Attributes of the module | Dialog (`curatorInfoType`), opens when the module is placed |
+| Sent by | The server: at mission start, or when all synchronised triggers are active | The machine of the Zeus |
+| Warnings | Message when the module is placed or its attributes change | "Continue anyway?" in the dialog. "Cancel" goes back to the dialog |
+| Module object | Stays | Is deleted when the dialog closes |
 
-One module with the same options as the Zeus module (#105). It starts the storm at mission start or through a synchronised trigger, and only calls the public functions. It doesn't need ZEN, so it is a separate addon.
-
-If there are warnings, a message appears when the module is placed or changed (see [Warnings before a transition](#warnings-before-a-transition)).
+- Both use the class `storm_modules_Storm` with the function `storm_modules_fnc_moduleStorm`, and the same list of storms.
+- `isGlobal = 0`: the function only runs on the server. `core` brings the storm to late joiners, so the module needs nothing for them.
+- `is3DEN = 1`: the game also calls the function in the editor, which is needed for the warnings. It changes the arguments to `[mode, arguments]`.
+- Without a trigger the request waits until the mission time runs. The game calls modules while the mission is still loading, too early for the baseline of the weather.
+- Several modules work one after another, for example one that starts a storm and one that ends it, each with its own trigger. A repeatable trigger can activate its module again. When a trigger becomes inactive, nothing happens.
+- Two modules without triggers both run at mission start, in no fixed order. Use triggers instead.
+- The game calls the same event for a moved module as for changed attributes. The message only comes back if the attributes or the start weather have changed.
+- A storm that can't be found, for example because its mod isn't loaded, stays in the attributes and is marked in the list.
+- The dialog remembers the last input of this Zeus until the mission ends. Duration is up to an hour in both, scripts can use more.
 
 ## Planned: effect presets and preview in Eden
 
@@ -657,6 +690,7 @@ What works in Eden has to be tested first. Together with the modules, this allow
 | `hemtt check` | Every PR |
 | Automated in singleplayer (`autotest`) | Config loading, intensity calculation, slot comparison, baseline and restore, cleanup |
 | Automated with a local dedicated server (`mptest`) | Late join, rain parameters, AI on other machines |
+| Pictures (`tools\pictures.ps1`) | Look of complete storms, particles, post-processing and fog. It runs without anyone at the PC |
 | By hand | Look and sound, fog on different terrains, performance |
 
 Minimum scenarios for 0.6:
@@ -679,5 +713,4 @@ Minimum scenarios for 0.6:
 
 ## Open points
 
-1. Zeus module on ZEN (proposed) or with own dialogs.
-2. An option to keep the storm's weather at the end (#74). Not planned for 0.6; the previous weather is always restored.
+1. An option to keep the storm's weather at the end (#74). Not planned for 0.6; the previous weather is always restored.
