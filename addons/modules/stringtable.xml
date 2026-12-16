@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="modules">
+        <Container name="Module">
+            <Key ID="STR_storm_modules_category">
+                <English>STORM</English>
+            </Key>
+            <Key ID="STR_storm_modules_storm">
+                <English>Storm</English>
+            </Key>
+            <Key ID="STR_storm_modules_storm_desc">
+                <English>Starts, changes or ends the storm. There is only one storm at a time: a new one replaces the running one, with a smooth transition. Without a synchronised trigger, this happens at the start of the mission.</English>
+            </Key>
+            <Key ID="STR_storm_modules_trigger_desc">
+                <English>The module waits until all synchronised triggers are active. With a repeatable trigger it can run more than once.</English>
+            </Key>
+        </Container>
+        <Container name="Options">
+            <Key ID="STR_storm_modules_action">
+                <English>Action</English>
+            </Key>
+            <Key ID="STR_storm_modules_action_desc">
+                <English>Start a storm, or change or end the running one. To end it, only the duration matters.</English>
+            </Key>
+            <Key ID="STR_storm_modules_action_start">
+                <English>Start or change</English>
+            </Key>
+            <Key ID="STR_storm_modules_action_stop">
+                <English>End the storm</English>
+            </Key>
+            <Key ID="STR_storm_modules_duration">
+                <English>Duration</English>
+            </Key>
+            <Key ID="STR_storm_modules_duration_desc">
+                <English>How long it takes to reach the intensity, or to end the storm. With 0 it happens at once.</English>
+            </Key>
+            <Key ID="STR_storm_modules_duration_minutes">
+                <English>Duration (minutes)</English>
+            </Key>
+            <Key ID="STR_storm_modules_intensity">
+                <English>Intensity</English>
+            </Key>
+            <Key ID="STR_storm_modules_intensity_desc">
+                <English>Strength of the storm. With 0 the storm ends.</English>
+            </Key>
+            <Key ID="STR_storm_modules_intensity_percent">
+                <English>Intensity (%)</English>
+            </Key>
+            <Key ID="STR_storm_modules_preset">
+                <English>Storm</English>
+            </Key>
+            <Key ID="STR_storm_modules_preset_desc">
+                <English>Storms of STORM, of other mods and of this mission (description.ext).</English>
+            </Key>
+            <Key ID="STR_storm_modules_preset_missing">
+                <English>%1 (not found)</English>
+            </Key>
+            <Key ID="STR_storm_modules_preset_none">
+                <English>No storms available</English>
+            </Key>
+        </Container>
+        <Container name="Warnings">
+            <Key ID="STR_storm_modules_warning_continue">
+                <English>Continue</English>
+            </Key>
+            <Key ID="STR_storm_modules_warning_eden">
+                <English>With the start weather of this mission, the storm may not work as expected:</English>
+            </Key>
+            <Key ID="STR_storm_modules_warning_question">
+                <English>Continue anyway?</English>
+            </Key>
+            <Key ID="STR_storm_modules_warning_title">
+                <English>Storm</English>
+            </Key>
+        </Container>
+    </Package>
+</Project>

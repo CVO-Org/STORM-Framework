@@ -1,0 +1,85 @@
+class CfgVehicles {
+    class Logic;
+    class Module_F: Logic {
+        class AttributesBase {
+            class Default;
+            class Combo;
+            class ModuleDescription;
+        };
+        class ModuleDescription {
+            class EmptyDetector;
+        };
+    };
+
+    // One module for Eden and Zeus. In Eden the input comes from the attributes, in Zeus from the dialog in curatorInfoType
+    class GVAR(Storm): Module_F {
+        author = ECSTRING(main,author);
+        scope = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(storm);
+        category = QADDON;
+        icon = "\a3\Modules_F_Curator\Data\portraitWeather_ca.paa";
+        portrait = "\a3\Modules_F_Curator\Data\portraitWeather_ca.paa";
+
+        function = QFUNC(moduleStorm);
+        functionPriority = 1;
+        isGlobal = 0;               // only on the server. core brings the storm to everyone, also to late joiners
+        isTriggerActivated = 1;     // waits for synchronised triggers. Without any, it starts with the mission
+        isDisposable = 0;           // a repeatable trigger can start it again
+        is3DEN = 1;                 // for the warnings in the editor. Changes the arguments of the function
+        curatorInfoType = QGVAR(RscStorm);
+        curatorCanAttach = 0;
+
+        class Attributes: AttributesBase {
+            class Action: Combo {
+                property = QGVAR(Storm_Action);
+                displayName = CSTRING(action);
+                tooltip = CSTRING(action_desc);
+                typeName = "STRING";
+                defaultValue = "'START'";
+                class Values {
+                    class Start {
+                        name = CSTRING(action_start);
+                        value = "START";
+                    };
+                    class Stop {
+                        name = CSTRING(action_stop);
+                        value = "STOP";
+                    };
+                };
+            };
+            class Preset: Default {
+                property = QGVAR(Storm_Preset);
+                displayName = CSTRING(preset);
+                tooltip = CSTRING(preset_desc);
+                control = QGVAR(Preset);
+                typeName = "STRING";
+                defaultValue = QUOTE([] call FUNC(getDefaultPreset));
+            };
+            class Duration: Default {
+                property = QGVAR(Storm_Duration);
+                displayName = CSTRING(duration);
+                tooltip = CSTRING(duration_desc);
+                control = "SliderTime";     // hours, minutes and seconds. The value is in seconds
+                defaultValue = "600";
+            };
+            class Intensity: Default {
+                property = QGVAR(Storm_Intensity);
+                displayName = CSTRING(intensity);
+                tooltip = CSTRING(intensity_desc);
+                control = "Slider";         // shows percent. The value is 0..1
+                defaultValue = "1";
+            };
+            class ModuleDescription: ModuleDescription {};
+        };
+
+        class ModuleDescription: ModuleDescription {
+            description = CSTRING(storm_desc);
+            sync[] = {"EmptyDetector"};
+            class EmptyDetector: EmptyDetector {
+                description = CSTRING(trigger_desc);
+                optional = 1;
+            };
+        };
+    };
+};
