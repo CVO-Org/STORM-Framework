@@ -67,6 +67,7 @@ class CfgFunctions {
             class temperature {};
             class fog {};
             class sound {};
+            class post {};
         };
     };
 };
