@@ -437,6 +437,13 @@ How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace). *
 
 - **Particles:** one local source per slot, placed ahead of the player based on movement and wind. Intensity controls the drop interval. A client setting scales the amount for weaker PCs.
 - **Sound:** random sounds from the preset, at a distance and interval that depend on intensity. Uses `say3D` on a local helper.
+  - One helper and one timer per slot. A slot plays one sound at a time, each sound of the preset once in random order before they repeat.
+  - The pause between two sounds goes from `pauseMax` near intensity 0 to `pauseMin` at 1, the distance from `distanceMax` to `distanceMin`. Both vary by up to 20 %. The pause gets shorter while the storm builds up, also when it has already begun.
+  - `direction` is `"WIND"` (from upwind), `"RAND"` or degrees. The height is that of the followed object, so aircraft hear the sounds too. A sound stays where it started.
+  - In a transition the first sound comes after a pause. Without one, for example for a late joiner in a running storm, it comes at once.
+  - At the end of the storm a sound that is still playing is cut off. The long ones take up to 70 seconds and would go on in calm weather.
+  - Only `sounds[]` is necessary in a preset, missing values come from `storm_fx_sound_base`. Classes that are not in `CfgSounds` of the mission or a mod are left out, with a log line.
+  - There is no volume setting: `say3D` has no argument for it, and `fadeSound` would change the whole game.
 - **Post-processing:** the engine does the transition with `ppEffectCommit`. Colour corrections keep their minimum of 50 % from the old beta, because weaker values looked wrong. The minimum must not apply on the way to 0.
 
 ## AI skill
