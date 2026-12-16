@@ -64,7 +64,9 @@ class CfgFunctions {
             class runChecks {};
             class scenario {};
             class scenarioClient {};
+            class scenarioSkill {};
             class scenarioStorm {};
+            class skillClient {};
             class stormSnapshot {};
             class tests {};
         };
