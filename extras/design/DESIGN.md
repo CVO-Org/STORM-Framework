@@ -460,12 +460,12 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
 | Entry of a fog preset | Meaning |
 |---|---|
 | `value` | Density at the base altitude, 0 to 1 |
-| `decay` | How fast the fog gets thinner with altitude. 0 is the same everywhere |
+| `decay` | How fast the fog gets thinner with altitude. 0 is the same everywhere. Use multiples of 1/127 (0.0079, 0.0157, 0.0236), because clients in multiplayer only get those |
 | `base` | Altitude above sea level |
 | `dynamic` | 1: `base` is above the ground where most players are, and follows them |
 
 - **Static** (`storm_fx_weather_fog_Static_30`, `_50`, `_70`): the same density at every altitude.
-- **Dynamic** (`storm_fx_weather_fog_Dynamic_20`, `_40`): thinner with altitude, so mountains and aircraft can be above it.
+- **Dynamic** (`storm_fx_weather_fog_Dynamic_20`, `_40`): thinner with altitude, so mountains and aircraft can be above it. The decay is 0.0157 and not 0.013 as in the old beta. This is what clients always got from 0.013 in multiplayer, and now singleplayer looks the same.
 - **Altitude of the players:** the median of the ground below them, so a few players on a mountain don't move the fog of all others. Zeus and headless clients don't count, unless there is nobody else. It is never below sea level (#81), and moves by about 5 m per second at most.
 - **Intensity and transitions:** the density changes evenly. Decay and base altitude follow the fog that is denser at that moment. If all three changed evenly, new fog would climb up from sea level, and players on a high terrain would see nothing until shortly before the end.
 - **Holding:** the server sets the fog again every few seconds, always for a bit longer than that. So a change never ends, and the engine never picks its own forecast.

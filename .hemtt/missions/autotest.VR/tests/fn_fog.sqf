@@ -68,7 +68,7 @@ autotest_fog_sample = {
         private _static = ["CfgStorm_EffectPresets", "storm_fx_weather_fog_Static_70"] call storm_core_fnc_getPreset;
         ["static", [_static get "value", _static get "decay", _static get "dynamic"], [0.7, 0, 0]] call autotest_fnc_checkEqual;
         private _dynamic = ["CfgStorm_EffectPresets", "storm_fx_weather_fog_Dynamic_40"] call storm_core_fnc_getPreset;
-        ["dynamic, inherited", [_dynamic get "value", _dynamic get "decay", _dynamic get "base", _dynamic get "dynamic"], [0.4, 0.013, 180, 1]] call autotest_fnc_checkEqual;
+        ["dynamic, inherited", [_dynamic get "value", _dynamic get "decay", _dynamic get "base", _dynamic get "dynamic"], [0.4, 0.0157, 180, 1]] call autotest_fnc_checkEqual;
         private _altitude = [] call storm_fx_weather_fnc_getPlayerAltitude;
         ["altitude of the player", abs (_altitude - getTerrainHeightASL getPosASL player) < 0.1, _altitude] call autotest_fnc_check;
     }],
@@ -87,7 +87,7 @@ autotest_fog_sample = {
         private _half = fogParams;
         ["halfway", abs ((_half select 0) - 0.225) < 0.04, _half] call autotest_fnc_check;
         uiSleep 14;
-        private _expected = [0.4, 0.013, 180 + ([] call storm_fx_weather_fnc_getPlayerAltitude)];
+        private _expected = [0.4, 0.0157, 180 + ([] call storm_fx_weather_fnc_getPlayerAltitude)];
         ["at the target", fogParams, _expected] call autotest_fog_same;
 
         setAccTime 4;
@@ -119,7 +119,7 @@ autotest_fog_sample = {
         ["no jump", (_step1 max _step2) < 0.06, format ["biggest change per second %1 and %2", _step1, _step2]] call autotest_fnc_check;
         ["the baseline stays", storm_fx_weather_fogBaseline, _baseline] call autotest_fnc_checkEqual;
 
-        private _preset = [0.4, 0.013, 180 + ([] call storm_fx_weather_fnc_getPlayerAltitude)];
+        private _preset = [0.4, 0.0157, 180 + ([] call storm_fx_weather_fnc_getPlayerAltitude)];
         ["half intensity", fogParams, [_baseline, _preset, 0.5] call storm_fx_weather_fnc_mixFog] call autotest_fog_same;
     }, 60],
 

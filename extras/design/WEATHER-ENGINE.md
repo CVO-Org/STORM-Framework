@@ -293,6 +293,7 @@ All **B**. With a positive decay, the fog **below** the base is denser than `val
 |---|---|
 | 0.005 | 490 m |
 | 0.013 (old beta) | 190 m |
+| 0.0157 (what clients got from it in multiplayer) | 160 m |
 | 0.05 | 49 m |
 | 0.1 | 25 m |
 
@@ -309,6 +310,9 @@ All **B**. With a positive decay, the fog **below** the base is denser than `val
 | The limit does **not** apply if `windStr` comes from overcast: fog reached 0.6 at `windStr` 0.6 | **M** |
 | From about 0.5, fog (without decay) hides the sky | **M** |
 | `setTimeMultiplier` speeds up a fog change | **B** |
+| Set again every 7 to 8 s with `15 setFog`, fog stayed within 0.01 of its value for 5 minutes, and the engine never picked its own forecast | **M**, singleplayer, one run |
+| `0 setFog x` and `3600 setFog x` in the same frame: the fog is at `x` within 2 s and stays there for at least 2 minutes. `overcastForecast` doesn't change either | **M**, singleplayer, one run |
+| While fog is set every few seconds, overcast still moves to its target, and even a bit faster: 0.0083 and 0.0073 per minute instead of 0.0058 without fog. The reason is unknown | **M**, singleplayer, two runs |
 
 ```sqf
 // on the server, only together with a force, all in one frame (isNil { ... } in a scheduled script)
@@ -328,6 +332,7 @@ On the server the fog continued without a jump. Clients jumped a little, from 0.
 | Fog is the weather value that is synchronised best, also for late joiners | **B**, and right for late joiners in our test (**M**) |
 | Clients follow within seconds, not exactly. In a 30 s change from 0.1 to 0.5 they were up to 0.06 behind | **M** |
 | `0 setFog` on the server isn't immediate on clients. They take about 10 to 15 s, slower towards the end | **B** |
+| **Clients only get multiples of 1/127 for the decay.** 0.013 on the server was 0.0157 on every client, 0.02 was 0.0236. Density and base altitude were right, within 0.002 and 0.3 m. So the same fog looks different in singleplayer, unless the decay is such a multiple | **M**, dedicated server, one round |
 | Values above 1 work where the command runs, but are cut to 1 for everyone else | **B** |
 
 ### Terrain and altitude
@@ -418,7 +423,7 @@ temperature = day and night value of the month
 
 - **Cause:** an instant change and a finished one are stored as a plain number. The update only accepts the number 0 and reads everything else as a list of four values.
 - **Way around it:** set `ace_weather_temperatureShiftAPI = -5` directly on the server. This worked (**M**), but only as long as nothing in the mission, other mods included, has called the function. A smooth change then has to be done by our own code.
-- **Other way around it:** never let a change finish. This is what STORM does, see [DESIGN.md](DESIGN.md#temperature). From reading the code it works as long as no other change finishes at a value other than 0 (**C**).
+- **Other way around it:** never let a change finish. This is what STORM does, see [DESIGN.md](DESIGN.md#temperature). The temperature was never lost, with changes, a hold of 30 s, several storms in a row and the way back to 0 (**M**, ACE 3.21.4, two runs in singleplayer and one round on a dedicated server). From reading the code it only works as long as no other change finishes at a value other than 0 (**C**).
 - **Fix:** [acemod/ACE3#11588](https://github.com/acemod/ACE3/pull/11588), open and not released (2026-12-16). The same calls worked with it.
 - **How it was tested:** one run in singleplayer on VR with ACE 3.21.4 from the Workshop. The test mission called ACE's update itself once per second, because ACE's weather was switched off in the profile. The fix was tested with copies of the two functions, not with a built ACE. No dedicated server.
 
@@ -546,7 +551,7 @@ Known from the old beta and the issues, not tested again (**O**):
 - How much a time skip really disturbs other scripts and mods.
 - A real network, more than two clients, weaker PCs. The stall may well be longer there.
 - Other terrains, other cloud quality settings, night.
-- Everything marked **C**, and ACE's temperature shift on a dedicated server.
+- Everything marked **C**, and ACE's temperature shift on a dedicated server without our way around the bug.
 - Why fog looks different on Livonia.
 - What `setGusts`, `setWaves` and `setLightnings` look like with "Manual Override". Only the values were read.
 - Other mods that change the weather.

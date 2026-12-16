@@ -43,7 +43,8 @@ GVAR(fog) = createHashMapFromArray [
     ["intensity", _to],
     ["timeStart", CBA_missionTime],
     ["timeEnd",   CBA_missionTime + _remaining],
-    ["nextSet",   0]
+    ["nextSet",   0],
+    ["arrived",   false]
 ];
 
 if ( _remaining isEqualTo 0 ) then { 0 setFog ([] call FUNC(getFog)) };
