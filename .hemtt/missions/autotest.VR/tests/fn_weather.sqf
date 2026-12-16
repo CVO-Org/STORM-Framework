@@ -179,7 +179,7 @@
         // the baseline stays on purpose until the clouds are back
         private _left = ["transition", "windHandle", "aceWindDisabled", "humidity", "baselineOvercast"] select { !isNil { missionNamespace getVariable ("storm_fx_weather_" + _x) } };
         ["nothing left", _left, []] call autotest_fnc_checkEqual;
-        ["no JIP event left", isNil { cba_events_eventNamespaceJIP getVariable "storm_fx_weather_rainParams" }] call autotest_fnc_check;
+        ["no JIP event left", isNil { cba_events_eventNamespaceJIP getVariable "storm_fx_weather_rainParams" } && { isNil { cba_events_eventNamespaceJIP getVariable "storm_fx_weather_localValues" } }] call autotest_fnc_check;
         ["no wind loop left", cba_common_perFrameHandlerArray findIf { (_x select 0) isEqualTo storm_fx_weather_fnc_windLoop }, -1] call autotest_fnc_checkEqual;
         [] call autotest_helper_fnc_checkClean;
     }, 40],

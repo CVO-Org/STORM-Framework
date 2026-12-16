@@ -50,6 +50,12 @@ if ( !isNil QGVAR(windHandle) ) then {
 if ( (GVAR(transition) get "activeParams") isNotEqualTo "" ) then { [""] call FUNC(switchRainParams) };
 [QGVAR(rainParams)] call CBA_fnc_removeGlobalEventJIP;
 
+// only what the storm has changed
+private _values = createHashMap;
+{ _values set [_x, GVAR(baseline) get _x] } forEach keys (GVAR(transition) get "target");
+[_values, CBA_missionTime] call FUNC(sendLocalValues);
+[QGVAR(localValues)] call CBA_fnc_removeGlobalEventJIP;
+
 GVAR(lastEnd) = [CBA_missionTime, overcast];
 GVAR(transition) = nil;
 missionNamespace setVariable [QGVAR(baselineOvercast), nil, true];

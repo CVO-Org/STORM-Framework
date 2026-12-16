@@ -6,7 +6,8 @@
 
 
 // in preInit, because CBA sends the stored JIP events one frame after its postInit
-[QGVAR(rainParams), FUNC(applyRainParams)] call CBA_fnc_addEventHandler;
+[QGVAR(rainParams),  FUNC(applyRainParams)]  call CBA_fnc_addEventHandler;
+[QGVAR(localValues), FUNC(applyLocalValues)] call CBA_fnc_addEventHandler;
 
 // a dedicated server doesn't know the rain parameters, so it asks a client
 [QGVAR(askRainParams), { [QGVAR(answerRainParams), [rainParams]] call CBA_fnc_serverEvent }] call CBA_fnc_addEventHandler;

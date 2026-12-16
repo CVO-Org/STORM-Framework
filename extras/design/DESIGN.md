@@ -167,6 +167,7 @@ Stopping a storm is the same operation with an empty new preset. This fixes the 
 | `storm_core_update` | `CBA_fnc_globalEventJIP`, fixed JIP ID | New state for every machine |
 | `storm_core_askOvercast`, `storm_core_answerOvercast` | `CBA_fnc_globalEvent`, then `CBA_fnc_serverEvent` | Overcast of the clients for the warning in the log, see [below](#warnings-before-a-transition) |
 | `storm_fx_weather_rainParams` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Switch between rain and snow, see [Rain parameters](#rain-parameters) |
+| `storm_fx_weather_localValues` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Targets of gusts, waves and lightning for the clients, which the engine doesn't synchronise |
 | `storm_fx_weather_askRainParams`, `storm_fx_weather_answerRainParams` | `CBA_fnc_targetEvent`, then `CBA_fnc_serverEvent` | A dedicated server asks one client for the rain parameters of the mission |
 
 - The fixed JIP ID means each update overwrites the previous one. A late joiner gets only the latest state.
@@ -349,7 +350,7 @@ With intensity 0 this gives exactly the baseline. A light storm is also a small 
 - For one minute after a storm the old baseline is always kept, because wind needs some seconds to settle.
 - If the weather was already changing when the storm started, the values at that moment count.
 
-**Transitions.** The formula gives the target. A transition moves from the value the storm has set last to that target, in a straight line over the duration. With the same preset that is the same as following the intensity. With another preset in the same slot it avoids a jump. The server calculates the values itself and sets them every second, also while the storm holds. Only overcast is handed to the engine with the whole duration.
+**Transitions.** The formula gives the target. A transition moves from the value the storm has set last to that target, in a straight line over the duration. With the same preset that is the same as following the intensity. With another preset in the same slot it avoids a jump. The server calculates the values itself and sets them every second, also while the storm holds. Only overcast is handed to the engine with the whole duration. Gusts, waves and lightning are local to each machine, so the server also sends their targets to the clients.
 
 **Values a preset doesn't set** are left alone, until a storm has changed them. Then they go back to the baseline.
 
@@ -362,6 +363,7 @@ They decide whether it rains or snows, are **local** to each client, and a **ded
 - The request may come before the client has answered. That is fine, because the parameters are only switched halfway through the transition. Until then the server asks again every second, also if the first player joins in that time.
 - The `weather` effect runs on the server and decides **when** to switch. It sends the parameters with `storm_fx_weather_rainParams`, and each client applies them locally with `setRain`. The JIP event is removed when the storm ends.
 - They can't be blended. If they change, rain fades to 0 in the first third of the transition, the parameters switch at the halfway point, and rain fades in during the last third. If they stay the same, rain changes directly.
+- The rain of the clients is some seconds behind the server. From a transition of about a minute on, they have no rain at the switch. In a much shorter one the switch can be visible.
 - With the snow of a storm, clients also set `setHumidity` to 0.25 to avoid wet footstep sounds. The previous value is restored at the end.
 
 ### Engine limits

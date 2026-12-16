@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Server: changes one weather value.
+* Changes one weather value. Rain and wind only on the server, the others are local to each machine.
 *
 * Notes:
 * - Not for overcast: it needs the whole duration at once, see storm_fx_weather_fnc_weatherApply.
