@@ -1,0 +1,447 @@
+# STORM Framework - Design
+
+Status: draft, 2026-12-16. Target: milestone `0.6 Closed Beta`.
+
+This document describes how the rebuilt framework works. `data-structure.drawio` is the original sketch; where the two differ, this document applies (see [Changes against the diagram](#changes-against-the-diagram)).
+
+## Goal
+
+A mission maker or Zeus requests a storm with a preset, a duration and an intensity. The framework moves weather, fog, wind, particles, sound, post-processing and AI skill there together, keeps them in sync for everyone including late joiners, and cleans up completely when the storm ends.
+
+### Scope of 0.6
+- All effects of the old beta: weather, fog, wind, particles, sound, post-processing, AI skill.
+- Cross-fading between storm presets.
+- Missions can bring their own storms and effect presets.
+- Return to the weather from before the storm.
+- A simple Zeus module to start, change and stop a storm.
+- An Eden module to set up a storm in the editor.
+
+### Not in 0.6
+- Special effects. They follow in 0.7, lightning strikes (#3) first.
+- A template for extension mods.
+- Compatibility with the old beta. Function names, class names and config paths change without shims.
+
+## Principles
+
+1. **One storm at most, with one state owned by the server.** A request during a storm changes that storm. There are no parallel or local storms, because their effects would collide.
+2. **Send changes, not progress.** The server sends start values, target values and times once per request. Every machine calculates the current intensity itself from the synchronised `CBA_missionTime`.
+3. **CBA events instead of `remoteExec`.**
+4. **Intensity 0 means "as before the storm"**, not "zero".
+5. **One loop and one cleanup**, in `core`. Effect addons only implement the effect.
+
+## Addons
+
+| Addon | Content |
+|---|---|
+| `main` | Macros, version, shared strings |
+| `core` | Config loading, public functions, state, events, loop, cleanup |
+| `fx_weather` | Effects `weather` (overcast, rain, wind, gusts, waves, lightning, temperature) and `fog` |
+| `fx_particle` | Particle sources around the player |
+| `fx_sound` | 3D sounds around the player |
+| `fx_post` | Post-processing |
+| `fx_ai_skill` | AI sub-skills |
+| `presets` | The storm presets that ship with the mod |
+| `zeus` | Zeus module |
+| `eden` | Eden module |
+
+Effect addons depend on `core`, never on each other. `core` does not know any effect by name. Only `presets` depends on all of them.
+
+## Request flow
+
+```mermaid
+flowchart TD
+    A[Script or Zeus] -->|storm_core_fnc_request| B[Server event: storm_core_request]
+    B --> C{Valid?}
+    C -->|no| X[Log the reason, change nothing]
+    C -->|yes| D{Storm active?}
+    D -->|no| E[Store weather baseline]
+    D -->|yes| F[Current intensities become start values]
+    E --> G[Build new state]
+    F --> G
+    G -->|globalEventJIP, fixed JIP ID| H[Event on every machine: storm_core_update]
+    H --> I[Apply effects that run on this machine]
+    I --> J[Loop: calculate intensity, update effects]
+    J --> K{Target 0 reached?}
+    K -->|no| J
+    K -->|yes| L[Remove the effect]
+    L --> M[Server, last effect gone: remove JIP event, clear state]
+```
+
+## Public functions
+
+```sqf
+// start, change or cross-fade: preset, duration in seconds, intensity 0..1
+["storm_presets_Sandstorm", 600, 0.75] call storm_core_fnc_request;
+
+// end the storm within 10 minutes
+[600] call storm_core_fnc_stop;
+```
+
+- Both can be called on any machine. They raise a server event; the server validates and decides.
+- Durations are in **seconds**, like the engine commands. The old beta used minutes.
+- A request during a running transition is allowed and continues from the current intensity.
+- `storm_core_fnc_stop` without an active storm does nothing except write a log line.
+
+## State
+
+The server builds one HashMap per request and sends it as the event payload.
+
+| Key | Meaning |
+|---|---|
+| `preset` | Storm preset class |
+| `timeStart`, `timeEnd` | Transition in `CBA_missionTime` |
+| `slots` | HashMap: slot ID -> `[effect, effectPreset, from, to]` |
+
+Sending the state inside the event means it cannot arrive later than the event, so no machine has to wait for a second variable.
+
+Two details when implementing this:
+- `CBA_fnc_globalEvent` hands the **same HashMap reference** to local handlers. Handlers must copy it (`+_state`) before changing anything.
+- The current intensity of a slot is `linearConversion [timeStart, timeEnd, CBA_missionTime, from, to, true]`. It is never stored or broadcast.
+
+### Slots
+
+A storm can have **several presets of the same effect type**, for example three particle presets at once. A new storm replaces the whole list.
+
+The state therefore has one entry per active effect preset, called a slot. Its ID decides what happens when a new storm brings another preset of the same type:
+
+| Effect | Slot ID | At the same time | New storm with another preset |
+|---|---|---|---|
+| `particle` | `particle_<preset>` | Any number | Old one fades out, new one fades in |
+| `sound` | `sound_<preset>` | Any number | Same |
+| `post` | `post_<type>_<layer>` | One per type and layer, e.g. colour correction + film grain + blur | The engine blends from the old look to the new one |
+| `weather` | `weather` | One | Values move from the current ones to the new targets |
+| `fog` | `fog` | One | Same |
+| `ai_skill` | `ai_skill` | One | Same |
+
+- **Stackable:** particles and sounds. Any number of presets can be active together.
+- **Exclusive:** weather, fog and AI skill. They change values that exist only once, so two presets would overwrite each other's wind, for example. Post-processing is exclusive per type and layer.
+
+If a storm preset lists two presets for the same exclusive slot, the first one is used and the other is skipped with a log line.
+
+The slot ID comes from the `slot` entry of the effect preset, so `core` doesn't need to know the effects. The effect class can set a default for all its presets. Presets with the same `slot` are exclusive. Without any entry it is `<effect>_<preset>`, which makes the preset stackable.
+
+### Preset change
+
+The server compares the slots of the running storm with those of the new preset:
+
+| Slot is in | Result |
+|---|---|
+| Both | `from` = current intensity, `to` = new target, effect preset replaced if it is a different one |
+| New only | `from` = 0, `to` = new target |
+| Old only | `from` = current intensity, `to` = 0, removed when it gets there |
+
+Example for particles, sandstorm at 80 % to snowstorm at 60 %:
+
+| Slot | Sandstorm | Snowstorm | During the transition |
+|---|---|---|---|
+| `particle_Branches` | yes | no | 0.8 -> 0, then removed |
+| `particle_Dust_35` | yes | no | 0.8 -> 0, then removed |
+| `particle_Dust_100` | yes | no | 0.8 -> 0, then removed |
+| `particle_Snow` | no | yes | 0 -> 0.6 |
+
+After the transition only the list of the new storm is active. A preset that both storms use keeps running without a restart and only changes its intensity, like the wind sounds here.
+
+Stopping a storm is the same operation with an empty new preset. This fixes the known issue of the old beta where effects stayed active after switching presets.
+
+## Events
+
+| Event | Sent with | Purpose |
+|---|---|---|
+| `storm_core_request` | `CBA_fnc_serverEvent` | A request from any machine |
+| `storm_core_update` | `CBA_fnc_globalEventJIP`, fixed JIP ID | New state for every machine |
+| `storm_fx_weather_rainParams` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Switch between rain and snow, see [Rain parameters](#rain-parameters) |
+
+- The fixed JIP ID means each update overwrites the previous one. A late joiner gets only the latest state.
+- Handlers are registered in **preInit**, because CBA replays JIP events one frame after its postInit.
+- `CBA_fnc_globalEventJIP` also runs on dedicated servers and headless clients. `runOn` decides which effects a machine handles.
+- `CBA_fnc_removeGlobalEventJIP` only affects future joiners. Connected machines end the storm on their own when `to` = 0 is reached.
+- Client effects wait until the player unit exists.
+
+This replaces `jipMonitor` and `jipExists` from the old code.
+
+## Effect interface
+
+An effect registers itself in `CfgStorm_Effects`. `core` reads the class and calls the functions. Its presets are in `CfgStorm_EffectPresets`, one flat list for all effects, so missions can import them (see [Presets in missions](#presets-in-missions)).
+
+```cpp
+class CfgStorm_Effects {
+    class particle {
+        runOn = "client";                           // "server", "client" (hasInterface) or "all"
+        onApply  = "storm_fx_particle_fnc_apply";   // new state for a slot: create or retarget
+        onUpdate = "storm_fx_particle_fnc_update";  // optional, every loop run with the current intensity
+        onRemove = "storm_fx_particle_fnc_remove";  // target 0 reached: delete everything
+        slot = "";                                  // optional default for all presets, e.g. "fog" for an exclusive effect
+        getWarnings = "";                           // optional, see "Warnings before a transition"
+    };
+};
+
+class CfgStorm_EffectPresets {
+    class storm_fx_particle_base {
+        scope = 0;                                  // 0: base class, can't be used directly. 2: usable
+        effect = "particle";                        // class in CfgStorm_Effects
+        slot = "";                                  // optional, overrides the default of the effect
+    };
+    class storm_fx_particle_Snow: storm_fx_particle_base {
+        scope = 2;
+        cloudlet = "storm_fx_particle_Snow";        // CfgCloudlets class
+        /* effect-specific values */
+    };
+};
+```
+
+| Function | Arguments |
+|---|---|
+| `onApply` | `[slot ID, effect preset, from, to, remaining duration]` |
+| `onUpdate` | `[slot ID, effect preset, current intensity]` |
+| `onRemove` | `[slot ID, effect preset]` |
+
+Rules for effect functions:
+- `onApply` can be called at any time for a slot that already exists, also in the middle of a transition.
+- `onApply` can be called late. A joining client gets the remaining duration, not the full one.
+- `onRemove` leaves nothing behind: no objects, handlers or variables.
+- Presets are only read through the loader function in `core`, never directly from config. Further sources can then be added in one place.
+- `onApply` must work with `from` = `to` and a duration of 0, and show the effect at that intensity at once.
+- Client effects ask `core` for the position to follow instead of using the player directly. That is the player's unit or vehicle, and later the Eden camera.
+
+The loop in `core` runs once per second, and only while there are slots. Effects that need a finer step (wind) or their own timing (sound) handle that themselves and stop in `onRemove`.
+
+## Warnings before a transition
+
+Some requests can't work as expected, for example a snowstorm in 10 minutes with a clear sky. Whoever starts the storm should know **before** it starts.
+
+- An effect can provide `getWarnings`. It gets `[effect preset, target intensity, duration, start overcast]` and returns a list of texts, empty if everything is fine. `core` collects them for the whole storm preset and still doesn't need to know the effects.
+- The `weather` effect warns if the preset needs rain or snow and overcast can't reach 0.5 within the duration. Measured rate: about 0.017 per minute, so a clear sky needs roughly 30 minutes. The text names the problem and the expected delay.
+- No warning, no dialog.
+
+| Started from | Behaviour |
+|---|---|
+| Zeus module | Dialog with the problem and "Continue anyway?". Cancel sends no request |
+| Eden module | Message when the module is placed or its attributes change. It uses the start weather of the mission, so it says "may", because the weather can be different when the storm starts |
+| Script | Log line only, the storm starts |
+
+If the test for #94 shows that forcing the clouds works well, the Zeus dialog can offer it as a third choice.
+
+## Storm presets
+
+```cpp
+class CfgStorm_Presets {
+    class storm_presets_base {
+        scope = 0;
+        displayName = "";
+        class weather  { presets[] = {}; coef = 1; };
+        class fog      { presets[] = {}; coef = 1; };
+        class particle { presets[] = {}; coef = 1; };
+        class sound    { presets[] = {}; coef = 1; };
+        class post     { presets[] = {}; coef = 1; };
+        class ai_skill { presets[] = {}; coef = 1; };
+    };
+
+    class storm_presets_SnowStorm: storm_presets_base {
+        scope = 2;
+        displayName = "$STR_storm_presets_SnowStorm";
+        class weather: weather   { presets[] = {"storm_fx_weather_SnowStorm"}; };
+        class particle: particle { presets[] = {"storm_fx_particle_Snow"}; };
+        class ai_skill: ai_skill { presets[] = {"storm_fx_ai_skill_reducedVisibility"}; coef = 0.8; };
+    };
+};
+```
+
+- The target intensity of a slot is `request intensity * coef`.
+- Effects that are not loaded are skipped with a log line. The rest of the storm still works.
+
+## Presets in missions
+
+A mission can define its own storms **and** its own effect presets in `description.ext`, with the same classes as the mod. Both can be mixed freely: a mission storm can use effect presets from the mod, from the mission, or both.
+
+```cpp
+// description.ext
+class CfgStorm_EffectPresets {
+    import storm_fx_weather_fog_Static_70 from CfgStorm_EffectPresets;
+
+    class myMission_thinFog: storm_fx_weather_fog_Static_70 {
+        fog_value_max = 0.25;                       // everything else comes from the mod's preset
+    };
+};
+
+class CfgStorm_Presets {
+    import storm_presets_SnowStorm from CfgStorm_Presets;
+
+    class myMission_lightSnow: storm_presets_SnowStorm {
+        displayName = "Light snow";
+        class fog: fog { presets[] = {"myMission_thinFog"}; };
+    };
+};
+```
+
+```sqf
+["myMission_lightSnow", 600, 0.5] call storm_core_fnc_request;
+```
+
+- **Lookup:** `missionConfigFile` first, then `configFile`. A mission class with the same name as a mod class replaces it.
+- **Inheritance:** `import <class> from <root class>;` copies a class from the mod into the mission config, where it can be inherited from as usual. MUM uses the same for arsenal kits. All known examples import from a root class, which is why both preset lists are flat.
+- **To test:** whether `import` also copies values the class itself inherits, for example from `storm_presets_base`. If not, the loader has to fill in missing values from the mod's class.
+- **Imported classes** also appear in the mission config. They are identical to the mod's version, so this has no effect. Lists for Zeus and Eden show every name once and skip `scope = 0`.
+- **Slots:** mission presets follow the same rules. An exclusive effect stays exclusive, because `slot` comes from the effect's default if the preset doesn't set it.
+- **Network:** only class names are sent. Every machine has the mission config, so late joiners can read the presets too.
+- **Modules:** the Zeus and Eden modules list mission storms as well.
+- **Limit:** a mission can add presets to existing effects, but no new effect types.
+
+Some effects refer to other engine classes:
+
+| Effect | From the mission |
+|---|---|
+| `sound` | Own sounds through `CfgSounds` in `description.ext` work with `say3D` |
+| `particle` | The preset names a `CfgCloudlets` class and holds STORM's own values (intervals, offsets) separately. Classes from any loaded mod or the base game can be used. Whether `setParticleClass` also finds `CfgCloudlets` in `description.ext` has to be tested |
+| Others | All values are in the preset itself |
+
+## Weather
+
+### Return to the previous weather
+
+In the old beta, a mission with snowy weather ended up with a clear sky after a snowstorm. The reset interpolated every value between **0** and the stored value, using the target intensity. A reset has intensity 0, so the result was always 0 and the stored values were never used.
+
+New rule: the server stores a **baseline** when a storm starts, and every value is calculated from it.
+
+```
+value = baseline + (preset value - baseline) * intensity
+```
+
+With intensity 0 this gives exactly the baseline. A light storm is also a small change from the existing weather, instead of first clearing the sky.
+
+| Value | Baseline | Note |
+|---|---|---|
+| Overcast, rain, gusts, waves, lightning | Engine value | |
+| Fog | `fogParams` | All three values |
+| Wind | `wind` | Vector, so the direction is restored too |
+| Temperature | `ace_weather_temperatureShiftAPI` | Not `ace_weather_temperatureShift`, see below |
+| Rain parameters (rain or snow) | See below | Not a number, can't be interpolated |
+
+- The baseline is taken once per storm. Intensity and preset changes keep it.
+- Clouds change slowly (see below). If a new storm starts before overcast is back at the old baseline, that baseline is kept. Otherwise every storm would shift the "normal" weather a bit further.
+- If the weather was already changing when the storm started, the values at that moment count.
+
+### Rain parameters
+
+They decide whether it rains or snows, are **local** to each client, and `rainParams` returns an **empty array on a dedicated server**. The server therefore can't store them itself.
+
+- Baseline: on a hosted server read directly; on a dedicated server ask one connected client through a CBA event. Without an answer use `[]`, which resets to the terrain default - correct for snow terrains unless the mission set its own parameters.
+- The request may come before the client has answered. That is fine, because the parameters are only switched halfway through the transition.
+- The `weather` effect runs on the server and decides **when** to switch. It sends the parameters with `storm_fx_weather_rainParams`, and each client applies them locally with `setRain`. The JIP event is removed when the storm ends.
+- They can't be blended. If they change, rain fades to 0 in the first third of the transition, the parameters switch at the halfway point, and rain fades in during the last third. If they stay the same, rain changes directly.
+- With snow, clients also set `setHumidity` to 0.25 to avoid wet footstep sounds. The previous value is restored at the end.
+
+### Engine limits
+
+| Limit | Consequence |
+|---|---|
+| A full overcast change takes about an hour, whatever duration is given | Clouds lag behind the storm, both at the start and at the end |
+| Rain and snow need overcast of at least 0.5 | With a clear sky, snow can't start on time without forcing the clouds |
+| `forceWeatherChange` applies clouds at once | Visible jump, possible stutter |
+| When a `setFog` transition ends, the engine picks a new random forecast | Fog must be re-applied while the storm holds |
+| Fog with a transition time is capped at `1 - windStr` | `setWind` doesn't change `windStr`, so storm wind is fine |
+| `setLightnings` and `setWaves` need "Manual Override" in the Eden intel settings | Document it, can't be fixed by script |
+
+The overcast limit is the **largest technical risk**. It gets its own issue and has to be answered in game before the weather presets are tuned.
+
+### Wind
+
+`setWind` has no transition time, so `fx_weather` interpolates the vector every frame. ACE's wind simulation writes the wind as well and has to stay paused **for the whole storm**. The current `setWindGradual` draft resumes it at the end of each transition, which would let ACE overwrite the storm wind.
+
+### Temperature
+
+`ace_weather_fnc_setTemperatureShift` is part of ACE since 3.21.3. It sets a separate value on top of ACE's own random shift.
+
+- Require ACE 3.21.3 (`REQUIRED_ACE_VERSION`) and drop the fallback in `fx_weather_fnc_setTemperatureShift`.
+- `getCurrentWeatherData` has to read `ace_weather_temperatureShiftAPI`. Reading `ace_weather_temperatureShift` and writing it back through the API would add ACE's random shift twice.
+
+### Fog
+
+- **Static**: same density at every altitude.
+- **Dynamic**: uses decay and a base altitude that follows the players' average height. The average is capped at sea level from below (#81).
+- Fog looks different on some terrains, for example Livonia (#63).
+
+## Client effects
+
+- **Particles:** one local source per slot, placed ahead of the player based on movement and wind. Intensity controls the drop interval. A client setting scales the amount for weaker PCs.
+- **Sound:** random sounds from the preset, at a distance and interval that depend on intensity. Uses `say3D` on a local helper.
+- **Post-processing:** the engine does the transition with `ppEffectCommit`. Colour corrections keep their minimum of 50 % from the old beta, because weaker values looked wrong. The minimum must not apply on the way to 0.
+
+## AI skill
+
+`setSkill` only works where the unit is **local**. The old code ran on the server only, so AI on headless clients or owned by a Zeus player kept its full skill.
+
+- The effect runs on all machines, each handling its own local AI.
+- The original skills are stored on the unit as a public variable, so a new owner can restore them.
+- New units and units that change owner are picked up during the storm.
+- Changes are spread over several frames.
+
+## Zeus module
+
+One module with a dialog for preset, duration and intensity, plus a stop option. It only calls the public functions. Proposal: build it on ZEN as an optional dependency. The addon is skipped when ZEN isn't loaded, and no own dialogs have to be maintained.
+
+If there are warnings, the module asks before it sends the request (see [Warnings before a transition](#warnings-before-a-transition)).
+
+## Eden module
+
+One module with the same options as the Zeus module (#105). It starts the storm at mission start or through a synchronised trigger, and only calls the public functions. It doesn't need ZEN, so it is a separate addon.
+
+If there are warnings, a message appears when the module is placed or changed (see [Warnings before a transition](#warnings-before-a-transition)).
+
+## Planned: effect presets and preview in Eden
+
+Planned for 0.7. Both need the rules for effect functions above, so those apply from the start.
+
+### Modules for effect presets (#107)
+
+Eden modules that define a custom effect preset without editing `description.ext`.
+
+- One module type per effect, because the values differ. Each has a name, a preset to start from and the values to change.
+- Simple effects first: weather, fog and AI skill. Post-processing and particles have many values that are hard to set without a preview.
+- The presets are a third source for the loader, next to mission and mod config.
+- Other machines don't know these presets from config. The server therefore sends their values inside the storm state, so late joiners get them too.
+- Useful addition: export a module as config text for `description.ext`.
+
+### Preview (#106)
+
+Show a storm or a single effect preset directly in the editor, at an intensity chosen with a slider.
+
+- The preview shows a **fixed intensity**, not a transition. `CBA_missionTime` only advances while `time` does, which is probably not the case in Eden.
+- It runs locally through the effect functions, without state or events.
+- Client effects (particles, post-processing) come first. Sounds use timers that depend on `CBA_missionTime` and may need another solution.
+- Weather is harder: clouds change slowly, and the preview must not change the weather that is saved with the mission.
+- The preview ends when it is switched off, and before the mission is saved, previewed or closed.
+
+What works in Eden has to be tested first. Together with the modules, this allows tuning a preset live in the editor.
+
+## Testing
+
+| Level | What |
+|---|---|
+| `hemtt check` | Every PR |
+| Automated in singleplayer (`autotest`) | Config loading, intensity calculation, slot comparison, baseline and restore, cleanup |
+| Automated with a local dedicated server (`mptest`) | Late join, rain parameters, AI on other machines |
+| By hand | Look and sound, fog on different terrains, performance |
+
+Minimum scenarios for 0.6:
+1. Start, raise, lower and stop a storm. Afterwards the weather matches the baseline and nothing is left over.
+2. Snowy mission -> snowstorm -> stop: it still snows as before.
+3. Sandstorm -> snowstorm -> stop: no sandstorm effect remains.
+4. New request in the middle of a transition: no jump in intensity.
+5. Join during the start, during the storm and while it fades out.
+
+## Changes against the diagram
+
+| Diagram | Now | Why |
+|---|---|---|
+| `storm_state` and `storm_data` as public CBA namespaces | One HashMap as event payload | State and event can't arrive separately |
+| Server updates `intensity_current` every 10 s | Every machine calculates it | No network traffic, smoother transitions |
+| Server loop and client loop, started one frame apart | One loop, filtered by `runOn` | Same code everywhere, no start order |
+| One intensity for the whole storm | One per slot | Needed for cross-fading |
+| Presets inside each effect class | Flat list `CfgStorm_EffectPresets` | Missions can import them |
+| `CleanupServer` event | Loop removes slots at target 0 | Works the same for a stop and a preset change |
+
+## Open points
+
+1. Overcast delay: the user is warned in any case. Whether clouds can also be forced is decided after the in-game test (#94).
+2. Zeus module on ZEN (proposed) or with own dialogs.
+3. An option to keep the storm's weather at the end (#74). Not planned for 0.6; the previous weather is always restored.
