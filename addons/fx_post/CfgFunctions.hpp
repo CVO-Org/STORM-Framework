@@ -9,6 +9,7 @@ class CfgFunctions {
             class getStartStrength {};
             class getStrength {};
             class getValues {};
+            class isComplete {};
             class remove {};
 
         };

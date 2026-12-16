@@ -100,7 +100,8 @@ autotest_helper_fnc_checkValues = {
             ["post_Sand", ["CC_Mars_Storm", "FG_Storm", "DB_20"]],
             ["post_Snow", ["CC_ColdSnow", "FG_Storm_10"]],
             ["post_Type", ["Type"]],
-            ["post_Bad",  ["Bad"]]
+            ["post_Bad",  ["Bad"]],
+            ["post_Incomplete", ["Incomplete"]]
         ];
 
         // a blur in the slot of the colour corrections, and an effect that the game doesn't know
@@ -112,6 +113,11 @@ autotest_helper_fnc_checkValues = {
             _preset set ["type", _type];
             storm_core_classCache set ["cfgstorm_effectpresets/storm_fx_post_" + toLowerANSI _name, _preset];
         } forEach [ ["Type", "DynamicBlur"], ["Bad", "autotest_doesNotExist"] ];
+
+        // what a mission gets that doesn't derive its preset from a class of STORM
+        storm_core_classCache set ["cfgstorm_effectpresets/storm_fx_post_incomplete", createHashMapFromArray [
+            ["classname", "storm_fx_post_Incomplete"], ["scope", 2], ["effect", "post"], ["slot", SLOT_CC], ["type", "ColorCorrections"]
+        ]];
     }],
 
     ["Values between neutral and preset", {
@@ -366,6 +372,52 @@ autotest_helper_fnc_checkValues = {
         waitUntil { ppEffectCommitted _handle || { diag_tickTime > _start + 15 } };
         [format ["12 s at 4x speed: blending took %1 s", diag_tickTime - _start]] call autotest_fnc_log;
         setAccTime 1;
+
+        [0] call storm_core_fnc_stop;
+        [] call autotest_helper_fnc_checkClean;
+        [_ctx] call autotest_helper_fnc_checkNoHandles;
+
+    }],
+
+    ["Incomplete presets", {
+        params ["_ctx"];
+        private _fnc = storm_fx_post_fnc_isComplete;
+
+        private _names = "getText (_x >> 'effect') == 'post' && { getNumber (_x >> 'scope') == 2 }" configClasses (configFile >> "CfgStorm_EffectPresets");
+        _names = _names apply { configName _x };
+        ["all presets of STORM are complete", _names select { !([["CfgStorm_EffectPresets", _x] call storm_core_fnc_getPreset] call _fnc) }, []] call autotest_fnc_checkEqual;
+
+        private _complete = ["CfgStorm_EffectPresets", "storm_fx_post_CC_Alias"] call storm_core_fnc_getPreset;
+        {
+            private _preset = +_complete;
+            _preset deleteAt _x;
+            ["without " + _x, [_preset] call _fnc, false] call autotest_fnc_checkEqual;
+        } forEach ["type", "priority", "minimum", "parameters", "neutral", "contrast", "blending_rgba"];
+        {
+            _x params ["_name", "_key", "_value"];
+            private _preset = +_complete;
+            _preset set [_key, _value];
+            [_name, [_preset] call _fnc, false] call autotest_fnc_checkEqual;
+        } forEach [
+            ["priority as text",           "priority",      "1500"   ],
+            ["number instead of a colour", "blending_rgba", 1        ],
+            ["colour with three values",   "blending_rgba", [1, 1, 1]],
+            ["text in a colour",           "blending_rgba", [1, 1, 1, "1"]]
+        ];
+
+        ["post_Incomplete", 0, 1] call storm_core_fnc_request;
+        uiSleep 1.5;
+        ["the storm still runs", !isNil "storm_core_state"] call autotest_fnc_check;
+        [_ctx] call autotest_helper_fnc_checkNoHandles;
+
+        // the slot is in use: the old look must not stay on the screen
+        ["post_Snow", 0, 1] call storm_core_fnc_request;
+        uiSleep 1.5;
+        ["a complete preset works again", SLOT_CC in (call autotest_helper_fnc_handles)] call autotest_fnc_check;
+        ["post_Incomplete", 4, 1] call storm_core_fnc_request;
+        uiSleep 1.5;
+        ["the old effect in the slot is removed", SLOT_CC in (call autotest_helper_fnc_handles), false] call autotest_fnc_checkEqual;
+        ["the other slots fade out as usual", SLOT_FG in (call autotest_helper_fnc_handles)] call autotest_fnc_check;
 
         [0] call storm_core_fnc_stop;
         [] call autotest_helper_fnc_checkClean;
