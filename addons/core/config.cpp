@@ -32,6 +32,7 @@ class CfgPatches {
     };
 };
 
+#include "CfgEyeProtection.hpp"
 #include "CfgFunctions.hpp"
 #include "XEH\CfgXEH.hpp"
 #include "CfgStorm.hpp"

@@ -13,7 +13,9 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 - Cross-fading between storm presets.
 - Missions can bring their own storms and effect presets.
 - Return to the weather from before the storm.
-- A module to start, change and stop a storm, for Zeus and the Eden editor.
+- A simple Zeus module to start, change and stop a storm.
+- An Eden module to set up a storm in the editor.
+- Blinking without eye protection (#2).
 
 ### Not in 0.6
 - Special effects. They follow in 0.7, lightning strikes (#3) first.
@@ -39,6 +41,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `fx_sound` | 3D sounds around the player |
 | `fx_post` | Post-processing |
 | `fx_ai_skill` | AI sub-skills |
+| `fx_blink` | Blinking of players without eye protection |
 | `presets` | The storm presets that ship with the mod |
 | `modules` | Storm module for Zeus and Eden |
 
@@ -119,6 +122,7 @@ The state therefore has one entry per active effect preset, called a slot. Its I
 | `weather` | `weather` | One | Values move from the current ones to the new targets |
 | `fog` | `fog` | One | Same |
 | `ai_skill` | `ai_skill` | One | Same |
+| `blink` | `blink` | One | The new preset goes on with the running pause |
 
 - **Stackable:** particles and sounds. Any number of presets can be active together.
 - **Exclusive:** weather, fog and AI skill. They change values that exist only once, so two presets would overwrite each other's wind, for example. Post-processing is exclusive per type and layer.
@@ -593,7 +597,44 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | A unit dies during the storm | Its body loses the variable after the storm |
 | A new storm starts while units are still being restored | Units that aren't restored yet keep their stored skills, the others are new units again |
 
-## Storm module
+## Blinking
+
+Players who are outside without eye protection blink now and then: the picture gets dark and slightly blurred for a moment (#2). Effect `blink`, presets `storm_fx_blink_Sand` and the weaker `storm_fx_blink_Snow`.
+
+| Entry of a preset | Meaning |
+|---|---|
+| `pauseMin`, `pauseMax` | Seconds from one blink to the next, at intensity 1 and near 0. Every pause is up to 40 % shorter or longer |
+| `duration` | Seconds a blink takes, 0.1 to 1 |
+| `darkness` | 0 not dark at all, 1 black |
+| `blur` | Strength of the blur, 0 for none |
+
+- **No flicker:** there are always at least 3 seconds between two blinks, in real time, also with accelerated time. No preset, intensity or setting can change that. A storm never begins with a blink.
+- **Setting:** every player can make it weaker or turn it off (0 %). Server and mission can force a value, like with any other CBA setting.
+- **Cheap:** the timer runs twice per second and only compares times. The player is checked when a blink is due. Only a blink itself runs every frame.
+- **Who blinks:** the player, while they see the world through the eyes of their own unit. Not Zeus, also not while controlling a unit, not spectators, the dead and the unconscious, not in the arsenal and not while the map is open. Scripted cameras only count if they are registered with `CBA_fnc_registerFeatureCamera`.
+
+**The picture always gets clear again.** The darkness is a layer of its own (`cutRsc`) that the game removes after 1.5 seconds, also if a script error stops the blink. A colour correction would stay. The blur is a `ppEffect` that is turned off outside of a blink, and the timer turns it off if a blink doesn't end by itself. A blink ends at once if the player dies, faints, changes the unit or the view, or opens the map or the pause menu.
+
+### Exposed to the weather
+
+Effects can ask `[unit] call storm_core_fnc_isExposed`: the unit is outside and wears no eye protection. Both halves also exist alone.
+
+`storm_core_fnc_isOutside` is false in a building, under a roof and under water. In a vehicle, the roof above the seat counts: the back of a pickup is outside, its cab isn't. Turned out is always outside. A cabin without doors but with a roof counts as closed.
+
+`storm_core_fnc_hasEyeProtection` checks facewear, headgear and night vision goggles. For each item, the first of these that gives an answer counts:
+
+| | Where | For |
+|---|---|---|
+| 1 | CBA setting "More eye protection": a list of class names, the same for everyone | Missions and servers |
+| 2 | `storm_core_eyeProtection = 1;` or `0` in the class of the item | Mods |
+| 3 | `ACE_Protection = 1;` in the class of the item. ACE uses it for dust | Goggles and some helmets, also in ACE's compat addons |
+| 4 | Armour for the face (`HitpointsProtectionInfo >> Face`) | Closed helmets, which ACE mostly leaves out |
+
+- STORM itself sets 2 only where 3 and 4 are wrong: the regulator mask and the VR goggles protect, the jaw guard of the AoW helmet doesn't.
+- A helmet of a mod that only covers the jaw can count as closed because of 4. The mod can set 2 to 0.
+- **Night vision goggles don't protect.** They leave gaps at the sides, and otherwise everyone would turn them on in a storm. A single model can be added with 1 or 2.
+
+## Zeus module
 
 One module for Eden (#105) and Zeus (#103) in the addon `modules`: start or change a storm with preset, duration and intensity, or end it. It only calls the public functions.
 

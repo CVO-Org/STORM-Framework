@@ -8,6 +8,14 @@
             <Key ID="STR_storm_core_set_enable_desc">
                 <English>Will Enable the core System.</English>
             </Key>
+            <Key ID="STR_storm_core_set_eyeProtection">
+                <English>More eye protection</English>
+                <German>Weiterer Augenschutz</German>
+            </Key>
+            <Key ID="STR_storm_core_set_eyeProtection_desc">
+                <English>Class names of facewear, headgear and night vision goggles that also protect the eyes in a storm, separated by commas. Goggles that ACE knows and helmets with a protected face already count.</English>
+                <German>Klassennamen von Brillen, Kopfbedeckungen und Nachtsichtgeräten, die im Sturm ebenfalls die Augen schützen, mit Kommas getrennt. Schutzbrillen, die ACE kennt, und Helme mit geschütztem Gesicht zählen bereits.</German>
+            </Key>
         </Container>
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_storm_core_set_cat_main">

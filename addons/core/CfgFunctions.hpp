@@ -14,6 +14,10 @@ class CfgFunctions {
             class handleRequest {};
             class handleStop {};
             class handleUpdate {};
+            class hasEyeProtection {};
+            class isExposed {};
+            class isEyeProtection {};
+            class isOutside {};
             class isValidDuration {};
             class listPresets {};
             class loadClass {};

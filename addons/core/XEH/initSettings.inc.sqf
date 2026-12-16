@@ -25,3 +25,12 @@ QSET(test) -> "ADDON_set_test"
 ] call CBA_fnc_addSetting;
 */
 
+// the same for everyone: the mission decides what protects
+[
+    QSET(eyeProtection),
+    "EDITBOX",
+    SETLSTRING(eyeProtection),
+    [LSTRING(set_cat_main)],
+    "",
+    1
+] call CBA_fnc_addSetting;
