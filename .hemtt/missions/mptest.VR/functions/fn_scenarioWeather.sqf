@@ -18,7 +18,7 @@
 * Public: No
 */
 
-#define JOIN_TIMEOUT 420
+#define JOIN_TIMEOUT 180
 #define SPEED_MISSION 2.5
 #define SPEED_STORM 6
 #define SPEED_RAIN 25

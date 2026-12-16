@@ -22,7 +22,7 @@
 
 // seconds without players before the first client starts
 #define EMPTY_TIME 20
-#define JOIN_TIMEOUT 420
+#define JOIN_TIMEOUT 180
 
 if ( !isServer || { !canSuspend } ) exitWith {};
 
