@@ -49,6 +49,7 @@ particleshots_fnc_next = {
     0 setOvercast 0.3;
     forceWeatherChange;
     ace_weather_windSimulation = false;
+    storm_fx_particle_set_adaptive = false; // saving a picture makes the frame rate drop
     setWind WIND;
     player allowDamage false;
 

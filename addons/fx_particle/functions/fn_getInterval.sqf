@@ -7,7 +7,7 @@
 /*
 * Author: Zorn
 * Calculates the drop interval of a particle source. The number of particles is proportional to the intensity and to
-* the client setting for the particle amount.
+* the client setting for the particle amount, and goes down to a half when the frame rate is low.
 *
 * Arguments:
 * 0: Interval of the effect preset, at intensity 1 <NUMBER>
@@ -24,7 +24,7 @@
 
 params ["_interval", "_intensity"];
 
-private _amount = _intensity * SET(amount);
+private _amount = _intensity * SET(amount) * GETMGVAR(fpsFactor,1);
 if ( _amount <= 0 ) exitWith { 0 };
 
 ((_interval / _amount) min MAX_INTERVAL) max MIN_INTERVAL

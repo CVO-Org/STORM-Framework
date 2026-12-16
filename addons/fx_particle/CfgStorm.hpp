@@ -24,7 +24,7 @@ class CfgStorm_EffectPresets {
         leadTimeAir = 9;
         // seconds upwind of the player
         windTime = 2;
-        // metres above the player. On the ground it only counts for a cloudlet without circleRadius
+        // metres above the player
         height = 2;
     };
 

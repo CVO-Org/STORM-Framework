@@ -40,7 +40,7 @@ class CfgCloudlets {
         animationSpeedCoef = 1;
         emissiveColor[] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
 
-        onSurface = "false";
+        onSurface = "false"; // with "true" and a circleRadius, the particles start on the ground far below an aircraft
         keepOnSurface = "false";
         surfaceOffset = 0;
         bounceOnSurface = 0;
@@ -171,9 +171,7 @@ class CfgCloudlets {
         particleShape = "\A3\data_f\cl_basic";
         particleType = "Billboard";
 
-        // A flake is on the ground after 4 seconds. With 30 seconds, full intensity runs into the limit of the game for
-        // all particles together, 18000 at once, and the smoke of other effects has to share it
-        lifeTime = 8;
+        lifeTime = 30; // 4 seconds in the air, then the flakes lie on the ground
 
         position[] = {-10, -10, 3};
         positionVar[] = {20, 20, 7};
@@ -190,7 +188,7 @@ class CfgCloudlets {
 
         size[] = {0.1};
         sizeVar = 0.1;
-        color[] = {{1, 1, 1, 1}, {1, 1, 1, 1}, {1, 1, 1, 0}};
+        color[] = {{1, 1, 1, 1}, {1, 1, 1, 0}};
         animationSpeed[] = {1};
     };
     class GVAR(Snow_25): GVAR(Snow) {

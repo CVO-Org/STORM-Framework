@@ -7,3 +7,12 @@
     [0.1, 1, 1, 0, true],
     2
 ] call CBA_fnc_addSetting;
+
+[
+    QSET(adaptive),
+    "CHECKBOX",
+    SETLSTRING(adaptive),
+    [LSTRING(set_cat_main)],
+    true,
+    2
+] call CBA_fnc_addSetting;

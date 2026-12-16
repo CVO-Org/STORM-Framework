@@ -2,6 +2,14 @@
 <Project name="storm">
     <Package name="fx_particle">
         <Container name="CBA_Settings">
+            <Key ID="STR_storm_fx_particle_set_adaptive">
+                <English>Fewer particles at low frame rate</English>
+                <German>Weniger Partikel bei niedriger Bildrate</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_set_adaptive_desc">
+                <English>Lowers the particle amount in small steps while your frame rate is below 30 FPS, down to half of the amount you have set. It comes back above 40 FPS.</English>
+                <German>Senkt die Partikelmenge in kleinen Schritten, solange die Bildrate unter 30 FPS liegt, höchstens auf die Hälfte der eingestellten Menge. Über 40 FPS steigt sie wieder.</German>
+            </Key>
             <Key ID="STR_storm_fx_particle_set_amount">
                 <English>Particle amount</English>
                 <German>Partikelmenge</German>

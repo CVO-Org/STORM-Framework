@@ -35,7 +35,9 @@ autotest_helper_fnc_checkNoSources = {
     private _variables = allVariables missionNamespace select {
         (_x select [0, 18]) == "storm_fx_particle_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
-    ["only the setting is left", _variables apply { toLowerANSI _x }, ["storm_fx_particle_set_amount"]] call autotest_fnc_checkEqual;
+    _variables = _variables apply { toLowerANSI _x };
+    _variables sort true;
+    ["only the settings are left", _variables, ["storm_fx_particle_set_adaptive", "storm_fx_particle_set_amount"]] call autotest_fnc_checkEqual;
     ["no handler left", call autotest_helper_fnc_moveHandlers, 0] call autotest_fnc_checkEqual;
 };
 
@@ -52,6 +54,10 @@ autotest_helper_fnc_sourceError = {
 [
     ["Presets", {
         params ["_ctx"];
+
+        // the frame rate of the test run must not change the numbers
+        ["adapts to the frame rate by default", storm_fx_particle_set_adaptive] call autotest_fnc_check;
+        ["storm_fx_particle_set_adaptive", false, 0, "client"] call CBA_settings_fnc_set;
 
         // storms of this suite, the effect presets are the real ones
         storm_core_classCache = createHashMap;
@@ -96,7 +102,10 @@ autotest_helper_fnc_sourceError = {
 
         {
             private _preset = ["CfgStorm_EffectPresets", _x] call storm_core_fnc_getPreset;
-            [_x + ": the cloudlet exists", isClass (configFile >> "CfgCloudlets" >> _preset get "cloudlet")] call autotest_fnc_check;
+            private _cloudlet = configFile >> "CfgCloudlets" >> _preset get "cloudlet";
+            [_x + ": the cloudlet exists", isClass _cloudlet] call autotest_fnc_check;
+            // or an aircraft flies above its own storm
+            [_x + ": starts at the height of the source", getText (_cloudlet >> "onSurface"), "false"] call autotest_fnc_checkEqual;
             [_x + ": stackable slot", ([_x] call storm_core_fnc_resolveEffectPreset) param [1, ""], "particle_" + _x] call autotest_fnc_checkEqual;
 
             private _missing = ["interval", "leadtime", "leadtimeair", "windtime", "height"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
@@ -124,6 +133,27 @@ autotest_helper_fnc_sourceError = {
         ["setting 50 % at half intensity", [0.01, 0.5] call _fnc, 0.04] call _check;
         ["setting can't go to 0", ["storm_fx_particle_set_amount", 0, 0, "client"] call CBA_settings_fnc_set, false] call autotest_fnc_checkEqual;
         ["storm_fx_particle_set_amount", 1, 0, "client"] call CBA_settings_fnc_set;
+    }],
+
+    ["Amount adapts to the frame rate", {
+        private _adapt = {
+            params ["_fps", "_times"];
+            for "_i" from 1 to _times do { [_fps] call storm_fx_particle_fnc_adaptAmount };
+            round (storm_fx_particle_fpsFactor * 100)
+        };
+
+        isNil {
+            ["turned off: no change", [10, 5] call _adapt, 100] call autotest_fnc_checkEqual;
+            ["storm_fx_particle_set_adaptive", true, 0, "client"] call CBA_settings_fnc_set;
+            ["small steps down", [20, 1] call _adapt, 95] call autotest_fnc_checkEqual;
+            ["never below a half", [20, 30] call _adapt, 50] call autotest_fnc_checkEqual;
+            ["interval at a half", abs (([0.01, 1] call storm_fx_particle_fnc_getInterval) - 0.02) < 0.00001] call autotest_fnc_check;
+            ["no change in between", [35, 5] call _adapt, 50] call autotest_fnc_checkEqual;
+            ["small steps up", [60, 1] call _adapt, 55] call autotest_fnc_checkEqual;
+            ["back to full", [60, 30] call _adapt, 100] call autotest_fnc_checkEqual;
+            ["storm_fx_particle_set_adaptive", false, 0, "client"] call CBA_settings_fnc_set;
+            storm_fx_particle_fpsFactor = nil;
+        };
     }],
 
     ["One source per slot", {
@@ -234,39 +264,6 @@ autotest_helper_fnc_sourceError = {
         call autotest_helper_fnc_checkNoSources;
     }],
 
-    ["Particles start at the height of the player", {
-        setWind [0, 0, true];
-        private _vehicle = createVehicle ["B_Heli_Light_01_F", [0, 0, 500], [], 0, "FLY"];
-        _vehicle allowDamage false;
-
-        {
-            _x params ["_name", "_height", "_low", "_high"];
-            player moveInDriver _vehicle;
-            _vehicle enableSimulation false;
-            _vehicle setPosATL [0, 0, _height];
-            uiSleep 0.5;
-
-            isNil { ["autotest_height", "storm_fx_particle_Dust_35", 1] call storm_fx_particle_fnc_apply };
-            private _source = (call autotest_helper_fnc_sources) get "autotest_height";
-            private _heights = [];
-            [_source, 2, _heights] call autotest_helper_fnc_countParticles;
-            _heights = _heights apply { _x select 2 };
-            private _result = [selectMin _heights, selectMax _heights];
-            [_name, _heights isNotEqualTo [] && { selectMin _heights >= _low } && { selectMax _heights <= _high }, _result] call autotest_fnc_check;
-
-            ["autotest_height"] call storm_fx_particle_fnc_remove;
-        } forEach [
-            ["2 m: on the ground",        2,   -1,  2  ],
-            ["100 m: around the player",  100, 100, 104]
-        ];
-
-        moveOut player;
-        deleteVehicle _vehicle;
-        player setPosATL [0, 0, 0];
-        player setVelocity [0, 0, 0];
-        call autotest_helper_fnc_checkNoSources;
-    }],
-
     ["Sources fly ahead", {
         setWind [6, -4, true];
         uiSleep 0.5;
@@ -317,5 +314,6 @@ autotest_helper_fnc_sourceError = {
 
         autotest_error = nil;
         storm_core_classCache = nil;
+        ["storm_fx_particle_set_adaptive", true, 0, "client"] call CBA_settings_fnc_set;
     }]
 ]

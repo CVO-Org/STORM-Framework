@@ -4,6 +4,7 @@ class CfgFunctions {
 
             file = PATH_TO_FUNC;
 
+            class adaptAmount {};
             class apply {};
             class getInterval {};
             class moveSources {};

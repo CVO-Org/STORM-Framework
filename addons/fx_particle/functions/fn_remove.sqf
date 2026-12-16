@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* onRemove of the effect "particle": deletes the source of a slot, and the handler with the last one.
+* onRemove of the effect "particle": deletes the source of a slot, and the handlers with the last one.
 * Particles that are already in the air live on until their time is up.
 *
 * Arguments:
@@ -27,6 +27,9 @@ GVAR(sources) deleteAt _slot;
 
 if ( count GVAR(sources) > 0 ) exitWith {};
 
-[GVAR(moveHandle)] call CBA_fnc_removePerFrameHandler;
-GVAR(moveHandle) = nil;
-GVAR(sources)    = nil;
+[GVAR(moveHandle)]  call CBA_fnc_removePerFrameHandler;
+[GVAR(adaptHandle)] call CBA_fnc_removePerFrameHandler;
+GVAR(moveHandle)  = nil;
+GVAR(adaptHandle) = nil;
+GVAR(fpsFactor)   = nil;
+GVAR(sources)     = nil;

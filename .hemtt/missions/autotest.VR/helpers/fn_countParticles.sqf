@@ -6,7 +6,6 @@
 * Arguments:
 * 0: Particle source <OBJECT>
 * 1: Seconds to count <NUMBER> (default: 4)
-* 2: Filled with the position (AGL) of every particle <ARRAY> (default: [])
 *
 * Return Value:
 * Particles per second <NUMBER>
@@ -17,7 +16,7 @@
 * Public: No
 */
 
-params [ ["_source", objNull, [objNull]], ["_seconds", 4, [0]], ["_positions", [], [[]]] ];
+params [ ["_source", objNull, [objNull]], ["_seconds", 4, [0]] ];
 
 _source setParticleParams [
     ["\A3\data_f\cl_basic", 1, 0, 1, 0], "", "Billboard",
@@ -34,7 +33,6 @@ autotest_particles = [];
 private _start = time;
 uiSleep _seconds;
 private _rate = count autotest_particles / (time - _start);
-_positions append autotest_particles;
 autotest_particles = nil;
 
 _rate

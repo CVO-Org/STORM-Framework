@@ -435,7 +435,7 @@ How ACE calculates it, and a possible bug in the function that has to be checked
 
 ## Client effects
 
-- **Particles:** one local source per slot, placed ahead of the player based on movement and wind. Intensity controls the drop interval. A client setting scales the amount for weaker PCs. Details: [Particles](#particles).
+- **Particles:** one local source per slot, placed ahead of the player based on movement and wind. Intensity controls the drop interval. Client settings scale the amount for weaker PCs. Details: [Particles](#particles).
 - **Sound:** random sounds from the preset, at a distance and interval that depend on intensity. Uses `say3D` on a local helper.
 - **Post-processing:** the engine does the transition with `ppEffectCommit`. Colour corrections keep their minimum of 50 % from the old beta, because weaker values looked wrong. The minimum must not apply on the way to 0.
 
@@ -464,11 +464,12 @@ Values of a particle preset. How a single particle looks and moves is in the `Cf
 | `height` | Metres above the player |
 
 - **Amount:** the number of particles is proportional to intensity and client setting: half the intensity, half the particles. The old beta changed the interval in a straight line instead, so nearly nothing was visible until shortly before full intensity.
+- **Frame rate:** below 30 FPS the amount goes down by 5 % per second, to no less than half of what the client setting allows. Above 40 FPS it comes back. A second client setting turns this off.
 - **Late joiners** get the right drop rate at once. The air around them still needs a few seconds to fill.
 - **Placement:** every frame and in world directions, not with `attachTo`. A banking aircraft or a tilted camera would swing an attached source around.
-- **Height:** the game puts the particles of a source with a `circleRadius` on the ground, no matter how high the source is. That is right on foot, but an aircraft would fly above the storm. From 5 m above the ground they start at the height of the source instead (`ignoreSurfaces` of `setParticleCircle`, since Arma 3 2.22).
+- **Height:** a cloudlet with a `circleRadius` needs `onSurface = "false"`, like the classes of STORM. Otherwise the game puts its particles on the ground, far below an aircraft.
 - **Distance:** the game drops fewer particles the further away a source is, only a quarter beyond 500 m. Fast aircraft have their source that far ahead, so the classes of STORM turn this off with `smokeIntervalCoef = 1`.
-- **Limit:** 18,000 particles can exist at once, for everything in the game together. `lifeTime / interval` of all presets in a storm should stay well below that.
+- **Limit:** 18,000 particles can exist at once, for everything in the game together. `lifeTime / interval` says how many a source needs. Snow at full intensity needs 30,000 and therefore uses up the limit, as in the old beta.
 - Particles that are already in the air when a source is removed live on until their time is up.
 
 ## AI skill

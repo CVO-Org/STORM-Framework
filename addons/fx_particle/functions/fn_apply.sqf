@@ -39,7 +39,8 @@ _source setParticleClass _cloudlet;
 
 if ( isNil QGVAR(sources) ) then {
     GVAR(sources) = createHashMap;
-    GVAR(moveHandle) = [FUNC(moveSources)] call CBA_fnc_addPerFrameHandler;
+    GVAR(moveHandle)  = [FUNC(moveSources)] call CBA_fnc_addPerFrameHandler;
+    GVAR(adaptHandle) = [{ [diag_fps] call FUNC(adaptAmount) }, 1] call CBA_fnc_addPerFrameHandler;
 };
 GVAR(sources) set [_slot, [_name, _preset, _source]];
 
