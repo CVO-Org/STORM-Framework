@@ -210,7 +210,7 @@ The loop in `core` runs once per second, and only while there are slots. Effects
 Some requests can't work as expected, for example a snowstorm in 10 minutes with a clear sky. Whoever starts the storm should know **before** it starts.
 
 - An effect can provide `getWarnings`. It gets `[effect preset, target intensity, duration, start overcast]` and returns a list of texts, empty if everything is fine. `core` collects them for the whole storm preset and still doesn't need to know the effects.
-- The `weather` effect warns if the preset needs rain or snow and overcast can't reach 0.5 within the duration. The text names the problem and the expected delay. The rule depends on how the clouds are changed, see [When the warning appears](#when-the-warning-appears).
+- The `weather` effect warns if the preset needs rain or snow and overcast can't reach 0.5 within the duration. The text names the problem and the expected delay. The rule is in [When the warning appears](#when-the-warning-appears).
 - No warning, no dialog.
 
 | Started from | Behaviour |
@@ -219,7 +219,7 @@ Some requests can't work as expected, for example a snowstorm in 10 minutes with
 | Eden module | Message when the module is placed or its attributes change. It uses the start weather of the mission, so it says "may", because the weather can be different when the storm starts |
 | Script | Log line only, the storm starts |
 
-The test for #94 showed that forcing the clouds works. If it becomes the default as recommended in [Overcast](#overcast), the Zeus dialog doesn't need a third choice for it.
+The dialog has no choice for forcing the clouds, because STORM doesn't force them in normal play (see [Overcast](#overcast)).
 
 ## Storm presets
 
@@ -338,9 +338,9 @@ They decide whether it rains or snows, are **local** to each client, and a **ded
 | Limit | Consequence |
 |---|---|
 | In singleplayer an overcast change takes at least 60 minutes, whatever duration is given | Clouds lag behind the storm, both at the start and at the end |
-| On a dedicated server the server keeps the duration, but its clients hardly follow | Without forcing, players see different weather, and no rain or snow |
-| Rain and snow need overcast of at least 0.5 | With a clear sky, snow can't start on time without forcing the clouds |
-| `forceWeatherChange` applies clouds at once, for all connected clients | Visible jump, and one long frame of 0.3 to 0.5 s per call |
+| On a dedicated server the server keeps the duration, but its clients need up to an hour. `setOvercast` on the clients doesn't help | Rain and snow start late on the clients, and players who joined at different times see different weather |
+| Rain and snow need overcast of at least 0.5 | With a clear sky, snow starts late. In multiplayer the overcast of the client counts |
+| `forceWeatherChange` applies clouds at once, for all connected clients | Visible jump, and one long frame of 0.3 to 0.5 s per call. Not used in normal play |
 | It also ends a running fog change at its target | Fog must be set again in the same frame |
 | Players who join during a forced storm have a clear sky | Their clouds must be repaired on their own client |
 | With overcast of 0.5 or more, the engine starts rain on its own | Rain must be re-applied while the storm holds, even if it is 0 |
@@ -352,45 +352,53 @@ The overcast limit was the **largest technical risk**. It was tested in game for
 
 ### Overcast
 
-> **Recommendation, not decided yet.** How visible a change of the clouds may be is a question of taste. Zorn decides.
+**Decided (Zorn, 2026-12-16):** no `forceWeatherChange` in normal play. It is allowed at most as an explicit option for a moment when nobody sees the sky, for example a cutscene with a black screen. The earlier recommendation, small forced steps, is rejected.
+
+What is left without a force:
 
 | | Way | Good | Bad |
 |---|---|---|---|
-| A | Natural change, and a warning | No jump, no stutter | Rain or snow comes 20 minutes late or more. On a dedicated server the players see different weather |
-| B | One force | Clouds at once, one long frame | Blue sky turns grey within one frame |
-| **C** | **Small forced steps over the transition** | Clouds grow with the storm, same cover for everyone, on time | One long frame (0.3 to 0.5 s) per step |
-| D | `skipTime` by a day | No stutter | Doesn't create clouds, ruins fog and rain |
+| **A** | **Natural change and a warning** | No jump, no long frame, nothing special to clean up | Clouds, rain and snow come late, on a dedicated server up to an hour. Players who joined at different times see different weather |
+| B | A, plus small time skips on each client | In the test, rain and the darker light came within 15 s (from overcast 0.28), without a long frame | No clouds appear. The clock jumps 3 minutes ahead for two frames each time. Tried once, on one client |
+| C | `skipTime` by a day | No long frame | Doesn't create clouds, ruins fog and rain |
 
-**Recommended: C.** A is not usable on a dedicated server, because the players there don't share the same weather.
+**Recommended: A now, and a look at B before the weather presets are tuned.**
 
-- The server runs `0 setOvercast _value; forceWeatherChange;` whenever overcast has to move by another 0.05. From 0.1 to 0.9 these are 16 steps, so one every 37 s in a transition of 10 minutes. A larger step means fewer long frames, but each one is easier to see. The value needs a look in game.
-- Fog is set again in the same frame as each step, and rain is re-applied regularly.
-- If the rain parameters change, rain fades in during the last third. Overcast should therefore reach its target after two thirds of the transition. On the way back it starts to fall after the first third, when the rain has faded out.
-- The way back to the baseline uses the same steps. Without them the old weather wouldn't come back in a useful time.
-- A player who joins during a storm repairs the clouds once, locally. The code is in [WEATHER-ENGINE.md](WEATHER-ENGINE.md#players-who-join-later).
-- If the steps are too visible, they can be placed while fog is 0.5 or higher, because it hides the sky.
+- The server runs `setOvercast` with the duration of the transition. The clients need no command, it has no effect there.
+- Rain and fog are re-applied while the storm holds. Rain only becomes visible on a client once its own overcast is 0.5 or higher.
+- Fog, wind, particles, sound and post-processing don't depend on overcast, so the storm itself still starts on time. Only clouds, rain and snow are late.
+- The way back to the baseline is a natural change as well, and just as slow.
+- B could bring snow on time. It only makes sense if the storm hides the sky, because the sky stays clear. Fog does that from about 0.5. Open questions: does it look right with fog, does it work with snow and on the way back, and does it disturb other scripts that read the time?
+- If a force is ever used behind a black screen, the rules for it are in [WEATHER-ENGINE.md](WEATHER-ENGINE.md#practical-rules).
 
 #### When the warning appears
 
-Only if the preset has rain or snow. `start` is the overcast now, `target` the overcast at the requested intensity.
+Only if the preset has rain or snow. `start` is the overcast now, `target` the overcast at the requested intensity, all times in minutes.
 
-| Case | With forced steps (C) | With a natural change (A) |
+| Case | Warning |
+|---|---|
+| `target` below 0.5 | It can't rain or snow at this intensity |
+| `start` is 0.5 or higher | None |
+| `wait` is longer than `duration` | Rain or snow starts up to `wait - duration` minutes late |
+| Otherwise | None |
+
+```
+part = (0.5 - start) / (target - start)
+singleplayer:      wait = max(60, duration + 30) * part
+dedicated server:  wait = 60 * part + (1 - part) * duration / 2
+```
+
+| Example, 10 minutes | Singleplayer | Dedicated server, up to |
 |---|---|---|
-| `target` below 0.5 | Warn: it can't rain or snow at this intensity | Same |
-| `start` is 0.5 or higher | No warning | No warning |
-| Otherwise | No warning, the clouds are on time | Warn if `wait > duration`. Expected delay: `wait - duration` |
+| Clear sky to 0.9 | 23 min late | 26 min late |
+| 0.3 to 0.9 | 10 min late | 13 min late |
+| Clear sky to 0.6 | 40 min late | 41 min late |
 
-For A, all times in minutes:
+- Singleplayer: calculated from measured rates.
+- Dedicated server: calculated from the measured behaviour of the clients, for durations well below an hour. It is the worst case. The clients were watched for 14 minutes, not until it rained.
+- The server's overcast can't be used as `start` after a recent change, because the clients are behind it. How STORM gets the value of the clients is open.
 
-- Singleplayer: `wait = max(60, duration + 30) * (0.5 - start) / (target - start)`
-- Dedicated server: `wait = 60 * ln((target - start) / (target - 0.5)) + duration / 2`. This is an estimate for durations up to about 30 minutes. It is calculated from the measured behaviour, not watched to the end.
-
-| Example, 10 minutes | Singleplayer | Dedicated server |
-|---|---|---|
-| Clear sky to 0.9 | 23 min late | about 44 min late |
-| 0.3 to 0.9 | 10 min late | about 19 min late |
-
-With C, the warning about a delay is never needed, and `getWarnings` only has to check the target.
+If B is adopted, the delay disappears and only the first case of the table is left.
 
 ### Wind
 
@@ -491,6 +499,6 @@ Minimum scenarios for 0.6:
 
 ## Open points
 
-1. Overcast: the in-game test (#94) is done. Zorn decides whether the clouds are forced in small steps, as recommended in [Overcast](#overcast), and how large a step may be.
+1. Overcast (#94): decided not to force the clouds. Still open: whether small time skips on the clients may bring rain and snow on time, with a clear sky hidden by fog, see [Overcast](#overcast).
 2. Zeus module on ZEN (proposed) or with own dialogs.
 3. An option to keep the storm's weather at the end (#74). Not planned for 0.6; the previous weather is always restored.
