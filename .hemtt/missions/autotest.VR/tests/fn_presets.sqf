@@ -160,5 +160,20 @@
         private _differences = [_expected, _got, _compare] call _compare;
         _differences sort true;
         ["everything else is inherited", _differences, ["displayname", "weaponslotsinfo/mass"]] call autotest_fnc_checkEqual;
+    }],
+
+    ["Lookup: the mission first, then the mods", {
+        // CfgWeapons stands in for the preset classes, the mod has no presets yet
+        private _modClass = ["CfgWeapons", "arifle_MX_F"] call storm_core_fnc_getPreset;
+        ["only in the mod: loaded from there", _modClass getOrDefault ["classname", ""], "arifle_MX_F"] call autotest_fnc_checkEqual;
+        ["with inherited values", count _modClass > 50, count _modClass] call autotest_fnc_check;
+
+        private _replaced = ["CfgWeapons", "arifle_Katiba_F"] call storm_core_fnc_getPreset;
+        private _keys = keys _replaced;
+        _keys sort true;
+        ["in both: the mission replaces the mod", _replaced getOrDefault ["displayname", ""], "Replaced"] call autotest_fnc_checkEqual;
+        ["and gets no values from it", _keys, ["classname", "displayname", "scope"]] call autotest_fnc_checkEqual;
+
+        storm_core_classCache = nil;
     }]
 ]

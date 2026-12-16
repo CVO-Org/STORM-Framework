@@ -82,3 +82,11 @@ class autotest_import {
         class WeaponSlotsInfo: WeaponSlotsInfo { mass = 999; };
     };
 };
+
+// same name as a weapon of the base game: the mission comes first in the lookup
+class CfgWeapons {
+    class arifle_Katiba_F {
+        scope = 2;
+        displayName = "Replaced";
+    };
+};
