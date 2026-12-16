@@ -17,6 +17,15 @@ cba_settings_hasSettingsFile = 1;
 // test classes for the presets suite
 #include "cfg_presets.hpp"
 
+// a sound of the mission for the sound suite. The @ takes the file from the mod
+class CfgSounds {
+    class autotest_sound {
+        name = "Autotest";
+        sound[] = {"@zrn\storm\addons\fx_sound\data\windburst_1.ogg", 1, 1, 100};
+        titles[] = {0, ""};
+    };
+};
+
 class CfgFunctions {
     // the framework - shared through the template, don't edit per mod
     class autotest {
@@ -57,6 +66,7 @@ class CfgFunctions {
             class weather {};
             class temperature {};
             class fog {};
+            class sound {};
         };
     };
 };

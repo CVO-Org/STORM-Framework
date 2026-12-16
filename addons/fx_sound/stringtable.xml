@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="fx_sound">
+        <Container name="CfgSounds">
+            <Key ID="STR_storm_fx_sound_WindBurst1">
+                <English>STORM: Wind burst 1</English>
+                <German>STORM: Windböe 1</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_WindBurst2">
+                <English>STORM: Wind burst 2</English>
+                <German>STORM: Windböe 2</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_WindBurst3">
+                <English>STORM: Wind burst 3</English>
+                <German>STORM: Windböe 3</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_WindBurst4">
+                <English>STORM: Wind burst 4</English>
+                <German>STORM: Windböe 4</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_WindBurst5">
+                <English>STORM: Wind burst 5, sandstorm</English>
+                <German>STORM: Windböe 5, Sandsturm</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_WindLong1">
+                <English>STORM: Long wind 1, hurricane</English>
+                <German>STORM: Langer Wind 1, Orkan</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_WindLong2">
+                <English>STORM: Long wind 2, strong wind</English>
+                <German>STORM: Langer Wind 2, starker Wind</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>
