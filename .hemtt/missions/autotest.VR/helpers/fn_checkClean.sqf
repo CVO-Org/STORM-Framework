@@ -1,0 +1,30 @@
+/*
+* Author: Zorn
+* Waits for the end of the storm and checks that core left nothing behind.
+*
+* Arguments:
+* 0: Timeout in seconds <NUMBER> (default: 3)
+*
+* Return Value:
+* None
+*
+* Example:
+* [5] call autotest_helper_fnc_checkClean;
+*
+* Public: No
+*/
+
+params [ ["_timeout", 3, [0]] ];
+
+["storm has ended", [{ isNil "storm_core_state" }, _timeout] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+// the revision stays on purpose, see DESIGN.md. The class cache belongs to the preset loader
+private _variables = allVariables missionNamespace select {
+    (_x select [0, 11]) == "storm_core_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
+};
+_variables = _variables apply { toLowerANSI _x };
+_variables sort true;
+["no variables left", _variables, ["storm_core_classcache", "storm_core_revision"]] call autotest_fnc_checkEqual;
+
+["no loop left", call autotest_helper_fnc_loops, 0] call autotest_fnc_checkEqual;
+["no JIP event left", isNil { cba_events_eventNamespaceJIP getVariable "storm_core_update" }] call autotest_fnc_check;

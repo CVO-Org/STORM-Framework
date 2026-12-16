@@ -30,6 +30,7 @@
 */
 
 #define GETTING_STARTED "STR_mptest_group_start"
+#define STORMS "STR_mptest_group_storm"
 
 private _fnc_test = {
     params ["_id", "_group", "_type", "_steps", ["_more", []]];
@@ -47,5 +48,13 @@ private _fnc_test = {
 [
     ["E01", GETTING_STARTED, "wait", [
         ["STR_mptest_E01_1", "client", { missionNamespace getVariable ["mptest_checksDone", false] }]
-    ]] call _fnc_test
+    ]] call _fnc_test,
+
+    // storms: only the unattended scenario (fn_scenarioStorm.sqf), no player tasks
+    ["S01", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["S02", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["S03", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["S04", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["S05", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["S06", STORMS, "wait", [], [["task", false]]] call _fnc_test
 ]

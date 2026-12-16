@@ -29,12 +29,25 @@ class CfgFunctions {
         };
     };
 
+    // fake effects and checks for the storm suite
+    class autotest_helper {
+        class helpers {
+            file = "helpers";
+            class calls {};
+            class checkClean {};
+            class fakeEffects {};
+            class loops {};
+        };
+    };
+
     // the suites - one function per suite (tests\fn_<name>.sqf), run in the order listed here
     class autotest_suite {
         class suites {
             file = "tests";
             class main {};
             class presets {};
+            class state {};
+            class storm {};
         };
     };
 };

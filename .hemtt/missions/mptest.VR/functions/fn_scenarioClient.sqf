@@ -6,7 +6,7 @@
 *
 * Arguments:
 * 0: Name of the answer variable <STRING>
-* 1: Action: "ready", "tasks" <STRING>
+* 1: Action: "ready", "tasks", "storm", "request", "stop" <STRING>
 * 2: Arguments of the action <ARRAY>
 *
 * Return Value:
@@ -35,6 +35,13 @@ private _result = switch ( _action ) do {
     case "tasks": {
         [ (keys mptest_tasks) apply { [_x, toUpper taskState (mptest_tasks get _x)] } ]
     };
+
+    // what this client knows about the storm, see mptest_fnc_stormSnapshot
+    case "storm": { call mptest_fnc_stormSnapshot };
+
+    // the public functions, called on this client
+    case "request": { _arguments call storm_core_fnc_request; [true] };
+    case "stop":    { _arguments call storm_core_fnc_stop;    [true] };
 
     default { [false, "unknown action " + _action] };
 };
