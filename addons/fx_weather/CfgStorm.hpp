@@ -8,6 +8,14 @@ class CfgStorm_Effects {
         slot = "weather";
         getWarnings = QFUNC(weatherGetWarnings);
     };
+
+    class fog {
+        runOn = "server";
+        onApply  = QFUNC(fogApply);
+        onUpdate = QFUNC(fogUpdate);
+        onRemove = QFUNC(fogRemove);
+        slot = "fog";
+    };
 };
 
 class CfgStorm_EffectPresets {
@@ -88,5 +96,44 @@ class CfgStorm_EffectPresets {
         class RainParticles: RainParticles {
             dropSpeed = 4;
         };
+    };
+
+    // Fog. Less intensity means less density, between the fog from before the storm and the preset
+    class GVAR(fog_base) {
+        scope = 0;
+        effect = "fog";
+
+        value = 0;          // 0..1, density at the base altitude. From about 0.5 it also hides the sky
+        decay = 0;          // -1..1, how fast it gets thinner with altitude. 0 is the same everywhere, 0.0157 halves it about every 160 m.
+                            // Clients in multiplayer only get multiples of 1/127: 0.0079, 0.0157, 0.0236 and so on
+        base = 0;           // altitude in m above sea level. Doesn't matter with a decay of 0
+        dynamic = 0;        // 1: base is above the ground where most players are, and follows them
+    };
+
+    // Simple fog, the default for storms: the same density everywhere, so all players see the same at any altitude
+    class GVAR(fog_Static_30): GVAR(fog_base) {
+        scope = 2;
+        value = 0.3;
+    };
+    class GVAR(fog_Static_50): GVAR(fog_Static_30) {
+        value = 0.5;
+    };
+    class GVAR(fog_Static_70): GVAR(fog_Static_30) {
+        value = 0.7;
+    };
+    class GVAR(fog_Static_90): GVAR(fog_Static_30) {
+        value = 0.9;
+    };
+
+    // Advanced fog, optional: thinner with altitude, so mountains and aircraft are above it. Harder to control on different terrains
+    class GVAR(fog_Dynamic_20): GVAR(fog_base) {
+        scope = 2;
+        value = 0.2;
+        decay = 0.0157;
+        base = 180;
+        dynamic = 1;
+    };
+    class GVAR(fog_Dynamic_40): GVAR(fog_Dynamic_20) {
+        value = 0.4;
     };
 };

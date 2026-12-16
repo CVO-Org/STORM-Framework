@@ -65,6 +65,7 @@ class CfgFunctions {
             class follow {};
             class weather {};
             class temperature {};
+            class fog {};
             class sound {};
         };
     };

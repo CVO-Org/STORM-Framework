@@ -183,5 +183,17 @@
             <English>Colder during a snowstorm</English>
             <German>Kälter während eines Schneesturms</German>
         </Key>
+        <Key ID="STR_mptest_F01_title">
+            <English>Fog that follows the players</English>
+            <German>Nebel, der den Spielern folgt</German>
+        </Key>
+        <Key ID="STR_mptest_F02_title">
+            <English>Join during the fog</English>
+            <German>Beitritt während des Nebels</German>
+        </Key>
+        <Key ID="STR_mptest_F03_title">
+            <English>After the storm the fog is as before</English>
+            <German>Nach dem Sturm ist der Nebel wie vorher</German>
+        </Key>
     </Package>
 </Project>

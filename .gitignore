@@ -15,3 +15,7 @@ meta.cpp
 
 # tools\autotest.ps1 -Suite: the suites of one run, deleted after it
 /.hemtt/missions/*/suites.txt
+
+# tools\fogshots.ps1: copies of fogshots.Altis for the other terrains, deleted after the run
+/.hemtt/missions/fogshots.*
+!/.hemtt/missions/fogshots.Altis

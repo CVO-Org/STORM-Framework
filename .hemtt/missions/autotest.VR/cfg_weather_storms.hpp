@@ -7,3 +7,8 @@ class weathertest_OnlyWind { scope = 2; class weather { presets[] = {"weathertes
 class weathertest_HalfSnow { scope = 2; class weather { presets[] = {"storm_fx_weather_SnowStorm"}; coef = 0.5; }; };
 class weathertest_Cold     { scope = 2; class weather { presets[] = {"weathertest_fx_Cold"}; }; };
 class weathertest_Warm     { scope = 2; class weather { presets[] = {"weathertest_fx_Warm"}; }; };
+
+// fog suite (tests\fn_fog.sqf)
+class fogtest_Static       { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_70"}; }; };
+class fogtest_Dynamic      { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Dynamic_40"}; }; };
+class fogtest_Both         { scope = 2; class weather { presets[] = {"storm_fx_weather_Sandstorm"}; }; class fog { presets[] = {"storm_fx_weather_fog_Static_70"}; }; };

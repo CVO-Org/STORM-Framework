@@ -6,12 +6,18 @@ class CfgFunctions {
 
             class applyLocalValues {};
             class applyRainParams {};
+            class fogApply {};
+            class fogRemove {};
+            class fogUpdate {};
             class getCurrent {};
+            class getFog {};
             class getLocalValues {};
+            class getPlayerAltitude {};
             class getRainParams {};
             class getTargets {};
             class getValue {};
             class localLoop {};
+            class mixFog {};
             class sendLocalValues {};
             class setTemperature {};
             class setValue {};
