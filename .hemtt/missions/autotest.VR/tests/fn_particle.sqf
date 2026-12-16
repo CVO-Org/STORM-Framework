@@ -108,6 +108,9 @@ autotest_helper_fnc_sourceError = {
             [_x + ": starts at the height of the source", getText (_cloudlet >> "onSurface"), "false"] call autotest_fnc_checkEqual;
             [_x + ": stackable slot", ([_x] call storm_core_fnc_resolveEffectPreset) param [1, ""], "particle_" + _x] call autotest_fnc_checkEqual;
 
+            private _needed = getNumber (_cloudlet >> "lifeTime") / (_preset get "interval");
+            [_x + ": leaves room for other particles", _needed < 12001, _needed] call autotest_fnc_check;
+
             private _missing = ["interval", "leadtime", "leadtimeair", "windtime", "height"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
             [_x + ": all values are numbers", _missing, []] call autotest_fnc_checkEqual;
         } forEach _names;

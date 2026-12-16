@@ -171,7 +171,9 @@ class CfgCloudlets {
         particleShape = "\A3\data_f\cl_basic";
         particleType = "Billboard";
 
-        lifeTime = 30; // 4 seconds in the air, then the flakes lie on the ground
+        // The flakes fall for about 4 seconds, then they lie on the ground. With 15 seconds or more, full intensity
+        // fills the particle limit of the game, and smoke of grenades and fires disappears too early
+        lifeTime = 12;
 
         position[] = {-10, -10, 3};
         positionVar[] = {20, 20, 7};
@@ -188,7 +190,7 @@ class CfgCloudlets {
 
         size[] = {0.1};
         sizeVar = 0.1;
-        color[] = {{1, 1, 1, 1}, {1, 1, 1, 0}};
+        color[] = {{1, 1, 1, 1}, {1, 1, 1, 0.9}, {1, 1, 1, 0.75}, {1, 1, 1, 0}};
         animationSpeed[] = {1};
     };
     class GVAR(Snow_25): GVAR(Snow) {

@@ -469,7 +469,7 @@ Values of a particle preset. How a single particle looks and moves is in the `Cf
 - **Placement:** every frame and in world directions, not with `attachTo`. A banking aircraft or a tilted camera would swing an attached source around.
 - **Height:** a cloudlet with a `circleRadius` needs `onSurface = "false"`, like the classes of STORM. Otherwise the game puts its particles on the ground, far below an aircraft.
 - **Distance:** the game drops fewer particles the further away a source is, only a quarter beyond 500 m. Fast aircraft have their source that far ahead, so the classes of STORM turn this off with `smokeIntervalCoef = 1`.
-- **Limit:** 18,000 particles can exist at once, for everything in the game together. `lifeTime / interval` says how many a source needs. Snow at full intensity needs 30,000 and therefore uses up the limit, as in the old beta.
+- **Limit:** the game allows a limited number of particles at once, for everything together (18,000 according to the BI wiki). When it is reached, the oldest ones disappear, also the smoke of grenades and fires. A source needs `lifeTime / interval` particles. Measured with snow at full intensity: with 15,000, smoke was gone after about 14 of its 20 seconds, with 12,000 it stayed. The flakes of the old beta lived for 30 seconds and filled the limit, so they now live for 12.
 - Particles that are already in the air when a source is removed live on until their time is up.
 
 ## AI skill
