@@ -13,8 +13,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 - Cross-fading between storm presets.
 - Missions can bring their own storms and effect presets.
 - Return to the weather from before the storm.
-- A simple Zeus module to start, change and stop a storm.
-- An Eden module to set up a storm in the editor.
+- A module to start, change and stop a storm, for Zeus and the Eden editor.
 
 ### Not in 0.6
 - Special effects. They follow in 0.7, lightning strikes (#3) first.
@@ -41,8 +40,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `fx_post` | Post-processing |
 | `fx_ai_skill` | AI sub-skills |
 | `presets` | The storm presets that ship with the mod |
-| `zeus` | Zeus module |
-| `eden` | Eden module |
+| `modules` | Storm module for Zeus and Eden |
 
 Effect addons depend on `core`, never on each other. `core` does not know any effect by name. Only `presets` depends on all of them.
 
@@ -595,17 +593,28 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | A unit dies during the storm | Its body loses the variable after the storm |
 | A new storm starts while units are still being restored | Units that aren't restored yet keep their stored skills, the others are new units again |
 
-## Zeus module
+## Storm module
 
-One module with a dialog for preset, duration and intensity, plus a stop option. It only calls the public functions. Proposal: build it on ZEN as an optional dependency. The addon is skipped when ZEN isn't loaded, and no own dialogs have to be maintained.
+One module for Eden (#105) and Zeus (#103) in the addon `modules`: start or change a storm with preset, duration and intensity, or end it. It only calls the public functions.
 
-If there are warnings, the module asks before it sends the request (see [Warnings before a transition](#warnings-before-a-transition)).
+**Decided (Zorn, 2026-12-16):** a vanilla module, because Eden and Zeus can share it. There is no dependency on ZEN, not even an optional one.
 
-## Eden module
+| | Eden | Zeus |
+|---|---|---|
+| Input | Attributes of the module | Dialog (`curatorInfoType`), opens when the module is placed |
+| Sent by | The server: at mission start, or when all synchronised triggers are active | The machine of the Zeus |
+| Warnings | Message when the module is placed or its attributes change | "Continue anyway?" in the dialog. "Cancel" goes back to the dialog |
+| Module object | Stays | Is deleted when the dialog closes |
 
-One module with the same options as the Zeus module (#105). It starts the storm at mission start or through a synchronised trigger, and only calls the public functions. It doesn't need ZEN, so it is a separate addon.
-
-If there are warnings, a message appears when the module is placed or changed (see [Warnings before a transition](#warnings-before-a-transition)).
+- Both use the class `storm_modules_Storm` with the function `storm_modules_fnc_moduleStorm`, and the same list of storms.
+- `isGlobal = 0`: the function only runs on the server. `core` brings the storm to late joiners, so the module needs nothing for them.
+- `is3DEN = 1`: the game also calls the function in the editor, which is needed for the warnings. It changes the arguments to `[mode, arguments]`.
+- Without a trigger the request waits until the mission time runs. The game calls modules while the mission is still loading, too early for the baseline of the weather.
+- Several modules work one after another, for example one that starts a storm and one that ends it, each with its own trigger. A repeatable trigger can activate its module again. When a trigger becomes inactive, nothing happens.
+- Two modules without triggers both run at mission start, in no fixed order. Use triggers instead.
+- The game calls the same event for a moved module as for changed attributes. The message only comes back if the attributes or the start weather have changed.
+- A storm that can't be found, for example because its mod isn't loaded, stays in the attributes and is marked in the list.
+- The dialog remembers the last input of this Zeus until the mission ends. Duration is up to an hour in both, scripts can use more.
 
 ## Planned: effect presets and preview in Eden
 
@@ -663,5 +672,4 @@ Minimum scenarios for 0.6:
 
 ## Open points
 
-1. Zeus module on ZEN (proposed) or with own dialogs.
-2. An option to keep the storm's weather at the end (#74). Not planned for 0.6; the previous weather is always restored.
+1. An option to keep the storm's weather at the end (#74). Not planned for 0.6; the previous weather is always restored.

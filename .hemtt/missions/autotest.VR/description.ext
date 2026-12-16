@@ -48,8 +48,10 @@ class CfgFunctions {
             class calls {};
             class checkClean {};
             class countParticles {};
+            class createModule {};
             class fakeEffects {};
             class loops {};
+            class openDialog {};
         };
     };
 
@@ -69,6 +71,7 @@ class CfgFunctions {
             class sound {};
             class post {};
             class ai_skill {};
+            class modules {};
             class stormPresets {};
         };
     };
