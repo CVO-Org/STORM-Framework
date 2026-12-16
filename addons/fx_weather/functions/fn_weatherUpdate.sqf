@@ -1,0 +1,58 @@
+#include "..\script_component.hpp"
+
+// the forecast shows the target of overcast
+#define TOLERANCE 0.01
+
+/*
+* Author: Zorn
+* Server: onUpdate of the effect "weather", once per second. Sets every value again, also while the storm holds: the engine changes
+* them on its own, above all it starts rain whenever overcast is above 0.5.
+*
+* Arguments:
+* 0: Slot ID <STRING>
+* 1: Effect preset <STRING>
+* 2: Intensity right now, 0..1 <NUMBER>
+*
+* Return Value:
+* None
+*
+* Example:
+* ["weather", "storm_fx_weather_SnowStorm", 0.5] call storm_fx_weather_fnc_weatherUpdate
+*
+* Public: No
+*/
+
+private _target = GVAR(transition) get "target";
+private _timeStart = GVAR(transition) get "timeStart";
+private _timeEnd = GVAR(transition) get "timeEnd";
+private _remaining = (_timeEnd - CBA_missionTime) max 0;
+
+// up to the next run
+private _step = _remaining min 1;
+
+{
+    if ( _x isEqualTo "overcast" ) then {
+        // Only if the engine has picked another target. Every call starts the hour in singleplayer again
+        if ( abs (overcastForecast - _y) > TOLERANCE ) then { _remaining setOvercast _y };
+        continue
+    };
+
+    // holds on its own
+    if ( _x isEqualTo "temperature" ) then { continue };
+    if ( _x isEqualTo "wind" && { !isNil QGVAR(windHandle) } ) then { continue };
+
+    [_x, [_x, CBA_missionTime + _step] call FUNC(getValue), _step] call FUNC(setValue);
+} forEach _target;
+
+private _rainParams = GVAR(transition) get "rainParams";
+private _activeParams = GVAR(transition) get "activeParams";
+
+// as long as the clients still have the parameters from before the storm
+if ( _activeParams isEqualTo "" && { !("rainParams" in GVAR(baseline)) } ) then {
+    private _players = allPlayers - entities "HeadlessClient_F";
+    if ( _players isNotEqualTo [] ) then { [QGVAR(askRainParams), [], _players select 0] call CBA_fnc_targetEvent };
+};
+
+if ( _rainParams isNotEqualTo _activeParams && { CBA_missionTime >= (_timeStart + _timeEnd) / 2 } ) then {
+    [_rainParams] call FUNC(switchRainParams);
+};

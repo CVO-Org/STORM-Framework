@@ -6,7 +6,7 @@
 *
 * Arguments:
 * 0: Name of the answer variable <STRING>
-* 1: Action: "ready", "tasks", "storm", "request", "stop" <STRING>
+* 1: Action: "ready", "tasks", "storm", "weather", "fog", "request", "stop" <STRING>
 * 2: Arguments of the action <ARRAY>
 *
 * Return Value:
@@ -38,6 +38,10 @@ private _result = switch ( _action ) do {
 
     // what this client knows about the storm, see mptest_fnc_stormSnapshot
     case "storm": { call mptest_fnc_stormSnapshot };
+
+    // the weather of this client, see mptest_fnc_weatherSnapshot
+    case "weather": { call mptest_fnc_weatherSnapshot };
+    case "fog":     { [fogParams] };
 
     // the public functions, called on this client
     case "request": { _arguments call storm_core_fnc_request; [true] };

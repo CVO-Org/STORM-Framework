@@ -1,0 +1,35 @@
+// Fog shots: pictures of the fog presets on different terrains, to review them without playing. Not a test: run it on demand.
+// tools\fogshots.ps1 runs it on Altis, Livonia and Lythium, with a copy of this folder for each terrain.
+// init3DEN.sqf starts the preview, init.sqf takes the screenshots, init3DEN.sqf quits the game once they are done.
+
+onLoadName = "Fog shots";
+author = "Zorn";
+enableDebugConsole = 1;
+debriefing = 0;
+
+class CfgStorm_EffectPresets {
+    import storm_fx_weather_fog_Dynamic_40 from CfgStorm_EffectPresets;
+
+    // Base 115 and 230 m higher. The old beta raised it by up to 230 m at an altitude of 900 m, because the fog looked too thin there
+    class shots_fx_Dynamic_40_up115: storm_fx_weather_fog_Dynamic_40 { base = 295; };
+    class shots_fx_Dynamic_40_up230: storm_fx_weather_fog_Dynamic_40 { base = 410; };
+
+    class shots_fx_Cold {
+        scope = 2;
+        effect = "weather";
+        temperature = -15;
+    };
+};
+
+// one storm per picture, with nothing but fog
+class CfgStorm_Presets {
+    class shots_Static_30        { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_30"}; }; };
+    class shots_Static_50        { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_50"}; }; };
+    class shots_Static_70        { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_70"}; }; };
+    class shots_Static_90        { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_90"}; }; };
+    class shots_Dynamic_20       { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Dynamic_20"}; }; };
+    class shots_Dynamic_40       { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Dynamic_40"}; }; };
+    class shots_Dynamic_40_up115 { scope = 2; class fog { presets[] = {"shots_fx_Dynamic_40_up115"}; }; };
+    class shots_Dynamic_40_up230 { scope = 2; class fog { presets[] = {"shots_fx_Dynamic_40_up230"}; }; };
+    class shots_Cold             { scope = 2; class weather { presets[] = {"shots_fx_Cold"}; }; };
+};
