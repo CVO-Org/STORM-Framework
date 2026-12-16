@@ -18,7 +18,8 @@
 */
 
 #define JOIN_TIMEOUT 180
-#define BEFORE [0.05, 0.02, 20]
+// clients only get multiples of 1/127 for the decay, see WEATHER-ENGINE.md
+#define BEFORE [0.05, 0.0157, 20]
 
 // fogParams of a client against what they should be. Clients get rounded values
 private _fnc_fog = {
@@ -46,7 +47,7 @@ uiSleep 20;
 uiSleep 40;
 private _altitude = [] call storm_fx_weather_fnc_getPlayerAltitude;
 ["F01", abs (_altitude - (getTerrainHeightASL getPosASL _player1)) < 1, format ["the server knows the altitude of the players | %1", _altitude]] call _fnc_check;
-private _expected = [0.4, 0.013, 180 + _altitude];
+private _expected = [0.4, 0.0157, 180 + _altitude];
 [_player1, "F01", "client 1 fog of the storm", _expected] call _fnc_fog;
 uiSleep 60;
 [_player1, "F01", "client 1 a minute later", _expected] call _fnc_fog;
