@@ -7,6 +7,9 @@
 * - effect presets that are unknown, a base class or belong to another effect
 * - effect presets for a slot that is already taken, the first one is used
 *
+* Notes:
+* - An empty result doesn't mean that the storm preset is valid. Check it with storm_core_fnc_getPreset first.
+*
 * Arguments:
 * 0: Storm preset, not case-sensitive <STRING>
 *
@@ -23,6 +26,7 @@ params [ ["_storm", "", [""]] ];
 
 private _slots = createHashMap;
 private _preset = ["CfgStorm_Presets", _storm] call FUNC(getPreset);
+if ( count _preset isEqualTo 0 ) exitWith { _slots };
 
 // HashMaps have no fixed order - sorted, so a slot that is used twice always goes to the same preset
 private _groups = keys _preset select { (_preset get _x) isEqualType createHashMap };

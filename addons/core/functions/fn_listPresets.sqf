@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * Lists all usable storm presets or effect presets: those of the mission first, then those of the mods.
-* Every name appears once and base classes (scope = 0) are left out.
+* Every name appears once and base classes (scope is not 2) are left out.
 *
 * Arguments:
 * 0: Root class, "CfgStorm_EffectPresets" or "CfgStorm_Presets" <STRING>
@@ -29,7 +29,7 @@ private _presets = [];
     if ( (_seen pushBackUnique toLowerANSI _name) isEqualTo -1 ) then { continue };
 
     private _preset = [_root, _name] call FUNC(loadClass);
-    if ( (_preset getOrDefault ["scope", 0]) isEqualTo 0 ) then { continue };
+    if ( (_preset getOrDefault ["scope", 0]) isNotEqualTo 2 ) then { continue };
 
     private _displayName = _preset getOrDefault ["displayname", ""];
     if ( _displayName isEqualTo "" ) then { _displayName = _name };

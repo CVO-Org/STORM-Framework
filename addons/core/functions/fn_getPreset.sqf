@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Returns the values of a storm preset or effect preset. Unknown presets and base classes (scope = 0) are rejected with a log line.
+* Returns the values of a storm preset or effect preset. Unknown presets and base classes (scope is not 2) are rejected with a log line.
 *
 * Notes:
 * - All keys are lower case ("displayname"). The key "classname" holds the name as written in the config.
@@ -30,7 +30,7 @@ if ( count _preset isEqualTo 0 ) exitWith {
     createHashMap
 };
 
-if ( (_preset getOrDefault ["scope", 0]) isEqualTo 0 ) exitWith {
+if ( (_preset getOrDefault ["scope", 0]) isNotEqualTo 2 ) exitWith {
     WARNING_2("Preset '%1' rejected: it is a base class in %2 - usable presets need scope = 2",_name,_root);
     createHashMap
 };

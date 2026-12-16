@@ -9,7 +9,7 @@
 * 0: Effect preset, not case-sensitive <STRING>
 *
 * Return Value:
-* [effect, slot ID, effect preset] with the names as written in the config. Empty if the preset is unknown, a base class
+* [effect, slot ID, effect preset] with the names as written in the config, a configured slot is lower case. Empty if the preset is unknown, a base class
 * or its effect isn't loaded <ARRAY>
 *
 * Example:
@@ -24,6 +24,11 @@ private _preset = ["CfgStorm_EffectPresets", _name] call FUNC(getPreset);
 if ( count _preset isEqualTo 0 ) exitWith { [] };
 
 private _effectName = _preset getOrDefault ["effect", ""];
+if ( _effectName isEqualTo "" ) exitWith {
+    WARNING_1("Effect preset '%1' skipped: it has no 'effect' entry",_name);
+    []
+};
+
 private _effect = ["CfgStorm_Effects", _effectName] call FUNC(loadClass);
 if ( count _effect isEqualTo 0 ) exitWith {
     WARNING_2("Effect preset '%1' skipped: its effect '%2' is not loaded",_name,_effectName);
@@ -36,6 +41,7 @@ _effectName = _effect get "classname";
 
 private _slot = _preset getOrDefault ["slot", ""];
 if ( _slot isEqualTo "" ) then { _slot = _effect getOrDefault ["slot", ""] };
+_slot = toLowerANSI _slot;
 if ( _slot isEqualTo "" ) then { _slot = format [ "%1_%2", _effectName, _name ] };
 
 [_effectName, _slot, _name]

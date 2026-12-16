@@ -95,7 +95,7 @@
             ["no slot: stackable",      "autotest_fx_One",        ["autotest_stack",     "autotest_stack_autotest_fx_One", "autotest_fx_One"       ]],
             ["names as in the config",  "AUTOTEST_FX_ONE",        ["autotest_stack",     "autotest_stack_autotest_fx_One", "autotest_fx_One"       ]],
             ["slot of the effect",      "autotest_fx_ExclusiveA", ["autotest_exclusive", "autotest_exclusive",             "autotest_fx_ExclusiveA"]],
-            ["slot of the preset",      "autotest_fx_ownSlot",    ["autotest_exclusive", "autotest_ownSlot",               "autotest_fx_ownSlot"   ]],
+            ["slot of the preset",      "autotest_fx_ownSlot",    ["autotest_exclusive", "autotest_ownslot",               "autotest_fx_ownSlot"   ]],
             ["effect not loaded",       "autotest_fx_NotLoaded",  []                                                                                 ],
             ["unknown preset",          "autotest_doesNotExist",  []                                                                                 ]
         ];
@@ -109,7 +109,7 @@
         [
             "effect that is not loaded is skipped, the rest works",
             _names,
-            ["autotest_exclusive", "autotest_ownSlot", "autotest_stack_autotest_fx_One", "autotest_stack_autotest_fx_Two"]
+            ["autotest_exclusive", "autotest_ownslot", "autotest_stack_autotest_fx_One", "autotest_stack_autotest_fx_Two"]
         ] call autotest_fnc_checkEqual;
         ["exclusive slot: first preset wins", _slots get "autotest_exclusive", ["autotest_exclusive", "autotest_fx_ExclusiveA", 1]] call autotest_fnc_checkEqual;
         ["coef of the effect", _slots get "autotest_stack_autotest_fx_Two", ["autotest_stack", "autotest_fx_Two", 0.5]] call autotest_fnc_checkEqual;
