@@ -278,9 +278,10 @@ class CfgStorm_Presets {
 ```
 
 - **Lookup:** `missionConfigFile` first, then `configFile`. A mission class with the same name as a mod class replaces it.
-- **Inheritance:** `import <class> from <root class>;` copies a class from the mod into the mission config, where it can be inherited from as usual. MUM uses the same for arsenal kits. All known examples import from a root class, which is why both preset lists are flat.
-- **To test:** whether `import` also copies values the class itself inherits, for example from `storm_presets_base`. If not, the loader has to fill in missing values from the mod's class.
-- **Imported classes** also appear in the mission config. They are identical to the mod's version, so this has no effect. Lists for Zeus and Eden show every name once and skip `scope = 0`.
+- **Inheritance:** `import <class> from <root class>;` copies a class from the mod into the mission config, where it can be inherited from as usual. Values the class itself inherits are copied too, also in nested classes, so its base class doesn't have to be imported. MUM uses the same for arsenal kits.
+- **Where it ends up:** the imported class is placed in the root of the mission config, wherever the `import` line stands. It is not part of `CfgStorm_Presets` or `CfgStorm_EffectPresets` there. It therefore never replaces or duplicates the mod's preset.
+- **Import each class only once per mission.** A second import of the same class gives the warning "Cannot import '...', entry already exists".
+- Lists for Zeus and Eden show every name once and skip `scope = 0`.
 - **Slots:** mission presets follow the same rules. An exclusive effect stays exclusive, because `slot` comes from the effect's default if the preset doesn't set it.
 - **Network:** only class names are sent. Every machine has the mission config, so late joiners can read the presets too.
 - **Modules:** the Zeus and Eden modules list mission storms as well.
@@ -291,7 +292,7 @@ Some effects refer to other engine classes:
 | Effect | From the mission |
 |---|---|
 | `sound` | Own sounds through `CfgSounds` in `description.ext` work with `say3D` |
-| `particle` | The preset names a `CfgCloudlets` class and holds STORM's own values (intervals, offsets) separately. Classes from any loaded mod or the base game can be used. Whether `setParticleClass` also finds `CfgCloudlets` in `description.ext` has to be tested |
+| `particle` | The preset names a `CfgCloudlets` class and holds STORM's own values (intervals, offsets) separately. Classes from any loaded mod or the base game can be used. `CfgCloudlets` in `description.ext` doesn't work: `setParticleClass` only looks in the mod config |
 | Others | All values are in the preset itself |
 
 ## Weather
