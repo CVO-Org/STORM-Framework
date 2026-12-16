@@ -16,3 +16,11 @@ class weathertest_fx_OnlyWind {
 class weathertest_fx_Flakes: storm_fx_weather_SnowStorm {
     class RainParticles: RainParticles { dropSpeed = 3; };
 };
+class weathertest_fx_Cold {
+    scope = 2;
+    effect = "weather";
+    temperature = -15;
+};
+class weathertest_fx_Warm: weathertest_fx_Cold {
+    temperature = 10;
+};

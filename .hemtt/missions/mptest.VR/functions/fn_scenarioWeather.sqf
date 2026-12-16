@@ -57,6 +57,27 @@ private _fnc_weatherParams = {
     [_test, abs (_got - _speed) < 0.01, format ["%1 rain parameters | fall speed %2, expected %3", _name, _got, _speed]] call _fnc_check;
 };
 
+// ACE's temperature: the shift on the server, and the same temperature on a client
+private _fnc_weatherTemperature = {
+    params ["_unit", "_name", "_expected"];
+    private _shift = missionNamespace getVariable ["ace_weather_temperatureShiftAPI", 999];
+    private _server = missionNamespace getVariable ["ace_weather_currentTemperature", 999];
+    private _client = ([_unit, "W05", _name] call _fnc_weather) param [9, 999];
+    ["W05", abs (_shift - _expected) < 0.2, format ["%1 shift | %2, expected %3", _name, _shift, _expected]] call _fnc_check;
+    ["W05", _server < 900 && { abs (_client - _server) < 1 }, format ["%1 temperature | client %2, server %3", _name, _client, _server]] call _fnc_check;
+};
+
+// ACE 3.21.3 and 3.21.4 lose the temperature once a change has finished. Counts that during the whole part
+mptest_temperature = [0, 0];
+private _temperatureLoop = [] spawn {
+    while { true } do {
+        uiSleep 1;
+        mptest_temperature params ["_samples", "_lost"];
+        private _isLost = ["ace_weather_temperatureShiftAPI", "ace_weather_currentTemperature", "ace_weather_currentHumidity"] findIf { isNil _x } > -1;
+        mptest_temperature = [_samples + 1, _lost + ([0, 1] select _isLost)];
+    };
+};
+
 // ---------------------------------------------------------------- snowy mission
 ["a3\data_f\snowflake4_ca.paa", 4, 0.01, 25, 0.05, 2.5, 0.5, 0.5, 0.07, 0.07, [1, 1, 1, 0.5], 0, 0.2, 0.5, 0.5, true, false] call BIS_fnc_setRain;
 0 setRain 0.4;
@@ -86,12 +107,16 @@ private _storm = [_player1, "W01", "client 1 storm"] call _fnc_weather;
 ["W01", overcast > 0.97, format ["clouds of the server keep the duration | overcast %1", overcast]] call _fnc_check;
 ["W01", missionNamespace getVariable ["ace_weather_disableWindSimulation", false], format ["ACE's wind is paused | wind %1", wind]] call _fnc_check;
 
+[_player1, "client 1 storm", -15] call _fnc_weatherTemperature;
+
 // ---------------------------------------------------------------- client 6 joins during the storm
 private _player6 = [6, "W02"] call _fnc_weatherJoin;
 if ( isNull _player6 ) exitWith {};
 [_player6, "W02", "late joiner", SPEED_STORM] call _fnc_weatherParams;
 (([_player6, "W02", "late joiner"] call _fnc_weather) param [7, []]) params [["_lateGusts", -1], ["_lateWaves", -1]];
 ["W02", _lateGusts > 0.98 && { abs (_lateWaves - 0.5) < 0.01 }, format ["late joiner gusts and waves | %1 and %2", _lateGusts, _lateWaves]] call _fnc_check;
+
+[_player6, "late joiner", -15] call _fnc_weatherTemperature;
 
 // ---------------------------------------------------------------- rain instead of snow, for all of them
 // the rain of the clients is some seconds behind the server, so a much shorter transition shows the switch
@@ -128,6 +153,11 @@ uiSleep 15;
 ["W04", abs (overcast - (_before param [1, 0])) < 0.05, format ["clouds of the server | %1, client before the storm %2", overcast, _before param [1, 0]]] call _fnc_check;
 ["W04", !(missionNamespace getVariable ["ace_weather_disableWindSimulation", false]), "ACE's wind runs again |"] call _fnc_check;
 ["W04", isNil { cba_events_eventNamespaceJIP getVariable "storm_fx_weather_rainParams" } && { isNil { cba_events_eventNamespaceJIP getVariable "storm_fx_weather_localValues" } }, "no JIP event left |"] call _fnc_check;
+
+[_player1, "client 1 after the storm", 0] call _fnc_weatherTemperature;
+mptest_temperature params ["_samples", "_lost"];
+terminate _temperatureLoop;
+["W05", _lost isEqualTo 0 && { _samples > 100 }, format ["temperature never lost on the server | %1 of %2 samples", _lost, _samples]] call _fnc_check;
 
 // ---------------------------------------------------------------- a storm without enough clouds, and a client that joins after all of it
 // only for the warning, see "Not enough clouds" in the RPT of the server

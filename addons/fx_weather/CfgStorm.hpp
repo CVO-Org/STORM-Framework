@@ -1,5 +1,5 @@
 class CfgStorm_Effects {
-    // clouds, rain or snow, wind, gusts, waves and lightning. The server changes them for everyone
+    // clouds, rain or snow, wind, gusts, waves, lightning and temperature. The server changes them for everyone
     class weather {
         runOn = "server";
         onApply  = QFUNC(weatherApply);
@@ -23,6 +23,7 @@ class CfgStorm_EffectPresets {
         gusts = "";         // 0..1
         waves = "";         // 0..1. Only visible with "Manual Override" in the Eden intel settings
         lightnings = "";    // 0..1. Same, and never with snow
+        temperature = "";   // change in degrees Celsius, on top of the temperature of ACE. -15 is 15 degrees colder
 
         // Optional, how a drop or flake looks and moves. Without this class, rain stays rain and snow stays snow. Missing values are those of normal rain
         // https://community.bistudio.com/wiki/Arma_3:_CfgWorlds_Config_Reference#class_RainParticles
@@ -57,6 +58,7 @@ class CfgStorm_EffectPresets {
         gusts = 1;
         waves = 0.5;
         lightnings = 0;
+        temperature = -15;
 
         class RainParticles {
             rainDropTexture = "a3\data_f\snowflake16_ca.paa";

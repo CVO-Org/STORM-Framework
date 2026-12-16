@@ -20,7 +20,7 @@
 * None
 *
 * Return Value:
-* Values of storm_fx_weather_fnc_getCurrent. "rainParams" is missing until a client has sent them to a dedicated server <HASHMAP>
+* Values of storm_fx_weather_fnc_getCurrent and "temperature". "rainParams" is missing until a client has sent them to a dedicated server <HASHMAP>
 *
 * Example:
 * [] call storm_fx_weather_fnc_takeBaseline
@@ -49,6 +49,10 @@ if ( !isNil QGVAR(baseline) ) then {
 if ( _keep ) exitWith { GVAR(baseline) };
 
 GVAR(baseline) = [] call FUNC(getCurrent);
+
+// STORM has its own shift in ACE, so without a storm it is always 0
+GVAR(baseline) set ["temperature", 0];
+
 if ( hasInterface ) then { GVAR(baseline) set ["rainParams", rainParams] };
 
 GVAR(baseline)

@@ -37,6 +37,10 @@ if ( !isNil QGVAR(windHandle) ) then {
         case "overcast": {
             if ( abs (overcastForecast - _value) > TOLERANCE ) then { 0 setOvercast _value };
         };
+        case "temperature": {
+            // after a normal transition it is already on the way to 0
+            if ( !isNil QGVAR(temperature) && { (GVAR(temperature) select 3) isNotEqualTo 0 } ) then { [0, 0] call FUNC(setTemperature) };
+        };
         case "wind": {
             // unlocked, so the engine can change it again. ACE continues from here
             setWind [_value select 0, _value select 1, false];

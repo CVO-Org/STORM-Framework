@@ -179,5 +179,9 @@
             <English>After the storm it snows as before</English>
             <German>Nach dem Sturm schneit es wie vorher</German>
         </Key>
+        <Key ID="STR_mptest_W05_title">
+            <English>Colder during a snowstorm</English>
+            <German>Kälter während eines Schneesturms</German>
+        </Key>
     </Package>
 </Project>

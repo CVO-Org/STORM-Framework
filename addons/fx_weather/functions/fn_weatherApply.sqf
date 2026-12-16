@@ -47,7 +47,7 @@ private _target = [_preset, _to, _baseline, _always] call FUNC(getTargets);
 
 private _start = [] call FUNC(getCurrent);
 if ( _running ) then {
-    { if ( _x isNotEqualTo "overcast" ) then { _start set [_x, [_x] call FUNC(getValue)] } } forEach keys (GVAR(transition) get "target");
+    { if !( _x in ["overcast", "temperature"] ) then { _start set [_x, [_x] call FUNC(getValue)] } } forEach keys (GVAR(transition) get "target");
 };
 
 GVAR(transition) = createHashMapFromArray [
@@ -63,6 +63,7 @@ GVAR(transition) = createHashMapFromArray [
 [_target, CBA_missionTime + _remaining, false] call FUNC(sendLocalValues);
 
 if ( "overcast" in _target ) then { _remaining setOvercast (_target get "overcast") };
+if ( "temperature" in _target ) then { [_target get "temperature", _remaining] call FUNC(setTemperature) };
 
 if ( "wind" in _target ) then {
     // only read by the server. It stays paused until the end of the storm, otherwise ACE replaces the wind every second
