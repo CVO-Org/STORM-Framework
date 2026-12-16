@@ -35,6 +35,9 @@ respawnTemplates[] = {};
 disabledAI = 1;
 joinUnassigned = 0;
 
+// storms of the scenario
+#include "cfg_storms.hpp"
+
 class CfgFunctions {
     class mptest {
         // general part: tasks, checklist, log. Needs no mod. Don't change it per mod
@@ -56,10 +59,13 @@ class CfgFunctions {
         // CHANGE: the tests, checks and the scenario of your mod
         class core {
             file = "functions";
+            class fakeEffects { preInit = 1; };
             class preInit { preInit = 1; };
             class runChecks {};
             class scenario {};
             class scenarioClient {};
+            class scenarioStorm {};
+            class stormSnapshot {};
             class tests {};
         };
     };

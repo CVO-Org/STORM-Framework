@@ -74,6 +74,15 @@ private _fnc_clientUp = {
 // ---------------------------------------------------------------- empty server
 uiSleep EMPTY_TIME;
 ["E01", (call _fnc_players) isEqualTo [], format ["empty server | %1 players after %2 s", count (call _fnc_players), EMPTY_TIME]] call _fnc_check;
+// a server effect runs without players, a client effect doesn't
+["mptest_storm_A", 0, 1] call storm_core_fnc_request;
+uiSleep 3;
+(call mptest_fnc_stormSnapshot) params ["", "", "_preset0", "_active0"];
+["S01", _preset0 isEqualTo "mptest_storm_A" && { _active0 isEqualTo ["mptest_all_mptest_fx_All", "mptest_server_mptest_fx_Server"] }, format ["effects on the server | %1", _active0]] call _fnc_check;
+[0] call storm_core_fnc_stop;
+uiSleep 3;
+(call mptest_fnc_stormSnapshot) params ["", "", "", "", "", "", "_left0"];
+["S01", _left0 isEqualTo [], format ["cleanup | left: %1", _left0]] call _fnc_check;
 "EMPTY checked" call _fnc_runner;
 
 // ---------------------------------------------------------------- client 1
@@ -93,22 +102,7 @@ uiSleep 3;
 private _state1 = [_player1, "E01"] call _fnc_taskState;
 ["E01", _state1 isEqualTo "SUCCEEDED", format ["client 1 detects a step | E01 %1", _state1]] call _fnc_check;
 
-// CHANGE (#91, #92): start a storm here, while only client 1 is there. That is what the late joiner has to see
-
-// ---------------------------------------------------------------- client 2 joins in progress
-"START client2" call _fnc_runner;
-if !( [{ count (call _fnc_players) >= 2 }, JOIN_TIMEOUT] call _fnc_waitFor ) exitWith {
-    ["E01", false, format ["second client joined | not within %1 s", JOIN_TIMEOUT]] call _fnc_check;
-    "DONE" call _fnc_runner;
-};
-private _player2 = ((call _fnc_players) - [_player1]) select 0;
-[_player2] call _fnc_clientUp;
-([_player2, "ready", [], 90] call _fnc_ask) params [["_checks2", false], ["_jip2", false], ["_fps2", 0]];
-["E01", _checks2 && _jip2, format ["client 2 ready | start checks done %1, joined in progress %2, %3 fps", _checks2, _jip2, _fps2]] call _fnc_check;
-
-// the step was detected before client 2 joined: its state has to reach the late joiner
-uiSleep 3;
-private _state2 = [_player2, "E01"] call _fnc_taskState;
-["E01", _state1 isEqualTo "SUCCEEDED" && { _state2 isEqualTo "SUCCEEDED" }, format ["late joiner gets the state | E01 %1", _state2]] call _fnc_check;
+// the rest of the round: storms, with four clients that join at different times
+call mptest_fnc_scenarioStorm;
 
 "DONE" call _fnc_runner;
