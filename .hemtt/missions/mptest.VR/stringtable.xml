@@ -194,6 +194,17 @@
         <Key ID="STR_mptest_F03_title">
             <English>After the storm the fog is as before</English>
             <German>Nach dem Sturm ist der Nebel wie vorher</German>
+        <Key ID="STR_mptest_K01_title">
+            <English>AI skill: AI of the server and of a client</English>
+            <German>KI-Skill: KI des Servers und eines Clients</German>
+        </Key>
+        <Key ID="STR_mptest_K02_title">
+            <English>AI skill: change of the owner during the storm</English>
+            <German>KI-Skill: Besitzerwechsel während des Sturms</German>
+        </Key>
+        <Key ID="STR_mptest_K03_title">
+            <English>AI skill: change of the owner at the end, everything restored</English>
+            <German>KI-Skill: Besitzerwechsel am Ende, alles wiederhergestellt</German>
         </Key>
     </Package>
 </Project>

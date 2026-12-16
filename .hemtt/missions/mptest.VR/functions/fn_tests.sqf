@@ -70,4 +70,8 @@ private _fnc_test = {
     ["F01", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
     ["F02", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
     ["F03", WEATHER, "wait", [], [["task", false]]] call _fnc_test
+    // AI skill: only the unattended scenario (fn_scenarioSkill.sqf)
+    ["K01", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["K02", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["K03", STORMS, "wait", [], [["task", false]]] call _fnc_test
 ]

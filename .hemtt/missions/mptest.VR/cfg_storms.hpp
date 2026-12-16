@@ -32,4 +32,10 @@ class CfgStorm_Presets {
     class mptest_storm_B: mptest_storm_A {
         class mptest_client: mptest_client { presets[] = {"mptest_fx_Both", "mptest_fx_OnlyB"}; };
     };
+
+    // the real effect, see fn_scenarioSkill.sqf
+    class mptest_storm_Skill {
+        scope = 2;
+        class ai_skill { presets[] = {"storm_fx_ai_skill_reducedVisibility"}; coef = 1; };
+    };
 };

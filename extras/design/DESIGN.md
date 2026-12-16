@@ -548,10 +548,21 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 
 `setSkill` only works where the unit is **local**. The old code ran on the server only, so AI on headless clients or owned by a Zeus player kept its full skill.
 
-- The effect runs on all machines, each handling its own local AI.
-- The original skills are stored on the unit as a public variable, so a new owner can restore them.
-- New units and units that change owner are picked up during the storm.
-- Changes are spread over several frames.
+- The effect runs on all machines, each handling its own local AI. Players are never changed.
+- A preset has one factor per sub-skill at intensity 1. The skill is always `original * (1 + (factor - 1) * intensity)`, calculated from the original and never from the current skill, so nothing can add up.
+- The original skills are stored on the unit as a public variable (`storm_fx_ai_skill_original`), so a new owner can restore them.
+- With another preset, the factors move from the current ones to the new ones over the duration of the request.
+- Every machine goes through its local AI in rounds, about one per second and 10 units per frame. A round finds new units and units that have changed the owner, so there are no event handlers on units.
+- `setSkill` is only called for a difference of 0.01 or more. After the storm the skills are exactly the original ones.
+
+| Case | What happens |
+|---|---|
+| Zeus or another mod sets a skill during the storm | The new value counts as the original one. The storm reduces it, and it stays after the storm |
+| A unit changes the owner during the storm | The new owner uses the stored skills. For 5 seconds it doesn't look for changes by others, because late updates of the old owner would look the same |
+| A unit changes the owner while the storm ends | Every machine goes on restoring until no unit in the game has the variable any more, for at least 5 and at most 60 seconds |
+| A player takes over an AI unit, or leaves one | It gets its original skills back, or is handled like a new unit |
+| A unit dies during the storm | Its body loses the variable after the storm |
+| A new storm starts while units are still being restored | Units that aren't restored yet keep their stored skills, the others are new units again |
 
 ## Zeus module
 
