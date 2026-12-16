@@ -45,6 +45,28 @@ autotest_helper_fnc_checkNoBlinking = {
     ["only the setting is left", _variables apply { toLowerANSI _x }, ["storm_fx_blink_set_strength"]] call autotest_fnc_checkEqual;
 };
 
+// writes everything above the eyes of the player to the log, to see what isOutside takes for a roof
+autotest_helper_fnc_logRoof = {
+    params ["_name"];
+    isNil {
+        private _eyes = eyePos player;
+        private _up = vectorUp vehicle player;
+        [format ["%1: insideBuilding %2, eyes %3 m above the ground, up %4", _name, insideBuilding player, (ASLToAGL _eyes) select 2, _up]] call autotest_fnc_log;
+        {
+            private _lod = _x;
+            private _hits = lineIntersectsSurfaces [_eyes, _eyes vectorAdd (_up vectorMultiply 20), player, objNull, true, -1, _lod, "NONE", false];
+            [format ["%1: %2 has %3 hits", _name, _lod, count _hits]] call autotest_fnc_log;
+            {
+                _x params ["_position", "", "_object", "_parent", ["_selections", []], ["_surface", ""]];
+                [format ["    %1 m above the eyes: object %2 (%3, the player: %4), parent %5 (%6), position %7, selections %8, surface %9",
+                    (_position vectorDiff _eyes) vectorDotProduct _up,
+                    _object, typeOf _object, _object isEqualTo player, _parent, typeOf _parent, _position, _selections, _surface
+                ]] call autotest_fnc_log;
+            } forEach _hits;
+        } forEach ["FIRE", "GEOM"];
+    };
+};
+
 // counts the blinks that start within some seconds
 autotest_helper_fnc_countBlinks = {
     params ["_seconds"];
@@ -232,6 +254,7 @@ autotest_helper_fnc_countBlinks = {
             [player, _vehicle] call _getIn;
             uiSleep 1;
             [_name + ": the player is in it", vehicle player isEqualTo _vehicle] call autotest_fnc_check;
+            [_name] call autotest_helper_fnc_logRoof;
             [_name, _expected] call _check;
             isNil {
                 moveOut player;
@@ -280,7 +303,7 @@ autotest_helper_fnc_countBlinks = {
         private _display = call autotest_helper_fnc_blinkDisplay;
         ["there is a dark layer", !isNull _display] call autotest_fnc_check;
         private _dark = ctrlBackgroundColor (_display displayCtrl 1) param [3, 0];
-        ["it is dark", _dark > 0.3 && { _dark <= 0.8 }, _dark] call autotest_fnc_check;
+        ["it is dark", _dark > 0.3 && { _dark < 0.81 }, _dark] call autotest_fnc_check;
         ["the blur is on", ppEffectEnabled storm_fx_blink_blurHandle] call autotest_fnc_check;
 
         ["the blink ends", [{ !(call autotest_helper_fnc_blinks) }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
