@@ -470,7 +470,9 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
 - **Intensity and transitions:** the density changes evenly. Decay and base altitude follow the fog that is denser at that moment. If all three changed evenly, new fog would climb up from sea level, and players on a high terrain would see nothing until shortly before the end.
 - **Holding:** the server sets the fog again every few seconds, always for a bit longer than that. So a change never ends, and the engine never picks its own forecast.
 - **After the storm** the server sets the fog from before the storm once more with a duration of an hour. Otherwise the engine picks a new forecast for the clouds too, and they would never get back to their baseline.
-- Fog looks different on some terrains, for example Livonia (#63). `tools\fogshots.ps1` takes pictures of all presets on Altis, Livonia and Lythium.
+- **High terrains** need no extra values. The old beta raised the base by up to 230 m there, but in pictures from Lythium the fog at 1294 m was as dense as at 32 m, and hid everything with the raised base.
+- **Livonia:** the same preset gives much thinner fog, because the terrain sets a ten times lower maximum (`fogBeta0Max`, #63). STORM doesn't correct this yet.
+- `tools\fogshots.ps1` takes pictures of all presets on Altis, Livonia and Lythium.
 
 ## Client effects
 

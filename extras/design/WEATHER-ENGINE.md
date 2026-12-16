@@ -337,11 +337,21 @@ On the server the fog continued without a jump. Clients jumped a little, from 0.
 
 ### Terrain and altitude
 
-- The same parameters look different on different terrains, for example on Livonia (#63). **O**
-- A likely reason are `fogBeta0Min` and `fogBeta0Max` in `CfgWorlds`: they say how dense fog 0 and fog 1 really are. The Biki example has a maximum of 0.02, Tanoa has 0.05. **B**, the link to Livonia is **A**
+- The same parameters look different on different terrains. On Livonia, fog is **much thinner**: with fog 0.7 the trees at the edge of a field were still clear, while on Altis they were nearly gone (#63). **M**, pictures from 2026-12-16
+- The reason is most likely `fogBeta0Max` in `CfgWorlds`. It says how dense fog 1 really is (**B**), and on Livonia it is ten times lower:
+
+| Terrain | `fogBeta0Min` | `fogBeta0Max` | `fogHeight` |
+|---|---|---|---|
+| Altis | 0 | 0.05 | 0 |
+| Lythium | 0 | 0.05 | 0 |
+| Tanoa (**B**) | 0 | 0.05 | 2000 |
+| Livonia | 0 | **0.005** | 2000 |
+
+All **M** except Tanoa, read in game.
+
 - Other values of the terrain: `fogHeight`, `hazeFogCoef`, `horizonFogColorationStart`, `skyColorInfluencesFogColor`, and the start and forecast values for fog, base and decay. **B**
 - The old beta has a function that writes these values for all loaded terrains to the RPT (`addons/based/functions/fn_getCfgWorld_fog_data.sqf`, tag `v0.5.0.8.beta`). **O**
-- On terrains far above sea level, fog that was tuned near sea level looked too thin. The old beta raised the base a little more there, up to 230 m extra at 900 m. Its own comment calls this a temporary solution. **O**
+- On terrains far above sea level, fog that was tuned near sea level looked too thin. The old beta raised the base a little more there, up to 230 m extra at 900 m. Its own comment calls this a temporary solution. **O**. **We couldn't confirm it:** on Lythium, the same dynamic fog looked just as dense at 1294 m as at 32 m, with a base 180 m above the ground at both places. With the base 115 m higher, nearly nothing was visible, and with 230 m nothing at all. **M**, pictures. A fog whose base doesn't follow the players is thinner up there, so that may have been the reason (**A**)
 - For fog with a decay, the base has to follow the players, otherwise they leave it by going uphill. The old beta used the ground altitude of the largest group of players (in steps of 25 m, without Zeus) and set the fog again every 15 s. **O**
 - That altitude has to be limited at sea level, otherwise it can go below it (#81). **O**
 
@@ -552,6 +562,6 @@ Known from the old beta and the issues, not tested again (**O**):
 - A real network, more than two clients, weaker PCs. The stall may well be longer there.
 - Other terrains, other cloud quality settings, night.
 - Everything marked **C**, and ACE's temperature shift on a dedicated server without our way around the bug.
-- Why fog looks different on Livonia.
+- Whether another value makes fog on Livonia as dense as elsewhere.
 - What `setGusts`, `setWaves` and `setLightnings` look like with "Manual Override". Only the values were read.
 - Other mods that change the weather.

@@ -56,6 +56,7 @@ fogshots_fnc_spot = {
     waitUntil { !isNull player && { time > 1 } };
     player allowDamage false;
     player enableSimulation false;
+    player hideObject true; // it stands where the camera is
     uiSleep 1;
 
     // fixed light and weather, so pictures of different runs compare. forceWeatherChange is fine here, it is no storm
