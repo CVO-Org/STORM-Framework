@@ -1,6 +1,8 @@
 // Test classes for the presets suite (tests\fn_presets.sqf), included in description.ext
 
 class CfgStorm_EffectPresets {
+    #include "cfg_weather_effects.hpp"
+
     class autotest_fx_base {
         scope = 0;
         effect = "autotest_stack";
@@ -41,6 +43,8 @@ class CfgStorm_EffectPresets {
 };
 
 class CfgStorm_Presets {
+    #include "cfg_weather_storms.hpp"
+
     class autotest_storm_base {
         scope = 0;
         displayName = "";

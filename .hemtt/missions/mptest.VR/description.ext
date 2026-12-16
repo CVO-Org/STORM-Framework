@@ -15,6 +15,9 @@ mptest_logTag = "storm_MPTEST";
 
 enableDebugConsole = 1;
 
+// settings for the weather part (cba_settings.sqf)
+cba_settings_hasSettingsFile = 1;
+
 // no debriefing: it waits for someone to press continue
 debriefing = 0;
 
@@ -65,8 +68,10 @@ class CfgFunctions {
             class scenario {};
             class scenarioClient {};
             class scenarioStorm {};
+            class scenarioWeather {};
             class stormSnapshot {};
             class tests {};
+            class weatherSnapshot {};
         };
     };
 };

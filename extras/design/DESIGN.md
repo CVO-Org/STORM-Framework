@@ -54,9 +54,8 @@ flowchart TD
     B --> C{Valid?}
     C -->|no| X[Log the reason, change nothing]
     C -->|yes| D{Storm active?}
-    D -->|no| E["Store weather baseline (#95)"]
+    D -->|no| G[Build new state]
     D -->|yes| F[Current intensities become start values]
-    E --> G[Build new state]
     F --> G
     G -->|globalEventJIP, fixed JIP ID| H[Event on every machine: storm_core_update]
     H --> I[Apply effects that run on this machine]
@@ -75,9 +74,12 @@ flowchart TD
 
 // end the storm within 10 minutes
 [600] call storm_core_fnc_stop;
+
+// texts about what can't work in time, before the request
+["storm_presets_SnowStorm", 600, 0.75] call storm_core_fnc_getWarnings;
 ```
 
-- Both can be called on any machine. They raise a server event; the server validates and decides.
+- All can be called on any machine. `request` and `stop` raise a server event; the server validates and decides.
 - Durations are in **seconds**, like the engine commands. The old beta used minutes.
 - A request during a running transition is allowed and continues from the current intensity.
 - `storm_core_fnc_stop` without an active storm does nothing except write a log line.
@@ -163,7 +165,10 @@ Stopping a storm is the same operation with an empty new preset. This fixes the 
 | `storm_core_request` | `CBA_fnc_serverEvent` | A request from any machine |
 | `storm_core_stop` | `CBA_fnc_serverEvent` | A stop from any machine. Separate from the request, so an empty preset name is always an error |
 | `storm_core_update` | `CBA_fnc_globalEventJIP`, fixed JIP ID | New state for every machine |
+| `storm_core_askOvercast`, `storm_core_answerOvercast` | `CBA_fnc_globalEvent`, then `CBA_fnc_serverEvent` | Overcast of the clients for the warning in the log, see [below](#warnings-before-a-transition) |
 | `storm_fx_weather_rainParams` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Switch between rain and snow, see [Rain parameters](#rain-parameters) |
+| `storm_fx_weather_localValues` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Targets of gusts, waves and lightning for the clients, which the engine doesn't synchronise |
+| `storm_fx_weather_askRainParams`, `storm_fx_weather_answerRainParams` | `CBA_fnc_targetEvent`, then `CBA_fnc_serverEvent` | A dedicated server asks one client for the rain parameters of the mission |
 
 - The fixed JIP ID means each update overwrites the previous one. A late joiner gets only the latest state.
 - Handlers are registered in **preInit**, because CBA replays JIP events one frame after its postInit.
@@ -214,10 +219,11 @@ Rules for effect functions:
 - `onApply` can be called with another effect preset for a slot that already exists, if the slot is exclusive. There is no `onRemove` in between, so `onApply` replaces what is left of the old preset. `onRemove` gets the preset of the last `onApply`.
 - `onApply` can be called late. A joining client gets the current intensity and the remaining duration, not the full one.
 - `onUpdate` also runs right after `onApply`, and goes on every second while the storm holds its intensity.
-- `onRemove` leaves nothing behind: no objects, handlers or variables.
+- `onRemove` leaves nothing behind: no objects, handlers or variables. Only the weather baseline may stay until the clouds are back.
+- `onRemove` can come without an `onApply` for the way down, after a stop with duration 0. It then has to restore everything itself.
 - Presets are only read through the loader function in `core`, never directly from config. Further sources can then be added in one place.
 - `onApply` must work with `from` = `to` and a duration of 0, and show the effect at that intensity at once.
-- Client effects ask `core` for the object to follow (`storm_core_fnc_getFollowObject`) instead of using the player directly. That is the player's unit or vehicle, and later the Eden camera. It is an object and not a position, because effects also need its velocity. It can be `objNull` for a moment.
+- Client effects ask `core` for the object to follow (`storm_core_fnc_getFollowObject`) instead of using the player directly. It is an object and not a position, because effects also need its velocity. It can be `objNull` for a moment. See [Object to follow](#object-to-follow).
 - Effect functions run unscheduled. They may send a request, which is handled in the next run of the loop.
 
 The loop in `core` runs once per second, and only while there are slots. A new state is applied in the next frame. When the last slot has reached 0, every machine ends its loop and clears its state on its own, and the server also removes the JIP event. Effects that need a finer step (wind) or their own timing (sound) handle that themselves and stop in `onRemove`.
@@ -226,9 +232,11 @@ The loop in `core` runs once per second, and only while there are slots. A new s
 
 Some requests can't work as expected, for example a snowstorm in 10 minutes with a clear sky. Whoever starts the storm should know **before** it starts.
 
-- An effect can provide `getWarnings`. It gets `[effect preset, target intensity, duration, start overcast]` and returns a list of texts, empty if everything is fine. `core` collects them for the whole storm preset and still doesn't need to know the effects.
+- An effect can provide `getWarnings`. It gets `[effect preset, target intensity, duration, start overcast]` and returns a list of texts, empty if everything is fine. `storm_core_fnc_getWarnings` collects them for the whole storm preset, so the modules only have to show them, and `core` still doesn't need to know the effects.
 - The `weather` effect warns if the preset needs rain or snow and overcast can't reach 0.5 within the duration. The text names the problem and the expected delay. The rule is in [When the warning appears](#when-the-warning-appears).
 - No warning, no dialog.
+- **Start overcast:** in multiplayer the clouds of the clients count, and they are behind the server. `getWarnings` uses the overcast of the machine it is called on by default. Zeus is a client, so the Zeus module needs nothing else.
+- For the log line, the server asks all clients for their overcast, waits 3 seconds and uses the lowest one. That is the worst case.
 
 | Started from | Behaviour |
 |---|---|
@@ -320,7 +328,7 @@ How the engine behaves, with all measurements, is in [WEATHER-ENGINE.md](WEATHER
 
 In the old beta, a mission with snowy weather ended up with a clear sky after a snowstorm. The reset interpolated every value between **0** and the stored value, using the target intensity. A reset has intensity 0, so the result was always 0 and the stored values were never used.
 
-New rule: the server stores a **baseline** when a storm starts, and every value is calculated from it.
+New rule: the server stores a **baseline** when a storm starts, and every target is calculated from it.
 
 ```
 value = baseline + (preset value - baseline) * intensity
@@ -333,22 +341,30 @@ With intensity 0 this gives exactly the baseline. A light storm is also a small 
 | Overcast, rain, gusts, waves, lightning | Engine value | |
 | Fog | `fogParams` | All three values |
 | Wind | `wind` | Vector, so the direction is restored too |
-| Temperature | `ace_weather_temperatureShiftAPI` | Not `ace_weather_temperatureShift`, see below |
+| Temperature | Always 0 | STORM has its own shift in ACE. See [below](#temperature) |
 | Rain parameters (rain or snow) | See below | Not a number, can't be interpolated |
 
+- **Each effect takes its own baseline** in its first `onApply`, one frame after the request. Nothing has changed the weather by then, so `core` doesn't need to know about it. If the weather effect only joins in with a later preset, its values are still untouched at that moment.
 - The baseline is taken once per storm. Intensity and preset changes keep it.
-- Clouds change slowly (see below). If a new storm starts before overcast is back at the old baseline, that baseline is kept. Otherwise every storm would shift the "normal" weather a bit further.
+- Clouds change slowly (see below). If a new storm starts before overcast is back at the old baseline, the whole old baseline is kept. Otherwise every storm would shift the "normal" weather a bit further. This ends after an hour, or if overcast has left the way back, because then somebody else has changed the weather.
+- For one minute after a storm the old baseline is always kept, because wind needs some seconds to settle.
 - If the weather was already changing when the storm started, the values at that moment count.
+
+**Transitions.** The formula gives the target. A transition moves from the value the storm has set last to that target, in a straight line over the duration. With the same preset that is the same as following the intensity. With another preset in the same slot it avoids a jump. The server calculates the values itself and sets them every second, also while the storm holds. Only overcast is handed to the engine with the whole duration. Gusts, waves and lightning are local to each machine, so the server also sends their targets to the clients, and each client sets them every second as well.
+
+**Values a preset doesn't set** are left alone, until a storm has changed them. Then they go back to the baseline.
 
 ### Rain parameters
 
 They decide whether it rains or snows, are **local** to each client, and a **dedicated server doesn't know them**, so it can't store them itself (facts: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#rain-parameters)).
 
+- A preset sets them with a class `RainParticles`, with the same entries as in `CfgWorlds`. Missing entries are those of normal rain. Without the class, rain stays rain and snow stays snow.
 - Baseline: on a hosted server read directly; on a dedicated server ask one connected client through a CBA event. Without an answer use `[]`, which resets to the terrain default - correct for snow terrains unless the mission set its own parameters.
-- The request may come before the client has answered. That is fine, because the parameters are only switched halfway through the transition.
+- The request may come before the client has answered. That is fine, because the parameters are only switched halfway through the transition. Until then the server asks again every second, also if the first player joins in that time.
 - The `weather` effect runs on the server and decides **when** to switch. It sends the parameters with `storm_fx_weather_rainParams`, and each client applies them locally with `setRain`. The JIP event is removed when the storm ends.
 - They can't be blended. If they change, rain fades to 0 in the first third of the transition, the parameters switch at the halfway point, and rain fades in during the last third. If they stay the same, rain changes directly.
-- With snow, clients also set `setHumidity` to 0.25 to avoid wet footstep sounds. The previous value is restored at the end.
+- The rain of the clients is some seconds behind the server. With a transition of 60 seconds they are at 0.04 two seconds before the switch, so it is clean from about a minute on. With 30 seconds they were still at 0.28 three seconds before it, so in shorter transitions the switch can be visible. Accepted: waiting for the rain on each client would delay the right parameters for late joiners and for a duration of 0.
+- With the snow of a storm, clients also set `setHumidity` to 0.25 to avoid wet footstep sounds. The previous value is restored at the end.
 
 ### Engine limits
 
@@ -412,20 +428,32 @@ dedicated server:  wait = 60 * part + (1 - part) * duration / 2
 
 - Singleplayer: calculated from measured rates.
 - Dedicated server: calculated from the measured behaviour of the clients, for durations well below an hour. It is the worst case. The clients were watched for 14 minutes, not until it rained.
-- The server's overcast can't be used as `start` after a recent change, because the clients are behind it. How STORM gets the value of the clients is open.
+- The server's overcast can't be used as `start` after a recent change, because the clients are behind it. See [Warnings before a transition](#warnings-before-a-transition).
+- During a storm, `target` is calculated from the baseline. The server publishes its overcast for that.
 
 ### Wind
 
-`setWind` has no transition time, so `fx_weather` interpolates the vector every frame. ACE's wind simulation writes the wind as well and has to stay paused **for the whole storm**. The current `setWindGradual` draft resumes it at the end of each transition, which would let ACE overwrite the storm wind.
+`setWind` has no transition time, so `fx_weather` interpolates the vector every frame. ACE's wind simulation writes the wind as well and stays paused **for the whole storm**. The setting from before the storm comes back at the end, when the wind is at the baseline again.
+
+- A preset only has a speed. The direction stays that of the baseline.
+- After the storm the wind is unlocked. There is no way to read whether the mission had locked it. With ACE's wind simulation this makes no difference, because ACE locks it again within a second.
 
 ### Temperature
 
-How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace). **ACE's function is broken in 3.21.3 and 3.21.4**, the temperature is lost as soon as a change has finished. Details: [Bug in ACE's temperature shift](WEATHER-ENGINE.md#bug-in-aces-temperature-shift).
+A preset gives the change in degrees Celsius (`temperature = -15`), on top of ACE's temperature. How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
 
-`ace_weather_fnc_setTemperatureShift` is part of ACE since 3.21.3. It sets a separate value on top of ACE's own random shift.
+- STORM uses `ace_weather_fnc_setTemperatureShift` with one fixed id of its own. It never reads or changes the shift of ACE or of other mods, so its baseline is always 0.
+- ACE updates the temperature once per interval, 60 seconds by default, so it moves in steps.
+- With ACE's weather setting off there is no temperature, and the change has no effect.
 
-- Require ACE 3.21.3 (`REQUIRED_ACE_VERSION`) and drop the fallback in `fx_weather_fnc_setTemperatureShift`.
-- `getCurrentWeatherData` has to read `ace_weather_temperatureShiftAPI`. Reading `ace_weather_temperatureShift` and writing it back through the API would add ACE's random shift twice.
+**Workaround for a bug in ACE (decided 2026-12-16).** In ACE 3.21.3 and 3.21.4 the temperature is lost as soon as a change other than 0 has finished, or if it is instant. Details: [Bug in ACE's temperature shift](WEATHER-ENGINE.md#bug-in-aces-temperature-shift). So `storm_fx_weather_fnc_setTemperature` never lets a change finish:
+
+1. A change is sent to ACE with twice the difference and twice the duration. Halfway it has reached the real target.
+2. There it is replaced by a change to the same value that takes over 11 days. This holds the value, also at 0 after a storm.
+
+- A duration under 5 seconds takes 5 seconds, because ACE treats less than 1 second as instant, and a stuttering server needs some time for step 2.
+- It can't protect against other mods or scripts: if one of their changes finishes at another value than 0, ACE still loses the temperature.
+- Once STORM requires an ACE version with the fix, a plain call is enough (#121).
 
 ### Fog
 
@@ -435,7 +463,7 @@ How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace). *
 
 ## Client effects
 
-- **Particles:** one local source per slot, placed ahead of the player based on movement and wind. Intensity controls the drop interval. A client setting scales the amount for weaker PCs.
+- **Particles:** one local source per slot, placed ahead of the player based on movement and wind. Intensity controls the drop interval. Client settings scale the amount for weaker PCs. Details: [Particles](#particles).
 - **Sound:** random sounds from the preset, at a distance and interval that depend on intensity. Uses `say3D` on a local helper.
   - One helper and one timer per slot. A slot plays one sound at a time, each sound of the preset once in random order before they repeat.
   - The pause between two sounds goes from `pauseMax` near intensity 0 to `pauseMin` at 1, the distance from `distanceMax` to `distanceMin`. Both vary by up to 20 %. The pause gets shorter while the storm builds up, also when it has already begun.
@@ -445,6 +473,60 @@ How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace). *
   - Only `sounds[]` is necessary in a preset, missing values come from `storm_fx_sound_base`. Classes that are not in `CfgSounds` of the mission or a mod are left out, with a log line.
   - There is no volume setting: `say3D` has no argument for it, and `fadeSound` would change the whole game.
 - **Post-processing:** the engine does the transition with `ppEffectCommit`. Colour corrections keep their minimum of 50 % from the old beta, because weaker values looked wrong. The minimum must not apply on the way to 0.
+
+### Object to follow
+
+`storm_core_fnc_getFollowObject` returns what the player sees the world from:
+
+| View | Object |
+|---|---|
+| Normal | The unit, or the vehicle it is in |
+| Zeus | The curator camera |
+| Zeus remote control, drones | The controlled unit, or its vehicle |
+| Spectator (base game and ACE) | The free camera, otherwise the watched unit or its vehicle |
+| Any other scripted camera, for example in a cutscene | Still the unit. The game has no command that returns the active camera |
+
+### Particles
+
+Values of a particle preset. Only `cloudlet` is necessary, missing values come from `storm_fx_particle_base`. How a single particle looks and moves is in the `CfgCloudlets` class.
+
+| Entry | Meaning |
+|---|---|
+| `cloudlet` | `CfgCloudlets` class from a loaded mod or the base game |
+| `interval` | Seconds between two particles at intensity 1 |
+| `leadTime`, `leadTimeAir` | How many seconds the source is ahead of the player, on the ground and in aircraft |
+| `windTime` | How many seconds the source is upwind |
+| `height` | Metres above the player |
+
+- **Amount:** the number of particles is proportional to intensity and client setting: half the intensity, half the particles. The old beta changed the interval in a straight line instead, so nearly nothing was visible until shortly before full intensity.
+- **Frame rate:** below 30 FPS the amount goes down by 5 % per second, to no less than half of what the client setting allows. Above 40 FPS it comes back. A second client setting turns this off.
+- **Late joiners** get the right drop rate at once. The air around them still needs a few seconds to fill.
+- **Placement:** every frame and in world directions, not with `attachTo`. A banking aircraft or a tilted camera would swing an attached source around.
+- **Height:** a cloudlet with a `circleRadius` needs `onSurface = "false"`, like the classes of STORM. Otherwise the game puts its particles on the ground, far below an aircraft.
+- **Distance:** the game drops fewer particles the further away a source is, only a quarter beyond 500 m. Fast aircraft have their source that far ahead, so the classes of STORM turn this off with `smokeIntervalCoef = 1`.
+- Particles that are already in the air when a source is removed live on until their time is up.
+
+#### Particle limit
+
+The game allows 18,000 particles at once according to the BI wiki, for everything together. When the limit is reached, the oldest ones disappear first, also the smoke of grenades and fires. Short effects like muzzle flashes aren't affected.
+
+A source has about `lifeTime / interval` live particles at full intensity. All slots of a storm add up, and during a cross-fade the old slots count as well.
+
+| Preset | Live particles at full intensity |
+|---|---|
+| `Dust_35`, `Dust_50`, `Dust_100`, each | 3,000 |
+| `SnowBurst_35`, `SnowBurst_50`, `SnowBurst_75`, each | 3,000 |
+| `Branches` | 540 |
+| `Snow`, `Snow_25`, each | 12,000 |
+
+**Keep a storm at 15,000 or less.** In the measurement, 12,000 flakes plus a snow burst left a smoke of 20 seconds alone. With 15,000 flakes and about 450 other particles it was gone after about 14 seconds, so in practice the limit comes earlier than 18,000.
+
+| Storm of the old beta | Presets | Live particles | Now |
+|---|---|---|---|
+| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | The same |
+| SnowStorm | `Snow` | 30,000, far over the limit | 12,000, because the flakes live for 12 seconds instead of 30 |
+
+`Snow` and `Snow_25` together are over the limit.
 
 ## AI skill
 
@@ -522,6 +604,5 @@ Minimum scenarios for 0.6:
 
 ## Open points
 
-1. Overcast (#94): decided, see [Overcast](#overcast). Only open: how STORM gets the overcast of the clients for the warning.
-2. Zeus module on ZEN (proposed) or with own dialogs.
-3. An option to keep the storm's weather at the end (#74). Not planned for 0.6; the previous weather is always restored.
+1. Zeus module on ZEN (proposed) or with own dialogs.
+2. An option to keep the storm's weather at the end (#74). Not planned for 0.6; the previous weather is always restored.

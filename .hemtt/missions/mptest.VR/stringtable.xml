@@ -159,5 +159,29 @@
             <English>Cleanup everywhere, then join after the end</English>
             <German>Überall aufgeräumt, dann Beitritt nach dem Ende</German>
         </Key>
+        <Key ID="STR_mptest_group_weather">
+            <English>Weather</English>
+            <German>Wetter</German>
+        </Key>
+        <Key ID="STR_mptest_W01_title">
+            <English>Snowstorm in a snowy mission</English>
+            <German>Schneesturm in einer Mission mit Schnee</German>
+        </Key>
+        <Key ID="STR_mptest_W02_title">
+            <English>Join during a snowstorm</English>
+            <German>Beitritt während eines Schneesturms</German>
+        </Key>
+        <Key ID="STR_mptest_W03_title">
+            <English>Rain instead of snow on all clients</English>
+            <German>Regen statt Schnee auf allen Clients</German>
+        </Key>
+        <Key ID="STR_mptest_W04_title">
+            <English>After the storm it snows as before</English>
+            <German>Nach dem Sturm schneit es wie vorher</German>
+        </Key>
+        <Key ID="STR_mptest_W05_title">
+            <English>Colder during a snowstorm</English>
+            <German>Kälter während eines Schneesturms</German>
+        </Key>
     </Package>
 </Project>

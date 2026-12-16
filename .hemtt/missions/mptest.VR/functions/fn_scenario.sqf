@@ -22,7 +22,7 @@
 
 // seconds without players before the first client starts
 #define EMPTY_TIME 20
-#define JOIN_TIMEOUT 420
+#define JOIN_TIMEOUT 180
 
 if ( !isServer || { !canSuspend } ) exitWith {};
 
@@ -103,6 +103,10 @@ private _state1 = [_player1, "E01"] call _fnc_taskState;
 ["E01", _state1 isEqualTo "SUCCEEDED", format ["client 1 detects a step | E01 %1", _state1]] call _fnc_check;
 
 // the rest of the round: storms, with four clients that join at different times
-call mptest_fnc_scenarioStorm;
+// "only" leaves it out, for a short round with one of the parts below
+if !( "only" in mptest_options ) then { call mptest_fnc_scenarioStorm };
+
+// more parts, each with its own word in the options
+if ( "weather" in mptest_options ) then { call mptest_fnc_scenarioWeather };
 
 "DONE" call _fnc_runner;

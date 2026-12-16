@@ -15,11 +15,11 @@ class EditorData
 		pos[]={0.47298321,29.067928,-25.468061};
 		dir[]={0.031283207,-0.75997806,0.64924896};
 		up[]={0.036577139,0.64992648,0.75911689};
-		aside[]={0.99886912,1.7450247e-007,-0.04813011};
+		aside[]={0.99886912,1.7450247e-07,-0.04813011};
 	};
 };
 binarizationWanted=0;
-sourceName="exec";
+sourceName="autotest";
 addons[]=
 {
 	"A3_Characters_F"
@@ -43,15 +43,36 @@ class ScenarioData
 {
 	author="Overlord Zorn";
 };
+class CustomAttributes
+{
+	class Category0
+	{
+		name="Scenario";
+		class Attribute0
+		{
+			property="cba_settings_hasSettingsFile";
+			expression="false";
+			class Value
+			{
+				class data
+				{
+					singleType="BOOL";
+					value=1;
+				};
+			};
+		};
+		nAttributes=1;
+	};
+};
 class Mission
 {
 	class Intel
 	{
 		timeOfChanges=1800.0002;
-		startWeather=0;
+		startWeather=0.69999999;
 		startWind=0.1;
 		startWaves=0.1;
-		forecastWeather=0;
+		forecastWeather=0.69999999;
 		forecastWind=0.1;
 		forecastWaves=0.1;
 		forecastLightnings=0.1;
@@ -748,7 +769,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={4.7683716e-007,5.0014391,8.0500002};
+						position[]={4.7683716e-07,5.0014391,8.0500002};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1053,7 +1074,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={4.7683716e-007,5.0014391,12.05};
+						position[]={4.7683716e-07,5.0014391,12.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";

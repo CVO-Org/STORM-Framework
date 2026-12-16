@@ -10,7 +10,7 @@
 * 2: Arguments for the function <ARRAY>
 *
 * Return Value:
-* None
+* What the function returns, nil if there is none <ANY>
 *
 * Example:
 * ["particle", "onremove", ["particle_Snow", "storm_fx_particle_Snow"]] call storm_core_fnc_callEffect

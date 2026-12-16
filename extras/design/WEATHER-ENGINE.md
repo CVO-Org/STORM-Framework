@@ -78,6 +78,7 @@ Plain `time setOvercast value`, rate per minute of game time. All **M**.
 - The change is linear. The totals come from the measured rate, the changes were not watched to the end.
 - Time until a value in between: `total * (value - start) / (target - start)`. From 0 to overcast 0.5 that is 30 min with target 1, but 50 min with target 0.6.
 - The clouds follow the value with a delay and look thinner than the value suggests. `simulWeatherSync` brings them up to the value (stall 0.36 s). The value, fog, rain and the running change stay as they are. **M**
+- Seen later on VR, in three runs, during a storm with STORM setting rain, gusts, waves and wind every second: from 0.704 towards 1, overcast rose by 0.0058 per minute over 4 minutes (`setAccTime 4`). That would take about 51 minutes, so the 60 minutes aren't exact in every case. The reason is unknown. Setting the other values every second doesn't slow the clouds down. **M**
 - `setTimeMultiplier` speeds up the value (0.167 per minute at 10x), but the clouds don't follow. **M**
 
 ### Natural change on a dedicated server
@@ -231,10 +232,11 @@ Snow is rain with other parameters. The engine treats both the same.
 | A value set once drifts: rain 0.6 on the server was at 0.51 after about 4 min | **M** |
 | Rain parameters are local to each client | **B** |
 | `rainParams` on a dedicated server returned 17 values, not an empty array | **M** |
-| `setRain` with parameters is ignored on a dedicated server | **B** |
+| `setRain` with parameters is ignored on a dedicated server | **B**. But after `BIS_fnc_setRain` on the server, `rainParams` there returned the new values (**M**) |
+| The rain of the clients is behind the server. In a fade from 0.4 to 0 within 20 s, the server was at 0.03 after 19 s and a client at 0.13. 7 s later the client was at 0.03 | **M** |
 | Going 0.7 -> 0.95 -> 0.7 in a mission with snow keeps the snow and its amount | **M**, singleplayer |
 
-So rain has to be set again and again during a storm, also if the storm should be dry.
+So rain has to be set again and again during a storm, also if the storm should be dry. Once per second with `1 setRain value` or `0 setRain value` works: it stayed dry for 4 minutes at overcast 0.7, and `nextWeatherChange` went on counting down undisturbed. **M**, singleplayer, three runs.
 
 The content of the 17 values on the server was not checked. They are probably the defaults of the terrain (**A**), so the server still can't know what a mission has set on its clients.
 
@@ -344,6 +346,8 @@ On the server the fog continued without a jump. Clients jumped a little, from 0.
 |---|---|
 | `windStr` is always equal to overcast, `gusts` to 0.7 x `windStr` | **M**, singleplayer without manual override |
 | `60 setGusts 1` and `0 setGusts 0.3` had no effect, with or without a force | **M**, singleplayer without manual override |
+| With "Manual Override" for wind and waves in the Eden intel settings, `setGusts` works and `gusts` no longer follows overcast: 1 at overcast 0.7. `setWaves` was at 0.9993 after being set to 1 | **M**, singleplayer, three runs |
+| `gusts` is local: after `setGusts` on a dedicated server, the clients stayed at 0 | **M** |
 | `setGusts` acts one or two frames later, so two calls in a row overwrite each other | **B** |
 | `setWind` doesn't change `windStr` | **Z** |
 | `setWind` has no duration. `setWind [x, y, true]` locks the wind | **B** |
@@ -351,7 +355,7 @@ On the server the fog continued without a jump. Clients jumped a little, from 0.
 | `setWind` is **not immediate** and not exact, see below | **M**, singleplayer |
 | Server and clients had the same wind, within 0.2 m/s (with ACE) | **M**, round 3 |
 
-After `setWind [3, 4, true]` (5 m/s) in singleplayer, `wind` rose from 0 by about 0.25 m/s per second, so it was still below 5 m/s after 15 s. At overcast 0.9 the rest came within 5 s. After that, `wind` stayed between 6.1 and 6.8 m/s, with a slightly changing direction, and didn't go back to 5 at low overcast either. The reason is unknown, gusts are a guess (**A**). So don't compare `wind` with the value that was set, and don't expect a small wind to be there at once.
+After `setWind [3, 4, true]` (5 m/s) in singleplayer, `wind` rose from 0 by about 0.25 m/s per second, so it was still below 5 m/s after 15 s. At overcast 0.9 the rest came within 5 s. After that, `wind` stayed between 6.1 and 6.8 m/s, with a slightly changing direction, and didn't go back to 5 at low overcast either. The reason is unknown, gusts are a guess (**A**). In a later run with gusts 1 and a wind of 10 m/s set every second, `wind` was between 11.5 and 13.8 m/s (**M**). After the storm, ACE's wind simulation took over again from the wind of before the storm without a jump (**M**, one run). So don't compare `wind` with the value that was set, and don't expect a small wind to be there at once.
 
 Steps of one second are visible in the vegetation, so a smooth change should be set every frame. **O**
 
@@ -375,7 +379,8 @@ The wind in our server rounds was ACE's. It replaced the value of our reset, as 
 | Without "Manual Override" in the Eden intel settings, the changed values have no visible effect | **B**, both commands |
 | A force doesn't change them and doesn't stop a running change | **M** |
 | With snow parameters, there is no thunder and lightning at all | **B** |
-| The effect of `setWaves` is local | **B** |
+| `waves` is local: after `setWaves` on a dedicated server, the clients stayed at 0 | **M** |
+| On a client, one `setWaves` or `setLightnings` for a whole transition isn't reliable. `60 setWaves 0.5` ended at 0.494 and `60 setLightnings 0.5` at 0.43. After two commands back to 0, one client stayed at 0.48 and the other reached 0. Set once per second, each time for one second, both reached the target and went back to 0 | **M**, dedicated server, one round each |
 
 ## Temperature (ACE)
 
@@ -394,7 +399,7 @@ temperature = day and night value of the month
 - Without an id, every call gets a new one, so the shifts **add up**. `[0] call ...` without an id, as shown in the ACE documentation, doesn't reset an earlier shift: after `[-5]` and `[0]` the shift was still -5 (**M**). Use a fixed id, or keep the returned one.
 - After the first call of the function, a value written directly to `ace_weather_temperatureShiftAPI` is replaced at the next update.
 - A change becomes visible with the next update, so up to 60 s later, and a transition moves in such steps.
-- If the ACE setting "Weather" (`ace_weather_enabled`) is off, nothing is calculated and a shift has no effect. It is on by default.
+- If the ACE setting "Weather" (`ace_weather_enabled`) is off, nothing is calculated and a shift has no effect. ACE's wind simulation doesn't run either (**C**). It is on by default.
 - Maps and missions can bring their own data (`ACE_TempDay`, `ACE_TempNight`, `ACE_Humidity`, `ACE_Wind...` in `CfgWorlds`, also in `description.ext`). Terrains with snow in their rain parameters, or "winter" in the name, get winter temperatures if nothing else is defined.
 
 ### Bug in ACE's temperature shift
@@ -413,6 +418,7 @@ temperature = day and night value of the month
 
 - **Cause:** an instant change and a finished one are stored as a plain number. The update only accepts the number 0 and reads everything else as a list of four values.
 - **Way around it:** set `ace_weather_temperatureShiftAPI = -5` directly on the server. This worked (**M**), but only as long as nothing in the mission, other mods included, has called the function. A smooth change then has to be done by our own code.
+- **Other way around it:** never let a change finish. This is what STORM does, see [DESIGN.md](DESIGN.md#temperature). The temperature was never lost in over 160 updates, with changes, a hold of 30 s, several storms in a row and the way back to 0 (**M**, singleplayer, ACE 3.21.4). From reading the code it only works as long as no other change finishes at a value other than 0 (**C**).
 - **Fix:** [acemod/ACE3#11588](https://github.com/acemod/ACE3/pull/11588), open and not released (2026-12-16). The same calls worked with it.
 - **How it was tested:** one run in singleplayer on VR with ACE 3.21.4 from the Workshop. The test mission called ACE's update itself once per second, because ACE's weather was switched off in the profile. The fix was tested with copies of the two functions, not with a built ACE. No dedicated server.
 
@@ -540,9 +546,7 @@ Known from the old beta and the issues, not tested again (**O**):
 - How much a time skip really disturbs other scripts and mods.
 - A real network, more than two clients, weaker PCs. The stall may well be longer there.
 - Other terrains, other cloud quality settings, night.
-- The snow mission with a way back on a dedicated server.
-- Our own wind on a server with ACE, and what it looks like when ACE's wind resumes.
 - Everything marked **C**, and ACE's temperature shift on a dedicated server.
 - Why fog looks different on Livonia.
-- `setGusts`, `setWaves` and `setLightnings` with "Manual Override".
+- What `setGusts`, `setWaves` and `setLightnings` look like with "Manual Override". Only the values were read.
 - Other mods that change the weather.
