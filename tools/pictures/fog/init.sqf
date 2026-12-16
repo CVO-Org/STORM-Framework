@@ -40,6 +40,7 @@ fogshots_fnc_spot = {
 [] spawn {
     call pictures_fnc_ready;
     player enableSimulation false;
+    player hideObject true; // it stands where the camera is
 
     // fixed light and weather, so pictures of different runs compare. forceWeatherChange is fine here, it is no storm
     setDate [2035, 6, 21, 10, 0];
@@ -76,7 +77,7 @@ fogshots_fnc_spot = {
     fogshots_cam cameraEffect ["internal", "back"];
     cameraEffectEnableHUD false;
 
-    private _storms = [["Static_30", 1], ["Static_50", 1], ["Static_70", 1], ["Dynamic_20", 1], ["Dynamic_40", 1], ["Dynamic_40", 0.5]];
+    private _storms = [["Static_30", 1], ["Static_50", 1], ["Static_70", 1], ["Static_90", 1], ["Dynamic_20", 1], ["Dynamic_40", 1], ["Dynamic_40", 0.5]];
     private _fnc_ground = { private _position = +_this; _position set [2, (getTerrainHeightASL _this) + 3]; _position };
 
     // the fog follows the player, so it stands where the camera is

@@ -280,15 +280,16 @@ All in the addon `presets`, taken over from the old beta. Their looks are not tu
 
 | `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur (`storm_fx_post_`) | Differences |
 |---|---|---|---|---|---|
-| `Sandstorm` | `Sandstorm` | `Dynamic_40` | `Branches`, `Dust_35`, `Dust_100` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
+| `Sandstorm` | `Sandstorm` | `Static_90` | `Branches`, `Dust_35`, `Dust_100` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
 | `Sandstorm_Light` | Same | Same | Same | `CC_01`, `FG_Storm`, `DB_20` | |
 | `Duststorm_Green` | Same | Same | Same | `CC_Alias`, `FG_Storm`, `DB_20` | |
-| `SnowStorm` | `SnowStorm` | `Dynamic_40` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
-| `SnowStorm_lessFog` | Same | `Dynamic_20` | Same | Same | `coef` of `ai_skill` 0.5 |
-| `SnowStorm_Bleak` | Same | `Dynamic_40` | Same | `CC_ColdSnow_Bleak`, `FG_Storm_10`, `DB_20` | |
-| `SnowStorm_Calm` | `SnowStorm_Calm` | `Dynamic_40` | Same | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `coef` of `sound` 0.3 |
-| `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Dynamic_40` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
+| `SnowStorm` | `SnowStorm` | `Static_90` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
+| `SnowStorm_lessFog` | Same | `Static_70` | Same | Same | `coef` of `ai_skill` 0.5 |
+| `SnowStorm_Bleak` | Same | `Static_90` | Same | `CC_ColdSnow_Bleak`, `FG_Storm_10`, `DB_20` | |
+| `SnowStorm_Calm` | `SnowStorm_Calm` | `Static_90` | Same | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `coef` of `sound` 0.3 |
+| `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Static_90` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
 
+- The fog is the simple one, see [Fog](#fog). 0.9 is an estimate that still has to be seen in game.
 - All use the sounds `WindLong` and `WindBursts`, and `reducedVisibility` for the AI with `coef` 0.8.
 - A sandstorm has about 6,500 live particles, a snowstorm 12,000 (see [Particle limit](#particle-limit)).
 - The autotest suite `stormPresets` starts every one of them with all effects.
@@ -485,13 +486,17 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
 | `base` | Altitude above sea level |
 | `dynamic` | 1: `base` is above the ground where most players are, and follows them |
 
-- **Static** (`storm_fx_weather_fog_Static_30`, `_50`, `_70`): the same density at every altitude.
+**Simple fog is the default (decided by Zorn):** the storms of the mod use the static presets, `[density, 0, 0]`. All players see the same fog, no matter their altitude. The dynamic presets stay as an optional advanced fog, which still needs tuning on different terrains.
+
+- **Static** (`storm_fx_weather_fog_Static_30`, `_50`, `_70`, `_90`): the same density at every altitude, so aircraft are in it too.
 - **Dynamic** (`storm_fx_weather_fog_Dynamic_20`, `_40`): thinner with altitude, so mountains and aircraft can be above it. The decay is 0.0157 and not 0.013 as in the old beta. This is what clients always got from 0.013 in multiplayer, and now singleplayer looks the same.
 - **Altitude of the players:** the median of the ground below them, so a few players on a mountain don't move the fog of all others. Zeus and headless clients don't count, unless there is nobody else. It is never below sea level (#81), and moves by about 5 m per second at most.
 - **Intensity and transitions:** the density changes evenly. Decay and base altitude follow the fog that is denser at that moment. If all three changed evenly, new fog would climb up from sea level, and players on a high terrain would see nothing until shortly before the end.
 - **Holding:** the server sets the fog again every few seconds, always for a bit longer than that. So a change never ends, and the engine never picks its own forecast.
 - **After the storm** the server sets the fog from before the storm once more with a duration of an hour. Otherwise the engine picks a new forecast for the clouds too, and they would never get back to their baseline.
-- Fog looks different on some terrains, for example Livonia (#63). `tools\pictures.ps1 fog -Terrain altis,livonia,lythium` takes pictures of all presets.
+- **High terrains** need no extra values. The old beta raised the base by up to 230 m there, but in pictures from Lythium the fog at 1294 m was as dense as at 32 m, and hid everything with the raised base.
+- **Livonia:** the same preset gives much thinner fog, because the terrain sets a ten times lower maximum (`fogBeta0Max`, #63). STORM doesn't correct this yet.
+- `tools\pictures.ps1 fog -Terrain altis,livonia,lythium` takes pictures of all presets.
 
 ## Client effects
 

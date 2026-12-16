@@ -690,7 +690,8 @@ $look = if ($MonitorTest) {
         '- The vehicles stand at 12, 40, 100 and 200 m. How far can you see at 25, 50 and 100 %? Is every step clearly stronger?',
         '- Do particles, fog, sky and colours fit together, or does one of them stand out?',
         '- foot: single particles should not look like dots or squares right in front of the camera.',
-        '- car and air: are there particles ahead, or does the storm stay behind? From the air: does the ground disappear in an even way?',
+        '- car and air: are there particles ahead, or does the storm stay behind? From the air: the fog is the same at every altitude, can you still see anything?',
+        '- Is the fog right? The storms use the simple fog 0.9 (SnowStorm_lessFog 0.7), and 0.9 was only an estimate. If not, which of the fog pictures fits better?',
         '- dusk and night: do dust and snow glow in the dark? Are the lamps visible through the storm?',
         '- none-...: the same view without the storm, with the clouds of that intensity.',
         "- Snow below an overcast of 0.5 doesn't fall, that is a limit of the game. The overcast of every picture is in the list."
@@ -706,9 +707,10 @@ $look = if ($MonitorTest) {
         '- series.csv: the colour has to move in straight lines. A step is only right at the mark "late joiner".'
     }
     'fog' {
-        '- Compare low and high of the same preset: the dynamic fog has to be similar at both.',
+        '- Static_90 is the fog of the storms, and an estimate. Is it too thin or too thick? Compare it with Static_70 and Dynamic_40.',
+        '- Compare low and high of the same preset: they have to be similar.',
         '- air: with the dynamic fog, the sky should be clearer than at low.',
-        '- The same preset on several terrains: is one of them much thicker?'
+        '- The same preset on several terrains: is one of them much thicker? Livonia is much thinner, that is known (#63).'
     }
 } }
 
