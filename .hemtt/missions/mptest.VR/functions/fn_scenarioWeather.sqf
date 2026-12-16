@@ -81,7 +81,7 @@ uiSleep 8;
 private _storm = [_player1, "W01", "client 1 storm"] call _fnc_weather;
 ["W01", (_storm param [2, 0]) > 0.85, format ["client 1 heavy snow | rain %1", _storm param [2, 0]]] call _fnc_check;
 (_storm param [7, []]) params [["_gusts", -1], ["_waves", -1]];
-["W01", _gusts > 0.98 && { abs (_waves - 0.5) < 0.02 }, format ["client 1 gusts and waves | %1 and %2", _gusts, _waves]] call _fnc_check;
+["W01", _gusts > 0.98 && { abs (_waves - 0.5) < 0.01 }, format ["client 1 gusts and waves | %1 and %2", _gusts, _waves]] call _fnc_check;
 ["W01", abs ((_storm param [3, 1]) - 0.25) < 0.05, format ["client 1 dry footsteps | humidity %1", _storm param [3, 1]]] call _fnc_check;
 ["W01", overcast > 0.97, format ["clouds of the server keep the duration | overcast %1", overcast]] call _fnc_check;
 ["W01", missionNamespace getVariable ["ace_weather_disableWindSimulation", false], format ["ACE's wind is paused | wind %1", wind]] call _fnc_check;
@@ -91,7 +91,7 @@ private _player6 = [6, "W02"] call _fnc_weatherJoin;
 if ( isNull _player6 ) exitWith {};
 [_player6, "W02", "late joiner", SPEED_STORM] call _fnc_weatherParams;
 (([_player6, "W02", "late joiner"] call _fnc_weather) param [7, []]) params [["_lateGusts", -1], ["_lateWaves", -1]];
-["W02", _lateGusts > 0.98 && { abs (_lateWaves - 0.5) < 0.02 }, format ["late joiner gusts and waves | %1 and %2", _lateGusts, _lateWaves]] call _fnc_check;
+["W02", _lateGusts > 0.98 && { abs (_lateWaves - 0.5) < 0.01 }, format ["late joiner gusts and waves | %1 and %2", _lateGusts, _lateWaves]] call _fnc_check;
 
 // ---------------------------------------------------------------- rain instead of snow, for all of them
 // the rain of the clients is some seconds behind the server, so a much shorter transition shows the switch
@@ -107,7 +107,7 @@ uiSleep 40;
     _x params ["_unit", "_name"];
     [_unit, "W03", _name, SPEED_RAIN] call _fnc_weatherParams;
     private _lightnings = (([_unit, "W03", _name] call _fnc_weather) param [7, []]) param [2, -1];
-    ["W03", abs (_lightnings - 0.5) < 0.02, format ["%1 lightnings | %2", _name, _lightnings]] call _fnc_check;
+    ["W03", abs (_lightnings - 0.5) < 0.01, format ["%1 lightnings | %2", _name, _lightnings]] call _fnc_check;
 } forEach [ [_player1, "client 1"], [_player6, "client 6"] ];
 
 // ---------------------------------------------------------------- stop: it snows as before
@@ -120,7 +120,9 @@ uiSleep 15;
     _x params ["_unit", "_name"];
     private _after = [_unit, "W04", _name + " after"] call _fnc_weather;
     ["W04", (_after param [4, 0]) isEqualTo SPEED_MISSION, format ["%1 snow of the mission | fall speed %2", _name, _after param [4, 0]]] call _fnc_check;
-    ["W04", (_after param [7, []]) isEqualTo (_before param [7, [-1]]), format ["%1 gusts, waves, lightnings | %2", _name, _after param [7, []]]] call _fnc_check;
+    ["W04", !(_after param [8, true]), format ["%1 no loop left |", _name]] call _fnc_check;
+    (_after param [7, []]) params [["_gusts", 1], ["_waves", 1], ["_lightnings", 1]];
+    ["W04", (_gusts max _waves max _lightnings) < 0.01, format ["%1 gusts, waves, lightnings | %2", _name, _after param [7, []]]] call _fnc_check;
     ["W04", abs ((_after param [2, 0]) - 0.4) < 0.12, format ["%1 amount of snow | %2", _name, _after param [2, 0]]] call _fnc_check;
 } forEach [ [_player1, "client 1"], [_player6, "client 6"] ];
 ["W04", abs (overcast - (_before param [1, 0])) < 0.05, format ["clouds of the server | %1, client before the storm %2", overcast, _before param [1, 0]]] call _fnc_check;

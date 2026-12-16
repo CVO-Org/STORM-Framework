@@ -60,7 +60,7 @@ GVAR(transition) = createHashMapFromArray [
     ["switchRain",   _rainParams isNotEqualTo _activeParams]
 ];
 
-[_target, CBA_missionTime + _remaining] call FUNC(sendLocalValues);
+[_target, CBA_missionTime + _remaining, false] call FUNC(sendLocalValues);
 
 if ( "overcast" in _target ) then { _remaining setOvercast (_target get "overcast") };
 

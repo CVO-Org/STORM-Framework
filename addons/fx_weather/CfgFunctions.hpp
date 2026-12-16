@@ -7,9 +7,11 @@ class CfgFunctions {
             class applyLocalValues {};
             class applyRainParams {};
             class getCurrent {};
+            class getLocalValues {};
             class getRainParams {};
             class getTargets {};
             class getValue {};
+            class localLoop {};
             class sendLocalValues {};
             class setValue {};
             class switchRainParams {};

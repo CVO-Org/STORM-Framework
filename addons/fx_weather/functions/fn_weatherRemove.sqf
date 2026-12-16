@@ -53,7 +53,7 @@ if ( (GVAR(transition) get "activeParams") isNotEqualTo "" ) then { [""] call FU
 // only what the storm has changed
 private _values = createHashMap;
 { _values set [_x, GVAR(baseline) get _x] } forEach keys (GVAR(transition) get "target");
-[_values, CBA_missionTime] call FUNC(sendLocalValues);
+[_values, CBA_missionTime, true] call FUNC(sendLocalValues);
 [QGVAR(localValues)] call CBA_fnc_removeGlobalEventJIP;
 
 GVAR(lastEnd) = [CBA_missionTime, overcast];

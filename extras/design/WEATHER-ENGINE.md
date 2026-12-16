@@ -379,7 +379,8 @@ The wind in our server rounds was ACE's. It replaced the value of our reset, as 
 | Without "Manual Override" in the Eden intel settings, the changed values have no visible effect | **B**, both commands |
 | A force doesn't change them and doesn't stop a running change | **M** |
 | With snow parameters, there is no thunder and lightning at all | **B** |
-| `waves` is local: after `setWaves` on a dedicated server, the clients stayed at 0. `setLightnings` wasn't checked, the value was 0 everywhere | **M** |
+| `waves` is local: after `setWaves` on a dedicated server, the clients stayed at 0 | **M** |
+| On a client, one `setWaves` or `setLightnings` for a whole transition isn't reliable. `60 setWaves 0.5` ended at 0.494 and `60 setLightnings 0.5` at 0.43. After two commands back to 0, one client stayed at 0.48 and the other reached 0 | **M**, dedicated server, one round |
 
 ## Temperature (ACE)
 
