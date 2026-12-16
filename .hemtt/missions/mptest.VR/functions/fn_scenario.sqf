@@ -80,11 +80,7 @@ private _player1 = (call _fnc_players) select 0;
 ([_player1, "ready", [], 90] call _fnc_ask) params [["_checks1", false], ["_jip1", false], ["_fps1", 0]];
 ["E01", _checks1, format ["client 1 ready | start checks done %1, %2 fps", _checks1, _fps1]] call _fnc_check;
 
-// change something while only client 1 is there: that is what the late joiner has to see
-[0] call mptest_fnc_setFlag;
-uiSleep 2;
-private _flag1 = ([_player1, "flag"] call _fnc_ask) param [0, -1];
-["X02", _flag1 < 0.1, format ["flag down on client 1 | phase %1", _flag1]] call _fnc_check;
+// CHANGE (#91, #92): start a storm here, while only client 1 is there. That is what the late joiner has to see
 
 // ---------------------------------------------------------------- client 2 joins in progress
 "START client2" call _fnc_runner;
@@ -97,19 +93,13 @@ private _player2 = ((call _fnc_players) - [_player1]) select 0;
 ([_player2, "ready", [], 90] call _fnc_ask) params [["_checks2", false], ["_jip2", false], ["_fps2", 0]];
 ["E01", _checks2 && _jip2, format ["client 2 ready | start checks done %1, joined in progress %2, %3 fps", _checks2, _jip2, _fps2]] call _fnc_check;
 
-private _flag2 = ([_player2, "flag"] call _fnc_ask) param [0, -1];
-["X02", _flag2 >= 0 && { _flag2 < 0.1 }, format ["late joiner sees the flag down | phase %1", _flag2]] call _fnc_check;
-
-// ---------------------------------------------------------------- both clients: a detected step and an answer reach everyone
-[_player1, "teleport", [getPosATL mptest_flag vectorAdd [1, 1, 0]]] call _fnc_ask;
-[_player2, "answerTask", ["X02", "works"]] call _fnc_ask;
+// ---------------------------------------------------------------- both clients: the synchronised state reaches the late joiner too
 uiSleep 4;
 {
     _x params ["_name", "_unit"];
     private _tasks = createHashMapFromArray (([_unit, "tasks"] call _fnc_ask) param [0, []]);
-    ["X01", (_tasks getOrDefault ["X01", ""]) isEqualTo "SUCCEEDED", format ["detected step reaches %1 | X01 %2", _name, _tasks getOrDefault ["X01", "?"]]] call _fnc_check;
-    // two players have to answer X02, one did: still open. The player's current task is "ASSIGNED"
-    ["X02", (_tasks getOrDefault ["X02", ""]) in ["CREATED", "ASSIGNED"], format ["one answer of two on %1 | X02 %2", _name, _tasks getOrDefault ["X02", "?"]]] call _fnc_check;
+    private _state = _tasks getOrDefault ["E01", "?"];
+    ["E01", _state isEqualTo "SUCCEEDED", format ["detected step reaches %1 | E01 %2", _name, _state]] call _fnc_check;
 } forEach [["client 1", _player1], ["client 2", _player2]];
 
 "DONE" call _fnc_runner;

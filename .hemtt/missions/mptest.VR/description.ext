@@ -1,6 +1,7 @@
 // Multiplayer test mission. Works on a dedicated server, a hosted server and in the singleplayer preview.
 //   hemtt launch default mptest       (editor, singleplayer preview)
-//   .\tools\mptest-local.ps1          (dedicated server and two clients on this PC, unattended)
+//   .\tools\mptest-local.ps1 -Workshop 450814997,463939057
+//                                     (dedicated server and two clients on this PC, unattended. STORM needs CBA and ACE)
 //   .\tools\mptest-pack.ps1           (PBO for a dedicated server)
 //   .\tools\mptest-report.ps1 <RPTs>  (evaluates the tagged lines of the server and client RPTs)
 // Nothing of this mission ships in the mod.
@@ -59,8 +60,6 @@ class CfgFunctions {
             class runChecks {};
             class scenario {};
             class scenarioClient {};
-            class setFlag {};
-            class teleport {};
             class tests {};
         };
     };

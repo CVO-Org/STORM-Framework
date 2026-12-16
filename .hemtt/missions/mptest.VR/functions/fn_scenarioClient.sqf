@@ -6,14 +6,14 @@
 *
 * Arguments:
 * 0: Name of the answer variable <STRING>
-* 1: Action: "ready", "flag", "teleport", "tasks", "answerTask" <STRING>
+* 1: Action: "ready", "tasks" <STRING>
 * 2: Arguments of the action <ARRAY>
 *
 * Return Value:
 * None
 *
 * Example:
-* ["mptest_answer_1", "flag", []] remoteExec ["mptest_fnc_scenarioClient", _unit];
+* ["mptest_answer_1", "tasks", []] remoteExec ["mptest_fnc_scenarioClient", _unit];
 *
 * Public: No
 */
@@ -31,25 +31,9 @@ private _result = switch ( _action ) do {
         [missionNamespace getVariable ["mptest_checksDone", false], didJIP, round diag_fps]
     };
 
-    // CHANGE: what this client sees of your feature. Raw values, not only true or false
-    case "flag": { [flagAnimationPhase mptest_flag] };
-
-    case "teleport": {
-        _arguments params ["_position"];
-        player setPosATL _position;
-        uiSleep 2;
-        [getPosATL player]
-    };
-
     // the player tasks as the game shows them here: [[[test id, state], ...]]
     case "tasks": {
         [ (keys mptest_tasks) apply { [_x, toUpper taskState (mptest_tasks get _x)] } ]
-    };
-
-    // like a click on an answer in the text of a task
-    case "answerTask": {
-        _arguments call mptest_fnc_taskAnswer;
-        [true]
     };
 
     default { [false, "unknown action " + _action] };

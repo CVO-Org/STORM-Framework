@@ -111,14 +111,6 @@
             <English>Getting started</English>
             <German>Einstieg</German>
         </Key>
-        <Key ID="STR_mptest_group_example">
-            <English>Example</English>
-            <German>Beispiel</German>
-        </Key>
-        <Key ID="STR_mptest_go_flag">
-            <English>The flag</English>
-            <German>Die Flagge</German>
-        </Key>
         <Key ID="STR_mptest_E01_title">
             <English>Wait for the first checks</English>
             <German>Auf die ersten Checks warten</German>
@@ -138,54 +130,6 @@
         <Key ID="STR_mptest_E01_expected">
             <English>No line with 'FAIL' shows up in the chat.</English>
             <German>Im Chat erscheint keine Zeile mit 'FAIL'.</German>
-        </Key>
-        <Key ID="STR_mptest_X01_title">
-            <English>Meet at the flag</English>
-            <German>An der Flagge treffen</German>
-        </Key>
-        <Key ID="STR_mptest_X01_why">
-            <English>Shows a test that the game decides alone.</English>
-            <German>Zeigt einen Test, den das Spiel allein entscheidet.</German>
-        </Key>
-        <Key ID="STR_mptest_X01_who">
-            <English>1 player</English>
-            <German>1 Spieler</German>
-        </Key>
-        <Key ID="STR_mptest_X01_1">
-            <English>Walk to the flag, closer than 5 m.</English>
-            <German>Geh zur Flagge, näher als 5 m.</German>
-        </Key>
-        <Key ID="STR_mptest_X01_expected">
-            <English>The step is ticked off for everyone.</English>
-            <German>Der Schritt wird bei allen abgehakt.</German>
-        </Key>
-        <Key ID="STR_mptest_X02_title">
-            <English>Same flag for everyone</English>
-            <German>Dieselbe Flagge für alle</German>
-        </Key>
-        <Key ID="STR_mptest_X02_why">
-            <English>Shows a test that only people can judge.</English>
-            <German>Zeigt einen Test, den nur Menschen beurteilen können.</German>
-        </Key>
-        <Key ID="STR_mptest_X02_who">
-            <English>2 players</English>
-            <German>2 Spieler</German>
-        </Key>
-        <Key ID="STR_mptest_X02_1">
-            <English>One player walks to the flag.</English>
-            <German>Ein Spieler geht zur Flagge.</German>
-        </Key>
-        <Key ID="STR_mptest_X02_2">
-            <English>Both look at it and compare: is it up or down?</English>
-            <German>Beide sehen hin und vergleichen: ist sie oben oder unten?</German>
-        </Key>
-        <Key ID="STR_mptest_X02_expected">
-            <English>Both see the same.</English>
-            <German>Beide sehen dasselbe.</German>
-        </Key>
-        <Key ID="STR_mptest_X02_question">
-            <English>Did both of you see the same?</English>
-            <German>Habt ihr beide dasselbe gesehen?</German>
         </Key>
     </Package>
 </Project>

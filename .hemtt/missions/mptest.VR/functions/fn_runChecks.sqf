@@ -21,13 +21,15 @@ if ( !canSuspend ) exitWith {};
 waitUntil { uiSleep 0.5; !isNil "mptest_session" && { !hasInterface || { !isNull player } } };
 uiSleep 2;
 
-// CHANGE: the versions of your mod and of what it needs, from CfgPatches, e.g. "mymod_main"
-private _versions = ["A3_Characters_F", "cba_main"] apply {
-    format ["%1 %2", _x, ["missing", getText (configFile >> "CfgPatches" >> _x >> "versionStr")] select (isClass (configFile >> "CfgPatches" >> _x))]
+// storm_main has skipWhenMissingDependencies: without CBA or ACE the game drops it and only writes an RPT line
+private _versions = ["storm_main", "cba_main", "ace_main"] apply {
+    private _patch = configFile >> "CfgPatches" >> _x;
+    private _loaded = isClass _patch;
+    private _version = ["missing", getText (_patch >> "versionStr")] select _loaded;
+
+    ["E01", ["FAIL", "PASS"] select _loaded, format ["%1 loaded | %2", _x, _version]] call mptest_fnc_log;
+    format ["%1 %2", _x, _version]
 };
 ["E01", "PASS", format ["versions | %1", _versions joinString ", "]] call mptest_fnc_log;
-
-private _ok = !isNil "mptest_flag" && { !isNull mptest_flag };
-["E01", ["FAIL", "PASS"] select _ok, format ["flag exists | %1", _ok]] call mptest_fnc_log;
 
 mptest_checksDone = true;
