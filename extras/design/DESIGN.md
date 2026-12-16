@@ -496,7 +496,7 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
 - **After the storm** the server sets the fog from before the storm once more with a duration of an hour. Otherwise the engine picks a new forecast for the clouds too, and they would never get back to their baseline.
 - **High terrains** need no extra values. The old beta raised the base by up to 230 m there, but in pictures from Lythium the fog at 1294 m was as dense as at 32 m, and hid everything with the raised base.
 - **Livonia:** the same preset gives much thinner fog, because the terrain sets a ten times lower maximum (`fogBeta0Max`, #63). STORM doesn't correct this yet.
-- `tools\fogshots.ps1` takes pictures of all presets on Altis, Livonia and Lythium.
+- `tools\pictures.ps1 fog -Terrain altis,livonia,lythium` takes pictures of all presets.
 
 ## Client effects
 
@@ -640,6 +640,7 @@ What works in Eden has to be tested first. Together with the modules, this allow
 | `hemtt check` | Every PR |
 | Automated in singleplayer (`autotest`) | Config loading, intensity calculation, slot comparison, baseline and restore, cleanup |
 | Automated with a local dedicated server (`mptest`) | Late join, rain parameters, AI on other machines |
+| Pictures (`tools\pictures.ps1`) | Look of complete storms, particles, post-processing and fog. It runs without anyone at the PC |
 | By hand | Look and sound, fog on different terrains, performance |
 
 Minimum scenarios for 0.6:

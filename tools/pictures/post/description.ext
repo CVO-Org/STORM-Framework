@@ -1,9 +1,6 @@
-// Post shots: pictures of the post-processing presets, to review them without playing. Not a test: run it on demand with
-//   tools\postshots.ps1
-// The script starts the game and takes the pictures from the window, because the screenshot command of the game leaves out
-// colour corrections and film grain. init3DEN.sqf starts the preview, init.sqf sets up every picture, init3DEN.sqf quits the game.
+// Pictures of the post-processing presets. tools\pictures.ps1 post runs it.
 
-onLoadName = "Post shots";
+onLoadName = "Post-processing pictures";
 author = "Zorn";
 enableDebugConsole = 1;
 debriefing = 0;

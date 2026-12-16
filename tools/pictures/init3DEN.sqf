@@ -1,16 +1,16 @@
-// Post shots: start the preview by itself, and close the game once the shots are done.
+// Pictures: start the preview by itself, and close the game once the shots are done.
 // The same chain as autotest.VR\init3DEN.sqf, with its own flags.
-// To look around after a run instead of quitting, from the debug console:  uiNamespace setVariable ["postshots_keepOpen", true];
+// To look around after a run instead of quitting, from the debug console:  uiNamespace setVariable ["pictures_keepOpen", true];
 
 // once per game session: init3DEN.sqf runs again when the preview returns to the editor
-if ( uiNamespace getVariable ["postshots_started", false] ) exitWith {};
-uiNamespace setVariable ["postshots_started", true];
+if ( uiNamespace getVariable ["pictures_started", false] ) exitWith {};
+uiNamespace setVariable ["pictures_started", true];
 
 // back in the editor after the shots: close the editor, and let the main menu quit the game
 add3DENEventHandler ["OnMissionPreviewEnd", {
-    if !( uiNamespace getVariable ["postshots_done", false] ) exitWith {};
-    if ( uiNamespace getVariable ["postshots_keepOpen", false] ) exitWith {
-        diag_log text "[storm][postshots] keepOpen set - the game stays open";
+    if !( uiNamespace getVariable ["pictures_done", false] ) exitWith {};
+    if ( uiNamespace getVariable ["pictures_keepOpen", false] ) exitWith {
+        diag_log text "[storm][pictures] keepOpen set - the game stays open";
     };
 
     [] spawn {
@@ -20,11 +20,11 @@ add3DENEventHandler ["OnMissionPreviewEnd", {
         ( findDisplay 0 ) displayAddEventHandler ["ChildDestroyed", {
             params ["_display", "_child", "_exitCode"];
             if ( ctrlIDD _child isNotEqualTo 313 ) exitWith {};
-            diag_log text "[storm][postshots] editor closed - quitting the game";
+            diag_log text "[storm][pictures] editor closed - quitting the game";
             call BIS_fnc_shutdown;
         }];
 
-        diag_log text "[storm][postshots] shots done - closing the editor";
+        diag_log text "[storm][pictures] shots done - closing the editor";
         ( findDisplay 313 ) closeDisplay 2;
     };
 }];
@@ -33,7 +33,7 @@ add3DENEventHandler ["OnMissionPreviewEnd", {
 [] spawn {
     waitUntil { !isNull findDisplay 313 };
     uiSleep 3;
-    if !( is3DEN ) exitWith { diag_log text "[storm][postshots] the editor closed before the preview could start"; };
-    diag_log text "[storm][postshots] starting the preview";
+    if !( is3DEN ) exitWith { diag_log text "[storm][pictures] the editor closed before the preview could start"; };
+    diag_log text "[storm][pictures] starting the preview";
     do3DENAction "MissionPreview";
 };

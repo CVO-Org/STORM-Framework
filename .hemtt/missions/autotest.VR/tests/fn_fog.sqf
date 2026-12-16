@@ -1,7 +1,7 @@
 /*
 * Author: Zorn
 * The fog effect: the mix of two fogs, holding a value, following the players, preset changes, the way back, and together with the weather effect.
-* How it looks on other terrains can't be tested here, see tools\fogshots.ps1.
+* How it looks on other terrains can't be tested here, see tools\pictures.ps1 fog.
 *
 * Arguments:
 * None
