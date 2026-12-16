@@ -473,7 +473,7 @@ Not built yet (#96). How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.m
 
 ### Particles
 
-Values of a particle preset. How a single particle looks and moves is in the `CfgCloudlets` class.
+Values of a particle preset. Only `cloudlet` is necessary, missing values come from `storm_fx_particle_base`. How a single particle looks and moves is in the `CfgCloudlets` class.
 
 | Entry | Meaning |
 |---|---|

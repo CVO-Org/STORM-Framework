@@ -318,5 +318,40 @@ autotest_helper_fnc_sourceError = {
         autotest_error = nil;
         storm_core_classCache = nil;
         ["storm_fx_particle_set_adaptive", true, 0, "client"] call CBA_settings_fnc_set;
+    }],
+
+    ["Preset with only the necessary values", {
+        // like a class in a mission that doesn't inherit from the base class
+        storm_core_classCache = createHashMap;
+        private _bare = createHashMapFromArray [
+            ["classname", "autotest_bare"], ["scope", 2], ["effect", "particle"], ["cloudlet", "storm_fx_particle_Dust_35"]
+        ];
+        storm_core_classCache set ["cfgstorm_effectpresets/autotest_bare", _bare];
+        storm_core_classCache set ["cfgstorm_presets/autotest_barestorm", createHashMapFromArray [
+            ["classname", "autotest_bareStorm"], ["scope", 2], ["displayname", ""],
+            ["particle", createHashMapFromArray [ ["presets", ["autotest_bare"]], ["coef", 1] ]]
+        ]];
+
+        ["autotest_bareStorm", 0, 1] call storm_core_fnc_request;
+        uiSleep 1.5;
+        private _source = (call autotest_helper_fnc_sources) getOrDefault ["particle_autotest_bare", objNull];
+        ["the source exists", !isNull _source] call autotest_fnc_check;
+
+        isNil { autotest_error = [_source, player, 5, 2, 2] call autotest_helper_fnc_sourceError };
+        ["placed with the values of the base class", autotest_error < 1, autotest_error] call autotest_fnc_check;
+
+        private _rate = [_source] call autotest_helper_fnc_countParticles;
+        ["interval of the base class: about 100 per second", _rate > 45 && { _rate < 120 }, _rate] call autotest_fnc_check;
+
+        private _base = ["CfgStorm_EffectPresets", "storm_fx_particle_base"] call storm_core_fnc_loadClass;
+        ["the preset of the loader is unchanged", count _bare, 4] call autotest_fnc_checkEqual;
+        ["the base class as well", [_base get "scope", _base get "cloudlet"], [0, ""]] call autotest_fnc_checkEqual;
+
+        [0] call storm_core_fnc_stop;
+        uiSleep 1.5;
+        call autotest_helper_fnc_checkNoSources;
+
+        autotest_error = nil;
+        storm_core_classCache = nil;
     }]
 ]
