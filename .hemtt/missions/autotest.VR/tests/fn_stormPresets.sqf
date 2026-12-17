@@ -36,7 +36,24 @@ autotest_presets_expected = [
     ["SnowStorm_Calm",       "SnowStorm_Calm", 1, 1, 5,   0.9, ["Snow"],                            0.3, ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       0.8],
     ["SnowStorm_Calm_Bleak", "SnowStorm_Calm", 1, 1, 5,   0.9, ["Snow"],                            0.3, ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"],    0.8],
 
-    ["WildfireSmoke",      "WildfireSmoke",  "",  0,   6,   0.7, ["Smoke_50", "Smoke_100", "Embers"],     0,   ["CC_01", "FG_Basic", ""],                  1,   [],                         1,   [["Sand", 1]],   []]
+    ["Sandstorm_Thunder",  "Sandstorm",      1,   0,   10,  0.7, ["Branches", "Dust_35", "Dust_100"],     1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],     1,   ["WindBursts", "WindLong"], 1,   [["Sand", 1]],   [["NonLethal", 1]]],
+    ["DustHaze",           "",               "",  "",  "",  0.5, ["Dust_50"],                             0,   ["CC_01", "FG_Basic", ""],                  0.8, [],                         0.5, [["Sand", 0.3]], []],
+    ["Heatwave",           "Heatwave",       0,   0,   1.5, "",  ["HeatShimmer"],                         0,   ["CC_01", "", ""],                          0,   [],                         0.5, [],              []],
+    ["SnowStorm_WhiteOut", "SnowStorm",      1,   1,   7.5, 0.9, ["Snow", "SnowBurst_35"],                1,   ["CC_ColdSnow", "FG_Storm_10", "DB_20"],    1,   ["WindBursts", "WindLong"], 1,   [["Snow", 1]],   []],
+    ["SnowStorm_Thunder",  "SnowStorm",      1,   1,   7.5, 0.9, ["Snow"],                                1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],    1,   ["WindBursts", "WindLong"], 1,   [["Snow", 1]],   [["NonLethal", 1]]],
+    ["GroundBlizzard",     "GroundBlizzard", "",  0,   12,  0.5, ["SnowBurst_35", "SnowBurst_75"],        1,   ["CC_ColdSnow", "FG_Storm_10", ""],         0.8, ["WindBursts", "WindLong"], 1,   [["Snow", 1]],   []],
+    ["IceFog",             "IceFog",         "",  0,   0,   0.7, [],                                      0,   ["CC_Frosted_Blue_Purple", "FG_Basic", ""], 1,   [],                         1,   [],              []],
+    ["Thunderstorm",       "Thunderstorm",   1,   1,   8,   0.3, ["Branches"],                            1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["WindBursts"],             1,   [],              [["Lethal_Rare", 1], ["NonLethal", 1]]],
+    ["Gale",               "Gale",           0.7, 0,   18,  "",  ["Branches"],                            1,   ["", "", ""],                               0.2, ["WindBursts", "WindLong"], 1,   [],              []],
+    ["DenseFog",           "",               "",  "",  "",  0.9, [],                                      0,   ["CC_Muted_Pale_Blue", "", ""],             1,   [],                         1,   [],              []],
+    ["Hailstorm",          "Hailstorm",      1,   0.4, 8,   0.3, ["Hail"],                                1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["WindBursts"],             1,   [],              [["NonLethal", 0.3]]],
+    ["Monsoon",            "Monsoon",        1,   1,   2,   0.5, [],                                      0,   ["CC_Muted_Green_Yellow", "", "DB_05"],     0.8, [],                         1,   [],              []],
+    ["AshRain",            "AshRain",        1,   0,   3,   0.7, ["Ash"],                                 0.3, ["CC_Ash", "FG_Storm", ""],                 1,   ["WindLong"],               1,   [["Sand", 1]],   []],
+    ["NuclearFallout",     "NuclearFallout", 0.8, 0,   2,   0.5, ["Ash_Light"],                           0,   ["CC_Fallout", "FG_Storm", ""],             0.8, [],                         1,   [["Sand", 0.5]], [], [["Light", 0.5]]],
+    ["IonStorm",           "Sandstorm",      1,   0,   10,  0.5, [],                                      1,   ["CC_Frosted_Blue_Purple", "FG_Storm_02", ""], 0.8, ["WindLong"],            1,   [],              [["Lethal", 1], ["NonLethal_Frequent", 1]], [["Heavy", 1]]],
+    ["WildfireSmoke",      "WildfireSmoke",  "",  0,   6,   0.7, ["Smoke_50", "Smoke_100", "Embers"],     0,   ["CC_01", "FG_Basic", ""],                  1,   [],                         1,   [["Sand", 1]],   []],
+    // last, because of its strong wind
+    ["Hurricane",          "Hurricane",      1,   1,   30,  0.7, ["Branches"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"], 1,   ["WindBursts", "WindLong"], 1,   [],              [["NonLethal", 0.3]]]
 ];
 
 // [effect preset, target intensity] of an effect in the running storm, sorted

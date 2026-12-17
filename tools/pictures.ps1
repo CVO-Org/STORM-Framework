@@ -5,10 +5,12 @@
 .DESCRIPTION
     One script for all picture series:
 
-    storms      complete storms: on foot, in a car and from the air, at day, dusk and night
+    storms      complete storms: on foot, in a car, from the driver's seat and from the air, at day, dusk and night
     particles   every particle preset, standing still and on the move
     post        every post-processing preset, and a measurement that finds jumps in a transition
     fog         the fog presets at low and high altitude
+    moments     lightning and blinking, a fast series of every one, because they last less than a second
+    ai          no pictures, but a measurement: how well does the AI see and hit a player in a storm?
 
     The missions are in tools\pictures\<series>. The script copies one to .hemtt\missions\pictures.<world>, starts it with
     `hemtt launch default pictures_<terrain>` and deletes the copy at the end. The build is the working folder as it is, so
@@ -21,6 +23,10 @@
     Output: .hemttout\pictures\<date>_<series>_<name>\
       *.png             the pictures
       overview_*.jpg    all pictures on a few sheets
+      storms_*.jpg      several storms side by side, the same view in every row
+      compare_*.jpg     pictures of an earlier run and of this one side by side, with -Compare
+      burst_*.jpg       the fast series of the series moments
+      ai.csv            every result of the series ai, the README has a table
       README.txt        what was made, what to look at, problems, and the values of every picture
       changes.patch     local changes of the addons
 
@@ -43,6 +49,10 @@
     .\tools\pictures.ps1 storms
     .\tools\pictures.ps1 storms -Storm SnowStorm,SnowStorm_Calm -Intensity 100 -Time day,dusk,night -Name snow_test1
     .\tools\pictures.ps1 storms -Storm all -View foot -Overcast 1 -Terrain livonia
+    .\tools\pictures.ps1 storms -Storm Sandstorm,Sandstorm_fog70 -View foot,inside      see tools\pictures\storms\variants.hpp
+    .\tools\pictures.ps1 storms -Compare .hemttout\pictures\2026-12-17_120000_storms    before and after
+    .\tools\pictures.ps1 moments -Preset lightning
+    .\tools\pictures.ps1 ai -Preset clear,Fog90_100 -Repeats 3
     .\tools\pictures.ps1 particles -Preset Dust_35,Sandstorm
     .\tools\pictures.ps1 fog -Terrain altis,livonia,lythium
     .\tools\pictures.ps1 post
@@ -54,16 +64,16 @@
     .\tools\pictures.ps1 storms -MonitorTest
 #>
 param(
-    # storms, particles, post or fog
+    # storms, particles, post, fog, moments or ai
     [Parameter(Position = 0)]
     [string] $Series = 'storms',
 
     # --- what to take pictures of. Lists with commas
-    # storms: names without "storm_presets_", or all
+    # storms: names without "storm_presets_", or all. Also the variants in tools\pictures\storms\variants.hpp
     [string[]] $Storm = @('Sandstorm', 'SnowStorm'),
     # storms: percent
     [string[]] $Intensity = @('25', '50', '100'),
-    # storms: foot, car, air
+    # storms: foot, car, inside, air
     [string[]] $View = @('foot', 'car', 'air'),
     # storms: day, dusk, night
     [string[]] $Time = @('day'),
@@ -71,6 +81,8 @@ param(
     [string[]] $Terrain = @('altis'),
     # the other series: only these presets, for example Dust_35. Default: all
     [string[]] $Preset = @(),
+    # ai: how often every test is repeated, with 4 soldiers per distance each time
+    [int] $Repeats = 2,
 
     # storms: overcast before the storm, for the clouds at every intensity
     [double] $BaseOvercast = 0.3,
@@ -81,6 +93,8 @@ param(
     # added to the name of the folder, for example what was changed
     [string] $Name = '',
     [string] $OutDir = '',
+    # folder of an earlier run: pictures with the same name are put side by side
+    [string] $Compare = '',
     # hemtt launch profiles before the one of the series
     [string[]] $Profiles = @('default'),
     # limit for everything together
@@ -94,7 +108,9 @@ param(
     # only show what would be done
     [switch] $Plan,
     # don't check for a loaded Ollama model
-    [switch] $NoGpuCheck
+    [switch] $NoGpuCheck,
+    # start the game without any sound, for example at night
+    [switch] $NoSound
 )
 
 $ErrorActionPreference = 'Stop'
@@ -122,22 +138,26 @@ function Select-Known([string[]] $list, [string[]] $known, [string] $what) {
 }
 
 # ---------------------------------------------------------------- what to do
-$Series = @(Select-Known @($Series) @('storms', 'particles', 'post', 'fog') 'series')[0]
+$Series = @(Select-Known @($Series) @('storms', 'particles', 'post', 'fog', 'moments', 'ai') 'series')[0]
 $Terrain = @(Select-Known $Terrain @('altis', 'stratis', 'livonia', 'lythium') 'terrain')
-$View = @(Select-Known $View @('foot', 'car', 'air') 'view')
+$View = @(Select-Known $View @('foot', 'car', 'inside', 'air') 'view')
 $Time = @(Select-Known $Time @('day', 'dusk', 'night') 'time')
 $Preset = @(Split-List $Preset)
 $Profiles = @(Split-List $Profiles)
-$knownStorms = @(Select-String -Path (Join-Path $root 'addons\presets\CfgStorm.hpp') -Pattern '^\s*class GVAR\((\w+)\)' |
+$knownStorms = @(Select-String -Path (Join-Path $root 'addons\presets\CfgStorm*.hpp') -Pattern '^\s*class GVAR\((\w+)\)' |
     ForEach-Object { $_.Matches[0].Groups[1].Value } | Where-Object { $_ -ne 'base' })
+$variants = @(Select-String -Path (Join-Path $PSScriptRoot 'pictures\storms\variants.hpp') -Pattern '^\s*class storm_presets_(\w+)' |
+    ForEach-Object { $_.Matches[0].Groups[1].Value })
 $stormList = @(Split-List $Storm) -replace '^storm_presets_', ''
-$Storm = if ($stormList -contains 'all') { $knownStorms } else { @(Select-Known $stormList $knownStorms 'storm') }
+$Storm = if ($stormList -contains 'all') { $knownStorms } else { @(Select-Known $stormList ($knownStorms + $variants) 'storm') }
 $percents = @(foreach ($text in (Split-List $Intensity)) {
     $value = 0
     if (-not [int]::TryParse($text, [ref] $value) -or $value -lt 1 -or $value -gt 100) { Stop-BeforeStart "intensity '$text' has to be a whole number from 1 to 100" }
     $value
 }) | Sort-Object -Unique
 if ($MonitorTest -and $Series -ne 'storms') { Stop-BeforeStart '-MonitorTest only works with the series storms' }
+if ($Repeats -lt 1) { Stop-BeforeStart '-Repeats has to be at least 1' }
+if ($Compare -and -not (Test-Path (Join-Path $Compare '*.png'))) { Stop-BeforeStart "-Compare: no pictures in $Compare" }
 if ($Name -match '[^\w.-]') { Stop-BeforeStart '-Name can only have letters, numbers, _ . and -' }
 
 # One game start each: terrain, intensities, overcast at the start, seconds of the mission (estimate)
@@ -156,13 +176,16 @@ function New-Round([string] $world, [int[]] $intensities, [double] $clouds) {
         }
         'particles' { if ($Preset) { 60 + 130 * $Preset.Count } else { 840 } }
         'post' { if ($Preset) { 40 + 9 * $Preset.Count } else { 360 } }
+        # lightning about 23 strikes, blink 2 storms
+        'moments' { $(if (-not $Preset -or $Preset -contains 'lightning') { 440 } else { 20 }) + $(if (-not $Preset -or $Preset -contains 'blink') { 190 } else { 0 }) }
+        'ai' { 20 + $(if ($Preset) { $Preset.Count } else { 7 }) * (20 + $Repeats * 80) }
         'fog' { if ($Preset) { 60 + 25 * $Preset.Count } else { 180 } }
     }
     [pscustomobject]@{ Terrain = $world; Intensities = $intensities; Overcast = $clouds; Seconds = [int] $seconds }
 }
 
 $rounds = @(foreach ($world in $Terrain) {
-    if ($Series -ne 'storms') { New-Round $world @() 0 }
+    if ($Series -ne 'storms') { New-Round $world @() $(if ($Series -eq 'moments') { 1 } else { 0 }) }
     elseif ($MonitorTest) { New-Round $world @(100) 1 }
     elseif ($Overcast -ge 0) { New-Round $world $percents $Overcast }
     else { foreach ($percent in $percents) { New-Round $world @($percent) ($BaseOvercast + (1 - $BaseOvercast) * $percent / 100) } }
@@ -268,6 +291,33 @@ namespace Storm {
         }
     }
 
+    // A fast series of the window, kept in memory: saving would take too long
+    public static class Burst {
+        public static readonly List<System.Drawing.Bitmap> Frames = new List<System.Drawing.Bitmap>();
+        public static readonly List<double> Times = new List<double>(); // ms since midnight UTC
+        const int Most = 40; // a frame has up to 20 MB
+        public static void Clear() { foreach (System.Drawing.Bitmap frame in Frames) frame.Dispose(); Frames.Clear(); Times.Clear(); }
+        public static void Take(IntPtr window, double seconds) {
+            Clear();
+            Native.RECT rect;
+            if (window == IntPtr.Zero || !Native.GetClientRect(window, out rect) || rect.Right <= 0 || rect.Bottom <= 0) return;
+            double step = seconds * 1000 / Most;
+            Stopwatch watch = Stopwatch.StartNew();
+            while (watch.Elapsed.TotalSeconds < seconds && Frames.Count < Most) {
+                System.Drawing.Bitmap frame = new System.Drawing.Bitmap(rect.Right, rect.Bottom, System.Drawing.Imaging.PixelFormat.Format32bppRgb);
+                using (System.Drawing.Graphics graphics = System.Drawing.Graphics.FromImage(frame)) {
+                    IntPtr target = graphics.GetHdc();
+                    Times.Add(DateTime.UtcNow.TimeOfDay.TotalMilliseconds);
+                    Native.PrintWindow(window, target, 3);
+                    graphics.ReleaseHdc(target);
+                }
+                Frames.Add(frame);
+                int wait = (int)(Frames.Count * step - watch.Elapsed.TotalMilliseconds);
+                if (wait > 0) Thread.Sleep(wait);
+            }
+        }
+    }
+
     public static class Picture {
         // 0 to 765: the difference between the darkest and the brightest of 4096 points, and the brightest one
         public static int[] Range(System.Drawing.Bitmap bitmap) {
@@ -369,55 +419,115 @@ function Stop-Own([Diagnostics.Process] $process) {
     }
 }
 
-# pictures on sheets: the series storms has a column for every intensity, the others just fill the rows
-function New-Overview([string] $folder) {
-    $files = @(Get-ChildItem $folder -Filter '*.png' | Sort-Object Name)
-    if (-not $files) { return }
-    $rows = [ordered]@{}
-    if ($Series -eq 'storms' -and -not $MonitorTest) {
-        foreach ($file in $files) {
-            $at = $file.BaseName.LastIndexOf('-')
-            $key = $file.BaseName.Substring(0, $at)
-            if (-not $rows.Contains($key)) { $rows[$key] = @() }
-            $rows[$key] += $file
-        }
-        $columns = [Math]::Max(1, ($rows.Values | ForEach-Object { @($_).Count } | Measure-Object -Maximum).Maximum)
-    } else {
-        $columns = 4
-        for ($i = 0; $i -lt $files.Count; $i += $columns) { $rows["$i"] = @($files[$i..([Math]::Min($i + $columns, $files.Count) - 1)]) }
-    }
-
+# Sheets with pictures. $rows: text -> list of @{ File; Label }
+function New-Sheet([string] $folder, [string] $prefix, $rows, [int] $columns) {
     $keys = @($rows.Keys)
+    if (-not $keys) { return }
     $width = 640
     $perSheet = 8
     $sheetNumber = 0
     $font = New-Object Drawing.Font 'Segoe UI', 14
+    $first = [Drawing.Image]::FromFile(($rows.Values | ForEach-Object { $_ } | Where-Object { $_.File } | Select-Object -First 1).File)
+    $height = [int]($width * $first.Height / $first.Width)
+    $first.Dispose()
     for ($start = 0; $start -lt $keys.Count; $start += $perSheet) {
         $part = @($keys[$start..([Math]::Min($start + $perSheet, $keys.Count) - 1)])
-        $first = [Drawing.Image]::FromFile($files[0].FullName)
-        $height = [int]($width * $first.Height / $first.Width)
-        $first.Dispose()
         $sheet = New-Object Drawing.Bitmap ($columns * ($width + 6)), ($part.Count * ($height + 34))
         $graphics = [Drawing.Graphics]::FromImage($sheet)
         $graphics.Clear([Drawing.Color]::FromArgb(32, 32, 32))
         $graphics.InterpolationMode = 'HighQualityBicubic'
         for ($row = 0; $row -lt $part.Count; $row++) {
             $column = 0
-            foreach ($file in @($rows[$part[$row]])) {
-                $image = [Drawing.Image]::FromFile($file.FullName)
+            foreach ($cell in @($rows[$part[$row]])) {
                 $x = $column * ($width + 6)
                 $y = $row * ($height + 34)
-                $graphics.DrawImage($image, $x, $y + 28, $width, $height)
-                $graphics.DrawString($file.BaseName, $font, [Drawing.Brushes]::White, [float] $x, [float] $y)
-                $image.Dispose()
                 $column++
+                if (-not $cell.File) { continue }
+                $image = [Drawing.Image]::FromFile($cell.File)
+                $graphics.DrawImage($image, $x, $y + 28, $width, $height)
+                $graphics.DrawString($cell.Label, $font, [Drawing.Brushes]::White, [float] $x, [float] $y)
+                $image.Dispose()
             }
         }
         $graphics.Dispose()
         $sheetNumber++
-        $sheet.Save((Join-Path $folder "overview_$sheetNumber.jpg"), [Drawing.Imaging.ImageFormat]::Jpeg)
+        $sheet.Save((Join-Path $folder "${prefix}_$sheetNumber.jpg"), [Drawing.Imaging.ImageFormat]::Jpeg)
         $sheet.Dispose()
     }
+    $font.Dispose()
+}
+
+# all pictures: the series storms has a column for every intensity, the others just fill the rows
+function New-Overview([string] $folder) {
+    $files = @(Get-ChildItem $folder -Filter '*.png' | Sort-Object Name)
+    if (-not $files) { return }
+    $rows = [ordered]@{}
+    if ($Series -eq 'storms' -and -not $MonitorTest) {
+        foreach ($file in $files) {
+            $key = $file.BaseName.Substring(0, $file.BaseName.LastIndexOf('-'))
+            if (-not $rows.Contains($key)) { $rows[$key] = @() }
+            $rows[$key] += @{ File = $file.FullName; Label = $file.BaseName }
+        }
+        $columns = [Math]::Max(1, ($rows.Values | ForEach-Object { @($_).Count } | Measure-Object -Maximum).Maximum)
+    } else {
+        $columns = 4
+        for ($i = 0; $i -lt $files.Count; $i += $columns) {
+            $rows["$i"] = @($files[$i..([Math]::Min($i + $columns, $files.Count) - 1)] | ForEach-Object { @{ File = $_.FullName; Label = $_.BaseName } })
+        }
+    }
+    New-Sheet $folder 'overview' $rows $columns
+
+    # several storms side by side, the same view in every row
+    if ($Series -eq 'storms' -and -not $MonitorTest -and $Storm.Count -gt 1) {
+        $rows = [ordered]@{}
+        foreach ($world in $Terrain) {
+            $before = if ($Terrain.Count -gt 1) { "$world-" } else { '' }
+            foreach ($oneView in $View) { foreach ($oneTime in $Time) { foreach ($percent in $percents) {
+                $view3 = "$oneView-$oneTime-$('{0:000}' -f $percent)"
+                $rows["$before$view3"] = @(foreach ($oneStorm in @('none') + $Storm) {
+                    $file = Join-Path $folder "$before$oneStorm-$view3.png"
+                    @{ File = $(if (Test-Path $file) { $file }); Label = "$before$oneStorm-$view3" }
+                })
+            } } }
+        }
+        foreach ($key in @($rows.Keys)) { if (-not ($rows[$key] | Where-Object { $_.File })) { $rows.Remove($key) } }
+        New-Sheet $folder 'storms' $rows ($Storm.Count + 1)
+    }
+
+    if ($Compare) {
+        $rows = [ordered]@{}
+        foreach ($file in $files) {
+            $earlier = Join-Path (Resolve-Path $Compare).Path $file.Name
+            if (Test-Path $earlier) {
+                $rows[$file.Name] = @(@{ File = $earlier; Label = "BEFORE $($file.BaseName)" }, @{ File = $file.FullName; Label = "AFTER $($file.BaseName)" })
+            }
+        }
+        if ($rows.Count) { New-Sheet $folder 'compare' $rows 2 } else { Add-Problem "no picture has the same name as one in $Compare" }
+    }
+}
+
+# All frames of a burst on one sheet, with the milliseconds since the start of the moment
+function Save-Burst([string] $name, [double] $startTime) {
+    $frames = [Storm.Burst]::Frames
+    $columns = 5
+    $width = 480
+    $height = [int]($width * $frames[0].Height / $frames[0].Width)
+    $shown = @(0..($frames.Count - 1) | Where-Object { $ms = [Storm.Burst]::Times[$_] - $startTime; $ms -ge -100 -and $ms -le 1300 })
+    if (-not $shown) { return }
+    $font = New-Object Drawing.Font 'Segoe UI', 12
+    $sheet = New-Object Drawing.Bitmap ($columns * ($width + 4)), ([int][Math]::Ceiling($shown.Count / $columns) * ($height + 26))
+    $graphics = [Drawing.Graphics]::FromImage($sheet)
+    $graphics.Clear([Drawing.Color]::FromArgb(32, 32, 32))
+    $graphics.InterpolationMode = 'HighQualityBilinear'
+    for ($i = 0; $i -lt $shown.Count; $i++) {
+        $x = ($i % $columns) * ($width + 4)
+        $y = [int][Math]::Floor($i / $columns) * ($height + 26)
+        $graphics.DrawImage($frames[$shown[$i]], $x, $y + 22, $width, $height)
+        $graphics.DrawString("$([int]([Storm.Burst]::Times[$shown[$i]] - $startTime)) ms", $font, [Drawing.Brushes]::White, [float] $x, [float] $y)
+    }
+    $graphics.Dispose()
+    $sheet.Save((Join-Path $out "burst_$name.jpg"), [Drawing.Imaging.ImageFormat]::Jpeg)
+    $sheet.Dispose()
     $font.Dispose()
 }
 
@@ -457,6 +567,7 @@ if ($KeepDisplayOn) { [Storm.Native]::DisplayOn() }
 $problems = New-Object Collections.Generic.List[string]
 $values = New-Object Collections.Generic.List[string]
 $measured = New-Object Collections.Generic.List[object]
+$results = New-Object Collections.Generic.List[object]
 $pictures = [ordered]@{}        # name -> mean colour
 $hashes = @{}
 $timeUp = $false
@@ -486,6 +597,9 @@ function Start-Round($round, [bool] $quick) {
     $game = $null
     $roundName = "$($round.Terrain)$(if ($round.Intensities) { ' ' + ($round.Intensities -join '/') + ' %' })"
 
+    # the game of the round before can take some seconds to close
+    $closing = (Get-Date).AddSeconds(60)
+    while ((Get-Process arma3_x64 -ErrorAction SilentlyContinue) -and (Get-Date) -lt $closing) { Start-Sleep -Seconds 1 }
     if (Get-Process arma3_x64 -ErrorAction SilentlyContinue) { Add-Problem "$roundName`: not started, another Arma 3 is running"; return }
     try {
         # --- the mission
@@ -499,8 +613,8 @@ function Start-Round($round, [bool] $quick) {
         [IO.File]::WriteAllText($sqm, $text)
         $list = { param($items) '[' + (@($items | ForEach-Object { "`"$_`"" }) -join ',') + ']' }
         $intensityList = @($round.Intensities | ForEach-Object { ($_ / 100).ToString($invariant) }) -join ','
-        $run = '[["storms",{0}],["intensities",[{1}]],["views",{2}],["times",{3}],["presets",{4}],["monitorTest",{5}]]' -f `
-            (& $list $Storm), $intensityList, (& $list $View), (& $list $Time), (& $list $Preset), ([string][bool] $MonitorTest).ToLowerInvariant()
+        $run = '[["storms",{0}],["intensities",[{1}]],["views",{2}],["times",{3}],["presets",{4}],["monitorTest",{5}],["repeats",{6}]]' -f `
+            (& $list $Storm), $intensityList, (& $list $View), (& $list $Time), (& $list $Preset), ([string][bool] $MonitorTest).ToLowerInvariant(), $Repeats
         [IO.File]::WriteAllText((Join-Path $copy 'run.sqf'), $run)
 
         # --- start. hemtt may only return when the game has quit, or never: it runs on the side and gets no input
@@ -510,6 +624,7 @@ function Start-Round($round, [bool] $quick) {
         [IO.File]::WriteAllText($nothing, '')
         $arguments = @('launch') + $Profiles + "pictures_$($round.Terrain)"
         if ($quick) { $arguments += '-Q' }
+        if ($NoSound) { $arguments += '--', '-noSound' }
         Write-Host "$(Get-Date -Format HH:mm:ss) $roundName - hemtt $($arguments -join ' ')"
         $hemtt = Start-Process hemtt -ArgumentList $arguments -WorkingDirectory $root -NoNewWindow -PassThru `
             -RedirectStandardInput $nothing -RedirectStandardOutput $log -RedirectStandardError "$log.err"
@@ -535,6 +650,7 @@ function Start-Round($round, [bool] $quick) {
         $mark = ''
         $done = $false
         $count = 0
+        $burst = ''
         $pending = New-Object Collections.Generic.Queue[object]
         # loading takes longer than any step of a mission
         $stallLimit = (Get-Date).AddMinutes($StallMinutes + 4)
@@ -562,6 +678,40 @@ function Start-Round($round, [bool] $quick) {
                     'series' { $measuring = $line.Text -eq 'begin'; $mark = '' }
                     'done' { $done = $true }
                     'check' { $values.Add("  $($line.Text)") }
+                    'result' {
+                        $part = $line.Text.Split('|')
+                        $script:results.Add([pscustomobject][ordered]@{
+                            Condition = $part[0]; Test = $part[1]; Distance = [int] $part[2]; Repeat = [int] $part[3]
+                            Noticed = [double]::Parse($part[4], $invariant); KnowsAbout = [double]::Parse($part[5], $invariant)
+                            FirstShot = [double]::Parse($part[6], $invariant); Shots = [int] $part[7]; Hits = [int] $part[8]
+                            SpotDistance = [double]::Parse($part[9], $invariant); AimingAccuracy = [double]::Parse($part[10], $invariant)
+                        })
+                    }
+                    'burst' {
+                        $burst, $seconds = $line.Text.Split('|')
+                        $game.Refresh()
+                        [Storm.Burst]::Take($game.MainWindowHandle, [double]::Parse($seconds, $invariant))
+                    }
+                    'keep' {
+                        $name, $startTime, $moments = $line.Text.Split('|')
+                        if ($name -ne $burst -or -not [Storm.Burst]::Frames.Count) { Add-Problem "$name`: no pictures of this moment"; continue }
+                        $startTime = [double]::Parse($startTime, $invariant)
+                        $times = [Storm.Burst]::Times
+                        if ($times[0] -gt $startTime) { Add-Problem "$name`: the series began $([int]($times[0] - $startTime)) ms too late" }
+                        Save-Burst $name $startTime
+                        $used = @()
+                        foreach ($moment in $moments.Split(',')) {
+                            $index = 0..($times.Count - 1) | Sort-Object { [Math]::Abs($times[$_] - $startTime - [double] $moment) } | Select-Object -First 1
+                            if ([Math]::Abs($times[$index] - $startTime - [double] $moment) -gt 150) { Add-Problem "$name`: no picture near $moment ms"; continue }
+                            if ($used -contains $index) { continue }
+                            $used += $index
+                            $file = '{0}_{1:0000}' -f $name, [int] $moment
+                            if (Save-Picture $file ([Storm.Burst]::Frames[$index].Clone())) { $count++ } else { Add-Problem "$file is one colour" }
+                        }
+                        $values.Add("$name | $($times.Count) frames in $([int]($times[$times.Count - 1] - $times[0])) ms")
+                        [Storm.Burst]::Clear()
+                        Write-Host "         $name"
+                    }
                     'ERROR' { Add-Problem "$roundName`: $($line.Text)" }
                     'display' {
                         if ($MonitorTest) {
@@ -678,6 +828,7 @@ if ($MonitorTest -and $pictures.Count) {
 
 # ---------------------------------------------------------------- result
 if ($measured.Count) { $measured | Export-Csv (Join-Path $out 'series.csv') -NoTypeInformation -Encoding UTF8 }
+if ($results.Count) { $results | Export-Csv (Join-Path $out 'ai.csv') -NoTypeInformation -Encoding UTF8 }
 try { New-Overview $out } catch { Add-Problem "no overview: $($_.Exception.Message)" }
 Remove-Item (Join-Path $out 'no_input.txt') -ErrorAction SilentlyContinue
 Remove-Item $backup -Recurse -Force -ErrorAction SilentlyContinue
@@ -706,6 +857,18 @@ $look = if ($MonitorTest) {
         '- 25 and 50 % of a colour correction look the same, because it has a minimum of 50 %.',
         '- series.csv: the colour has to move in straight lines. A step is only right at the mark "late joiner".'
     }
+    'moments' {
+        '- burst_*.jpg: the whole moment, with the milliseconds since its start. The single pictures are from it.',
+        '- lightning, tree, mast and house: is the lower end of the bolt at the top of the object? Not floating, not sunk in.',
+        '- lightning: both models in 50, 300 and 600 m, is the upper end below the clouds? Is the light too bright at 50 m, and enough at 600 m?',
+        '- lightning in the storms: is the bolt still visible at 300 m?',
+        '- blink: do darkness and blur go up and down evenly, over the whole picture? Is it dark enough? Also with night vision and spectacles?'
+    }
+    'ai' {
+        '- The table: with a full storm, the soldiers should practically not notice or hit the player. Compare with clear.',
+        '- ..._000 is only the weather with the normal skills. The number is the strength of the effect "ai_skill" in percent.',
+        '- The soldiers stand still, look at the player and hear nothing. A player who shoots or moves is noticed earlier.'
+    }
     'fog' {
         '- Static_90 is the fog of the storms, and an estimate. Is it too thin or too thick? Compare it with Static_70 and Dynamic_40.',
         '- Compare low and high of the same preset: they have to be similar.',
@@ -713,6 +876,22 @@ $look = if ($MonitorTest) {
         '- The same preset on several terrains: is one of them much thicker? Livonia is much thinner, that is known (#63).'
     }
 } }
+
+$table = @(if ($results.Count) {
+    '{0,-10} {1,-6} {2,5} {3,4} {4,9} {5,10} {6,7} {7,11} {8,7} {9,7} {10,6}' -f 'condition', 'test', 'm', 'n', 'noticed %', 'after s', 'shot %', 'first shot', 'shots', 'hits', 'hit %'
+    $results | Group-Object Condition, Test, Distance | ForEach-Object {
+        $group = $_.Group
+        $noticed = @($group | Where-Object { $_.Noticed -ge 0 })
+        $shooting = @($group | Where-Object { $_.FirstShot -ge 0 })
+        $shots = ($group | Measure-Object Shots -Sum).Sum
+        $hits = ($group | Measure-Object Hits -Sum).Sum
+        $mean = { param($list, $field) if ($list) { [Math]::Round(($list | Measure-Object $field -Average).Average, 1) } else { '-' } }
+        # shots and hits are per soldier
+        '{0,-10} {1,-6} {2,5} {3,4} {4,9} {5,10} {6,7} {7,11} {8,7} {9,7} {10,6}' -f $group[0].Condition, $group[0].Test, $group[0].Distance, $group.Count,
+            [int](100 * $noticed.Count / $group.Count), (& $mean $noticed 'Noticed'), [int](100 * $shooting.Count / $group.Count), (& $mean $shooting 'FirstShot'),
+            [Math]::Round($shots / $group.Count, 1), [Math]::Round($hits / $group.Count, 1), $(if ($shots) { [int](100 * $hits / $shots) } else { '-' })
+    }
+})
 
 $seconds = [int]((Get-Date) - $runStart).TotalSeconds
 $taken = $pictures.Count + $fromGame.Count
@@ -731,6 +910,7 @@ $lines = @(
     'What to look at'
     $look
     if ($problems.Count) { ''; 'Problems'; $problems | ForEach-Object { "- $_" } }
+    if ($table) { ''; 'Results, shots and hits per soldier'; $table }
     ''
     'Values of every picture'
     $values
@@ -746,6 +926,7 @@ if ($measured.Count) {
         '{0,6}  at {1,7} s  {2}' -f $largest.Step, $largest.Seconds, $_.Name
     }
 }
+$table | ForEach-Object { Write-Host $_ }
 $problems | ForEach-Object { Write-Host "- $_" }
 Write-Host $verdictLine -ForegroundColor $(if ($verdict -eq 'OK') { 'Green' } else { 'Red' })
 if ($timeUp) { exit 3 }
