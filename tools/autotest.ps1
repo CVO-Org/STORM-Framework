@@ -60,7 +60,9 @@ param(
     # Wait up to this many minutes for a running Arma or a loaded Ollama model to go away. 0: refuse to start.
     [int] $WaitMinutes = 0,
     # Don't check for a loaded Ollama model (when the GPU has room for both).
-    [switch] $NoGpuCheck
+    [switch] $NoGpuCheck,
+    # Start the game without any sound, for example at night.
+    [switch] $NoSound
 )
 
 $ErrorActionPreference = 'Stop'
@@ -155,6 +157,7 @@ if ($Rpt) {
         $start = Get-Date
         $launchArgs = @('launch') + $Profiles + @($Mission)
         if ($Quick) { $launchArgs += '-Q' }
+        if ($NoSound) { $launchArgs += '--', '-noSound' }
         Write-Host "hemtt $($launchArgs -join ' ')"
         Push-Location $root
         # 'Continue' here: the game writes to stderr through hemtt, and when this script's output is redirected (*> file),

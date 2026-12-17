@@ -2,9 +2,21 @@
 <Project name="storm">
     <Package name="presets">
         <Container name="Storms">
+            <Key ID="STR_storm_presets_DustHaze">
+                <English>Dust haze</English>
+                <German>Staubdunst</German>
+            </Key>
             <Key ID="STR_storm_presets_Duststorm_Green">
                 <English>Dust storm, green</English>
                 <German>Staubsturm, grün</German>
+            </Key>
+            <Key ID="STR_storm_presets_GroundBlizzard">
+                <English>Ground blizzard</English>
+                <German>Schneetreiben am Boden</German>
+            </Key>
+            <Key ID="STR_storm_presets_Heatwave">
+                <English>Heatwave</English>
+                <German>Hitzewelle</German>
             </Key>
             <Key ID="STR_storm_presets_IceFog">
                 <English>Ice fog</English>
@@ -17,6 +29,10 @@
             <Key ID="STR_storm_presets_Sandstorm_Light">
                 <English>Sandstorm, light</English>
                 <German>Sandsturm, hell</German>
+            </Key>
+            <Key ID="STR_storm_presets_Sandstorm_Thunder">
+                <English>Sandstorm with dry lightning</English>
+                <German>Sandsturm mit trockenen Blitzen</German>
             </Key>
             <Key ID="STR_storm_presets_SnowStorm">
                 <English>Snowstorm</English>
@@ -33,6 +49,14 @@
             <Key ID="STR_storm_presets_SnowStorm_Calm_Bleak">
                 <English>Snowstorm, calm and bleak</English>
                 <German>Schneesturm, ruhig und trostlos</German>
+            </Key>
+            <Key ID="STR_storm_presets_SnowStorm_Thunder">
+                <English>Snowstorm with lightning</English>
+                <German>Schneesturm mit Blitzen</German>
+            </Key>
+            <Key ID="STR_storm_presets_SnowStorm_WhiteOut">
+                <English>Snowstorm, white-out</English>
+                <German>Schneesturm, Whiteout</German>
             </Key>
             <Key ID="STR_storm_presets_SnowStorm_lessFog">
                 <English>Snowstorm, less fog</English>

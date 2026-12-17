@@ -7,7 +7,7 @@
 * and _player1.
 *
 * The modules are in mission.sqm. Their triggers wait for mptest_moduleStart and mptest_moduleStop:
-* - start: mptest_storm_A, 300 seconds, 80 percent
+* - start: mptest_storm_A, 300 seconds, 80 percent, with the fog and the AI skill of two modules that make effect presets
 * - stop: 5 seconds
 *
 * Arguments:
@@ -37,6 +37,17 @@ private _fnc_compareModule = {
     [_test, abs (_intensity - _expected) < 0.001, format ["%1 intensity | %2, server %3", _name, _intensity, _expected]] call _fnc_check;
 };
 
+// what a client knows about the effect presets of the modules. The current values change slowly, so they are only close
+private _fnc_comparePresets = {
+    params ["_unit", "_name"];
+    ([_unit, "presets"] call _fnc_ask) params [["_sent", []], ["_density", -2], ["_general", -2], ["_fog", -2], ["_factor", -2]];
+    ["M05", _sent isEqualTo ["mptest_modulefog", "mptest_moduleskill"], format ["%1 gets them with the state | %2", _name, _sent]] call _fnc_check;
+    ["M05", abs (_density - 0.42) < 0.001 && { abs (_general - 0.6) < 0.001 }, format ["%1 has their values | fog %2, skill %3", _name, _density, _general]] call _fnc_check;
+    private _serverFog = fogParams select 0;
+    private _serverFactor = (missionNamespace getVariable ["storm_fx_ai_skill_factors", []]) param [0, -1];
+    ["M05", abs (_fog - _serverFog) < 0.03 && { abs (_factor - _serverFactor) < 0.03 }, format ["%1 uses them | fog %2, server %3, skill factor %4, server %5", _name, _fog, _serverFog, _factor, _serverFactor]] call _fnc_check;
+};
+
 // clients that other parts leave behind: more than three at once don't fit into memory
 { ("STOP client" + _x) call _fnc_runner } forEach ["5", "7", "8"];
 [{ count (call _fnc_players) <= 1 }, 60] call _fnc_waitFor;
@@ -62,6 +73,10 @@ uiSleep 5;
 ["M01", storm_core_revision isEqualTo (_revision + 1), format ["one request | revision %1 -> %2", _revision, storm_core_revision]] call _fnc_check;
 [_player1, "M01", "client 1"] call _fnc_compareModule;
 
+private _used = values (storm_core_state get "slots") apply { _x select 1 };
+["M05", "mptest_moduleFog" in _used && { "mptest_moduleSkill" in _used }, format ["the storm uses the presets of the modules | %1", _used]] call _fnc_check;
+[_player1, "client 1"] call _fnc_comparePresets;
+
 // ---------------------------------------------------------------- client 9 joins during it
 private _before = call _fnc_players;
 "START client9" call _fnc_runner;
@@ -73,13 +88,16 @@ private _player9 = ((call _fnc_players) - _before) select 0;
 uiSleep 5;
 ["M02", storm_core_revision isEqualTo (_revision + 1), format ["the join starts no module again | revision %1", storm_core_revision]] call _fnc_check;
 [_player9, "M02", "late joiner"] call _fnc_compareModule;
+[_player9, "late joiner"] call _fnc_comparePresets;
 
 // ---------------------------------------------------------------- client 1 is a Zeus and uses the dialog
 private _curator = (createGroup [sideLogic, true]) createUnit ["ModuleCurator_F", [0, 0, 0], [], 0, "NONE"];
 _player1 assignCurator _curator;
 _revision = storm_core_revision;
-([_player1, "module", ["mptest_storm_B", 1, 50], 60] call _fnc_ask) params [["_opened", false], ["_listed", false], ["_closed", false], ["_gone", false]];
+([_player1, "module", ["mptest_storm_B", 1, 50], 60] call _fnc_ask) params [["_opened", false], ["_listed", false], ["_closed", false], ["_gone", false], ["_fogListed", false]];
 ["M03", _opened && _listed && _closed && _gone, format ["dialog of a Zeus | opened %1, storm in the list %2, closed %3, module gone %4", _opened, _listed, _closed, _gone]] call _fnc_check;
+
+["M05", _fogListed, "the Zeus can choose the fog of the module |"] call _fnc_check;
 
 [{ storm_core_revision > _revision }, 10] call _fnc_waitFor;
 _to = ((storm_core_state get "slots") get SLOT_ALL) select 3;
@@ -90,6 +108,9 @@ uiSleep 5;
 ["M03", count (entities "storm_modules_Storm") isEqualTo 2, "only the modules of the mission are left |"] call _fnc_check;
 [_player1, "M03", "client 1"] call _fnc_compareModule;
 [_player9, "M03", "client 9"] call _fnc_compareModule;
+
+// the new storm doesn't use them, but they are still fading out
+[_player9, "client 9 after the change"] call _fnc_comparePresets;
 
 // ---------------------------------------------------------------- the other module ends it
 mptest_moduleStop = true;

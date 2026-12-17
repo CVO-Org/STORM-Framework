@@ -49,6 +49,7 @@ class CfgFunctions {
             class checkClean {};
             class countParticles {};
             class createModule {};
+            class createPreset {};
             class fakeEffects {};
             class loops {};
             class openDialog {};
@@ -76,6 +77,7 @@ class CfgFunctions {
             class blink {};
             class interference {};
             class stormPresets {};
+            class effectPresets {};
         };
     };
 };
