@@ -6,6 +6,10 @@
                 <English>Dust storm, green</English>
                 <German>Staubsturm, grün</German>
             </Key>
+            <Key ID="STR_storm_presets_IonStorm">
+                <English>Ion storm</English>
+                <German>Ionensturm</German>
+            </Key>
             <Key ID="STR_storm_presets_Sandstorm">
                 <English>Sandstorm</English>
                 <German>Sandsturm</German>
