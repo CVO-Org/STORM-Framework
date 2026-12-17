@@ -6,7 +6,7 @@
 *
 * Arguments:
 * 0: Name of the answer variable <STRING>
-* 1: Action: "ready", "tasks", "storm", "weather", "fog", "skills", "module", "lightning", "request", "stop" <STRING>
+* 1: Action: "ready", "tasks", "storm", "weather", "fog", "skills", "module", "presets", "lightning", "request", "stop" <STRING>
 * 2: Arguments of the action <ARRAY>
 *
 * Return Value:
@@ -48,6 +48,19 @@ private _result = switch ( _action ) do {
 
     // the Zeus dialog of the storm module
     case "module": { _arguments call mptest_fnc_moduleClient };
+
+    // effect presets from modules: names in the state, density of the fog preset, "general" of the skill preset, fog and skill factors now
+    case "presets": {
+        private _sent = keys ((missionNamespace getVariable ["storm_core_state", createHashMap]) getOrDefault ["presets", createHashMap]);
+        _sent sort true;
+        [
+            _sent,
+            (["CfgStorm_EffectPresets", "mptest_moduleFog"] call storm_core_fnc_loadClass) getOrDefault ["value", -1],
+            (["CfgStorm_EffectPresets", "mptest_moduleSkill"] call storm_core_fnc_loadClass) getOrDefault ["general", -1],
+            fogParams select 0,
+            (missionNamespace getVariable ["storm_fx_ai_skill_factors", []]) param [0, -1]
+        ]
+    };
 
     // strikes and damage on this client
     case "lightning": { _arguments call mptest_fnc_lightningClient };
