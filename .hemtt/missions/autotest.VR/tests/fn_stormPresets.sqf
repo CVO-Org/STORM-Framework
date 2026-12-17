@@ -44,7 +44,8 @@ autotest_presets_expected = [
     ["GroundBlizzard",     "GroundBlizzard", "",  0,   12,  0.5, ["SnowBurst_35", "SnowBurst_75"],        1,   ["CC_ColdSnow", "FG_Storm_10", ""],         0.8, ["WindBursts", "WindLong"], 1,   [["Snow", 1]],   []],
     ["IceFog",             "IceFog",         "",  0,   0,   0.7, [],                                      0,   ["CC_Frosted_Blue_Purple", "FG_Basic", ""], 1,   [],                         1,   [],              []],
     ["Thunderstorm",       "Thunderstorm",   1,   1,   8,   0.3, ["Branches"],                            1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["WindBursts"],             1,   [],              [["Lethal_Rare", 1], ["NonLethal", 1]]],
-    ["Gale",               "Gale",           0.7, 0,   18,  "",  ["Branches"],                            1,   ["", "", ""],                               0.2, ["WindBursts", "WindLong"], 1,   [],              []]
+    ["Gale",               "Gale",           0.7, 0,   18,  "",  ["Branches"],                            1,   ["", "", ""],                               0.2, ["WindBursts", "WindLong"], 1,   [],              []],
+    ["DenseFog",           "",               "",  "",  "",  0.9, [],                                      0,   ["CC_Muted_Pale_Blue", "", ""],             1,   [],                         1,   [],              []]
 ];
 
 // [effect preset, target intensity] of an effect in the running storm, sorted
