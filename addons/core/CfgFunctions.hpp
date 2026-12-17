@@ -4,6 +4,7 @@ class CfgFunctions {
 
             file = PATH_TO_FUNC;
 
+            class addEffectPreset {};
             class callEffect {};
             class canRunEffect {};
             class getFollowObject {};

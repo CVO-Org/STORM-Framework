@@ -2,7 +2,8 @@
 
 /*
 * Author: Zorn
-* Lists all usable storm presets or effect presets: those of the mission first, then those of the mods.
+* Lists all usable storm presets or effect presets: those of the mission first, then those of the mods, then the effect presets
+* that were added by storm_core_fnc_addEffectPreset.
 * Every name appears once and base classes (scope is not 2) are left out.
 *
 * Arguments:
@@ -39,5 +40,11 @@ private _presets = [];
     configProperties [missionConfigFile >> _root, "isClass _x", false]
     + configProperties [configFile >> _root, "isClass _x", false]
 );
+
+if ( _root == "CfgStorm_EffectPresets" && { !isNil QGVAR(addedPresets) } ) then {
+    private _added = values GVAR(addedPresets) apply { [_x get "classname", _x get "displayname"] };
+    _added sort true;
+    _presets append _added;
+};
 
 _presets

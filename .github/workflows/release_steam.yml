@@ -35,7 +35,7 @@ jobs:
     with:
       mod-folder: '@STORM'
       mod-name: 'STORM Framework'
-      workshop-id: '3224327412'
+      workshop-id: '3857613633'
       workshop-id-dev: '3820802190'
       # mod-name-dev: 'Example Mod [DEV]'  # default: "<mod-name> [DEV]"
       # discord-message-stable: 'STORM Framework got updated! ||<@&ROLE_ID>||'   # default: '<mod-name> Stable got updated - Version 1.2.3.'

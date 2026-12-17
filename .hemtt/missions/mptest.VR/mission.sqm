@@ -8,7 +8,7 @@ class EditorData
 	toggles=1;
 	class ItemIDProvider
 	{
-		nextID=9;
+		nextID=11;
 	};
 	class Camera
 	{
@@ -69,7 +69,7 @@ class Mission
 	};
 	class Entities
 	{
-		items=5;
+		items=7;
 		class Item0
 		{
 			dataType="Group";
@@ -247,7 +247,33 @@ class Mission
 						};
 					};
 				};
-				nAttributes=4;
+				class Attribute4
+				{
+					property="storm_modules_Storm_Fog";
+					expression="_this setVariable ['Fog',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="mptest_moduleFog";
+						};
+					};
+				};
+				class Attribute5
+				{
+					property="storm_modules_Storm_AiSkill";
+					expression="_this setVariable ['AiSkill',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="mptest_moduleSkill";
+						};
+					};
+				};
+				nAttributes=6;
 			};
 		};
 		class Item4
@@ -314,6 +340,112 @@ class Mission
 					};
 				};
 				nAttributes=4;
+			};
+		};
+		class Item5
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1701,5,5200};
+			};
+			id=9;
+			type="storm_modules_Preset_Fog";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="storm_modules_Preset_Fog_Name";
+					expression="_this setVariable ['Name',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="mptest_moduleFog";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="storm_modules_Preset_Fog_StartFrom";
+					expression="_this setVariable ['StartFrom',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="storm_fx_weather_fog_Static_30";
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="storm_modules_Preset_Fog_Density";
+					expression="_this setVariable ['Density',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="0.42";
+						};
+					};
+				};
+				nAttributes=3;
+			};
+		};
+		class Item6
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1705,5,5200};
+			};
+			id=10;
+			type="storm_modules_Preset_AiSkill";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="storm_modules_Preset_AiSkill_Name";
+					expression="_this setVariable ['Name',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="mptest_moduleSkill";
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="storm_modules_Preset_AiSkill_StartFrom";
+					expression="_this setVariable ['StartFrom',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="storm_fx_ai_skill_reducedVisibility";
+						};
+					};
+				};
+				class Attribute2
+				{
+					property="storm_modules_Preset_AiSkill_General";
+					expression="_this setVariable ['General',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="0.6";
+						};
+					};
+				};
+				nAttributes=3;
 			};
 		};
 	};

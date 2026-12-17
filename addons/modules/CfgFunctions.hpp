@@ -4,11 +4,18 @@ class CfgFunctions {
 
             file = PATH_TO_FUNC;
 
+            class addPresets {};
+            class edenCheckPreset {};
             class edenWarn {};
+            class fillEffectPresets {};
+            class fillList {};
             class fillPresets {};
             class getDefaultPreset {};
             class initSlider {};
+            class modulePreset {};
             class moduleStorm {};
+            class readAttribute {};
+            class readPreset {};
             class send {};
             class zeusConfirm {};
             class zeusLoad {};
