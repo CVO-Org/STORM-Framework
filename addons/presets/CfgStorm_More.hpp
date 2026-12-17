@@ -112,5 +112,18 @@
         class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 1; };
     };
 
+    class GVAR(Hailstorm): GVAR(base) {
+        scope = 2;
+        displayName = CSTRING(Hailstorm);
+
+        class weather: weather   { presets[] = {QEGVAR(fx_weather,Hailstorm)}; };
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_30)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Hail)}; };
+        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindBursts)}; };
+        class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow_Bleak)}; };
+        class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 0.5; };
+        class lightning          { presets[] = {QEGVAR(fx_lightning,NonLethal)}; coef = 0.3; };
+    };
+
 
     // --- Special and science fiction

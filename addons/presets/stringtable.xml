@@ -22,6 +22,10 @@
                 <English>Ground blizzard</English>
                 <German>Schneetreiben am Boden</German>
             </Key>
+            <Key ID="STR_storm_presets_Hailstorm">
+                <English>Hailstorm</English>
+                <German>Hagelsturm</German>
+            </Key>
             <Key ID="STR_storm_presets_Heatwave">
                 <English>Heatwave</English>
                 <German>Hitzewelle</German>
