@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* The timer of a slot, twice per second: plays the next sound once the last one has ended and the pause is over.
+* The timer of a slot, twice per second. 2D sounds overlap and start in a fixed interval. For 3D sounds it plays the next sound once the last one has ended and the pause is over.
 * The pause is compared with the intensity of this moment, so it gets shorter while a storm builds up.
 *
 * Arguments:
@@ -20,6 +20,10 @@
 params ["_slot"];
 
 private _data = GVAR(slots) get _slot;
+
+if ( _data get "ambience" ) exitWith {
+    if ( CBA_missionTime >= (_data get "next") ) then { [_slot] call FUNC(playAmbience) };
+};
 
 // the game deletes the source of a sound when it has ended
 if ( !isNull (_data get "source") ) exitWith { _data set ["pauseStart", CBA_missionTime] };

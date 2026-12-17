@@ -5,9 +5,14 @@ class CfgFunctions {
             file = PATH_TO_FUNC;
 
             class apply {};
+            class getCorner {};
+            class getInside {};
             class getPause {};
             class getPosition {};
+            class getVolume {};
+            class nextSound {};
             class play {};
+            class playAmbience {};
             class remove {};
             class tick {};
             class update {};

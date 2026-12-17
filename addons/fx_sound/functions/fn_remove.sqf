@@ -23,6 +23,7 @@ private _data = GETMGVAR(slots,createHashMap) getOrDefault [_slot, createHashMap
 if ( count _data isEqualTo 0 ) exitWith {};
 
 [_data get "handle"] call CBA_fnc_removePerFrameHandler;
+{ stopSound _x } forEach (_data get "playing");
 deleteVehicle (_data get "source");
 deleteVehicle (_data get "helper");
 
