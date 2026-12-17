@@ -42,6 +42,10 @@
                 <English>Snowstorm, calm and bleak</English>
                 <German>Schneesturm, ruhig und trostlos</German>
             </Key>
+            <Key ID="STR_storm_presets_SnowStorm_Thunder">
+                <English>Snowstorm with lightning</English>
+                <German>Schneesturm mit Blitzen</German>
+            </Key>
             <Key ID="STR_storm_presets_SnowStorm_WhiteOut">
                 <English>Snowstorm, white-out</English>
                 <German>Schneesturm, Whiteout</German>

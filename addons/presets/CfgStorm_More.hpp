@@ -46,6 +46,14 @@
         class blink              { presets[] = {QEGVAR(fx_blink,Snow)}; coef = 1; };
     };
 
+    class GVAR(SnowStorm_Thunder): GVAR(SnowStorm) {
+        displayName = CSTRING(SnowStorm_Thunder);
+
+        class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 1; };
+        class lightning          { presets[] = {QEGVAR(fx_lightning,NonLethal)}; coef = 1; };
+        class blink              { presets[] = {QEGVAR(fx_blink,Snow)}; coef = 1; };
+    };
+
 
     // --- Rain, wind and fog
 
