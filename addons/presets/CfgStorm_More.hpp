@@ -9,6 +9,15 @@
 
 
     // --- Rain, wind and fog
+    // no weather: wind and clouds stay as they are
+    class GVAR(DenseFog): GVAR(base) {
+        scope = 2;
+        displayName = CSTRING(DenseFog);
+
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_90)}; };
+        class post: post         { presets[] = {QEGVAR(fx_post,CC_Muted_Pale_Blue)}; };
+        class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 1; };
+    };
 
 
     // --- Special and science fiction

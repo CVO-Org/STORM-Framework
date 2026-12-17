@@ -2,6 +2,10 @@
 <Project name="storm">
     <Package name="presets">
         <Container name="Storms">
+            <Key ID="STR_storm_presets_DenseFog">
+                <English>Dense fog</English>
+                <German>Dichter Nebel</German>
+            </Key>
             <Key ID="STR_storm_presets_Duststorm_Green">
                 <English>Dust storm, green</English>
                 <German>Staubsturm, grün</German>
