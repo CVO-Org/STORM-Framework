@@ -1,0 +1,91 @@
+// Variants of the storms, to compare several ideas in one run and from the same camera. tools\pictures.ps1 storms -Storm <name>
+// finds every "class storm_presets_<name>" here. Nothing of it is in the mod: what is chosen has to be moved to the addons.
+// Particles can only change in number, their look (CfgCloudlets) can't come from a mission.
+
+class CfgStorm_EffectPresets {
+    import storm_fx_post_CC_Mars_Storm from CfgStorm_EffectPresets;
+    import storm_fx_post_CC_ColdSnow from CfgStorm_EffectPresets;
+    import storm_fx_particle_Dust_35 from CfgStorm_EffectPresets;
+
+    // --- Sandstorm: the colour
+    // half way between the original picture and the preset
+    class variant_CC_Mars_50: storm_fx_post_CC_Mars_Storm {
+        brightness = 0.9;
+        contrast = 0.9;
+        offset = 0.025;
+        blending_rgba[] = {0.5, -0.1, -0.6, 0.1};
+        colorization_rgba[] = {-0.4, 1, 2.4, 1.15};
+    };
+    // a quarter of it
+    class variant_CC_Mars_25: storm_fx_post_CC_Mars_Storm {
+        brightness = 0.95;
+        contrast = 0.95;
+        offset = 0.0125;
+        blending_rgba[] = {0.5, -0.1, -0.6, 0.05};
+        colorization_rgba[] = {-0.4, 1, 2.4, 1.075};
+    };
+
+    // --- the minimum of the colours, only a difference below an intensity of 50 %
+    class variant_CC_Mars_min25: storm_fx_post_CC_Mars_Storm { minimum = 0.25; };
+    class variant_CC_Mars_min0: storm_fx_post_CC_Mars_Storm { minimum = 0; };
+    class variant_CC_Snow_min25: storm_fx_post_CC_ColdSnow { minimum = 0.25; };
+    class variant_CC_Snow_min0: storm_fx_post_CC_ColdSnow { minimum = 0; };
+
+    // --- SnowStorm: darker
+    class variant_CC_Snow_80: storm_fx_post_CC_ColdSnow { brightness = 0.8; };
+    class variant_CC_Snow_65: storm_fx_post_CC_ColdSnow { brightness = 0.65; };
+
+    // --- twice as much dust: 6,000 particles instead of 3,000
+    class variant_Dust_double: storm_fx_particle_Dust_35 { interval = 0.005; };
+};
+
+class CfgStorm_Presets {
+    import storm_presets_Sandstorm from CfgStorm_Presets;
+    import storm_presets_SnowStorm from CfgStorm_Presets;
+
+    // --- Sandstorm, less of everything that covers the dust
+    class storm_presets_Sandstorm_fog70: storm_presets_Sandstorm {
+        class fog: fog           { presets[] = {"storm_fx_weather_fog_Static_70"}; };
+    };
+    class storm_presets_Sandstorm_colour50: storm_presets_Sandstorm {
+        class post: post         { presets[] = {"variant_CC_Mars_50", "storm_fx_post_FG_Storm", "storm_fx_post_DB_20"}; };
+    };
+    class storm_presets_Sandstorm_fog70_colour50: storm_presets_Sandstorm_fog70 {
+        class post: post         { presets[] = {"variant_CC_Mars_50", "storm_fx_post_FG_Storm", "storm_fx_post_DB_20"}; };
+    };
+    class storm_presets_Sandstorm_fog70_colour25: storm_presets_Sandstorm_fog70 {
+        class post: post         { presets[] = {"variant_CC_Mars_25", "storm_fx_post_FG_Storm", "storm_fx_post_DB_20"}; };
+    };
+    class storm_presets_Sandstorm_fog70_colour50_dust: storm_presets_Sandstorm_fog70_colour50 {
+        class particle: particle { presets[] = {"storm_fx_particle_Branches", "variant_Dust_double", "storm_fx_particle_Dust_100"}; };
+    };
+
+    // --- the minimum of the colours
+    class storm_presets_Sandstorm_min25: storm_presets_Sandstorm {
+        class post: post         { presets[] = {"variant_CC_Mars_min25", "storm_fx_post_FG_Storm", "storm_fx_post_DB_20"}; };
+    };
+    class storm_presets_Sandstorm_min0: storm_presets_Sandstorm {
+        class post: post         { presets[] = {"variant_CC_Mars_min0", "storm_fx_post_FG_Storm", "storm_fx_post_DB_20"}; };
+    };
+    class storm_presets_SnowStorm_min25: storm_presets_SnowStorm {
+        class post: post         { presets[] = {"variant_CC_Snow_min25", "storm_fx_post_FG_Storm_10", "storm_fx_post_DB_15"}; };
+    };
+    class storm_presets_SnowStorm_min0: storm_presets_SnowStorm {
+        class post: post         { presets[] = {"variant_CC_Snow_min0", "storm_fx_post_FG_Storm_10", "storm_fx_post_DB_15"}; };
+    };
+
+    // --- SnowStorm, darker and with more snow in the air
+    class storm_presets_SnowStorm_dark80: storm_presets_SnowStorm {
+        class post: post         { presets[] = {"variant_CC_Snow_80", "storm_fx_post_FG_Storm_10", "storm_fx_post_DB_15"}; };
+    };
+    class storm_presets_SnowStorm_dark65: storm_presets_SnowStorm {
+        class post: post         { presets[] = {"variant_CC_Snow_65", "storm_fx_post_FG_Storm_10", "storm_fx_post_DB_15"}; };
+    };
+    // blown up snow on top of it: 15,000 particles, the limit
+    class storm_presets_SnowStorm_burst: storm_presets_SnowStorm {
+        class particle: particle { presets[] = {"storm_fx_particle_Snow", "storm_fx_particle_SnowBurst_35"}; };
+    };
+    class storm_presets_SnowStorm_dark80_burst: storm_presets_SnowStorm_dark80 {
+        class particle: particle { presets[] = {"storm_fx_particle_Snow", "storm_fx_particle_SnowBurst_35"}; };
+    };
+};
