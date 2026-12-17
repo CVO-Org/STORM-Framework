@@ -92,5 +92,15 @@
         class lightning          { presets[] = {QEGVAR(fx_lightning,NonLethal), QEGVAR(fx_lightning,Lethal_Rare)}; coef = 1; };
     };
 
+    class GVAR(Gale): GVAR(base) {
+        scope = 2;
+        displayName = CSTRING(Gale);
+
+        class weather: weather   { presets[] = {QEGVAR(fx_weather,Gale)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Branches)}; };
+        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts)}; };
+        class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 0.2; };
+    };
+
 
     // --- Special and science fiction
