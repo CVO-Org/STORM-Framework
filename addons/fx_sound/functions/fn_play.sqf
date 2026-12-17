@@ -8,9 +8,12 @@
 // the intensity of a single sound is up to 20 % higher or lower, so that pauses and distances aren't all the same
 #define VARIATION 0.2
 
+// seconds between two searches for a building in open terrain
+#define SEARCH_INTERVAL 3
+
 /*
 * Author: Zorn
-* Plays the next sound of a slot, at a place that depends on the intensity.
+* Plays the next 3D sound of a slot: at the corner of a building, or at a place that depends on the intensity.
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -34,12 +37,22 @@ private _data = GVAR(slots) get _slot;
 private _preset = _data get "preset";
 private _helper = _data get "helper";
 
-_helper setPosASL ([_preset, _object, (_data get "intensity") * (_data get "variation")] call FUNC(getPosition));
+private _position = [];
+if ( (_preset get "type") == "corner" && { CBA_missionTime >= (_data get "nextSearch") } ) then {
+    _position = [_object, _preset get "distancemax"] call FUNC(getCorner);
+    _data set ["nextSearch", CBA_missionTime + SEARCH_INTERVAL];
+};
 
-// every sound once, in random order, then all of them again
-if ( (_data get "queue") isEqualTo [] ) then { _data set ["queue", +(_data get "sounds")] };
-private _queue = _data get "queue";
-private _sound = _queue deleteAt (floor random count _queue);
+// no building nearby: wait for the longest pause, whatever the intensity is. Until then a building can still come closer
+private _wait = (_preset get "type") == "corner" && { CBA_missionTime < (_data get "pauseStart") + (_preset get "pausemax") };
+if ( _position isEqualTo [] && _wait ) exitWith {};
+
+if ( _position isEqualTo [] ) then {
+    _position = [_preset, _object, (_data get "intensity") * (_data get "variation")] call FUNC(getPosition);
+};
+_helper setPosASL _position;
+
+private _sound = [_data] call FUNC(nextSound);
 
 private _range = (((_preset get "distancemax") * RANGE_FACTOR) max RANGE_MIN) min RANGE_MAX;
 

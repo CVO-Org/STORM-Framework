@@ -1,7 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="storm">
     <Package name="fx_sound">
+        <Container name="CBA_Settings">
+            <Key ID="STR_storm_fx_sound_set_volume">
+                <English>Volume of the storm wind</English>
+                <German>Lautstärke des Sturmwinds</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_set_volume_desc">
+                <English>Volume of the steady wind during a storm. Gusts around you and at buildings don't change. During a storm it takes up to 15 seconds until you hear the difference.</English>
+                <German>Lautstärke des durchgehenden Winds im Sturm. Böen um dich herum und an Gebäuden ändern sich nicht. Während eines Sturms dauert es bis zu 15 Sekunden, bis man den Unterschied hört.</German>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings_Categories">
+            <Key ID="STR_storm_fx_sound_set_cat_main">
+                <English>storm - FX Sound</English>
+            </Key>
+        </Container>
         <Container name="CfgSounds">
+            <Key ID="STR_storm_fx_sound_AmbienceHurricane1">
+                <English>STORM: Ambience hurricane 1</English>
+                <German>STORM: Ambiente Orkan 1</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_AmbienceHurricane2">
+                <English>STORM: Ambience hurricane 2</English>
+                <German>STORM: Ambiente Orkan 2</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_AmbienceHurricane3">
+                <English>STORM: Ambience hurricane 3</English>
+                <German>STORM: Ambiente Orkan 3</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_AmbienceWind1">
+                <English>STORM: Ambience wind 1</English>
+                <German>STORM: Ambiente Wind 1</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_AmbienceWind2">
+                <English>STORM: Ambience wind 2</English>
+                <German>STORM: Ambiente Wind 2</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_AmbienceWind3">
+                <English>STORM: Ambience wind 3</English>
+                <German>STORM: Ambiente Wind 3</German>
+            </Key>
             <Key ID="STR_storm_fx_sound_WindBurst1">
                 <English>STORM: Wind burst 1</English>
                 <German>STORM: Windböe 1</German>

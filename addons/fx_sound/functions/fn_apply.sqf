@@ -5,7 +5,7 @@
 
 /*
 * Author: Zorn
-* onApply of the effect "sound": creates the helper object and the timer of a slot. If the slot already plays the
+* onApply of the effect "sound": creates the timer of a slot, and the helper object for 3D sounds. If the slot already plays the
 * preset, both stay, and a sound that is playing goes on.
 *
 * Notes:
@@ -50,6 +50,7 @@ if ( _sounds isEqualTo [] ) exitWith { WARNING_1("Effect preset '%1' has no soun
 
 // During a transition the first sound comes after a pause, so a storm doesn't begin with a bang.
 // Without a transition the storm is already there, for example for a late joiner: the first sound comes at once
+private _ambience = (_preset get "type") == "ambience";
 private _pauseStart = [-1e6, CBA_missionTime] select (_remaining > 0);
 
 if ( isNil QGVAR(slots) ) then { GVAR(slots) = createHashMap };
@@ -61,11 +62,20 @@ GVAR(slots) set [_slot, createHashMapFromArray [
     ["sounds",     _sounds],
     ["queue",      []],
 
-    ["helper",     "Helper_Base_F" createVehicleLocal [0, 0, 0]],
+    ["ambience",   _ambience],
+
+    // 3D
+    ["helper",     if ( _ambience ) then { objNull } else { "Helper_Base_F" createVehicleLocal [0, 0, 0] }],
     ["source",     objNull],
+    ["nextSearch", 0],
 
     ["pauseStart", _pauseStart],
     ["variation",  1],
+
+    // 2D: IDs of the sounds that are playing, time of the next one
+    ["playing",    []],
+    ["next",       CBA_missionTime],
+
     ["handle",     [FUNC(tick), TICK, _slot] call CBA_fnc_addPerFrameHandler]
 ]];
 
