@@ -9,6 +9,15 @@
 
 
     // --- Rain, wind and fog
+    class GVAR(Monsoon): GVAR(base) {
+        scope = 2;
+        displayName = CSTRING(Monsoon);
+
+        class weather: weather   { presets[] = {QEGVAR(fx_weather,Monsoon)}; };
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_50)}; };
+        class post: post         { presets[] = {QEGVAR(fx_post,CC_Muted_Green_Yellow), QEGVAR(fx_post,DB_05)}; };
+        class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 0.8; };
+    };
 
 
     // --- Special and science fiction
