@@ -1,76 +1,348 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="storm">
     <Package name="modules">
+        <Container name="EffectPresets">
+            <Key ID="STR_storm_modules_Preset_AiSkill">
+                <English>Preset: AI skill</English>
+                <German>Preset: KI-Fähigkeiten</German>
+            </Key>
+            <Key ID="STR_storm_modules_Preset_AiSkill_desc">
+                <English>Makes an own preset for the AI skills. Each value is a factor: 1 changes nothing, 0.4 leaves 40 percent. Choose it in a storm module or as Zeus. Empty fields keep the value of the preset it starts from.</English>
+                <German>Legt ein eigenes Preset für die KI-Fähigkeiten an. Jeder Wert ist ein Faktor: 1 ändert nichts, 0.4 lässt 40 Prozent übrig. Es lässt sich im Sturm-Modul oder als Zeus auswählen. Leere Felder behalten den Wert der Vorlage.</German>
+            </Key>
+            <Key ID="STR_storm_modules_Preset_Fog">
+                <English>Preset: fog</English>
+                <German>Preset: Nebel</German>
+            </Key>
+            <Key ID="STR_storm_modules_Preset_Fog_desc">
+                <English>Makes an own fog preset. Choose it in a storm module or as Zeus. Empty fields keep the value of the preset it starts from.</English>
+                <German>Legt ein eigenes Nebel-Preset an. Es lässt sich im Sturm-Modul oder als Zeus auswählen. Leere Felder behalten den Wert der Vorlage.</German>
+            </Key>
+            <Key ID="STR_storm_modules_Preset_Weather">
+                <English>Preset: weather</English>
+                <German>Preset: Wetter</German>
+            </Key>
+            <Key ID="STR_storm_modules_Preset_Weather_desc">
+                <English>Makes an own weather preset. Choose it in a storm module or as Zeus. Empty fields keep the value of the preset it starts from.</English>
+                <German>Legt ein eigenes Wetter-Preset an. Es lässt sich im Sturm-Modul oder als Zeus auswählen. Leere Felder behalten den Wert der Vorlage.</German>
+            </Key>
+            <Key ID="STR_storm_modules_effect_AiSkill">
+                <English>AI skill</English>
+                <German>KI-Fähigkeiten</German>
+            </Key>
+            <Key ID="STR_storm_modules_effect_Fog">
+                <English>Fog</English>
+                <German>Nebel</German>
+            </Key>
+            <Key ID="STR_storm_modules_effect_Weather">
+                <English>Weather</English>
+                <German>Wetter</German>
+            </Key>
+            <Key ID="STR_storm_modules_effect_desc">
+                <English>Use another effect preset than the storm does. Modules in the category STORM can make own ones.</English>
+                <German>Ein anderes Effekt-Preset benutzen als der Sturm. Eigene lassen sich mit den Modulen in der Kategorie STORM anlegen.</German>
+            </Key>
+            <Key ID="STR_storm_modules_effect_fromStorm">
+                <English>As in the storm</English>
+                <German>Wie im Sturm</German>
+            </Key>
+            <Key ID="STR_storm_modules_keep">
+                <English>Keep</English>
+                <German>Beibehalten</German>
+            </Key>
+            <Key ID="STR_storm_modules_no">
+                <English>No</English>
+                <German>Nein</German>
+            </Key>
+            <Key ID="STR_storm_modules_presetName">
+                <English>Name</English>
+                <German>Name</German>
+            </Key>
+            <Key ID="STR_storm_modules_presetName_desc">
+                <English>Name of the preset, only once per mission. Letters, numbers and _ are allowed, and it can't start with a number.</English>
+                <German>Name des Presets, nur einmal pro Mission. Erlaubt sind Buchstaben ohne Umlaute, Ziffern und _, und er darf nicht mit einer Ziffer beginnen.</German>
+            </Key>
+            <Key ID="STR_storm_modules_problem_name">
+                <English>The preset '%1' can't be used: the name is taken or has characters that aren't allowed, or the preset it starts from is missing.</English>
+                <German>Das Preset '%1' kann nicht benutzt werden: Der Name ist vergeben oder enthält unerlaubte Zeichen, oder die Vorlage fehlt.</German>
+            </Key>
+            <Key ID="STR_storm_modules_problem_number">
+                <English>%1: '%2' is not a number and is ignored.</English>
+                <German>%1: '%2' ist keine Zahl und wird ignoriert.</German>
+            </Key>
+            <Key ID="STR_storm_modules_problem_range">
+                <English>%1: %2 is ignored, it has to be between %3 and %4.</English>
+                <German>%1: %2 wird ignoriert, erlaubt ist %3 bis %4.</German>
+            </Key>
+            <Key ID="STR_storm_modules_startFrom">
+                <English>Start from</English>
+                <German>Vorlage</German>
+            </Key>
+            <Key ID="STR_storm_modules_startFrom_desc">
+                <English>Effect preset that gives all values that are empty here.</English>
+                <German>Effekt-Preset, aus dem alle Werte kommen, die hier leer sind.</German>
+            </Key>
+            <Key ID="STR_storm_modules_startFrom_nothing">
+                <English>Nothing, only the values below</English>
+                <German>Keine, nur die Werte unten</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_AimingAccuracy">
+                <English>Aiming accuracy</English>
+                <German>Zielgenauigkeit</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_AimingAccuracy_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_AimingShake">
+                <English>Aiming steadiness</English>
+                <German>Ruhe beim Zielen</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_AimingShake_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_AimingSpeed">
+                <English>Aiming speed</English>
+                <German>Zielgeschwindigkeit</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_AimingSpeed_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Altitude">
+                <English>Base altitude (m)</English>
+                <German>Basishöhe (m)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Altitude_desc">
+                <English>-1000 to 10000, above sea level. With a decay of 0 it makes no difference.</English>
+                <German>-1000 bis 10000, über dem Meeresspiegel. Bei Abnahme 0 ohne Wirkung.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Commanding">
+                <English>Commanding</English>
+                <German>Führung</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Commanding_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Courage">
+                <English>Courage</English>
+                <German>Mut</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Courage_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Decay">
+                <English>Decay</English>
+                <German>Abnahme mit der Höhe</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Decay_desc">
+                <English>-1 to 1. With 0 the fog is the same at every altitude, 0.0157 halves it about every 160 m.</English>
+                <German>-1 bis 1. Mit 0 ist der Nebel in jeder Höhe gleich dicht, mit 0.0157 halbiert er sich etwa alle 160 m.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Density">
+                <English>Density</English>
+                <German>Dichte</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Density_desc">
+                <English>0 to 1. From about 0.5 the fog also hides the sky.</English>
+                <German>0 bis 1. Ab etwa 0.5 verdeckt der Nebel auch den Himmel.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Dynamic">
+                <English>Follow the players</English>
+                <German>Den Spielern folgen</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Dynamic_desc">
+                <English>The base altitude counts from the ground where most players are, and follows them.</English>
+                <German>Die Basishöhe zählt ab dem Boden, auf dem die meisten Spieler sind, und folgt ihnen.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_General">
+                <English>General</English>
+                <German>Allgemein</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_General_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Gusts">
+                <English>Gusts</English>
+                <German>Böen</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Gusts_desc">
+                <English>0 to 1.</English>
+                <German>0 bis 1.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Lightnings">
+                <English>Lightning</English>
+                <German>Blitze</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Lightnings_desc">
+                <English>0 to 1. Only visible with Manual Override in the weather settings of the mission, and never with snow.</English>
+                <German>0 bis 1. Nur sichtbar, wenn der Wert in den Wettereinstellungen der Mission manuell festgelegt ist, und nie bei Schnee.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Overcast">
+                <English>Overcast</English>
+                <German>Bewölkung</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Overcast_desc">
+                <English>0 to 1. Rain and snow need clouds, about 0.5 or more.</English>
+                <German>0 bis 1. Regen und Schnee brauchen Wolken, etwa 0.5 oder mehr.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Rain">
+                <English>Rain or snow</English>
+                <German>Regen oder Schnee</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Rain_desc">
+                <English>0 to 1. The preset it starts from decides if it rains or snows.</English>
+                <German>0 bis 1. Die Vorlage bestimmt, ob es regnet oder schneit.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_ReloadSpeed">
+                <English>Reload speed</English>
+                <German>Nachladetempo</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_ReloadSpeed_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_SpotDistance">
+                <English>Spotting distance</English>
+                <German>Erkennungsdistanz</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_SpotDistance_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_SpotTime">
+                <English>Spotting time</English>
+                <German>Erkennungszeit</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_SpotTime_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Temperature">
+                <English>Temperature change (°C)</English>
+                <German>Temperaturänderung (°C)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Temperature_desc">
+                <English>-100 to 100, on top of the temperature of ACE. -15 is 15 degrees colder.</English>
+                <German>-100 bis 100, zusätzlich zur Temperatur von ACE. -15 ist 15 Grad kälter.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Waves">
+                <English>Waves</English>
+                <German>Wellen</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Waves_desc">
+                <English>0 to 1. Only visible with Manual Override in the weather settings of the mission.</English>
+                <German>0 bis 1. Nur sichtbar, wenn der Wert in den Wettereinstellungen der Mission manuell festgelegt ist.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Wind">
+                <English>Wind (m/s)</English>
+                <German>Wind (m/s)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Wind_desc">
+                <English>0 to 100. The direction stays as it is.</English>
+                <German>0 bis 100. Die Richtung bleibt, wie sie ist.</German>
+            </Key>
+            <Key ID="STR_storm_modules_yes">
+                <English>Yes</English>
+                <German>Ja</German>
+            </Key>
+        </Container>
         <Container name="Module">
             <Key ID="STR_storm_modules_category">
                 <English>STORM</English>
+                <German>STORM</German>
             </Key>
             <Key ID="STR_storm_modules_storm">
                 <English>Storm</English>
+                <German>Sturm</German>
             </Key>
             <Key ID="STR_storm_modules_storm_desc">
                 <English>Starts, changes or ends the storm. There is only one storm at a time: a new one replaces the running one, with a smooth transition. Without a synchronised trigger, this happens at the start of the mission.</English>
+                <German>Startet, ändert oder beendet den Sturm. Es gibt immer nur einen Sturm: Ein neuer ersetzt den laufenden mit einem weichen Übergang. Ohne synchronisierten Auslöser passiert das zu Beginn der Mission.</German>
             </Key>
             <Key ID="STR_storm_modules_trigger_desc">
                 <English>The module waits until all synchronised triggers are active. With a repeatable trigger it can run more than once.</English>
+                <German>Das Modul wartet, bis alle synchronisierten Auslöser aktiv sind. Mit einem wiederholbaren Auslöser kann es mehrmals laufen.</German>
             </Key>
         </Container>
         <Container name="Options">
             <Key ID="STR_storm_modules_action">
                 <English>Action</English>
+                <German>Aktion</German>
             </Key>
             <Key ID="STR_storm_modules_action_desc">
                 <English>Start a storm, or change or end the running one. To end it, only the duration matters.</English>
+                <German>Einen Sturm starten, oder den laufenden ändern oder beenden. Zum Beenden zählt nur die Dauer.</German>
             </Key>
             <Key ID="STR_storm_modules_action_start">
                 <English>Start or change</English>
+                <German>Starten oder ändern</German>
             </Key>
             <Key ID="STR_storm_modules_action_stop">
                 <English>End the storm</English>
+                <German>Sturm beenden</German>
             </Key>
             <Key ID="STR_storm_modules_duration">
                 <English>Duration</English>
+                <German>Dauer</German>
             </Key>
             <Key ID="STR_storm_modules_duration_desc">
                 <English>How long it takes to reach the intensity, or to end the storm. With 0 it happens at once.</English>
+                <German>Wie lange es dauert, bis die Stärke erreicht oder der Sturm beendet ist. Mit 0 passiert es sofort.</German>
             </Key>
             <Key ID="STR_storm_modules_duration_minutes">
                 <English>Duration (minutes)</English>
+                <German>Dauer (Minuten)</German>
             </Key>
             <Key ID="STR_storm_modules_intensity">
                 <English>Intensity</English>
+                <German>Stärke</German>
             </Key>
             <Key ID="STR_storm_modules_intensity_desc">
                 <English>Strength of the storm. With 0 the storm ends.</English>
+                <German>Stärke des Sturms. Mit 0 endet der Sturm.</German>
             </Key>
             <Key ID="STR_storm_modules_intensity_percent">
                 <English>Intensity (%)</English>
+                <German>Stärke (%)</German>
             </Key>
             <Key ID="STR_storm_modules_preset">
                 <English>Storm</English>
+                <German>Sturm</German>
             </Key>
             <Key ID="STR_storm_modules_preset_desc">
                 <English>Storms of STORM, of other mods and of this mission (description.ext).</English>
+                <German>Stürme von STORM, von anderen Mods und aus dieser Mission (description.ext).</German>
             </Key>
             <Key ID="STR_storm_modules_preset_missing">
                 <English>%1 (not found)</English>
+                <German>%1 (nicht gefunden)</German>
             </Key>
             <Key ID="STR_storm_modules_preset_none">
                 <English>No storms available</English>
+                <German>Keine Stürme vorhanden</German>
             </Key>
         </Container>
         <Container name="Warnings">
             <Key ID="STR_storm_modules_warning_continue">
                 <English>Continue</English>
+                <German>Fortfahren</German>
             </Key>
             <Key ID="STR_storm_modules_warning_eden">
                 <English>With the start weather of this mission, the storm may not work as expected:</English>
+                <German>Mit dem Startwetter dieser Mission funktioniert der Sturm eventuell nicht wie erwartet:</German>
             </Key>
             <Key ID="STR_storm_modules_warning_question">
                 <English>Continue anyway?</English>
+                <German>Trotzdem fortfahren?</German>
             </Key>
             <Key ID="STR_storm_modules_warning_title">
                 <English>Storm</English>
+                <German>Sturm</German>
             </Key>
         </Container>
     </Package>

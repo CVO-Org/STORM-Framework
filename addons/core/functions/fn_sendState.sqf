@@ -48,6 +48,16 @@ private _state = createHashMapFromArray [
     ["slots",     _slots]
 ];
 
+// other machines can't read added presets from config. Also those that only fade out, a late joiner needs them too
+if ( !isNil QGVAR(addedPresets) ) then {
+    private _presets = createHashMap;
+    {
+        private _key = toLowerANSI (_y select 1);
+        if ( _key in GVAR(addedPresets) ) then { _presets set [_key, GVAR(addedPresets) get _key] };
+    } forEach _slots;
+    if ( count _presets > 0 ) then { _state set ["presets", _presets] };
+};
+
 INFO_4("New state %1: preset '%2' - intensity %3 in %4 s",GVAR(revision) + 1,_preset,_intensity,_duration);
 
 [QGVAR(update), [_state], QGVAR(update)] call CBA_fnc_globalEventJIP;
