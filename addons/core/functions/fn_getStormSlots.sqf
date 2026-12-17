@@ -12,6 +12,7 @@
 *
 * Arguments:
 * 0: Storm preset, not case-sensitive <STRING>
+* 1: Effect presets that are used instead of those of the same effect in the storm <ARRAY> (default: [])
 *
 * Return Value:
 * Slot ID -> [effect, effect preset, coef]. Empty if the storm preset was rejected or nothing in it can be used <HASHMAP>
@@ -22,7 +23,7 @@
 * Public: No
 */
 
-params [ ["_storm", "", [""]] ];
+params [ ["_storm", "", [""]], ["_replacements", [], [[]]] ];
 
 private _slots = createHashMap;
 private _preset = ["CfgStorm_Presets", _storm] call FUNC(getPreset);
@@ -30,14 +31,28 @@ if ( count _preset isEqualTo 0 ) exitWith { _slots };
 
 // HashMaps have no fixed order - sorted, so a slot that is used twice always goes to the same preset
 private _groups = keys _preset select { (_preset get _x) isEqualType createHashMap };
+
+// effect in lower case -> effect presets. One that can't be used is skipped, then the storm keeps its own
+private _replaced = createHashMap;
+{
+    // logs the reason itself
+    private _resolved = [_x] call FUNC(resolveEffectPreset);
+    if ( _resolved isEqualTo [] ) then { continue };
+
+    private _group = toLowerANSI (_resolved select 0);
+    (_replaced getOrDefault [_group, [], true]) pushBack (_resolved select 2);
+    _groups pushBackUnique _group;
+} forEach _replacements;
+
 _groups sort true;
 
 {
     private _group = _x;
-    private _values = _preset get _group;
+    private _values = _preset getOrDefault [_group, createHashMap];
     private _effectPresets = [_values get "presets"] param [0, [], [[]]];
     private _coef = [_values get "coef"] param [0, 1, [0]];
 
+    if ( _group in _replaced ) then { _effectPresets = _replaced get _group };
     if ( _effectPresets isEqualTo [] ) then { continue };
 
     if ( count (["CfgStorm_Effects", _group] call FUNC(loadClass)) isEqualTo 0 ) then {
