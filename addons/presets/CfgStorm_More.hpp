@@ -36,6 +36,15 @@
 
 
     // --- Snow and ice
+    // 15,000 particles, no room for more
+    class GVAR(SnowStorm_WhiteOut): GVAR(SnowStorm) {
+        displayName = CSTRING(SnowStorm_WhiteOut);
+
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Snow), QEGVAR(fx_particle,SnowBurst_35)}; };
+        class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow), QEGVAR(fx_post,FG_Storm_10), QEGVAR(fx_post,DB_20)}; };
+        class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 1; };
+        class blink              { presets[] = {QEGVAR(fx_blink,Snow)}; coef = 1; };
+    };
 
 
     // --- Rain, wind and fog
