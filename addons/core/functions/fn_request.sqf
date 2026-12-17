@@ -9,12 +9,15 @@
 * 0: Storm preset, not case-sensitive <STRING>
 * 1: Duration of the transition in seconds, 0 for at once <NUMBER>
 * 2: Intensity, 0..1. With 0 the storm ends, like with storm_core_fnc_stop <NUMBER>
+* 3: Effect presets that are used instead of those of the same effect in the storm. An effect that the storm doesn't have is added
+*    <ARRAY> (default: [])
 *
 * Return Value:
 * None
 *
 * Example:
 * ["storm_presets_SnowStorm", 600, 0.75] call storm_core_fnc_request
+* ["storm_presets_SnowStorm", 600, 0.75, ["storm_fx_weather_fog_Static_30"]] call storm_core_fnc_request
 *
 * Public: Yes
 */

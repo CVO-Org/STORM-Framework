@@ -3,6 +3,7 @@ class CfgVehicles {
     class Module_F: Logic {
         class AttributesBase {
             class Default;
+            class Edit;
             class Combo;
             class ModuleDescription;
         };
@@ -70,6 +71,31 @@ class CfgVehicles {
                 control = "Slider";         // shows percent. The value is 0..1
                 defaultValue = "1";
             };
+            // "" is the effect preset of the storm
+            class Weather: Default {
+                property = QGVAR(Storm_Weather);
+                displayName = CSTRING(effect_Weather);
+                tooltip = CSTRING(effect_desc);
+                control = QGVAR(Effect_Weather);
+                typeName = "STRING";
+                defaultValue = "''";
+            };
+            class Fog: Default {
+                property = QGVAR(Storm_Fog);
+                displayName = CSTRING(effect_Fog);
+                tooltip = CSTRING(effect_desc);
+                control = QGVAR(Effect_Fog);
+                typeName = "STRING";
+                defaultValue = "''";
+            };
+            class AiSkill: Default {
+                property = QGVAR(Storm_AiSkill);
+                displayName = CSTRING(effect_AiSkill);
+                tooltip = CSTRING(effect_desc);
+                control = QGVAR(Effect_AiSkill);
+                typeName = "STRING";
+                defaultValue = "''";
+            };
             class ModuleDescription: ModuleDescription {};
         };
 
@@ -82,4 +108,6 @@ class CfgVehicles {
             };
         };
     };
+
+    #include "CfgVehicles_Presets.hpp"
 };

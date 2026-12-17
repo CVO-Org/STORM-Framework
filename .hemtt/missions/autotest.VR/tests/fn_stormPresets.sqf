@@ -36,6 +36,8 @@ autotest_presets_expected = [
     ["SnowStorm_Calm",       "SnowStorm_Calm", 1, 1, 5,   0.9, ["Snow"],                            0.3, ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       0.8],
     ["SnowStorm_Calm_Bleak", "SnowStorm_Calm", 1, 1, 5,   0.9, ["Snow"],                            0.3, ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"],    0.8],
 
+    ["Sandstorm_Thunder",  "Sandstorm",      1,   0,   10,  0.7, ["Branches", "Dust_35", "Dust_100"],     1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],     1,   ["WindBursts", "WindLong"], 1,   [["Sand", 1]],   [["NonLethal", 1]]],
+    ["DustHaze",           "",               "",  "",  "",  0.5, ["Dust_50"],                             0,   ["CC_01", "FG_Basic", ""],                  0.8, [],                         0.5, [["Sand", 0.3]], []],
     ["Heatwave",           "Heatwave",       0,   0,   1.5, "",  ["HeatShimmer"],                         0,   ["CC_01", "", ""],                          0,   [],                         0.5, [],              []]
 ];
 
