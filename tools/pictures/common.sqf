@@ -3,6 +3,9 @@
 // The RPT gets "[storm][pictures] ..." lines for the script:
 //   shot|<name>|<values>, next|<name>     the script takes the picture from the game window between the two
 //   display|off, display|on               the script switches the monitor, only with -MonitorTest
+//   burst|<name>|<seconds>                the script takes a fast series for that long
+//   keep|<name>|<start>|<ms>,<ms>         which moments of it become single pictures. Start: ms since midnight UTC
+//   result|...                            a row for ai.csv
 //   series|begin, series|end, mark|<text> the script measures the mean colour in between
 //   check|..., step|...                   values and progress. Without any line for 3 minutes the script closes the game
 //   ERROR|...                             the run counts as failed
@@ -88,6 +91,21 @@ pictures_fnc_runway = {
     private _position = _start getPos [_distance, _direction];
     ["check", "runway", str _position, "direction " + str _direction] call pictures_fnc_log;
     [_position, _direction]
+};
+
+// The same day for all pictures, with the fullest moon of June: HashMap with "day" (10:00), "dusk" (shortly before sunset) and
+// "night" (midnight)
+pictures_fnc_dates = {
+    private _moons = [];
+    for "_day" from 1 to 28 do { _moons pushBack [moonPhase [2035, 6, _day, 0, 0], _day] };
+    _moons sort false;
+    private _day = (_moons select 0) select 1;
+    private _sunset = (([2035, 6, _day, 12, 0] call BIS_fnc_sunriseSunsetTime) select 1) - 0.15;
+    createHashMapFromArray [
+        ["day",   [2035, 6, _day, 10, 0]],
+        ["dusk",  [2035, 6, _day, floor _sunset, floor ((_sunset mod 1) * 60)]],
+        ["night", [2035, 6, _day, 0, 0]]
+    ]
 };
 
 // Keeps only what the script was asked for. An empty list in the run means everything. [list, code that returns the name]
