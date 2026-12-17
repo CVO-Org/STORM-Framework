@@ -1,6 +1,7 @@
 // Pictures of the complete storms: <storm>-<view>-<time>-<intensity>
 //   none-...                      the same views without a storm
-//   view: foot (standing on the runway), car (54 km/h), air (helicopter, 120 m above the ground)
+//   view: foot (standing on the runway), car (54 km/h), inside (the same from the driver's seat),
+//         air (helicopter, 120 m above the ground)
 //   time: day (10:00), dusk (shortly before sunset), night (full moon)
 //
 // The clouds are those from the mission start, because they need up to an hour to change. The script starts the game once
@@ -47,7 +48,7 @@ storms_fnc_toSpot = {
     [_position, storms_dir, 1] call pictures_fnc_camera;
 };
 
-// [storm, intensity, view, class, speed in m/s, height in m, metres before the spot, camera: behind, above, pitch]
+// [storm, intensity, view, class, speed in m/s, height in m, metres before the spot, camera: behind, above, pitch. [] for the eyes of the driver]
 storms_fnc_drive = {
     params ["_storm", "_intensity", "_view", "_class", "_speed", "_height", "_before", "_camera"];
     ["step", _storm, _view] call pictures_fnc_log;
@@ -60,6 +61,10 @@ storms_fnc_drive = {
     player moveInDriver _vehicle;
     _vehicle engineOn true;
     _vehicle setPilotLight true;
+    if ( _camera isEqualTo [] ) then {
+        call pictures_fnc_endCamera;
+        _vehicle switchCamera "INTERNAL";
+    };
 
     private _handle = [{
         (_this select 0) params ["_vehicle", "_speed", "_height", "_start", "_startTime", "_camera"];
@@ -74,7 +79,7 @@ storms_fnc_drive = {
             _velocity set [2, velocity _vehicle select 2];
         };
         _vehicle setVelocity _velocity;
-        ([_vehicle] + _camera) call pictures_fnc_followCamera;
+        if ( _camera isNotEqualTo [] ) then { ([_vehicle] + _camera) call pictures_fnc_followCamera };
     }, 0, [_vehicle, _speed, _height, getPosASL _vehicle, time, _camera]] call CBA_fnc_addPerFrameHandler;
 
     uiSleep ([FILL_MOVING, 2] select (_storm isEqualTo "none"));
@@ -93,6 +98,7 @@ storms_fnc_views = {
     private _views = pictures_run get "views";
     if ( "foot" in _views ) then { [_storm, "foot", _intensity] call storms_fnc_times };
     if ( "car" in _views ) then { [_storm, _intensity, "car", "C_Offroad_01_F", 15, 0, 300, [9, 3.2, -6]] call storms_fnc_drive };
+    if ( "inside" in _views ) then { [_storm, _intensity, "inside", "C_Offroad_01_F", 15, 0, 300, []] call storms_fnc_drive };
     if ( "air" in _views ) then { [_storm, _intensity, "air", "C_Heli_Light_01_civil_F", 40, 120, 800, [16, 5, -10]] call storms_fnc_drive };
 };
 
@@ -121,17 +127,7 @@ storms_fnc_monitorTest = {
 [] spawn {
     call pictures_fnc_ready;
 
-    // --- times: the same day for all, with the fullest moon of June
-    private _moons = [];
-    for "_day" from 1 to 28 do { _moons pushBack [moonPhase [2035, 6, _day, 0, 0], _day] };
-    _moons sort false;
-    private _day = (_moons select 0) select 1;
-    private _sunset = (([2035, 6, _day, 12, 0] call BIS_fnc_sunriseSunsetTime) select 1) - 0.15;
-    storms_dates = createHashMapFromArray [
-        ["day",   [2035, 6, _day, 10, 0]],
-        ["dusk",  [2035, 6, _day, floor _sunset, floor ((_sunset mod 1) * 60)]],
-        ["night", [2035, 6, _day, 0, 0]]
-    ];
+    storms_dates = call pictures_fnc_dates;
     ["check", "clouds at the start", "overcast " + str overcast, "dusk " + str (storms_dates get "dusk")] call pictures_fnc_log;
 
     // --- scene: something to look at in 12, 40, 100 and 200 m, to see how far one can see. Lamps for the night

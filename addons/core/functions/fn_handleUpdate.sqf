@@ -32,6 +32,12 @@ GVAR(revision) = _revision;
 // local handlers of the event share the same HashMap
 GVAR(state) = +_state;
 
+// before the loop: the effects read their values from here. A preset never changes, so what is already there is the same
+if ( "presets" in GVAR(state) ) then {
+    if ( isNil QGVAR(addedPresets) ) then { GVAR(addedPresets) = createHashMap };
+    GVAR(addedPresets) merge [GVAR(state) get "presets"];
+};
+
 if ( isNil QGVAR(activeSlots) ) then { GVAR(activeSlots) = createHashMap };
 
 // a new handler runs in the next frame, the old one would wait for up to a second

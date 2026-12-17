@@ -1,0 +1,27 @@
+// Pictures of effects that last less than a second: lightning and blinking. tools\pictures.ps1 moments runs it.
+
+onLoadName = "Moment pictures";
+author = "Zorn";
+enableDebugConsole = 1;
+debriefing = 0;
+
+// the mission starts every blink itself, so there must be none in between
+class CfgStorm_EffectPresets {
+    import storm_fx_blink_Sand from CfgStorm_EffectPresets;
+    class moments_blink: storm_fx_blink_Sand {
+        pauseMin = 9999;
+        pauseMax = 9999;
+    };
+};
+
+class CfgStorm_Presets {
+    import storm_presets_Sandstorm from CfgStorm_Presets;
+    import storm_presets_SnowStorm from CfgStorm_Presets;
+
+    class moments_Sandstorm: storm_presets_Sandstorm {
+        class blink { presets[] = {"moments_blink"}; coef = 1; };
+    };
+    class moments_SnowStorm: storm_presets_SnowStorm {
+        class blink { presets[] = {"moments_blink"}; coef = 1; };
+    };
+};
