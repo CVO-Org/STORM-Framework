@@ -1,0 +1,20 @@
+// Measures how well the AI sees and hits a player in a storm. tools\pictures.ps1 ai runs it.
+
+onLoadName = "AI in storms";
+author = "Zorn";
+enableDebugConsole = 1;
+debriefing = 0;
+
+// the storms with other strengths of the effect "ai_skill"
+class CfgStorm_Presets {
+    import storm_presets_Sandstorm from CfgStorm_Presets;
+    import storm_presets_SnowStorm_lessFog from CfgStorm_Presets;
+
+    // only the weather, the skills stay as they are: what does the fog do alone?
+    class ai_Fog90_000: storm_presets_Sandstorm         { class ai_skill: ai_skill { presets[] = {}; }; };
+    class ai_Fog90_080: storm_presets_Sandstorm         { class ai_skill: ai_skill { coef = 0.8; }; };
+    class ai_Fog90_100: storm_presets_Sandstorm         { class ai_skill: ai_skill { coef = 1; }; };
+    class ai_Fog70_000: storm_presets_SnowStorm_lessFog { class ai_skill: ai_skill { presets[] = {}; }; };
+    class ai_Fog70_050: storm_presets_SnowStorm_lessFog { class ai_skill: ai_skill { coef = 0.5; }; };
+    class ai_Fog70_100: storm_presets_SnowStorm_lessFog { class ai_skill: ai_skill { coef = 1; }; };
+};

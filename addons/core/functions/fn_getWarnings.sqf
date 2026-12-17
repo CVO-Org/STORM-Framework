@@ -14,6 +14,7 @@
 * 1: Duration of the transition in seconds <NUMBER>
 * 2: Intensity, 0..1 <NUMBER>
 * 3: Overcast before the transition <NUMBER> (default: overcast of this machine)
+* 4: Effect presets that are used instead of those of the same effect in the storm <ARRAY> (default: [])
 *
 * Return Value:
 * Texts, empty if everything is fine <ARRAY>
@@ -24,7 +25,7 @@
 * Public: Yes
 */
 
-params [ ["_storm", "", [""]], ["_duration", 0, [0]], ["_intensity", 0, [0]], ["_overcast", overcast, [0]] ];
+params [ ["_storm", "", [""]], ["_duration", 0, [0]], ["_intensity", 0, [0]], ["_overcast", overcast, [0]], ["_effectPresets", [], [[]]] ];
 
 private _warnings = [];
 
@@ -36,6 +37,6 @@ private _warnings = [];
 
     private _texts = [_effect, "getwarnings", [_effectPreset, _target, _duration, _overcast]] call FUNC(callEffect);
     if ( !isNil "_texts" ) then { _warnings append _texts };
-} forEach ([_storm] call FUNC(getStormSlots));
+} forEach ([_storm, _effectPresets] call FUNC(getStormSlots));
 
 _warnings
