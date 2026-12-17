@@ -316,6 +316,7 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 | `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur | Blinking | Lightning | AI |
 |---|---|---|---|---|---|---|---|
 | `Sandstorm_Thunder` | `Sandstorm` | `Static_70` | As `Sandstorm` | As `Sandstorm` | `Sand` | `NonLethal` | 1 |
+| `Sandstorm_Drift` | `Sandstorm` | `Static_70` | `SandHaze`, `SandBands`, `SandLow`, `SandPuffs`, `SandPuffs_Dark`, `SandPuffs_High`, `SandGrains` | `CC_Mars_Storm_50`, `FG_Storm`, `DB_20` | | | 1 |
 | `DustHaze` | Unchanged | `Static_50` | `Dust_50` | `CC_01`, `FG_Basic`, all at 0.5 | `Sand`, 0.3 | | 0.8 |
 | `Heatwave` | `Heatwave` | Unchanged | `HeatShimmer` | `CC_01` at 0.5 | | | Unchanged |
 | `SnowStorm_WhiteOut` | `SnowStorm` | `Static_90` | `Snow`, `SnowBurst_35` | `CC_ColdSnow`, `FG_Storm_10`, `DB_20` | `Snow` | | 1 |
@@ -587,8 +588,15 @@ Values of a particle preset. Only `cloudlet` is necessary, missing values come f
 | `interval` | Seconds between two particles at intensity 1 |
 | `leadTime`, `leadTimeAir` | How many seconds the source is ahead of the player, on the ground and in aircraft |
 | `windTime` | How many seconds the source is upwind |
-| `height` | Metres above the player |
+| `height` | Metres above the player, with a `holdTime` above the ground |
+| `cloudletNight`, `intervalNight` | Optional, the same at night |
+| `holdTime` | Seconds that a source stays at one place, about. 0: always at the player |
+| `sources` | How many sources, each at a place of its own. They share the interval |
+| `followWind` | 0: the source stands still and the wind draws a band, 1: it flies with the wind and makes a dense group |
+| `placeRadius`, `placeHeight` | Metres around the player for the places, and how much higher than `height` they can be |
 
+- **Moving sand:** in a fog, particles that are spread over 100 m can't be seen. `Sandstorm_Drift` has bands and groups close to the player instead. A new place has to be free: no roof above it, no wall and no steep ground on the way downwind. So no sand starts in a house.
+- **Night:** lamps and headlights light up particles, but not the fog. Bright sand would glow in front of black, so it has darker and smaller classes at night. The change comes when `sunOrMoon` falls below 0.5.
 - **Amount:** the number of particles is proportional to intensity and client setting: half the intensity, half the particles. The old beta changed the interval in a straight line instead, so nearly nothing was visible until shortly before full intensity.
 - **Frame rate:** below 30 FPS the amount goes down by 5 % per second, to no less than half of what the client setting allows. Above 40 FPS it comes back. A second client setting turns this off.
 - **Late joiners** get the right drop rate at once. The air around them still needs a few seconds to fill.
@@ -615,6 +623,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `Smoke_50`, `Smoke_100`, each | 3,000 |
 | `Embers` | 400 |
 | `HeatShimmer` | 160 |
+| All of `Sandstorm_Drift` together | About 3,700 by day, 4,100 at night |
 
 **Keep a storm at 15,000 or less.** In the measurement, 12,000 flakes plus a snow burst left a smoke of 20 seconds alone. With 15,000 flakes and about 450 other particles it was gone after about 14 seconds, so in practice the limit comes earlier than 18,000.
 
