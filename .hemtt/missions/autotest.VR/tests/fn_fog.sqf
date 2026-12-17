@@ -86,7 +86,8 @@ autotest_fog_sample = {
         uiSleep 9.5;
         private _half = fogParams;
         ["halfway", abs ((_half select 0) - 0.225) < 0.04, _half] call autotest_fnc_check;
-        uiSleep 14;
+        // the fog lands within about 9 s after the end of the transition
+        uiSleep 20;
         private _expected = [0.4, 0.0157, 180 + ([] call storm_fx_weather_fnc_getPlayerAltitude)];
         ["at the target", fogParams, _expected] call autotest_fog_same;
 
@@ -115,8 +116,9 @@ autotest_fog_sample = {
         ["fogtest_Static", 20, 1] call storm_core_fnc_request;
         ([10] call autotest_fog_sample) params ["", "", "_step1"];
         ["fogtest_Dynamic", 20, 0.5] call storm_core_fnc_request;
-        ([26] call autotest_fog_sample) params ["", "", "_step2"];
-        ["no jump", (_step1 max _step2) < 0.06, format ["biggest change per second %1 and %2", _step1, _step2]] call autotest_fnc_check;
+        ([32] call autotest_fog_sample) params ["", "", "_step2"];
+        // evenly, it is 0.015 and 0.016 per second. A jump counts four times as much, because the samples are 0.25 s apart
+        ["no jump", (_step1 max _step2) < 0.03, format ["biggest change per second %1 and %2", _step1, _step2]] call autotest_fnc_check;
         ["the baseline stays", storm_fx_weather_fogBaseline, _baseline] call autotest_fnc_checkEqual;
 
         private _preset = [0.4, 0.0157, 180 + ([] call storm_fx_weather_fnc_getPlayerAltitude)];
@@ -157,7 +159,7 @@ autotest_fog_sample = {
     ["Together with the weather effect (4 minutes)", {
         // both use the same timer in the engine
         ["fogtest_Both", 10, 1] call storm_core_fnc_request;
-        uiSleep 14;
+        uiSleep 20;
         private _overcast = overcast;
         private _time = CBA_missionTime;
         private _target = (storm_fx_weather_transition get "target") get "overcast";

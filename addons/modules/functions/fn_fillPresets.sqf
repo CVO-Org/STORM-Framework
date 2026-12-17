@@ -19,25 +19,7 @@
 
 params [ ["_combo", controlNull, [controlNull]], ["_selected", "", [""]] ];
 
-lbClear _combo;
-
 private _presets = ["CfgStorm_Presets"] call EFUNC(core,listPresets);
-private _index = _presets findIf { (_x select 0) == _selected };
+if ( _presets isEqualTo [] && { _selected isEqualTo "" } ) then { _presets = [["", LLSTRING(preset_none)]] };
 
-if ( _selected isEqualTo "" ) then {
-    _index = 0;
-} else {
-    // keep the name of a storm that isn't there, for example without its mod. Otherwise saving would replace it silently
-    if ( _index isEqualTo -1 ) then { _index = _presets pushBack [_selected, format [LLSTRING(preset_missing), _selected]] };
-};
-
-if ( _presets isEqualTo [] ) then { _presets = [["", LLSTRING(preset_none)]] };
-
-{
-    _x params ["_name", "_displayName"];
-    private _entry = _combo lbAdd _displayName;
-    _combo lbSetData [_entry, _name];
-    _combo lbSetTooltip [_entry, _name];
-} forEach _presets;
-
-_combo lbSetCurSel _index;
+[_combo, _presets, _selected] call FUNC(fillList);
