@@ -30,6 +30,10 @@
                 <English>Snowstorm, calm and bleak</English>
                 <German>Schneesturm, ruhig und trostlos</German>
             </Key>
+            <Key ID="STR_storm_presets_SnowStorm_WhiteOut">
+                <English>Snowstorm, white-out</English>
+                <German>Schneesturm, Whiteout</German>
+            </Key>
             <Key ID="STR_storm_presets_SnowStorm_lessFog">
                 <English>Snowstorm, less fog</English>
                 <German>Schneesturm, weniger Nebel</German>
