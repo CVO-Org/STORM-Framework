@@ -10,6 +10,10 @@
                 <English>Dust storm, green</English>
                 <German>Staubsturm, grün</German>
             </Key>
+            <Key ID="STR_storm_presets_Heatwave">
+                <English>Heatwave</English>
+                <German>Hitzewelle</German>
+            </Key>
             <Key ID="STR_storm_presets_Sandstorm">
                 <English>Sandstorm</English>
                 <German>Sandsturm</German>

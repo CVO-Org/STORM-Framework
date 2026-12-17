@@ -24,6 +24,16 @@
         class blink              { presets[] = {QEGVAR(fx_blink,Sand)}; coef = 0.3; };
     };
 
+    // the sight is nearly normal, so the AI isn't changed
+    class GVAR(Heatwave): GVAR(base) {
+        scope = 2;
+        displayName = CSTRING(Heatwave);
+
+        class weather: weather   { presets[] = {QEGVAR(fx_weather,Heatwave)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,HeatShimmer)}; };
+        class post: post         { presets[] = {QEGVAR(fx_post,CC_01)}; coef = 0.5; };
+    };
+
 
     // --- Snow and ice
 
