@@ -37,4 +37,30 @@ class CfgSounds {
         name = CSTRING(WindBurst5);
         sound[] = {PATH_TO_ADDON_2(data,sandstorm.ogg), "db+20", 1, 250};
     };
+
+    // sections of the two long sounds for the ambience presets: 20 seconds, fading in and out for 5 seconds at each end
+    class GVAR(AmbienceWind1): GVAR(base) {
+        name = CSTRING(AmbienceWind1);
+        sound[] = {PATH_TO_ADDON_2(data,ambience_wind_1.ogg), 1, 1};
+    };
+    class GVAR(AmbienceWind2): GVAR(base) {
+        name = CSTRING(AmbienceWind2);
+        sound[] = {PATH_TO_ADDON_2(data,ambience_wind_2.ogg), 1, 1};
+    };
+    class GVAR(AmbienceWind3): GVAR(base) {
+        name = CSTRING(AmbienceWind3);
+        sound[] = {PATH_TO_ADDON_2(data,ambience_wind_3.ogg), 1, 1};
+    };
+    class GVAR(AmbienceHurricane1): GVAR(base) {
+        name = CSTRING(AmbienceHurricane1);
+        sound[] = {PATH_TO_ADDON_2(data,ambience_hurricane_1.ogg), 1, 1};
+    };
+    class GVAR(AmbienceHurricane2): GVAR(base) {
+        name = CSTRING(AmbienceHurricane2);
+        sound[] = {PATH_TO_ADDON_2(data,ambience_hurricane_2.ogg), 1, 1};
+    };
+    class GVAR(AmbienceHurricane3): GVAR(base) {
+        name = CSTRING(AmbienceHurricane3);
+        sound[] = {PATH_TO_ADDON_2(data,ambience_hurricane_3.ogg), 1, 1};
+    };
 };
