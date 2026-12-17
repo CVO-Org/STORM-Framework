@@ -34,6 +34,10 @@
                 <English>Snowstorm, less fog</English>
                 <German>Schneesturm, weniger Nebel</German>
             </Key>
+            <Key ID="STR_storm_presets_Thunderstorm">
+                <English>Thunderstorm</English>
+                <German>Gewitter</German>
+            </Key>
         </Container>
     </Package>
 </Project>
