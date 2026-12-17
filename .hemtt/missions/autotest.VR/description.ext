@@ -74,6 +74,7 @@ class CfgFunctions {
             class modules {};
             class lightning {};
             class blink {};
+            class interference {};
             class stormPresets {};
         };
     };

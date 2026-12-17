@@ -136,4 +136,6 @@ class CfgStorm_EffectPresets {
     class GVAR(fog_Dynamic_40): GVAR(fog_Dynamic_20) {
         value = 0.4;
     };
+
+    #include "CfgStorm_More.hpp"
 };

@@ -19,8 +19,13 @@
 // most live particles of one storm, see "Particle limit" in DESIGN.md
 #define PARTICLE_LIMIT 15000
 
+// m/s that the wind in the game can be above the one that was set. The most in 70 measurements was 5.4
+#define WIND_EXTRA 6
+
 // What every storm has to do at intensity 1, written down here on purpose and not read from the mod:
-// [name, weather, overcast, rain, wind, fog density, particles, sound coef, post, skill coef]
+// [name, weather, overcast, rain, wind, fog density, particles, sound coef, post, skill coef,
+//  optional: sounds, post coef, blink [[preset, coef]], lightning [[preset, coef], ...], interference [[preset, coef]]]
+// "" is something the storm doesn't change
 autotest_presets_expected = [
     ["Sandstorm",            "Sandstorm",      1, 0, 10,  0.9, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],        0.8],
     ["Sandstorm_Light",      "Sandstorm",      1, 0, 10,  0.9, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_01", "FG_Storm", "DB_20"],                0.8],
@@ -31,6 +36,14 @@ autotest_presets_expected = [
     ["SnowStorm_Calm",       "SnowStorm_Calm", 1, 1, 5,   0.9, ["Snow"],                            0.3, ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       0.8],
     ["SnowStorm_Calm_Bleak", "SnowStorm_Calm", 1, 1, 5,   0.9, ["Snow"],                            0.3, ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"],    0.8]
 ];
+
+// [effect preset, target intensity] of an effect in the running storm, sorted
+autotest_presets_fnc_targets = {
+    params ["_effect"];
+    private _targets = values (storm_core_state get "slots") select { (_x select 0) == _effect && { (_x select 3) > 0 } } apply { [_x select 1, _x select 3] };
+    _targets sort true;
+    _targets
+};
 
 // slot IDs of an effect that are active right now, sorted
 autotest_presets_fnc_slots = {
@@ -79,19 +92,25 @@ autotest_presets_fnc_remember = {
 autotest_presets_fnc_createUnit = {
     private _unit = createGroup [west, true] createUnit ["B_Soldier_F", [100, 100, 0], [], 20, "NONE"];
     _unit setSkill ["spotDistance", 0.8];
+    // some storms have lethal strikes
+    _unit allowDamage false;
+    player allowDamage false;
     _unit
 };
 
 // everything of every effect is gone, and weather, fog and AI are as before
 autotest_presets_fnc_checkClean = {
-    params ["_before", "_unit"];
+    params ["_before", "_unit", ["_hasWeather", true]];
+    player allowDamage true;
     [8] call autotest_helper_fnc_checkClean;
 
     // right away, the game can start its own rain again later
-    private _rain = storm_fx_weather_baseline get "rain";
-    ["rain as before", [{ abs (rain - _this) < 0.1 }, 5, _rain] call autotest_fnc_waitFor, format ["%1, before %2", rain, _rain]] call autotest_fnc_check;
-    private _overcast = storm_fx_weather_baseline get "overcast";
-    ["clouds move back", abs (overcastForecast - _overcast) < 0.02, format ["%1, before %2", overcastForecast, _overcast]] call autotest_fnc_check;
+    if ( _hasWeather ) then {
+        private _rain = storm_fx_weather_baseline get "rain";
+        ["rain as before", [{ abs (rain - _this) < 0.1 }, 5, _rain] call autotest_fnc_waitFor, format ["%1, before %2", rain, _rain]] call autotest_fnc_check;
+        private _overcast = storm_fx_weather_baseline get "overcast";
+        ["clouds move back", abs (overcastForecast - _overcast) < 0.02, format ["%1, before %2", overcastForecast, _overcast]] call autotest_fnc_check;
+    };
     ["rain parameters as before", rainParams, _before get "rainParams"] call autotest_fnc_checkEqual;
     ["fog as before", abs (fog - ((_before get "fog") select 0)) < 0.02, format ["%1, before %2", fogParams, _before get "fog"]] call autotest_fnc_check;
 
@@ -112,7 +131,8 @@ autotest_presets_fnc_checkClean = {
     ["no effect has left a variable", call _fnc_left, []] call autotest_fnc_checkEqual;
 
     ["no particle source left", allMissionObjects "#particlesource", []] call autotest_fnc_checkEqual;
-    ["no sound left", allMissionObjects "#soundonvehicle", []] call autotest_fnc_checkEqual;
+    // the thunder of the last strike is still heard after the storm
+    ["no sound left", [{ allMissionObjects "#soundonvehicle" isEqualTo [] }, 25] call autotest_fnc_waitFor] call autotest_fnc_check;
     private _jip = ["storm_core_update", "storm_fx_weather_rainParams", "storm_fx_weather_localValues"] select { !isNil { cba_events_eventNamespaceJIP getVariable _x } };
     ["no JIP event left from any effect", _jip, []] call autotest_fnc_checkEqual;
 
@@ -122,56 +142,85 @@ autotest_presets_fnc_checkClean = {
 // all effects of a storm are at their values for an intensity
 autotest_presets_fnc_checkValues = {
     params ["_expected", "_intensity", "_before", "_unit"];
-    _expected params ["_name", "_weather", "_overcast", "_rain", "_wind", "_fog", "_particles", "_soundCoef", "_post", "_skillCoef"];
+    _expected params ["_name", "_weather", "_overcast", "_rain", "_wind", "_fog", "_particles", "_soundCoef", "_post", "_skillCoef", ["_sounds", ["WindBursts", "WindLong"]], ["_postCoef", 1], ["_blink", []], ["_lightning", []], ["_interference", []]];
 
     private _slots = storm_core_state get "slots";
-    private _got = [_slots get "weather", _slots get "ai_skill"] apply { (_x select 1) };
-    ["weather and AI presets", _got, ["storm_fx_weather_" + _weather, "storm_fx_ai_skill_reducedVisibility"]] call autotest_fnc_checkEqual;
+    private _got = [_slots getOrDefault ["weather", ["", ""]], _slots getOrDefault ["ai_skill", ["", ""]]] apply { _x select 1 };
+    private _should = [["storm_fx_weather_" + _weather, ""] select (_weather isEqualTo ""), ["storm_fx_ai_skill_reducedVisibility", ""] select (_skillCoef isEqualTo 0)];
+    ["weather and AI presets", _got, _should] call autotest_fnc_checkEqual;
 
     // the values the effect has calculated, then those of the game
-    private _baseline = storm_fx_weather_baseline;
-    private _target = storm_fx_weather_transition get "target";
-    {
-        _x params ["_key", "_value"];
-        private _base = _baseline get _key;
-        private _should = _base + (_value - _base) * _intensity;
-        [_key + " at the target", abs ((_target get _key) - _should) < 0.01, format ["got %1, expected %2", _target get _key, _should]] call autotest_fnc_check;
-    } forEach [["overcast", _overcast], ["rain", _rain]];
-    ["clouds move to the target", abs (overcastForecast - (_target get "overcast")) < 0.02, format ["%1, expected %2", overcastForecast, _target get "overcast"]] call autotest_fnc_check;
+    if ( _weather isNotEqualTo "" ) then {
+        private _baseline = storm_fx_weather_baseline;
+        private _target = storm_fx_weather_transition get "target";
+        {
+            _x params ["_key", "_value"];
+            if ( _value isEqualTo "" ) then { continue };
+            private _base = _baseline get _key;
+            private _should = _base + (_value - _base) * _intensity;
+            [_key + " at the target", abs ((_target get _key) - _should) < 0.01, format ["got %1, expected %2", _target get _key, _should]] call autotest_fnc_check;
+        } forEach [["overcast", _overcast], ["rain", _rain]];
+        if ( _overcast isNotEqualTo "" ) then {
+            ["clouds move to the target", abs (overcastForecast - (_target get "overcast")) < 0.02, format ["%1, expected %2", overcastForecast, _target get "overcast"]] call autotest_fnc_check;
+        };
 
-    // the rain of the game follows with some seconds delay
-    private _rainReached = [{ abs (rain - _this) < 0.15 }, 10, _target get "rain"] call autotest_fnc_waitFor;
-    ["rain or snow in the game", _rainReached, format ["%1, expected %2", rain, _target get "rain"]] call autotest_fnc_check;
+        // the rain of the game follows with some seconds delay
+        private _rainReached = [{ abs (rain - _this) < 0.15 }, 10, _target get "rain"] call autotest_fnc_waitFor;
+        ["rain or snow in the game", _rainReached, format ["%1, expected %2", rain, _target get "rain"]] call autotest_fnc_check;
 
-    private _baseWind = vectorMagnitude (_baseline get "wind");
-    private _windSpeed = _baseWind + (_wind - _baseWind) * _intensity;
-    ["wind at the target", abs (vectorMagnitude (_target get "wind") - _windSpeed) < 0.01, format ["got %1 m/s, expected %2", vectorMagnitude (_target get "wind"), _windSpeed]] call autotest_fnc_check;
-    // with gusts, the game goes up to 40 % above the wind that was set: see "Wind and gusts" in WEATHER-ENGINE.md
-    private _windReached = [{ private _speed = vectorMagnitude wind; _speed > 0.7 * _this && { _speed < 1.5 * _this } }, 5, _windSpeed] call autotest_fnc_waitFor;
-    ["wind in the game", _windReached, format ["%1 m/s, set %2", vectorMagnitude wind, _windSpeed]] call autotest_fnc_check;
+        private _baseWind = vectorMagnitude (_baseline get "wind");
+        private _windSpeed = _baseWind + (_wind - _baseWind) * _intensity;
+        ["wind at the target", abs (vectorMagnitude (_target get "wind") - _windSpeed) < 0.01, format ["got %1 m/s, expected %2", vectorMagnitude (_target get "wind"), _windSpeed]] call autotest_fnc_check;
+        // a hurricane needs longer
+        private _strong = [{ vectorMagnitude wind >= 0.7 * _this }, 5 max _windSpeed, _windSpeed] call autotest_fnc_waitFor;
+        ["wind in the game is strong enough", _strong, format ["%1 m/s, set %2", vectorMagnitude wind, _windSpeed]] call autotest_fnc_check;
 
-    private _fogBase = storm_fx_weather_fogBaseline select 0;
-    private _fogValue = _fogBase + (_fog - _fogBase) * _intensity;
-    private _fogReached = [{ abs ((fogParams select 0) - _this) < 0.02 }, 8, _fogValue] call autotest_fnc_waitFor;
-    ["fog in the game", _fogReached, format ["%1, expected %2", fogParams, _fogValue]] call autotest_fnc_check;
-    ["the same fog at every altitude", (storm_fx_weather_fog get "preset") select 1, 0] call autotest_fnc_checkEqual;
+        // the game adds up to 5.4 m/s to every wind, the same to a weak and a strong one: see "Wind and gusts" in WEATHER-ENGINE.md
+        ["wind in the game isn't too strong", vectorMagnitude wind < _windSpeed + WIND_EXTRA, format ["%1 m/s, set %2", vectorMagnitude wind, _windSpeed]] call autotest_fnc_check;
+    };
 
-    private _snow = _rain > 0;
+    if ( _fog isNotEqualTo "" ) then {
+        private _fogBase = storm_fx_weather_fogBaseline select 0;
+        private _fogValue = _fogBase + (_fog - _fogBase) * _intensity;
+        private _fogReached = [{ abs ((fogParams select 0) - _this) < 0.02 }, 15, _fogValue] call autotest_fnc_waitFor;
+        ["fog in the game", _fogReached, format ["%1, expected %2", fogParams, _fogValue]] call autotest_fnc_check;
+        ["the same fog at every altitude", (storm_fx_weather_fog get "preset") select 1, 0] call autotest_fnc_checkEqual;
+    } else {
+        ["fog isn't touched", "fog" in _slots, false] call autotest_fnc_checkEqual;
+    };
+
+    private _snow = _weather in ["SnowStorm", "SnowStorm_Calm"];
     ["snow instead of rain", (rainParams select 15) || { !_snow }, rainParams] call autotest_fnc_check;
     if ( !_snow ) then { ["rain parameters aren't touched", rainParams, _before get "rainParams"] call autotest_fnc_checkEqual };
 
     ["particles", ["storm_fx_particle_sources"] call autotest_presets_fnc_slots, ["particle", _particles] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
     ["one source per preset in the game", count allMissionObjects "#particlesource", count _particles] call autotest_fnc_checkEqual;
 
-    ["sounds", ["storm_fx_sound_slots"] call autotest_presets_fnc_slots, ["sound", ["WindBursts", "WindLong"]] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
-    private _soundIntensity = (values storm_fx_sound_slots) apply { _x get "intensity" };
+    ["sounds", ["storm_fx_sound_slots"] call autotest_presets_fnc_slots, ["sound", _sounds] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
+    private _soundIntensity = (values (missionNamespace getVariable ["storm_fx_sound_slots", createHashMap])) apply { _x get "intensity" };
     private _soundWrong = _soundIntensity select { abs (_x - _soundCoef * _intensity) > 0.01 };
     ["sounds have their own intensity", _soundWrong, []] call autotest_fnc_checkEqual;
 
     private _looks = ["post_colorcorrections_0", "post_filmgrain_0", "post_dynamicblur_0"] apply { (_slots getOrDefault [_x, ["", ""]]) select 1 };
-    ["post-processing", _looks, _post apply { "storm_fx_post_" + _x }] call autotest_fnc_checkEqual;
-    private _handles = values storm_fx_post_handles apply { _x select 1 };
+    ["post-processing", _looks, _post apply { ["storm_fx_post_" + _x, ""] select (_x isEqualTo "") }] call autotest_fnc_checkEqual;
+    private _postWrong = (["post"] call autotest_presets_fnc_targets) select { abs ((_x select 1) - _postCoef * _intensity) > 0.01 };
+    ["post-processing has its own intensity", _postWrong, []] call autotest_fnc_checkEqual;
+    private _handles = values (missionNamespace getVariable ["storm_fx_post_handles", createHashMap]) apply { _x select 1 };
     ["post-processing has arrived", [{ _this findIf { !ppEffectCommitted _x } isEqualTo -1 }, 3, _handles] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+    {
+        _x params ["_effect", "_presets"];
+        private _targets = [_effect] call autotest_presets_fnc_targets;
+        private _names = _presets apply { format ["storm_fx_%1_%2", _effect, _x select 0] };
+        [_effect + ": presets", _targets apply { _x select 0 }, _names] call autotest_fnc_checkEqual;
+        private _wrong = [];
+        { if ( abs ((_x select 1) - ((_presets param [_forEachIndex, ["", 0]]) select 1) * _intensity) > 0.01 ) then { _wrong pushBack _x } } forEach _targets;
+        [_effect + ": own intensity", _wrong, []] call autotest_fnc_checkEqual;
+        if ( _effect isEqualTo "interference" ) then { continue };
+        private _active = count (missionNamespace getVariable [format ["storm_fx_%1_slots", _effect], createHashMap]);
+        [_effect + ": active", _active, count _presets] call autotest_fnc_checkEqual;
+    } forEach [["blink", _blink], ["lightning", _lightning], ["interference", _interference]];
+    ["compass is disturbed", !isNil "storm_fx_interference_compass", _interference isNotEqualTo []] call autotest_fnc_checkEqual;
 
     // spotDistance has the factor 0.1
     private _skill = 0.8 * (1 - 0.9 * _skillCoef * _intensity);
@@ -186,6 +235,7 @@ private _tests = [
         storm_core_classCache = nil;
 
         private _names = autotest_presets_expected apply { "storm_presets_" + (_x select 0) };
+        private _hasParticles = autotest_presets_expected apply { (_x select 6) isNotEqualTo [] };
         private _inMod = "getNumber (_x >> 'scope') == 2" configClasses (configFile >> "CfgStorm_Presets") apply { configName _x };
         ["all storms of the mod have a test", _inMod select { (_x select [0, 14]) == "storm_presets_" && { !(_x in _names) } }, []] call autotest_fnc_checkEqual;
 
@@ -199,7 +249,7 @@ private _tests = [
             [_x + ": no preset is skipped", _usable, _listed] call autotest_fnc_checkEqual;
 
             private _particles = [_x] call autotest_presets_fnc_particles;
-            [_x + ": within the particle limit", _particles > 0 && { _particles <= PARTICLE_LIMIT }, _particles] call autotest_fnc_check;
+            [_x + ": within the particle limit", (_particles > 0) isEqualTo (_hasParticles select _forEachIndex) && { _particles <= PARTICLE_LIMIT }, _particles] call autotest_fnc_check;
         } forEach _names;
 
         private _displayNames = _names apply { _list getOrDefault [_x, ""] };
@@ -210,6 +260,7 @@ private _tests = [
     ["Warnings about clouds", {
         {
             _x params ["_name", "", "", "_rain"];
+            if ( _rain isEqualTo "" ) then { _rain = 0 };
             private _warnings = ["storm_presets_" + _name, 600, 1, 0] call storm_core_fnc_getWarnings;
             [format ["%1 from a clear sky: %2", _name, ["none", "one"] select (_rain > 0)], count _warnings, parseNumber (_rain > 0)] call autotest_fnc_checkEqual;
         } forEach autotest_presets_expected;
@@ -229,9 +280,9 @@ private _tests = [
 
         [6] call storm_core_fnc_stop;
         uiSleep 5;
-        [_before, _unit] call autotest_presets_fnc_checkClean;
+        [_before, _unit, (_expected select 1) isNotEqualTo ''] call autotest_presets_fnc_checkClean;
         deleteVehicle _unit;
-    ", _forEachIndex], 90];
+    ", _forEachIndex], 180];
 } forEach autotest_presets_expected;
 
 _tests append [
@@ -263,7 +314,7 @@ _tests append [
         uiSleep 5;
         [_before, _unit] call autotest_presets_fnc_checkClean;
         deleteVehicle _unit;
-    }, 120],
+    }, 300],
 
     ["Example for mission makers", {
         {

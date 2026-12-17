@@ -44,4 +44,6 @@ class CfgStorm_EffectPresets {
         damage = 2;                 // deadly within 5 m
         damageVehicle = 0.6;        // breaks parts, but never destroys a vehicle that was intact
     };
+
+    #include "CfgStorm_More.hpp"
 };
