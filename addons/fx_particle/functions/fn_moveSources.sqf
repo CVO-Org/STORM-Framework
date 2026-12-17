@@ -28,10 +28,28 @@ private _velocity = velocity _object;
 private _leadKey = ["leadtime", "leadtimeair"] select (_object isKindOf "Air");
 
 {
-    _y params ["", "_preset", "_source"];
+    _y params ["", "_preset", "_sources"];
 
     private _offset = (_velocity vectorMultiply (_preset get _leadKey)) vectorDiff (wind vectorMultiply (_preset get "windtime"));
-    _offset = _offset vectorAdd [0, 0, _preset get "height"];
 
-    _source setPosASL (_position vectorAdd _offset);
+    private _holdTime = _preset get "holdtime";
+    if ( _holdTime <= 0 ) then {
+        private _target = _position vectorAdd _offset vectorAdd [0, 0, _preset get "height"];
+        { (_x select 0) setPosASL _target } forEach _sources;
+        continue;
+    };
+
+    private _followWind = _preset get "followwind";
+    {
+        _x params ["_source", "_place", "_since", "_stay"];
+        if ( time - _since > _stay ) then {
+            _place = [_position vectorAdd _offset, _preset] call FUNC(findPlace);
+            _since = time;
+            _x set [1, _place];
+            _x set [2, _since];
+            // not the same for all of them, or they would jump together
+            _x set [3, _holdTime * (0.7 + random 0.6)];
+        };
+        _source setPosASL (_place vectorAdd (wind vectorMultiply ((time - _since) * _followWind)));
+    } forEach _sources;
 } forEach GVAR(sources);

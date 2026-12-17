@@ -80,6 +80,15 @@ class CfgStorm_EffectPresets {
         colorization_rgba[] = {-0.4, 1, 2.4, 1.3};
         desaturation_rgb0[] = {0.33, 0.33, 0.33, 0};
     };
+    // half of it, so that the shades of moving sand stay visible
+    class GVAR(CC_Mars_Storm_50): GVAR(CC_Mars_Storm) {
+        minimum = 0.8;
+        brightness = 0.9;
+        contrast = 0.9;
+        offset = 0.025;
+        blending_rgba[] = {0.5, -0.1, -0.6, 0.1};
+        colorization_rgba[] = {-0.4, 1, 2.4, 1.15};
+    };
 
     class GVAR(CC_Muted_Green_Yellow): GVAR(CC_base) {
         scope = 2;
