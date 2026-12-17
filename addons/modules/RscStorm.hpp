@@ -30,7 +30,7 @@ class GVAR(RscStorm): RscDisplayAttributes {
                     x = 0;
                     y = 0;
                     w = QUOTE(ZEUS_W(26));
-                    h = QUOTE(ZEUS_H(4.3));
+                    h = QUOTE(ZEUS_H(7.6));
 
                     class controls {
                         class ActionLabel: RscText {
@@ -103,6 +103,36 @@ class GVAR(RscStorm): RscDisplayAttributes {
                         class IntensityEdit: DurationEdit {
                             idc = IDC_STORM_INTENSITY_EDIT;
                             y = QUOTE(ZEUS_H(3.3));
+                        };
+
+                        class WeatherLabel: ActionLabel {
+                            text = CSTRING(effect_Weather);
+                            tooltip = CSTRING(effect_desc);
+                            y = QUOTE(ZEUS_H(4.4));
+                        };
+                        class Weather: Preset {
+                            idc = IDC_STORM_WEATHER;
+                            y = QUOTE(ZEUS_H(4.4));
+                        };
+
+                        class FogLabel: ActionLabel {
+                            text = CSTRING(effect_Fog);
+                            tooltip = CSTRING(effect_desc);
+                            y = QUOTE(ZEUS_H(5.5));
+                        };
+                        class Fog: Preset {
+                            idc = IDC_STORM_FOG;
+                            y = QUOTE(ZEUS_H(5.5));
+                        };
+
+                        class AiSkillLabel: ActionLabel {
+                            text = CSTRING(effect_AiSkill);
+                            tooltip = CSTRING(effect_desc);
+                            y = QUOTE(ZEUS_H(6.6));
+                        };
+                        class AiSkill: Preset {
+                            idc = IDC_STORM_AI_SKILL;
+                            y = QUOTE(ZEUS_H(6.6));
                         };
                     };
                 };
