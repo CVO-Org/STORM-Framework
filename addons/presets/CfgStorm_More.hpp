@@ -12,6 +12,18 @@
         class blink              { presets[] = {QEGVAR(fx_blink,Sand)}; coef = 1; };
     };
 
+    // no weather: wind and clouds stay as they are
+    class GVAR(DustHaze): GVAR(base) {
+        scope = 2;
+        displayName = CSTRING(DustHaze);
+
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_50)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Dust_50)}; };
+        class post: post         { presets[] = {QEGVAR(fx_post,CC_01), QEGVAR(fx_post,FG_Basic)}; coef = 0.5; };
+        class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 0.8; };
+        class blink              { presets[] = {QEGVAR(fx_blink,Sand)}; coef = 0.3; };
+    };
+
 
     // --- Snow and ice
 
