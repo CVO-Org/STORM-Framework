@@ -40,7 +40,8 @@ autotest_presets_expected = [
     ["DustHaze",           "",               "",  "",  "",  0.5, ["Dust_50"],                             0,   ["CC_01", "FG_Basic", ""],                  0.8, [],                         0.5, [["Sand", 0.3]], []],
     ["Heatwave",           "Heatwave",       0,   0,   1.5, "",  ["HeatShimmer"],                         0,   ["CC_01", "", ""],                          0,   [],                         0.5, [],              []],
     ["SnowStorm_WhiteOut", "SnowStorm",      1,   1,   7.5, 0.9, ["Snow", "SnowBurst_35"],                1,   ["CC_ColdSnow", "FG_Storm_10", "DB_20"],    1,   ["WindBursts", "WindLong"], 1,   [["Snow", 1]],   []],
-    ["SnowStorm_Thunder",  "SnowStorm",      1,   1,   7.5, 0.9, ["Snow"],                                1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],    1,   ["WindBursts", "WindLong"], 1,   [["Snow", 1]],   [["NonLethal", 1]]]
+    ["SnowStorm_Thunder",  "SnowStorm",      1,   1,   7.5, 0.9, ["Snow"],                                1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],    1,   ["WindBursts", "WindLong"], 1,   [["Snow", 1]],   [["NonLethal", 1]]],
+    ["GroundBlizzard",     "GroundBlizzard", "",  0,   12,  0.5, ["SnowBurst_35", "SnowBurst_75"],        1,   ["CC_ColdSnow", "FG_Storm_10", ""],         0.8, ["WindBursts", "WindLong"], 1,   [["Snow", 1]],   []]
 ];
 
 // [effect preset, target intensity] of an effect in the running storm, sorted
