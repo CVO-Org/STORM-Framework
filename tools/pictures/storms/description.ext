@@ -4,3 +4,6 @@ onLoadName = "Storm pictures";
 author = "Zorn";
 enableDebugConsole = 1;
 debriefing = 0;
+
+// more storms to compare with those of the mod
+#include "variants.hpp"

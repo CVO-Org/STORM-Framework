@@ -24,5 +24,7 @@ params ["_display"];
 private _start = lbCurSel (_display displayCtrl IDC_STORM_ACTION) isEqualTo 0;
 private _preset = _display displayCtrl IDC_STORM_PRESET;
 
-{ (_display displayCtrl _x) ctrlEnable _start } forEach [IDC_STORM_PRESET, IDC_STORM_INTENSITY, IDC_STORM_INTENSITY_EDIT];
+{ (_display displayCtrl _x) ctrlEnable _start } forEach [
+    IDC_STORM_PRESET, IDC_STORM_INTENSITY, IDC_STORM_INTENSITY_EDIT, IDC_STORM_WEATHER, IDC_STORM_FOG, IDC_STORM_AI_SKILL
+];
 (_display displayCtrl IDC_OK) ctrlEnable (!_start || { _preset lbData lbCurSel _preset isNotEqualTo "" });
