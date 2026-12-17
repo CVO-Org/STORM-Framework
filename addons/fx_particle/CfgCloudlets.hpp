@@ -198,4 +198,5 @@ class CfgCloudlets {
     };
 
     #include "CfgCloudlets_More.hpp"
+    #include "CfgCloudlets_Sand.hpp"
 };

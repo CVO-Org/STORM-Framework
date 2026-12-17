@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* onApply of the effect "particle": creates the particle source of a slot. A source that already shows the preset stays.
+* onApply of the effect "particle": creates the particle sources of a slot. A slot that already shows the preset stays.
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -36,15 +36,20 @@ if !( isClass (configFile >> "CfgCloudlets" >> _cloudlet) ) exitWith {
     ERROR_2("Effect preset '%1': there is no class '%2' in CfgCloudlets of any loaded mod",_name,_cloudlet);
 };
 
-private _source = "#particlesource" createVehicleLocal [0, 0, 0];
-_source setParticleClass _cloudlet;
+// [source, place, since when it is there, how long it stays]
+private _sources = [];
+for "_i" from 1 to ((_preset get "sources") max 1) do {
+    private _source = "#particlesource" createVehicleLocal [0, 0, 0];
+    _source setParticleClass _cloudlet;
+    _sources pushBack [_source, [], 0, -1];
+};
 
 if ( isNil QGVAR(sources) ) then {
     GVAR(sources) = createHashMap;
     GVAR(moveHandle)  = [FUNC(moveSources)] call CBA_fnc_addPerFrameHandler;
     GVAR(adaptHandle) = [{ [diag_fps] call FUNC(adaptAmount) }, 1] call CBA_fnc_addPerFrameHandler;
 };
-GVAR(sources) set [_slot, [_name, _preset, _source]];
+GVAR(sources) set [_slot, [_name, _preset, _sources]];
 
 // in the same frame, so nothing is dropped at the wrong place or with the interval of the class
 [] call FUNC(moveSources);

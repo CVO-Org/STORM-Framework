@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* onRemove of the effect "particle": deletes the source of a slot, and the handlers with the last one.
+* onRemove of the effect "particle": deletes the sources of a slot, and the handlers with the last one.
 * Particles that are already in the air live on until their time is up.
 *
 * Arguments:
@@ -22,7 +22,7 @@ params ["_slot"];
 private _current = GETMGVAR(sources,createHashMap) getOrDefault [_slot, []];
 if ( _current isEqualTo [] ) exitWith {};
 
-deleteVehicle (_current select 2);
+{ deleteVehicle (_x select 0) } forEach (_current select 2);
 GVAR(sources) deleteAt _slot;
 
 if ( count GVAR(sources) > 0 ) exitWith {};
