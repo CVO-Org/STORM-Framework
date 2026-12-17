@@ -204,4 +204,6 @@ class CfgStorm_EffectPresets {
     class GVAR(DB_30): GVAR(DB_05) {
         blurriness = 0.3;
     };
+
+    #include "CfgStorm_More.hpp"
 };

@@ -73,4 +73,6 @@ class CfgStorm_Presets {
         displayName = CSTRING(SnowStorm_Calm_Bleak);
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow_Bleak), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
     };
+
+    #include "CfgStorm_More.hpp"
 };
