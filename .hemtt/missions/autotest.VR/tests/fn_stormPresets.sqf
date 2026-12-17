@@ -50,6 +50,7 @@ autotest_presets_expected = [
     ["Monsoon",            "Monsoon",        1,   1,   2,   0.5, [],                                      0,   ["CC_Muted_Green_Yellow", "", "DB_05"],     0.8, [],                         1,   [],              []],
     ["AshRain",            "AshRain",        1,   0,   3,   0.7, ["Ash"],                                 0.3, ["CC_Ash", "FG_Storm", ""],                 1,   ["WindLong"],               1,   [["Sand", 1]],   []],
     ["NuclearFallout",     "NuclearFallout", 0.8, 0,   2,   0.5, ["Ash_Light"],                           0,   ["CC_Fallout", "FG_Storm", ""],             0.8, [],                         1,   [["Sand", 0.5]], [], [["Light", 0.5]]],
+    ["IonStorm",           "Sandstorm",      1,   0,   10,  0.5, [],                                      1,   ["CC_Frosted_Blue_Purple", "FG_Storm_02", ""], 0.8, ["WindLong"],            1,   [],              [["Lethal", 1], ["NonLethal_Frequent", 1]], [["Heavy", 1]]],
     // last, because of its strong wind
     ["Hurricane",          "Hurricane",      1,   1,   30,  0.7, ["Branches"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"], 1,   ["WindBursts", "WindLong"], 1,   [],              [["NonLethal", 0.3]]]
 ];

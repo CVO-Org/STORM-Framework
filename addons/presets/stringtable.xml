@@ -42,6 +42,10 @@
                 <English>Ice fog</English>
                 <German>Eisnebel</German>
             </Key>
+            <Key ID="STR_storm_presets_IonStorm">
+                <English>Ion storm</English>
+                <German>Ionensturm</German>
+            </Key>
             <Key ID="STR_storm_presets_Monsoon">
                 <English>Monsoon</English>
                 <German>Monsun</German>
