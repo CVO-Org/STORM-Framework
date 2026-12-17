@@ -30,6 +30,10 @@
                 <English>Heatwave</English>
                 <German>Hitzewelle</German>
             </Key>
+            <Key ID="STR_storm_presets_Hurricane">
+                <English>Hurricane</English>
+                <German>Hurrikan</German>
+            </Key>
             <Key ID="STR_storm_presets_IceFog">
                 <English>Ice fog</English>
                 <German>Eisnebel</German>

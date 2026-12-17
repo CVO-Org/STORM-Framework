@@ -47,7 +47,9 @@ autotest_presets_expected = [
     ["Gale",               "Gale",           0.7, 0,   18,  "",  ["Branches"],                            1,   ["", "", ""],                               0.2, ["WindBursts", "WindLong"], 1,   [],              []],
     ["DenseFog",           "",               "",  "",  "",  0.9, [],                                      0,   ["CC_Muted_Pale_Blue", "", ""],             1,   [],                         1,   [],              []],
     ["Hailstorm",          "Hailstorm",      1,   0.4, 8,   0.3, ["Hail"],                                1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["WindBursts"],             1,   [],              [["NonLethal", 0.3]]],
-    ["Monsoon",            "Monsoon",        1,   1,   2,   0.5, [],                                      0,   ["CC_Muted_Green_Yellow", "", "DB_05"],     0.8, [],                         1,   [],              []]
+    ["Monsoon",            "Monsoon",        1,   1,   2,   0.5, [],                                      0,   ["CC_Muted_Green_Yellow", "", "DB_05"],     0.8, [],                         1,   [],              []],
+    // last, because of its strong wind
+    ["Hurricane",          "Hurricane",      1,   1,   30,  0.7, ["Branches"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"], 1,   ["WindBursts", "WindLong"], 1,   [],              [["NonLethal", 0.3]]]
 ];
 
 // [effect preset, target intensity] of an effect in the running storm, sorted
