@@ -37,8 +37,13 @@ private _request = [
     _action isEqualTo "STOP",
     _logic getVariable ["Preset", ""],
     _logic getVariable ["Duration", 0],
-    _logic getVariable ["Intensity", 1]
+    _logic getVariable ["Intensity", 1],
+    (STORM_EFFECTS apply { _logic getVariable [_x select 0, ""] }) - [""]
 ];
 
 // Modules run while the mission is still loading. The effects need the weather the mission really starts with
-[{ CBA_missionTime > 0 }, { _this call FUNC(send) }, _request] call CBA_fnc_waitUntilAndExecute;
+[{ CBA_missionTime > 0 }, {
+    // the modules of the effect presets may run later than this one
+    [] call FUNC(addPresets);
+    _this call FUNC(send);
+}, _request] call CBA_fnc_waitUntilAndExecute;
