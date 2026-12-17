@@ -34,7 +34,10 @@ autotest_presets_expected = [
     ["SnowStorm_lessFog",    "SnowStorm",      1, 1, 7.5, 0.7, ["Snow"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       0.5],
     ["SnowStorm_Bleak",      "SnowStorm",      1, 1, 7.5, 0.9, ["Snow"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm_10", "DB_20"], 0.8],
     ["SnowStorm_Calm",       "SnowStorm_Calm", 1, 1, 5,   0.9, ["Snow"],                            0.3, ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       0.8],
-    ["SnowStorm_Calm_Bleak", "SnowStorm_Calm", 1, 1, 5,   0.9, ["Snow"],                            0.3, ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"],    0.8]
+    ["SnowStorm_Calm_Bleak", "SnowStorm_Calm", 1, 1, 5,   0.9, ["Snow"],                            0.3, ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"],    0.8],
+
+    // last, because of its strong wind
+    ["Hurricane",          "Hurricane",      1,   1,   30,  0.7, ["Branches"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"], 1,   ["WindBursts", "WindLong"], 1,   [],              [["NonLethal", 0.3]]]
 ];
 
 // [effect preset, target intensity] of an effect in the running storm, sorted
