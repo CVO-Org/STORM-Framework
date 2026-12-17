@@ -113,7 +113,7 @@ autotest_helper_fnc_checkNoLightning = {
         private _names = "getText (_x >> 'effect') == 'lightning' && { getNumber (_x >> 'scope') == 2 }" configClasses (configFile >> "CfgStorm_EffectPresets");
         _names = _names apply { configName _x };
         _names sort true;
-        ["all presets", _names, ["storm_fx_lightning_Lethal", "storm_fx_lightning_NonLethal"]] call autotest_fnc_checkEqual;
+        ["all presets", _names, ["storm_fx_lightning_Lethal", "storm_fx_lightning_Lethal_Rare", "storm_fx_lightning_NonLethal", "storm_fx_lightning_NonLethal_Frequent"]] call autotest_fnc_checkEqual;
 
         private _keys = ["intervalmin", "intervalmax", "distancemin", "distancemax", "attraction", "damage", "damagevehicle", "damageradius"];
         {

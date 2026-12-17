@@ -72,4 +72,6 @@ class CfgStorm_EffectPresets {
     class GVAR(Snow_25): GVAR(Snow) {
         cloudlet = QGVAR(Snow_25);
     };
+
+    #include "CfgStorm_More.hpp"
 };

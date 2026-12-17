@@ -2,9 +2,57 @@
 <Project name="storm">
     <Package name="presets">
         <Container name="Storms">
+            <Key ID="STR_storm_presets_AshRain">
+                <English>Volcanic ash rain</English>
+                <German>Vulkanischer Ascheregen</German>
+            </Key>
+            <Key ID="STR_storm_presets_DenseFog">
+                <English>Dense fog</English>
+                <German>Dichter Nebel</German>
+            </Key>
+            <Key ID="STR_storm_presets_DustHaze">
+                <English>Dust haze</English>
+                <German>Staubdunst</German>
+            </Key>
             <Key ID="STR_storm_presets_Duststorm_Green">
                 <English>Dust storm, green</English>
                 <German>Staubsturm, grün</German>
+            </Key>
+            <Key ID="STR_storm_presets_Gale">
+                <English>Gale</English>
+                <German>Sturmböen</German>
+            </Key>
+            <Key ID="STR_storm_presets_GroundBlizzard">
+                <English>Ground blizzard</English>
+                <German>Schneetreiben am Boden</German>
+            </Key>
+            <Key ID="STR_storm_presets_Hailstorm">
+                <English>Hailstorm</English>
+                <German>Hagelsturm</German>
+            </Key>
+            <Key ID="STR_storm_presets_Heatwave">
+                <English>Heatwave</English>
+                <German>Hitzewelle</German>
+            </Key>
+            <Key ID="STR_storm_presets_Hurricane">
+                <English>Hurricane</English>
+                <German>Hurrikan</German>
+            </Key>
+            <Key ID="STR_storm_presets_IceFog">
+                <English>Ice fog</English>
+                <German>Eisnebel</German>
+            </Key>
+            <Key ID="STR_storm_presets_IonStorm">
+                <English>Ion storm</English>
+                <German>Ionensturm</German>
+            </Key>
+            <Key ID="STR_storm_presets_Monsoon">
+                <English>Monsoon</English>
+                <German>Monsun</German>
+            </Key>
+            <Key ID="STR_storm_presets_NuclearFallout">
+                <English>Nuclear fallout</English>
+                <German>Nuklearer Niederschlag</German>
             </Key>
             <Key ID="STR_storm_presets_Sandstorm">
                 <English>Sandstorm</English>
@@ -13,6 +61,10 @@
             <Key ID="STR_storm_presets_Sandstorm_Light">
                 <English>Sandstorm, light</English>
                 <German>Sandsturm, hell</German>
+            </Key>
+            <Key ID="STR_storm_presets_Sandstorm_Thunder">
+                <English>Sandstorm with dry lightning</English>
+                <German>Sandsturm mit trockenen Blitzen</German>
             </Key>
             <Key ID="STR_storm_presets_SnowStorm">
                 <English>Snowstorm</English>
@@ -30,9 +82,25 @@
                 <English>Snowstorm, calm and bleak</English>
                 <German>Schneesturm, ruhig und trostlos</German>
             </Key>
+            <Key ID="STR_storm_presets_SnowStorm_Thunder">
+                <English>Snowstorm with lightning</English>
+                <German>Schneesturm mit Blitzen</German>
+            </Key>
+            <Key ID="STR_storm_presets_SnowStorm_WhiteOut">
+                <English>Snowstorm, white-out</English>
+                <German>Schneesturm, Whiteout</German>
+            </Key>
             <Key ID="STR_storm_presets_SnowStorm_lessFog">
                 <English>Snowstorm, less fog</English>
                 <German>Schneesturm, weniger Nebel</German>
+            </Key>
+            <Key ID="STR_storm_presets_Thunderstorm">
+                <English>Thunderstorm</English>
+                <German>Gewitter</German>
+            </Key>
+            <Key ID="STR_storm_presets_WildfireSmoke">
+                <English>Wildfire smoke</English>
+                <German>Waldbrandrauch</German>
             </Key>
         </Container>
     </Package>

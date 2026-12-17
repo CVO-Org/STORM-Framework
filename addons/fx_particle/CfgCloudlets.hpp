@@ -196,4 +196,6 @@ class CfgCloudlets {
     class GVAR(Snow_25): GVAR(Snow) {
         circleRadius = 25;
     };
+
+    #include "CfgCloudlets_More.hpp"
 };
