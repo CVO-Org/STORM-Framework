@@ -67,6 +67,16 @@
         class blink              { presets[] = {QEGVAR(fx_blink,Snow)}; coef = 1; };
     };
 
+    class GVAR(IceFog): GVAR(base) {
+        scope = 2;
+        displayName = CSTRING(IceFog);
+
+        class weather: weather   { presets[] = {QEGVAR(fx_weather,IceFog)}; };
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_70)}; };
+        class post: post         { presets[] = {QEGVAR(fx_post,CC_Frosted_Blue_Purple), QEGVAR(fx_post,FG_Basic)}; };
+        class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 1; };
+    };
+
 
     // --- Rain, wind and fog
 
