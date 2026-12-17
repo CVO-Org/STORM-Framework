@@ -372,6 +372,18 @@ All **M** except Tanoa, read in game.
 
 After `setWind [3, 4, true]` (5 m/s) in singleplayer, `wind` rose from 0 by about 0.25 m/s per second, so it was still below 5 m/s after 15 s. At overcast 0.9 the rest came within 5 s. After that, `wind` stayed between 6.1 and 6.8 m/s, with a slightly changing direction, and didn't go back to 5 at low overcast either. The reason is unknown, gusts are a guess (**A**). In a later run with gusts 1 and a wind of 10 m/s set every second, `wind` was between 11.5 and 13.8 m/s (**M**). After the storm, ACE's wind simulation took over again from the wind of before the storm without a jump (**M**, one run). So don't compare `wind` with the value that was set, and don't expect a small wind to be there at once.
 
+**Gusts are added to the wind, and they can get stuck.** Measured in singleplayer on VR, with "Manual Override" for the wind, ACE's wind simulation paused and no storm (**M**, two runs):
+
+- With gusts 0 from the start, `wind` was exactly the value that was set.
+- With gusts 1 and a wind of 5 m/s, `wind` was 1.0 to 1.9 m/s above it, also slightly from the side. The game draws a new gust after 30 to 60 seconds, sometimes later, and holds it until then.
+- **`setGusts` with 0 or 0.01 doesn't end a gust.** It stopped at 1.5 m/s for the whole 3.5 minutes with 0, also after `setWind` with 0 m/s, and at 1.7 m/s for 2 minutes with 0.01.
+- Going from 0 or 0.01 up to 1 draws a new one at once. With a wind of 0 m/s the gust was 0 then. Why, isn't known.
+
+During storms, `wind` was 0.7 to 5.4 m/s above the value that was set, about 70 measurements. The part was the same for a weak and a strong storm: 8 m/s became 10.23 and 18 m/s became 20.23. Two things follow from that:
+
+- A storm without wind, like `IceFog`, isn't calm if it starts after a storm with gusts.
+- After a storm, a gust can stay in a mission without gusts. This hasn't been looked at with ACE's wind simulation, which sets the wind again every second.
+
 Steps of one second are visible in the vegetation, so a smooth change should be set every frame. **O**
 
 ### ACE wind simulation
