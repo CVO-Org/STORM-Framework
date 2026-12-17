@@ -1,10 +1,10 @@
     // Particles of the storms in addons\presets\CfgStorm_More.hpp. Included at the end of CfgStorm_EffectPresets.
 
-    // volcanic ash: 12,000 live particles
+    // volcanic ash: 6,000 live particles
     class GVAR(Ash): GVAR(Snow) {
         cloudlet = QGVAR(Ash);
     };
-    // fine fallout: 4,000
+    // fine fallout: 2,000
     class GVAR(Ash_Light): GVAR(Ash) {
         interval = 0.003;
     };

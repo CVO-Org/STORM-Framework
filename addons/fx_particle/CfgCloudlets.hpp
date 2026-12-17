@@ -5,6 +5,8 @@
 // setParticleClass can't calculate: one value like "0.5 * speedSize" makes the whole class useless for scripts.
 
 class CfgCloudlets {
+    // All vectors are {x, up, y}, not {x, y, up}. GVAR(Dust) with its children and GVAR(Branches) still have
+    // the old order, because the look of the sandstorms would change
     class Default;
     class GVAR(base): Default {
         interval = 1; // always replaced by the interval of the effect preset
@@ -173,14 +175,14 @@ class CfgCloudlets {
 
         // The flakes fall for about 4 seconds, then they lie on the ground. With 15 seconds or more, full intensity
         // fills the particle limit of the game, and smoke of grenades and fires disappears too early
-        lifeTime = 12;
+        lifeTime = 6;
 
-        position[] = {-10, -10, 3};
-        positionVar[] = {20, 20, 7};
+        position[] = {0, 3, 0};
+        positionVar[] = {20, 7, 20};
         moveVelocity[] = {0, 0, 0};
-        moveVelocityVar[] = {5, 5, 0};
+        moveVelocityVar[] = {5, 0, 5};
         circleRadius = 5;
-        circleVelocity[] = {2, 2, 5};
+        circleVelocity[] = {0, 0, 0};
 
         rotationVelocity = 0;
 

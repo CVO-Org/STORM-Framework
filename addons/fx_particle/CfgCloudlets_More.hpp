@@ -39,10 +39,10 @@
         lifeTime = 8;
         lifeTimeVar = 2;
 
-        position[] = {-15, -15, -1};
-        positionVar[] = {30, 30, 8};
-        moveVelocity[] = {0, 0, 0.3};
-        moveVelocityVar[] = {1, 1, 0.5};
+        position[] = {0, 2, 0};
+        positionVar[] = {30, 4, 30};
+        moveVelocity[] = {0, 0.3, 0};
+        moveVelocityVar[] = {1, 0.5, 1};
         circleRadius = 10;
         circleVelocity[] = {0, 0, 0};
 
@@ -70,8 +70,8 @@
     // Hail: small, fast and heavy, they jump on the ground
     class GVAR(Hail): GVAR(Snow) {
         lifeTime = 3;
-        moveVelocity[] = {0, 0, -12};
-        moveVelocityVar[] = {1, 1, 3};
+        moveVelocity[] = {0, -12, 0};
+        moveVelocityVar[] = {1, 3, 1};
         circleVelocity[] = {0, 0, 0};
 
         weight = 30;
@@ -94,9 +94,9 @@
         lifeTime = 8;
         lifeTimeVar = 2;
 
-        position[] = {-30, -30, 0.5};
-        positionVar[] = {60, 60, 1};
-        moveVelocity[] = {0, 0, 0.2};
+        position[] = {0, 0.8, 0};
+        positionVar[] = {60, 0.5, 60};
+        moveVelocity[] = {0, 0.2, 0};
         moveVelocityVar[] = {0.1, 0.1, 0.1};
         circleRadius = 10;
         circleVelocity[] = {0, 0, 0};

@@ -306,7 +306,7 @@ All in the addon `presets`, taken over from the old beta. Their looks are not tu
 
 - The fog is the simple one, see [Fog](#fog). 0.9 is an estimate that still has to be seen in game.
 - All use the sounds `WindLong` and `WindBursts`, and `reducedVisibility` for the AI with `coef` 0.8.
-- A sandstorm has about 6,500 live particles, a snowstorm 12,000 (see [Particle limit](#particle-limit)).
+- A sandstorm has about 6,500 live particles, a snowstorm 6,000 (see [Particle limit](#particle-limit)).
 - The autotest suite `stormPresets` starts every one of them with all effects.
 
 #### More storms
@@ -608,9 +608,9 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `Dust_35`, `Dust_50`, `Dust_100`, each | 3,000 |
 | `SnowBurst_35`, `SnowBurst_50`, `SnowBurst_75`, each | 3,000 |
 | `Branches` | 540 |
-| `Snow`, `Snow_25`, each | 12,000 |
-| `Ash` | 12,000 |
-| `Ash_Light` | 4,000 |
+| `Snow`, `Snow_25`, each | 6,000 |
+| `Ash` | 6,000 |
+| `Ash_Light` | 2,000 |
 | `Hail` | 6,000 |
 | `Smoke_50`, `Smoke_100`, each | 3,000 |
 | `Embers` | 400 |
@@ -621,9 +621,9 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | Storm of the old beta | Presets | Live particles | Now |
 |---|---|---|---|
 | Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | The same |
-| SnowStorm | `Snow` | 30,000, far over the limit | 12,000, because the flakes live for 12 seconds instead of 30 |
+| SnowStorm | `Snow` | 30,000, far over the limit | 6,000, because the flakes live for 6 seconds instead of 30 |
 
-`Snow` and `Snow_25` together are over the limit.
+The vectors of a class in `CfgCloudlets` are `{x, up, y}`, not `{x, y, up}`. In the wrong order, the height was swapped with one of the horizontal directions. `Dust`, `SnowBurst`, `Smoke` and `Branches` still have the old order, because the look of their storms would change.
 
 ## AI skill
 
