@@ -188,3 +188,15 @@
         class lightning          { presets[] = {QEGVAR(fx_lightning,NonLethal_Frequent), QEGVAR(fx_lightning,Lethal)}; coef = 1; };
         class interference       { presets[] = {QEGVAR(fx_interference,Heavy)}; coef = 1; };
     };
+
+    class GVAR(WildfireSmoke): GVAR(base) {
+        scope = 2;
+        displayName = CSTRING(WildfireSmoke);
+
+        class weather: weather   { presets[] = {QEGVAR(fx_weather,WildfireSmoke)}; };
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_70)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Smoke_50), QEGVAR(fx_particle,Smoke_100), QEGVAR(fx_particle,Embers)}; };
+        class post: post         { presets[] = {QEGVAR(fx_post,CC_01), QEGVAR(fx_post,FG_Basic)}; };
+        class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 1; };
+        class blink              { presets[] = {QEGVAR(fx_blink,Sand)}; coef = 1; };
+    };
