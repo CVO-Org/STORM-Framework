@@ -12,3 +12,15 @@
 
 
     // --- Special and science fiction
+    class GVAR(AshRain): GVAR(base) {
+        scope = 2;
+        displayName = CSTRING(AshRain);
+
+        class weather: weather   { presets[] = {QEGVAR(fx_weather,AshRain)}; };
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_70)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Ash)}; };
+        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong)}; coef = 0.3; };
+        class post: post         { presets[] = {QEGVAR(fx_post,CC_Ash), QEGVAR(fx_post,FG_Storm)}; };
+        class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 1; };
+        class blink              { presets[] = {QEGVAR(fx_blink,Sand)}; coef = 1; };
+    };
