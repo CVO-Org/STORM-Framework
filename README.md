@@ -22,3 +22,5 @@ Dynamic, immersive weather events for Arma 3: sandstorms, snowstorms and more, w
 
 ## License
 [Arma Public License No Derivatives (APL-ND)](LICENSE)
+
+**Not covered by this license:** the 13 wind recordings in `addons/fx_sound/data` (`*.ogg`). They were taken from another storm script and reworked, most of them probably from the "Alias Dust Storm Script". We don't have a clear source or license for them. The rights belong to their authors, and this project can't give you any permission to use them.
