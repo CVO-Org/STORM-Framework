@@ -93,4 +93,9 @@ class CfgStorm_Presets {
     class storm_presets_Sandstorm_ownbands: storm_presets_Sandstorm {
         class particle: particle { presets[] = {"storm_fx_particle_Branches", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_100", "storm_fx_particle_Sand_Band_Own", "storm_fx_particle_Sand_Band_Own_2", "storm_fx_particle_Sand_Band_Own_3", "storm_fx_particle_Sand_Band_Own_4"}; };
     };
+
+    // --- Sandstorm with STORM's own soft clouds as haze on top of the dust
+    class storm_presets_Sandstorm_ownclouds: storm_presets_Sandstorm {
+        class particle: particle { presets[] = {"storm_fx_particle_Branches", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_100", "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4"}; };
+    };
 };
