@@ -25,7 +25,8 @@ params [ ["_root", "", [""]], ["_name", "", [""]] ];
 
 private _preset = [_root, _name] call FUNC(loadClass);
 
-// Old names: the special effects got the prefix sfx_ after v0.6.0-beta.1. Missions with the old names still work, with one log line per name
+// Old names: the special effects got the prefix sfx_ after v0.6.0-beta.1. Missions with the old names still work, with one log line per name.
+// TODO: remove after 0.7
 if ( count _preset isEqualTo 0 && { _root == "CfgStorm_EffectPresets" } ) then {
     private _lower = toLowerANSI _name;
     {
