@@ -49,6 +49,8 @@ autotest_editor_rows = {
         ["settings", ["name", "intensity", "duration", "live"] apply { _settings get _x }, ["myStorm", 0.75, 60, true]] call autotest_fnc_checkEqual;
         ["a base storm is chosen", (_settings get "base") isNotEqualTo ""] call autotest_fnc_check;
         _settings set ["base", STORM];
+        // the effects of that storm, as choosing it in the dialog does
+        _settings set ["effects", [STORM] call storm_editor_fnc_baseEffects];
         _settings set ["duration", 0];
     }],
 
@@ -131,8 +133,8 @@ autotest_editor_rows = {
         ["coef of the fog", (_preset get "fog") get "coef", 0.5] call autotest_fnc_checkEqual;
 
         // back to the value of the preset, and the fog off
-        // through the button of the row, as a player does it
-        ctrlActivate ((_density getVariable "storm_editor_row") select 5);
+        // through the code of the button of the row. ctrlActivate doesn't raise its ButtonClick event
+        [(_density getVariable "storm_editor_row") select 5] call storm_editor_fnc_resetRow;
         ["the row still exists", ctrlShown _density] call autotest_fnc_check;
         ["no changes left", toLowerANSI FOG in (_settings get "values"), false] call autotest_fnc_checkEqual;
         ["preset", ""] call storm_editor_fnc_changePresets;
@@ -219,7 +221,10 @@ autotest_editor_rows = {
         private _stored = (profileNamespace getVariable [LIBRARY, []]) select -1;
         ["only what fits is stored", _stored select [3, 3], [[["fog", [FOG], 0.5]], [[FOG, [["decay", 0.01]]]], ""]] call autotest_fnc_checkEqual;
         ["its config text has no foreign class", "evil" in ([[_stored]] call storm_editor_fnc_exportConfig), false] call autotest_fnc_checkEqual;
-        (profileNamespace getVariable [LIBRARY, []]) deleteAt -1;
+        // getVariable of profileNamespace gives a copy
+        private _kept = profileNamespace getVariable [LIBRARY, []];
+        _kept deleteAt -1;
+        profileNamespace setVariable [LIBRARY, _kept];
         {
             (_display displayCtrl IDC_EDITOR_LIB_TEXT) ctrlSetText _x;
             [format ["broken text isn't imported: %1", _x], ["import"] call storm_editor_fnc_library, false] call autotest_fnc_checkEqual;
