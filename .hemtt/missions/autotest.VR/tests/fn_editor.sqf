@@ -47,6 +47,8 @@ autotest_editor_rows = {
         ["settings", ["name", "intensity", "duration", "live"] apply { _settings get _x }, ["myStorm", 0.75, 60, true]] call autotest_fnc_checkEqual;
         ["a base storm is chosen", (_settings get "base") isNotEqualTo ""] call autotest_fnc_check;
         _settings set ["base", STORM];
+        // the effects of that storm, as choosing it in the dialog does
+        _settings set ["effects", [STORM] call storm_editor_fnc_baseEffects];
         _settings set ["duration", 0];
     }],
 
@@ -129,8 +131,8 @@ autotest_editor_rows = {
         ["coef of the fog", (_preset get "fog") get "coef", 0.5] call autotest_fnc_checkEqual;
 
         // back to the value of the preset, and the fog off
-        // through the button of the row, as a player does it
-        ctrlActivate ((_density getVariable "storm_editor_row") select 5);
+        // through the code of the button of the row. ctrlActivate doesn't raise its ButtonClick event
+        [(_density getVariable "storm_editor_row") select 5] call storm_editor_fnc_resetRow;
         ["the row still exists", ctrlShown _density] call autotest_fnc_check;
         ["no changes left", toLowerANSI FOG in (_settings get "values"), false] call autotest_fnc_checkEqual;
         ["preset", ""] call storm_editor_fnc_changePresets;

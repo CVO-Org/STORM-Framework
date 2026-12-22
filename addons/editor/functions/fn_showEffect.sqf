@@ -192,13 +192,7 @@ private _row = 0;
     _input ctrlCommit 0;
 
     _input setVariable [QGVAR(row), [_active, _entry, _def, _label, _text, _reset]];
-    _reset ctrlAddEventHandler ["ButtonClick", {
-        params ["_control"];
-        // only the row changes. Building the area again here would delete this button inside its own event, which crashes the game
-        private _input = _control getVariable QGVAR(input);
-        [_input, nil] call FUNC(setValue);
-        [_input] call FUNC(showValue);
-    }];
+    _reset ctrlAddEventHandler ["ButtonClick", { [_this select 0] call FUNC(resetRow) }];
     _reset setVariable [QGVAR(input), _input];
 
     [_input] call FUNC(showValue);
