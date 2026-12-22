@@ -46,6 +46,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `fx_interference` | Disturbed devices, only the compass so far |
 | `presets` | The storm presets that ship with the mod |
 | `modules` | Storm module for Zeus and Eden |
+| `editor` | Preset editor scenario (planned, see [Preset editor](#planned-preset-editor-141)) |
 
 Effect addons depend on `core`, never on each other. `core` does not know any effect by name. Only `presets` depends on all of them.
 
@@ -789,6 +790,152 @@ Show a storm or a single effect preset directly in the editor, at an intensity c
 
 What works in Eden has to be tested first. Together with the modules, this allows tuning a preset live in the editor.
 
+The [preset editor](#planned-preset-editor-141) covers most of what the preview was meant for, with the real storm system. The preview therefore has a lower priority.
+
+## Planned: preset editor (#141)
+
+A scenario that ships with the mod. A mission maker starts it, builds a storm in a dialog and sees the result in the game at once. Then they copy it as config text into `description.ext`, and the mission starts the storm by its class name, from a script, the storm module or Zeus.
+
+```mermaid
+flowchart LR
+    A[Start the editor scenario] --> B[Choose a base storm]
+    B --> C[Change presets, coef and values]
+    C -->|Live, after about 3 s| D[Storm in the game]
+    D --> C
+    C --> E[Save in the profile]
+    C --> F[Export config text]
+    F --> G[description.ext of the mission]
+    G --> H[Script, storm module or Zeus, by class name]
+```
+
+In a running mission `CBA_missionTime` advances, so the editor uses the real request, transitions and cross-fades. It needs no preview path of its own, unlike the Eden preview (#106).
+
+Target: the next release (decided by Zorn, 2026-12-22, as far as time allows).
+
+### Addon and scenario
+
+- New addon `editor`. It depends on `core` and uses whichever effect addons are loaded. It is a tool for mission makers: no mission needs it.
+- One scenario per terrain in `CfgMissions`, listed under Scenarios. Altis first. The mission holds only the player unit and calls `storm_editor_fnc_init`; all logic is in the addon.
+- The dialog opens through an action in the action menu ("STORM Editor"), added again after respawn. Esc closes it; the storm keeps running.
+- Own dialog with sliders that act while they are dragged. Unlike the preset modules, every value always has one here: the editor starts from a preset and shows its values.
+
+### Limits of the values
+
+Today each attribute of a preset module carries the limits of its value (`storm_modules_range`). The editor needs the same limits for every effect, so they move to the effect:
+
+```cpp
+class CfgStorm_Effects {
+    class weather {
+        // runOn, onApply, ... as above
+        class parameters {
+            class overcast {
+                displayName = "$STR_storm_fx_weather_param_overcast";
+                tooltip = "$STR_storm_fx_weather_param_overcast_desc";
+                min = 0;
+                max = 1;
+                step = 0.01;
+                unit = "";
+            };
+        };
+    };
+};
+```
+
+- The class name is the entry of the effect preset. An entry without a class here can't be changed in the editor, for example `cloudlet` or an array.
+- The value shown at the start, and the one that "reset" returns to, is the value of the preset the editor starts from. There is no separate default.
+- One source for the editor and the preset modules. `PRESET_VALUE` then only names the entry and reads its limits from here.
+- `storm_core_fnc_addEffectPreset` still doesn't check limits; the editor and the modules do.
+- Particles: their look is in `CfgCloudlets`, which can't change while the game runs. The editor offers STORM's own values ([Particles](#particles)). Changing the look would need `setParticleParams` and is not planned.
+
+### Changed values in the running storm
+
+The editor builds on the [third source](#modules-for-effect-presets):
+
+- **Effect presets:** every change adds a new preset with `storm_core_fnc_addEffectPreset`, under a new name (`storm_editor_<number>_<effect>`), starting from the preset the editor started from. A preset can't change afterwards, so the editor never needs to replace one. The old ones stay until the mission ends, which doesn't matter in singleplayer.
+- **Presets of a storm:** the fourth argument of `storm_core_fnc_request` replaces the effect presets of the base storm and adds effects that aren't in it.
+- **`coef` per effect:** there is no way yet to change it without config. `core` needs one, for example `storm_core_fnc_addStormPreset`, the counterpart of `addEffectPreset` for storm presets: name, storm to start from, and per effect presets and `coef`. Then the editor sends only `[name, duration, intensity]`.
+
+### Dialog
+
+| Area | Content |
+|---|---|
+| Storm | Base storm, name, intensity, duration. Start, Apply, Stop, a "Live" checkbox, status, warnings from `storm_core_fnc_getWarnings`. Weather before the storm: choose a template, take the current weather, reset |
+| Effects | Effect types with `coef` and the number of changed values. Per type: choose presets (exclusive: one, stackable: a list), `coef`, and the values of the selected preset with slider, limits, value of the base and reset |
+| Time and place | Date, time of day, quick picks (dawn, noon, evening, night). Teleport to points from the config or to a map click. Change the terrain (experimental) |
+| Library | Presets saved in the profile, import and export |
+
+- **Start** uses the chosen duration, to test transitions and cross-fades.
+- **Live** collects changes and, about 3 s after the last one, sends a request with the same intensity and a duration of 3 s. Without Live, **Apply** does the same once.
+- Map click uses the `MapSingleClick` mission event handler.
+- Teleport points are config, per `worldName`, so other terrains need no code:
+
+```cpp
+class CfgStorm_EditorSpots {
+    class Altis {
+        class SaltFlats {
+            displayName = "$STR_storm_editor_spot_Altis_SaltFlats";
+            position[] = {X, Y, 0};                 // ASL
+            direction = 0;
+        };
+    };
+};
+```
+
+- Terrain change: `playScriptedMission` can load another terrain from a running mission. According to the BI wiki it only works with `ignoreChildWindow = true`, after closing all displays and ending the mission, and its config parameter doesn't work. The editor saves its state in the profile first and loads it on the new terrain. It is an experiment and comes last.
+
+### Library
+
+- Stored in `profileNamespace` under `storm_editor_presets`. Each entry has the name, the base storm, the presets and `coef` per effect, the changed values, the save date and a format version. `saveProfileNamespace` runs after every change.
+- Actions: new, save, save as, load, rename, duplicate, delete (asks first), import, export one, export all.
+- Two export formats:
+  - **Config text** for `description.ext`. This is the goal of the editor. It can't be read back.
+  - **Editor text**: the entry as an array, to share presets and import them again. Import reads it with `parseSimpleArray`, checks the format version, and checks every value against the limits.
+- Clipboard through `copyToClipboard` and `copyFromClipboard`. The latter is disabled in multiplayer, which doesn't matter for a singleplayer tool. A text field for pasting is the fallback.
+
+### Config export
+
+```cpp
+class CfgStorm_EffectPresets {
+    import storm_fx_weather_Sandstorm from CfgStorm_EffectPresets;
+
+    class custom_MySandstorm_Sandstorm: storm_fx_weather_Sandstorm {
+        overcast = 0.75;
+    };
+};
+
+class CfgStorm_Presets {
+    import storm_presets_Sandstorm from CfgStorm_Presets;
+
+    class custom_MySandstorm: storm_presets_Sandstorm {
+        displayName = "My sandstorm";
+        class weather: weather { presets[] = {"custom_MySandstorm_Sandstorm"}; };
+        class ai_skill: ai_skill { coef = 0.6; };
+    };
+};
+```
+
+- Only changed values are written. Everything else is inherited, so later fixes in the mod's presets still reach the mission.
+- The storm inherits from its base storm. An effect is only listed if its presets or `coef` differ from the base.
+- Class names: a prefix the mission maker can change (default `custom_`), the storm's name reduced to letters and digits, and for effect presets the name of the preset appended.
+- "Export all" imports each class only once, because a second `import` of the same class gives a warning (see [Presets in missions](#presets-in-missions)).
+- The same function can give the preset modules their missing export to config text.
+
+### Order of work
+
+1. Limits in `CfgStorm_Effects` for weather, fog and AI skill; the preset modules read them from there.
+2. Storm presets without config in `core` (`coef` per effect).
+3. Addon, Altis scenario, action, dialog with the storm area.
+4. Effects area, first for the effects that have limits.
+5. Library, config export, import of editor text.
+6. Time and place, teleport points, map click.
+7. Limits for the other effects: each then shows up in the editor without changes to it.
+8. Terrain change as an experiment.
+
+### Testing
+
+- `autotest`: the config export of a known change matches the expected text; editor text survives export and import unchanged; values outside the limits are rejected; library actions work on a test variable instead of the real profile entry.
+- By hand: the dialog, Live, teleports, date changes during a storm.
+
 ## Testing
 
 | Level | What |
@@ -820,3 +967,5 @@ Minimum scenarios for 0.6:
 ## Open points
 
 1. An option to keep the storm's weather at the end (#74). Not planned for 0.6; the previous weather is always restored.
+2. Preset editor: does `setDate` during a storm disturb the weather or the storm? Test it in game before the time controls are built.
+3. Preset editor: does the terrain change with `playScriptedMission` work from a scenario that comes from an addon?
