@@ -109,4 +109,11 @@ class CfgStorm_Presets {
         scope = 2;
         class particle: particle { presets[] = {"storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4"}; };
     };
+
+    // --- the own bands in less fog, like Sandstorm_Drift of PR #169 (fog Static_70, half the colour). Only for pictures:
+    // Sandstorm_Drift and its CC_Mars_Storm_50 aren't on this branch, variant_CC_Mars_50 above is the half colour
+    class storm_presets_Sandstorm_fog70_ownbands: storm_presets_Sandstorm_ownbands {
+        class fog: fog           { presets[] = {"storm_fx_weather_fog_Static_70"}; };
+        class post: post         { presets[] = {"variant_CC_Mars_50", "storm_fx_post_FG_Storm", "storm_fx_post_DB_20"}; };
+    };
 };

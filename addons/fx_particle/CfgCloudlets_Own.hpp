@@ -35,12 +35,13 @@
         volume = 1;
         rubbing = 1;
 
-        size[] = {3, 4.5, 5.5, 6};
-        sizeVar = 0.5;
+        // thinner than at first: large bands on top of each other made one brown layer over the ground
+        size[] = {2, 2.5, 3};
+        sizeVar = 0.3;
         // the texture is grey 200 with alpha up to 0.58, so the game shows about 0.78 times this colour and about
         // half this alpha. With alpha 0.3 and the colour of the haze, the bands couldn't be seen at all. Darker than
         // the ground and the haze, so they stand out
-        color[] = {{0.42, 0.33, 0.23, 0}, {0.42, 0.33, 0.23, 0.85}, {0.42, 0.33, 0.23, 0.7}, {0.42, 0.33, 0.23, 0}};
+        color[] = {{0.42, 0.33, 0.23, 0}, {0.42, 0.33, 0.23, 0.6}, {0.42, 0.33, 0.23, 0.5}, {0.42, 0.33, 0.23, 0}};
         colorVar[] = {0.03, 0.03, 0.03, 0.05};
         animationSpeed[] = {1};
     };
@@ -87,8 +88,9 @@
 
         size[] = {4, 6, 8, 9};
         sizeVar = 1;
-        // the texture is grey 200 with alpha up to 0.6. With alpha 0.1 the clouds couldn't be seen at all
-        color[] = {{0.45, 0.36, 0.26, 0}, {0.45, 0.36, 0.26, 0.75}, {0.45, 0.36, 0.26, 0.7}, {0.45, 0.36, 0.26, 0}};
+        // the texture is grey 200 with alpha up to 0.6. With alpha 0.1 the clouds couldn't be seen at all, with 0.75 and
+        // a dark colour they looked like smoke against the sky. Lighter, close to the colour of the haze
+        color[] = {{0.72, 0.6, 0.46, 0}, {0.72, 0.6, 0.46, 0.45}, {0.72, 0.6, 0.46, 0.4}, {0.72, 0.6, 0.46, 0}};
         colorVar[] = {0.03, 0.03, 0.03, 0.02};
         animationSpeed[] = {1};
     };

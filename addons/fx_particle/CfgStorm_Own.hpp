@@ -1,11 +1,11 @@
     // Particles with STORM's own textures, see CfgCloudlets_Own.hpp. Included at the end of CfgStorm_EffectPresets.
     // Not used by any storm yet.
 
-    // sand bands: 4 sources with one picture each, 125 live bands each, 500 together
+    // sand bands: 4 sources with one picture each, 25 live bands each, 100 together. 500 made one layer over the ground
     class GVAR(Sand_Band_Own): GVAR(base) {
         scope = 2;
         cloudlet = QGVAR(Sand_Band_Own);
-        interval = 0.016;
+        interval = 0.08;
         leadTime = 2;
         leadTimeAir = 3;
         windTime = 1;
