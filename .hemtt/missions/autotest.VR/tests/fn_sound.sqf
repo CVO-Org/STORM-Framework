@@ -78,6 +78,7 @@ autotest_helper_fnc_soundStorm = {
             ["sound_Both",    ["WindLong", "WindBursts"]],
             ["sound_Long",    ["WindLong"]],
             ["sound_Bursts",  ["WindBursts"]],
+            ["sound_Gusts",   ["Gusts"]],
             ["sound_Own1",    ["Own1"]],
             ["sound_Own2",    ["Own2"]],
             ["sound_Mission", ["Mission"]],
@@ -102,7 +103,7 @@ autotest_helper_fnc_soundStorm = {
         _names sort true;
         ["all presets", _names, [
             "storm_fx_sound_AmbienceHurricane", "storm_fx_sound_AmbienceWind", "storm_fx_sound_Corners",
-            "storm_fx_sound_WindBursts", "storm_fx_sound_WindLong"
+            "storm_fx_sound_Gusts", "storm_fx_sound_WindBursts", "storm_fx_sound_WindLong"
         ]] call autotest_fnc_checkEqual;
 
         {
@@ -276,6 +277,30 @@ autotest_helper_fnc_soundStorm = {
         [{ [SLOT("WindLong")] call autotest_helper_fnc_soundPlays }, 18] call autotest_fnc_waitFor;
         private _time = CBA_missionTime - _start;
         ["first sound after about 12 seconds", abs (_time - 12) < 2, _time] call autotest_fnc_check;
+
+        [0] call storm_core_fnc_stop;
+        uiSleep 1.5;
+        call autotest_helper_fnc_checkNoSounds;
+    }, 40],
+
+    ["Gusts only in stronger wind", {
+        // silent up to intensity 0.4
+        ["sound_Gusts", 0, 0.3] call storm_core_fnc_request;
+        uiSleep 2;
+        ["the slot exists", call autotest_helper_fnc_soundSlots, [SLOT("Gusts")]] call autotest_fnc_checkEqual;
+        private _new = [{ [SLOT("Gusts")] call autotest_helper_fnc_soundPlays }, 6] call autotest_fnc_waitFor;
+        ["no gust in weak wind", _new, false] call autotest_fnc_checkEqual;
+
+        // at intensity 1 the pause is 7.4 seconds at most, also for the first gust
+        ["sound_Gusts", 0, 1] call storm_core_fnc_request;
+        private _start = CBA_missionTime;
+        ["a gust in strong wind", [{ [SLOT("Gusts")] call autotest_helper_fnc_soundPlays }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+        [format ["first gust after %1 s", CBA_missionTime - _start]] call autotest_fnc_log;
+
+        // upwind, so the direction follows the wind
+        private _helper = [SLOT("Gusts"), "helper"] call autotest_helper_fnc_soundValue;
+        private _distance = player distance2D _helper;
+        ["close by", _distance >= 4 && { _distance <= 41 }, _distance] call autotest_fnc_check;
 
         [0] call storm_core_fnc_stop;
         uiSleep 1.5;

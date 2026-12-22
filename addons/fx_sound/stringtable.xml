@@ -41,6 +41,38 @@
                 <English>STORM: Ambience wind 3</English>
                 <German>STORM: Ambiente Wind 3</German>
             </Key>
+            <Key ID="STR_storm_fx_sound_Gust1">
+                <English>STORM: Gust 1</English>
+                <German>STORM: Bö 1</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_Gust2">
+                <English>STORM: Gust 2</English>
+                <German>STORM: Bö 2</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_Gust3">
+                <English>STORM: Gust 3</English>
+                <German>STORM: Bö 3</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_Gust4">
+                <English>STORM: Gust 4</English>
+                <German>STORM: Bö 4</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_Gust5">
+                <English>STORM: Gust 5</English>
+                <German>STORM: Bö 5</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_Gust6">
+                <English>STORM: Gust 6</English>
+                <German>STORM: Bö 6</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_Gust7">
+                <English>STORM: Gust 7</English>
+                <German>STORM: Bö 7</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_Gust8">
+                <English>STORM: Gust 8</English>
+                <German>STORM: Bö 8</German>
+            </Key>
             <Key ID="STR_storm_fx_sound_WindBurst1">
                 <English>STORM: Wind burst 1</English>
                 <German>STORM: Windböe 1</German>

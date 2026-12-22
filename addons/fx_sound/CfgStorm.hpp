@@ -32,11 +32,12 @@ class CfgStorm_EffectPresets {
         pauseMin = 0;
         pauseMax = 30;
 
+        // all types: silent up to this intensity
+        intensityStart = 0;
+
         // "ambience"
         // volume at intensity 1, 0 to 5
         volume = 1;
-        // silent up to this intensity
-        intensityStart = 0;
         // seconds between two starts. The sounds have to be longer by the time they fade
         interval = 15;
     };
@@ -80,5 +81,21 @@ class CfgStorm_EffectPresets {
     class GVAR(WindBursts): GVAR(base) {
         scope = 2;
         sounds[] = {QGVAR(WindBurst1), QGVAR(WindBurst2), QGVAR(WindBurst3), QGVAR(WindBurst4), QGVAR(WindBurst5)};
+    };
+
+
+    // single gusts close by, from upwind, only in stronger wind. For now they come at random times.
+    // To play one when a gust of the storm's own wind rises: the server sends a CBA event to all clients when a gust starts.
+    // Its handler sets "pauseStart" of this slot in storm_fx_sound_slots to -1e6, and storm_fx_sound_fnc_tick plays the next gust
+    // at once. With pauseMin and pauseMax at 1e6 they then come only with a gust of the wind
+    class GVAR(Gusts): GVAR(base) {
+        scope = 2;
+        sounds[] = {QGVAR(Gust1), QGVAR(Gust2), QGVAR(Gust3), QGVAR(Gust4), QGVAR(Gust5), QGVAR(Gust6), QGVAR(Gust7), QGVAR(Gust8)};
+        direction = "WIND";
+        distanceMin = 5;
+        distanceMax = 40;
+        pauseMin = 3;
+        pauseMax = 25;
+        intensityStart = 0.4;
     };
 };
