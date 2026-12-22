@@ -219,7 +219,10 @@ autotest_editor_rows = {
         private _stored = (profileNamespace getVariable [LIBRARY, []]) select -1;
         ["only what fits is stored", _stored select [3, 3], [[["fog", [FOG], 0.5]], [[FOG, [["decay", 0.01]]]], ""]] call autotest_fnc_checkEqual;
         ["its config text has no foreign class", "evil" in ([[_stored]] call storm_editor_fnc_exportConfig), false] call autotest_fnc_checkEqual;
-        (profileNamespace getVariable [LIBRARY, []]) deleteAt -1;
+        // getVariable of profileNamespace gives a copy
+        private _kept = profileNamespace getVariable [LIBRARY, []];
+        _kept deleteAt -1;
+        profileNamespace setVariable [LIBRARY, _kept];
         {
             (_display displayCtrl IDC_EDITOR_LIB_TEXT) ctrlSetText _x;
             [format ["broken text isn't imported: %1", _x], ["import"] call storm_editor_fnc_library, false] call autotest_fnc_checkEqual;
