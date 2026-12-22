@@ -25,7 +25,8 @@ params [ ["_root", "", [""]], ["_name", "", [""]] ];
 
 private _preset = [_root, _name] call FUNC(loadClass);
 
-// Old names: the special effects got the prefix sfx_ after v0.6.0-beta.1. Missions with the old names still work, with one log line per name.
+// Old names: the special effects got the prefix sfx_ after v0.6.0-beta.1. Missions with the old names still work, with a log line.
+// No state for "logged once": the effects get the new name from resolveEffectPreset, so the old one only comes by here when a storm starts or changes.
 // TODO: remove after 0.7
 if ( count _preset isEqualTo 0 && { _root == "CfgStorm_EffectPresets" } ) then {
     private _lower = toLowerANSI _name;
@@ -35,10 +36,6 @@ if ( count _preset isEqualTo 0 && { _root == "CfgStorm_EffectPresets" } ) then {
             private _newName = _new + (_name select [count _old]);
             _preset = [_root, _newName] call FUNC(loadClass);
             if ( count _preset isEqualTo 0 ) exitWith {};
-
-            if ( isNil QGVAR(oldNamesLogged) ) then { GVAR(oldNamesLogged) = createHashMap };
-            if ( _lower in GVAR(oldNamesLogged) ) exitWith {};
-            GVAR(oldNamesLogged) set [_lower, true];
             WARNING_2("Effect preset '%1' has a new name: '%2'. Please use the new name - the old one will stop working in a later version",_name,_newName);
         };
     } forEach [
