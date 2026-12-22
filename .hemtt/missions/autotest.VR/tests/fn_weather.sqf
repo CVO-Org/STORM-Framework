@@ -303,6 +303,26 @@
         ace_weather_disableWindSimulation = _aceBefore;
     }, 90],
 
+    ["Setting Normal: the engine's gusts, as before", {
+        ["the default is Advanced", storm_fx_weather_set_gusts, "advanced"] call autotest_fnc_checkEqual;
+        ["storm_fx_weather_set_gusts", "normal", 0, "server"] call CBA_settings_fnc_set;
+        ["weathertest_Gusts", 2, 1] call storm_core_fnc_request;
+        uiSleep 4;
+        ["the engine gets the gusts of the preset", (storm_fx_weather_transition get "target") get "gusts", 1] call autotest_fnc_checkEqual;
+        ["no own gusts", storm_fx_weather_transition get "gustTarget", 0] call autotest_fnc_checkEqual;
+        ["the engine's gusts are on", gusts > 0.99, gusts] call autotest_fnc_check;
+
+        // a change counts from the next request
+        ["storm_fx_weather_set_gusts", "advanced", 0, "server"] call CBA_settings_fnc_set;
+        ["weathertest_Gusts", 2, 0.8] call storm_core_fnc_request;
+        uiSleep 3;
+        ["Advanced again: the engine's gusts are off", (storm_fx_weather_transition get "target") get "gusts", 0] call autotest_fnc_checkEqual;
+        ["Advanced again: own gusts", storm_fx_weather_transition get "gustTarget", 0.8] call autotest_fnc_checkEqual;
+
+        [2] call storm_core_fnc_stop;
+        [4] call autotest_helper_fnc_checkClean;
+    }, 40],
+
     ["A dry storm stays dry and keeps its wind (4 minutes)", {
         // the engine starts its own rain above 0.5
         ["weathertest_Sand", 3, 1] call storm_core_fnc_request;

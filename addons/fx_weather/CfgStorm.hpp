@@ -28,7 +28,7 @@ class CfgStorm_EffectPresets {
         overcast = "";      // 0..1. Rain and snow need at least 0.5, better 0.52
         rain = "";          // 0..1, also the amount of snow. 0 keeps it dry. With "", the engine starts rain on its own above overcast 0.5
         wind = "";          // speed in m/s, the direction stays. 10 is a fresh breeze, 20 a gale, 32 a hurricane
-        gusts = "";         // 0..1. With wind, the storm makes its own gusts: at 1 up to 40 % on top of the wind. Without wind, the engine's gusts
+        gusts = "";         // 0..1. With wind and the setting "Advanced", the storm makes its own gusts: at 1 up to 40 % on top of the wind. Otherwise the engine's gusts
         gustPause = "";     // average seconds between two of the storm's own gusts. "" is 12
         waves = "";         // 0..1. Only visible with "Manual Override" in the Eden intel settings
         lightnings = "";    // 0..1. Same, and never with snow

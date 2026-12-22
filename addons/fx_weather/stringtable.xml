@@ -1,6 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="storm">
     <Package name="fx_weather">
+        <Container name="CBA_Settings">
+            <Key ID="STR_storm_fx_weather_set_gusts">
+                <English>Gusts during a storm</English>
+                <German>Böen während eines Sturms</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_set_gusts_advanced">
+                <English>Advanced (own gusts)</English>
+                <German>Erweitert (eigene Böen)</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_set_gusts_desc">
+                <English>Advanced: storms with wind make their own gusts, which rise and fall smoothly and are gone when the storm ends. Normal: the gusts of the game. A strong gust of the game can stay for minutes after the storm. Used from the next start or change of a storm.</English>
+                <German>Erweitert: Stürme mit Wind machen eigene Böen, die weich an- und abschwellen und mit dem Ende des Sturms weg sind. Normal: die Böen des Spiels. Eine starke Böe des Spiels kann nach dem Sturm noch minutenlang bleiben. Gilt ab dem nächsten Start oder Wechsel eines Sturms.</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_set_gusts_normal">
+                <English>Normal (gusts of the game)</English>
+                <German>Normal (Böen des Spiels)</German>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings_Categories">
+            <Key ID="STR_storm_fx_weather_set_cat_main">
+                <English>storm - FX Weather</English>
+            </Key>
+        </Container>
         <Container name="Warnings">
             <Key ID="STR_storm_fx_weather_warning_late">
                 <English>Clouds change slowly: rain or snow can start up to %1 minutes late.</English>
