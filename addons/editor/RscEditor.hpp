@@ -331,7 +331,7 @@ class GVAR(Dialog) {
             x = QUOTE(EDITOR_X(24.2));
             y = QUOTE(EDITOR_Y(2.9));
             w = QUOTE(EDITOR_W(17));
-            sliderRange[] = {0, 24};
+            sliderRange[] = {0, 23.75};
             sliderPosition = 12;
             lineSize = 0.25;
             sliderStep = 0.25;
