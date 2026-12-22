@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="sfx_leaves">
+        <Container name="CBA_Settings">
+            <Key ID="STR_storm_sfx_leaves_set_background">
+                <English>Falling leaves without a storm</English>
+                <German>Fallende Blätter ohne Sturm</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_set_background_desc">
+                <English>Leaves fall from trees near the players whenever the wind is strong enough, also without a storm. A storm with stronger leaves takes over while it lasts. All players see the same trees.</English>
+                <German>Blätter fallen von Bäumen in der Nähe der Spieler, sobald der Wind stark genug ist, auch ohne Sturm. Ein Sturm mit stärkeren Blättern übernimmt, solange er dauert. Alle Spieler sehen dieselben Bäume.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_set_background_off">
+                <English>Off</English>
+                <German>Aus</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_set_strength">
+                <English>Falling leaves</English>
+                <German>Fallende Blätter</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_set_strength_desc">
+                <English>How many leaves and branches fall from the trees. Lower it if they cost too many frames. 0 % turns it off.</English>
+                <German>Wie viele Blätter und Äste von den Bäumen fallen. Niedriger einstellen, wenn es zu viele Bilder pro Sekunde kostet. 0 % schaltet es aus.</German>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings_Categories">
+            <Key ID="STR_storm_sfx_leaves_set_cat_main">
+                <English>storm - SFX Leaves</English>
+            </Key>
+        </Container>
+        <Container name="Modules">
+            <Key ID="STR_storm_sfx_leaves_module_Tree">
+                <English>Falling leaves on a tree</English>
+                <German>Fallende Blätter an einem Baum</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_module_Tree_Breeze">
+                <English>Falling leaves on a tree: breeze</English>
+                <German>Fallende Blätter an einem Baum: Brise</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_module_Tree_Storm">
+                <English>Falling leaves on a tree: storm</English>
+                <German>Fallende Blätter an einem Baum: Sturm</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_module_Tree_desc">
+                <English>Gives one tree falling leaves, with or without a storm and whatever the wind does. Synchronise a tree or bush with the module, or place the module within 15 m of a tree of the terrain. Synchronised triggers start it later.</English>
+                <German>Lässt an einem Baum Blätter fallen, mit oder ohne Sturm und unabhängig vom Wind. Einen Baum oder Busch mit dem Modul synchronisieren oder das Modul bis 15 m an einen Baum der Karte setzen. Synchronisierte Auslöser starten es später.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_module_duration">
+                <English>Duration</English>
+                <German>Dauer</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_module_duration_desc">
+                <English>How long the leaves fall. 0 until the mission ends.</English>
+                <German>Wie lange die Blätter fallen. 0 bis zum Ende der Mission.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_module_intensity">
+                <English>Intensity</English>
+                <German>Intensität</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_module_intensity_desc">
+                <English>How many leaves fall, from 0 to 100 %.</English>
+                <German>Wie viele Blätter fallen, von 0 bis 100 %.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_module_noTree">
+                <English>There is no tree here. Place the module on a tree.</English>
+                <German>Hier ist kein Baum. Das Modul auf einen Baum setzen.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_module_preset">
+                <English>Leaves</English>
+                <German>Blätter</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_module_preset_desc">
+                <English>How strong: a few leaves, or leaves and branches like in a storm.</English>
+                <German>Wie stark: ein paar Blätter, oder Blätter und Äste wie im Sturm.</German>
+            </Key>
+        </Container>
+        <Container name="Presets">
+            <Key ID="STR_storm_sfx_leaves_preset_Breeze">
+                <English>Breeze: a few leaves</English>
+                <German>Brise: ein paar Blätter</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_preset_Storm">
+                <English>Storm: leaves and branches</English>
+                <German>Sturm: Blätter und Äste</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>

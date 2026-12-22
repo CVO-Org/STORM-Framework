@@ -43,6 +43,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `fx_post` | Post-processing |
 | `sfx_skill` | AI sub-skills |
 | `sfx_lightning` | Lightning strikes near the players |
+| `sfx_leaves` | Leaves and branches falling from trees near the players, with or without a storm |
 | `sfx_blink` | Blinking of players without eye protection |
 | `sfx_interference` | Disturbed devices, only the compass so far |
 | `presets` | The storm presets that ship with the mod |
@@ -717,6 +718,36 @@ The names are `storm_sfx_lightning_NonLethal` and `storm_sfx_lightning_Lethal`. 
 - **Vehicles** get damage to all parts, at most 85 % each, so they don't explode. Damage of 1 or more destroys them. The crew is safe as long as the vehicle isn't destroyed.
 - **Never harmed:** units inside a building, everything invulnerable, buildings, mines and explosives. There are no craters and no fire.
 - **At the end of the storm** there are no new strikes. The thunder of the last one is still heard.
+
+## Falling leaves
+
+Leaves and branches fall from trees near the players and sail away with the wind (#40). Effect `leaves`, presets `storm_sfx_leaves_Breeze` (a few leaves) and `storm_sfx_leaves_Storm` (more trees, leaves and branches). It is separate from the particle preset `Branches`, which follows the player. Both stay.
+
+| Entry of a preset | Meaning | `Breeze` | `Storm` |
+|---|---|---|---|
+| `maxTrees` | Trees with leaves around a group of players at intensity 1. A lone player gets half, a group of 4 or more all | 6 | 12 |
+| `radius`, `distanceMin` | Metres around a player in which trees are chosen, and no tree closer than that | 80, 5 | 120, 5 |
+| `lifeMin`, `lifeMax` | Seconds a tree drops leaves before another one takes over | 20, 60 | 10, 40 |
+| `windMin`, `windMax` | Background only: wind in m/s for intensity 0 and 1 | 4, 12 | 8, 20 |
+| `intervalMin`, `intervalMax` | Seconds between two leaves of a tree at intensity 1 and near 0. A large crown drops more | 0.4, 3 | 0.1, 1.5 |
+| `leaves`, `needles`, `bush` | Cloudlet for each kind of plant, `""` for nothing | own leaves | own leaves |
+| `branches` | Cloudlet for twigs and branches in addition, `""` for none | none | `storm_sfx_leaves_Branch` |
+| `branchesIntervalMin`, `...Max` | Seconds between two branches at intensity 1 and near 0 | 4, 20 | 4, 20 |
+
+- **The server picks the trees,** every 2 seconds, so all players see the leaves on the same tree. The particles are local and not identical, which is fine. The list goes to every client as a JIP event and is only sent when it changes; the intensity in it moves in steps of 0.1.
+- **Around whom:** every player's unit and every unit a Zeus remote-controls. A Zeus who is only a camera counts as nobody. Not dead, hidden, headless clients, Zeus and spectator logics, ACE spectators.
+- **Groups:** players within `radius` of each other share their trees. A tree stays for a random time between `lifeMin` and `lifeMax`, then another one takes over, which reads like single gusts. A tree is also dropped when it is destroyed, when no player is within `radius`, or when the intensity goes down.
+- **Plants:** trees and bushes of the terrain (`nearestTerrainObjects`). Placed trees only through a module.
+- **Kind of plant:** a class per model in `CfgStorm_Trees` (`kind`, and the crown box `center` and `size`), otherwise words in the model name (`pinus`, `fir` ... are needles; palms, cacti and dead trees drop nothing), otherwise leaves, a bush small leaves. Without a class, the crown is the upper part of the bounding box (50 to 95 % of the height, 60 % of the width). The classes for the models of the game come later from a config session in game, like the ACRE relays.
+- **Client:** a particle source in the crown of every listed tree within 400 m of the camera, one more for the branches. Gone at once when the tree is destroyed or leaves the list. The client setting `storm_sfx_leaves_set_strength` makes fewer leaves, 0 % none.
+
+### Three ways to start it
+
+1. **Storm:** the storm preset forces it for its duration (slot `leaves`). Used by `Duststorm_Green` (0.5), `Thunderstorm`, `Gale`, `Hurricane` and `Monsoon` (0.6).
+2. **Background:** the server setting `storm_sfx_leaves_set_background` (off, Breeze or Storm). Leaves fall whenever the wind is above `windMin`, also without a storm.
+3. **One tree:** `storm_sfx_leaves_fnc_addTree` (public, any machine) gives one tree leaves with a preset, intensity and duration, -1 until the mission ends. `storm_sfx_leaves_fnc_removeTree` takes them away. The Eden module `storm_sfx_leaves_Tree` uses a synchronised object or the nearest plant within 15 m; the Zeus modules `..._Tree_Breeze` and `..._Tree_Storm` take the nearest plant until the mission ends, and take the leaves away when placed on the same tree again. A tree of a module drops leaves even if it is a palm.
+
+**Both layers at once** (see #41): the storm and the background don't add up. The one with more trees (intensity times `maxTrees`) picks the trees. A tree of a module counts once, with the stronger intensity. The end of a storm leaves the background and the modules alone: the loop on the server stops only when none of the three wants leaves.
 
 ## Blinking
 
