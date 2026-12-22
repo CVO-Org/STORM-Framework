@@ -17,6 +17,7 @@ class CfgFunctions {
             class onUnload {};
             class open {};
             class request {};
+            class resetRow {};
             class resetValues {};
             class setValue {};
             class showEffect {};
