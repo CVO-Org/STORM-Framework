@@ -312,6 +312,29 @@ autotest_editor_rows = {
         [_display, "effects"] call storm_editor_fnc_showTab;
     }, 40],
 
+    ["Export of a storm of a mission", {
+        // a storm of the mission without a storm of a mod as parent
+        private _text = ["fogtest_Static", false] call storm_editor_fnc_exportPreset;
+        private _entry = parseSimpleArray _text;
+        ["editor text", count _entry, 6] call autotest_fnc_checkEqual;
+        ["starts from a storm of a mod", isClass (configFile >> "CfgStorm_Presets" >> (_entry select 2)), _entry select 2] call autotest_fnc_check;
+        ([_entry, true] call storm_editor_fnc_fromEntry) params ["_fits", "_messages"];
+        ["the editor can load it", [_fits, _messages], [true, []]] call autotest_fnc_checkEqual;
+
+        // a storm added by script, with a changed preset
+        private _modStorm = configName (("getNumber (_x >> 'scope') isEqualTo 2" configClasses (configFile >> "CfgStorm_Presets")) select 0);
+        ["autotest_export_fog", FOG, createHashMapFromArray [["value", 0.4]]] call storm_core_fnc_addEffectPreset;
+        ["autotest_export", _modStorm, createHashMapFromArray [["fog", createHashMapFromArray [["presets", ["autotest_export_fog"]], ["coef", 0.5]]]]] call storm_core_fnc_addStormPreset;
+        _entry = parseSimpleArray (["autotest_export", false] call storm_editor_fnc_exportPreset);
+        ["base storm it was added from", _entry select 2, _modStorm] call autotest_fnc_checkEqual;
+        ["fog with the preset of the mod", (_entry select 3) select { (_x select 0) == "fog" }, [["fog", [FOG], 0.5]]] call autotest_fnc_checkEqual;
+        ["and the changed value", _entry select 4, [[FOG, [["value", 0.4]]]]] call autotest_fnc_checkEqual;
+        ["unknown storm", ["autotest_noStorm", false] call storm_editor_fnc_exportPreset, ""] call autotest_fnc_checkEqual;
+
+        storm_core_addedPresets deleteAt "autotest_export_fog";
+        storm_core_addedStorms deleteAt "autotest_export";
+    }],
+
     ["Everything is as before", {
         (findDisplay IDD_EDITOR) closeDisplay 2;
         ["dialog is closed", [{ isNull findDisplay IDD_EDITOR }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;

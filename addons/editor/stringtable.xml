@@ -106,6 +106,10 @@
                 <English>exclusive: one preset</English>
                 <German>exklusiv: ein Preset</German>
             </Key>
+            <Key ID="STR_storm_editor_exportPreset_copied">
+                <English>STORM: %1 copied as editor text. Import it in the library of the preset editor.</English>
+                <German>STORM: %1 als Editor-Text kopiert. In der Bibliothek des Preset-Editors importieren.</German>
+            </Key>
             <Key ID="STR_storm_editor_intensity">
                 <English>Intensity</English>
                 <German>Intensität</German>

@@ -13,6 +13,7 @@ class CfgFunctions {
             class effectName {};
             class effectPresets {};
             class exportConfig {};
+            class exportPreset {};
             class fillEffects {};
             class fillLibrary {};
             class fillPlace {};

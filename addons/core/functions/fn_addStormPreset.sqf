@@ -109,6 +109,8 @@ if ( _displayName isEqualTo "" ) then { _displayName = _name };
 _values set ["classname", _name];
 _values set ["displayname", _displayName];
 _values set ["scope", 2];
+// the storm it starts from, for storm_editor_fnc_exportPreset
+_values set ["addedfrom", ((["CfgStorm_Presets", _base] call FUNC(loadClass)) getOrDefault ["classname", _base])];
 
 if ( isNil QGVAR(addedStorms) ) then { GVAR(addedStorms) = createHashMap };
 GVAR(addedStorms) set [toLowerANSI _name, _values];
