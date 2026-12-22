@@ -33,7 +33,7 @@ moments_fnc_strike = {
     params ["_name", "_position", "_model"];
     [format ["lightning-%1-%2", _name, _model], [50, 300, 500], {
         ["storm_sfx_lightning_show", _this] call CBA_fnc_localEvent;
-    }, [_position, format ["Lightning%1_F", _model], 0, "storm_sfx_lightning_Thunder1"]] call moments_fnc_burst;
+    }, [_position, format ["Lightning%1_F", _model], 0, ["storm_sfx_lightning_ThunderNear01", "storm_sfx_lightning_ThunderMiddle01", "storm_sfx_lightning_ThunderFar01"], 1]] call moments_fnc_burst;
 };
 
 // the point on the ground ahead of the camera

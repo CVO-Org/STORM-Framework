@@ -138,3 +138,62 @@
             description = CSTRING(Preset_AiSkill_desc);
         };
     };
+
+    // Distance decides what the players get: 50 to 600 m near strikes, 1500 to 8000 m only distant ones
+    class GVAR(Preset_Lightning): GVAR(PresetBase) {
+        scope = 2;
+        displayName = CSTRING(Preset_Lightning);
+        icon = "\a3\Modules_F_Curator\Data\iconLightning_ca.paa";
+        portrait = "\a3\Modules_F_Curator\Data\portraitLightning_ca.paa";
+        GVAR(effect) = "lightning";
+        GVAR(base) = QEGVAR(sfx_lightning,base);
+
+        class Attributes: AttributesBase {
+            PRESET_START(Preset_Lightning,StartFrom_Lightning);
+            PRESET_VALUE(Preset_Lightning,DistanceMin,distanceMin,0,10000);
+            PRESET_VALUE(Preset_Lightning,DistanceMax,distanceMax,0,10000);
+            PRESET_VALUE(Preset_Lightning,DistanceMinStart,distanceMinStart,-1,10000);
+            PRESET_VALUE(Preset_Lightning,DistanceMaxStart,distanceMaxStart,-1,10000);
+            class DirectionMode: Combo {
+                property = QGVAR(Preset_Lightning_DirectionMode);
+                displayName = CSTRING(value_DirectionMode);
+                tooltip = CSTRING(value_DirectionMode_desc);
+                typeName = "STRING";
+                defaultValue = "''";
+                GVAR(entry) = "directionMode";
+                GVAR(range)[] = {0, 2};
+                class Values {
+                    class Keep {
+                        name = CSTRING(keep);
+                        value = "";
+                    };
+                    class Around {
+                        name = CSTRING(direction_around);
+                        value = "0";
+                    };
+                    class Wind {
+                        name = CSTRING(direction_wind);
+                        value = "1";
+                    };
+                    class Fixed {
+                        name = CSTRING(direction_fixed);
+                        value = "2";
+                    };
+                };
+            };
+            PRESET_VALUE(Preset_Lightning,Direction,direction,0,360);
+            PRESET_VALUE(Preset_Lightning,Spread,spread,0,360);
+            PRESET_VALUE(Preset_Lightning,SpreadStart,spreadStart,-1,360);
+            PRESET_VALUE(Preset_Lightning,IntervalMin,intervalMin,1,3600);
+            PRESET_VALUE(Preset_Lightning,IntervalMax,intervalMax,1,3600);
+            PRESET_VALUE(Preset_Lightning,Attraction,attraction,0,200);
+            PRESET_VALUE(Preset_Lightning,Damage,damage,0,5);
+            PRESET_VALUE(Preset_Lightning,DamageVehicle,damageVehicle,0,5);
+            PRESET_VALUE(Preset_Lightning,DamageRadius,damageRadius,0,100);
+            class ModuleDescription: ModuleDescription {};
+        };
+
+        class ModuleDescription: ModuleDescription {
+            description = CSTRING(Preset_Lightning_desc);
+        };
+    };

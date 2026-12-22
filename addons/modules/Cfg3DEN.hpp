@@ -38,8 +38,10 @@ class Cfg3DEN {
         EFFECT_LIST(GVAR(Effect_Weather),weather,false);
         EFFECT_LIST(GVAR(Effect_Fog),fog,false);
         EFFECT_LIST(GVAR(Effect_AiSkill),ai_skill,false);
+        EFFECT_LIST(GVAR(Effect_Lightning),lightning,false);
         EFFECT_LIST(GVAR(StartFrom_Weather),weather,true);
         EFFECT_LIST(GVAR(StartFrom_Fog),fog,true);
         EFFECT_LIST(GVAR(StartFrom_AiSkill),ai_skill,true);
+        EFFECT_LIST(GVAR(StartFrom_Lightning),lightning,true);
     };
 };

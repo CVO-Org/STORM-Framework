@@ -317,23 +317,23 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 
 | `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur | Blinking | Lightning | AI |
 |---|---|---|---|---|---|---|---|
-| `Sandstorm_Thunder` | `Sandstorm` | `Static_70` | As `Sandstorm` | As `Sandstorm` | `Sand` | `NonLethal` | 1 |
+| `Sandstorm_Thunder` | `Sandstorm` | `Static_70` | As `Sandstorm` | As `Sandstorm` | `Sand` | `Approaching` | 1 |
 | `Sandstorm_Drift` | `Sandstorm` | `Static_70` | `Dust_Cloud_Own` 1 to 4, `SandBands`, `SandPuffs`, `SandPuffs_Dark`, `SandPuffs_High`, `SandGrains` | `CC_Mars_Storm_50`, `FG_Storm`, `DB_20` | | | 1 |
 | `DustHaze` | Unchanged | `Static_50` | `Dust_50` | `CC_01`, `FG_Basic`, all at 0.5 | `Sand`, 0.3 | | 0.8 |
 | `Heatwave` | `Heatwave` | Unchanged | `HeatShimmer` | `CC_01` at 0.5 | | | Unchanged |
 | `SnowStorm_WhiteOut` | `SnowStorm` | `Static_90` | `Snow`, `SnowBurst_35` | `CC_ColdSnow`, `FG_Storm_10`, `DB_20` | `Snow` | | 1 |
-| `SnowStorm_Thunder` | `SnowStorm` | `Static_90` | `Snow` | As `SnowStorm` | `Snow` | `NonLethal` | 1 |
+| `SnowStorm_Thunder` | `SnowStorm` | `Static_90` | `Snow` | As `SnowStorm` | `Snow` | `Approaching` | 1 |
 | `GroundBlizzard` | `GroundBlizzard` | `Static_50` | `SnowHaze`, `SnowBands`, `SnowPuffs` | `CC_ColdSnow`, `FG_Storm_10` | `Snow` | | 0.8 |
 | `IceFog` | `IceFog` | `Static_70` | | `CC_Frosted_Blue_Purple`, `FG_Basic` | | | 1 |
-| `Thunderstorm` | `Thunderstorm` | `Static_30` | `Branches` | `CC_ColdSnow_Bleak` | | `NonLethal`, `Lethal_Rare` | 0.5 |
+| `Thunderstorm` | `Thunderstorm` | `Static_30` | `Branches` | `CC_ColdSnow_Bleak` | | `Approaching`, `Lethal_Rare` | 0.5 |
 | `Gale` | `Gale` | Unchanged | `Leaves`, `Leaves_Dry`, `Twigs` | | | | 0.2 |
 | `DenseFog` | Unchanged | `Static_90` | | `CC_Muted_Pale_Blue` | | | 1 |
-| `Hailstorm` | `Hailstorm` | `Static_30` | `Hail` | `CC_ColdSnow_Bleak` | | `NonLethal`, 0.3 | 0.5 |
+| `Hailstorm` | `Hailstorm` | `Static_30` | `Hail` | `CC_ColdSnow_Bleak` | | `Approaching`, 0.3 | 0.5 |
 | `Monsoon` | `Monsoon` | `Static_50` | | `CC_Muted_Green_Yellow`, `DB_05` | | | 0.8 |
-| `Hurricane` | `Hurricane` | `Static_70` | `Branches` | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | | `NonLethal`, 0.3 | 1 |
+| `Hurricane` | `Hurricane` | `Static_70` | `Branches` | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | | `Approaching`, 0.3 | 1 |
 | `AshRain` (#118) | `AshRain` | `Static_70` | `Ash` | `CC_Ash`, `FG_Storm` | `Sand` | | 1 |
 | `NuclearFallout` (#51) | `NuclearFallout` | `Static_50` | `Ash_Light` | `CC_Fallout`, `FG_Storm` | `Sand`, 0.5 | | 0.8 |
-| `IonStorm` | `Sandstorm` | `Static_50` | | `CC_Frosted_Blue_Purple`, `FG_Storm_02` | | `NonLethal_Frequent`, `Lethal` | 0.8 |
+| `IonStorm` | `Sandstorm` | `Static_50` | | `CC_Frosted_Blue_Purple`, `FG_Storm_02` | | `NonLethal_Frequent`, `Lethal`, `Distant` | 0.8 |
 | `WildfireSmoke` | `WildfireSmoke` | `Static_70` | `Smoke_50`, `Smoke_100`, `Embers` | `CC_01`, `FG_Basic` | `Sand` | | 1 |
 
 - "AI" is the `coef` of `ai_skill`. It follows the fog, because the AI should be as helpless as the sight is bad: 1 from 0.7 on, 0.8 at 0.5, 0.5 at 0.3, 0.2 with clear sight. Final values: #139.
@@ -685,21 +685,32 @@ The vectors of a class in `CfgCloudlets` are `{x, up, y}`, not `{x, y, up}`. In 
 
 Real strikes near the players. The distant lightning of the engine is part of the `weather` effect (`lightnings`), the two don't depend on each other.
 
-| Entry of a preset | Meaning | `NonLethal` | `Lethal` |
-|---|---|---|---|
-| `intervalMin`, `intervalMax` | Average seconds between two strikes at intensity 1 and near 0, for every group of players. At least 1 | 20, 180 | 20, 180 |
-| `distanceMin`, `distanceMax` | Metres from a player | 50, 600 | 0, 400 |
-| `attraction` | The tallest object within this many metres draws the strike. 0 for none | 50 | 50 |
-| `damage` | Damage for units right at the strike. 1 or more kills | 0 | 2 |
-| `damageVehicle` | The same for vehicles. 1 or more destroys | 0 | 0.6 |
-| `damageRadius` | Metres at which the damage has gone down to 0 | 10 | 10 |
+| Entry of a preset | Meaning | `NonLethal` | `Lethal` | `Distant` | `Approaching` |
+|---|---|---|---|---|---|
+| `intervalMin`, `intervalMax` | Average seconds between two strikes at intensity 1 and near 0, for every group of players. At least 1 | 20, 180 | 20, 180 | 10, 90 | 20, 45 |
+| `distanceMin`, `distanceMax` | Metres from a player at the highest intensity | 50, 600 | 0, 400 | 1500, 8000 | 50, 600 |
+| `distanceMinStart`, `distanceMaxStart` | The same near intensity 0. -1: as at the highest intensity | -1 | -1 | -1 | 3000, 8000 |
+| `directionMode` | 0 all around, 1 with the wind, 2 from `direction` | 0 | 0 | 0 | 1 |
+| `direction` | Degrees the storm comes from with `directionMode` 2 | 0 | 0 | 0 | 0 |
+| `spread`, `spreadStart` | Degrees of the area at the highest intensity and near 0. -1: as at the highest | 360, -1 | 360, -1 | 360, -1 | 360, 60 |
+| `attraction` | The tallest object within this many metres draws the strike. 0 for none | 50 | 50 | 0 | 50 |
+| `damage` | Damage for units right at the strike. 1 or more kills | 0 | 2 | 0 | 0 |
+| `damageVehicle` | The same for vehicles. 1 or more destroys | 0 | 0.6 | 0 | 0 |
+| `damageRadius` | Metres at which the damage has gone down to 0 | 10 | 10 | 10 | 10 |
 
-The names are `storm_sfx_lightning_NonLethal` and `storm_sfx_lightning_Lethal`. Missing values come from `storm_sfx_lightning_base`, which is harmless.
+The names are `storm_sfx_lightning_` and the name in the table. Missing values come from `storm_sfx_lightning_base`, which is harmless. `Distant` puts the strikes on the horizon: the flash first, the rumble 5 to 25 seconds later. `Approaching` is a storm that comes with the wind, see below. The storms with lightning use it, `IonStorm` is close from the start. `Lethal_Rare` comes with the same front, so it only hits somebody while the storm is above the players.
 
-- **No storm preset of the mod uses them yet.** With snow, strikes are unusual, so the storm preset decides. A storm can use both presets, for example many harmless strikes and a few lethal ones.
+### An approaching storm
+
+- **Progress:** distances and spread move from their start values to those at the highest intensity, with the intensity compared with the highest one this slot has reached. A storm with `coef` 0.3 comes just as close at its peak of 0.3.
+- **Direction:** with `directionMode` 1 the strikes are on the side the wind comes from (`windDir + 180`, read at every strike, so the front turns with the wind). Below 1 m/s the slot keeps a random direction of its own. With 2 they come from `direction`. The area is `spread` degrees wide around it.
+- **Passing over:** a slot is on the side the storm comes from while it grows. If it falls after its highest intensity (within 0.05), it has passed over the players and the strikes go to the other side, moving away as it fades. If it falls before, for example when a storm is stopped early, the front moves back on its side instead of jumping over. If it grows again, it comes from its side again.
+- `onApply` decides the side from `from` and `to` and stores it in the slot, with the highest intensity and the direction for calm weather.
+
+- **The storm preset decides** which ones it uses, see the table of the storm presets. A storm can use both presets, for example many harmless strikes and a few lethal ones.
 - **Time:** the server decides once per second, by chance. The interval is an average, so two strikes can follow each other closely. The number of strikes is proportional to the intensity: at 0.5 the presets have one every 36 seconds.
-- **Groups:** players within `distanceMax` of each other share their strikes. A hundred players in one place cause as many strikes as one.
-- **Place:** at a random distance between the two limits, in a random direction. `distanceMin` counts for every player. `attraction` can move a strike a bit beyond `distanceMax`.
+- **Groups:** players within the `distanceMax` of this moment of each other share their strikes. A hundred players in one place cause as many strikes as one.
+- **Place:** at a random distance between the two limits, in a random direction within the area. `distanceMin` counts for every player. `attraction` can move a strike a bit beyond `distanceMax`.
 - **Tall objects** are trees, masts, towers and buildings from 5 m height on.
 - **No targets:** Zeus players, spectators, headless clients, the dead and hidden units. Strikes don't look for them, and don't harm them either. Everyone with a Zeus logic counts as Zeus, so somebody who tests a storm alone as Zeus sees no strikes.
 
@@ -708,9 +719,12 @@ The names are `storm_sfx_lightning_NonLethal` and `storm_sfx_lightning_Lethal`. 
 | Part | How |
 |---|---|
 | Flash and bolt | Local on every client, with the light and the models of the game's own strike. Gone within a second |
-| Thunder | Local, with the delay of the distance (343 m per second). Shakes the camera within 150 m. Nothing is shown or played beyond 5 km |
+| Thunder | Local, with the delay of the distance (343 m per second). Shakes the camera within 150 m. Nothing is shown or played beyond 10 km |
 | Damage | Only with a preset that has damage. The server finds the units and vehicles and sends each one its damage, so it counts once |
 
+- **Which thunder:** the server chooses one sound of each pool per strike (near up to 500 m, middle up to 2 km, far beyond), never the same one of a pool twice in a row within a slot (the slot keeps the last one, a single strike without a storm has none), and a pitch from 0.85 to 1.1. Every player hears the sound of the pool for his own distance when it arrives, so all players at the same distance hear the same thunder. The pools are `THUNDER_POOLS` in `addons/sfx_lightning/script_component.hpp`: 6 near, 25 middle and 18 far sounds, cut from recordings on freesound.org. Source, license and changes of every file are in `addons/sfx_lightning/data/LICENSE.md`. Several of them are CC BY: the Workshop page has to credit their authors.
+- **End of a thunder:** its sound source and helper go when the sound has ended, at the latest after 90 s. Both go: the source can stay without its helper.
+- **Far thunder** beyond 1 km comes from a place in the direction of the strike, but closer, because the game hardly plays a sound from several km away. That place moves away by a fifth of the real distance, so a further strike stays quieter: 2800 m for a strike 10 km away.
 - **The game's own strike isn't used.** `BIS_fnc_moduleLightning` creates the ammo `LightningBolt`, which always explodes: damage, crater, and it can set off explosives. The function also sets the lightning of the engine to 0, against the `weather` effect.
 - **Distance for damage:** the current goes down to the ground. A strike in a treetop also hits those standing below it.
 - **Units** get a burn with ACE medical. From damage 1 on it is at the head, which is fatal unless the settings of ACE say otherwise. Without ACE medical it is normal damage.

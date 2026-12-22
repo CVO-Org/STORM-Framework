@@ -2,17 +2,201 @@
 <Project name="storm">
     <Package name="sfx_lightning">
         <Container name="CfgSounds">
-            <Key ID="STR_storm_sfx_lightning_Thunder1">
-                <English>STORM: Thunder 1</English>
-                <German>STORM: Donner 1</German>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar01">
+                <English>STORM: Thunder far 1</English>
+                <German>STORM: Donner fern 1</German>
             </Key>
-            <Key ID="STR_storm_sfx_lightning_Thunder2">
-                <English>STORM: Thunder 2</English>
-                <German>STORM: Donner 2</German>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar02">
+                <English>STORM: Thunder far 2</English>
+                <German>STORM: Donner fern 2</German>
             </Key>
-            <Key ID="STR_storm_sfx_lightning_Thunder3">
-                <English>STORM: Thunder 3</English>
-                <German>STORM: Donner 3</German>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar03">
+                <English>STORM: Thunder far 3</English>
+                <German>STORM: Donner fern 3</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar04">
+                <English>STORM: Thunder far 4</English>
+                <German>STORM: Donner fern 4</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar05">
+                <English>STORM: Thunder far 5</English>
+                <German>STORM: Donner fern 5</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar06">
+                <English>STORM: Thunder far 6</English>
+                <German>STORM: Donner fern 6</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar07">
+                <English>STORM: Thunder far 7</English>
+                <German>STORM: Donner fern 7</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar08">
+                <English>STORM: Thunder far 8</English>
+                <German>STORM: Donner fern 8</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar09">
+                <English>STORM: Thunder far 9</English>
+                <German>STORM: Donner fern 9</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar10">
+                <English>STORM: Thunder far 10</English>
+                <German>STORM: Donner fern 10</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar11">
+                <English>STORM: Thunder far 11</English>
+                <German>STORM: Donner fern 11</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar12">
+                <English>STORM: Thunder far 12</English>
+                <German>STORM: Donner fern 12</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar13">
+                <English>STORM: Thunder far 13</English>
+                <German>STORM: Donner fern 13</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar14">
+                <English>STORM: Thunder far 14</English>
+                <German>STORM: Donner fern 14</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar15">
+                <English>STORM: Thunder far 15</English>
+                <German>STORM: Donner fern 15</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar16">
+                <English>STORM: Thunder far 16</English>
+                <German>STORM: Donner fern 16</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar17">
+                <English>STORM: Thunder far 17</English>
+                <German>STORM: Donner fern 17</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderFar18">
+                <English>STORM: Thunder far 18</English>
+                <German>STORM: Donner fern 18</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle01">
+                <English>STORM: Thunder middle 1</English>
+                <German>STORM: Donner mittel 1</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle02">
+                <English>STORM: Thunder middle 2</English>
+                <German>STORM: Donner mittel 2</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle03">
+                <English>STORM: Thunder middle 3</English>
+                <German>STORM: Donner mittel 3</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle04">
+                <English>STORM: Thunder middle 4</English>
+                <German>STORM: Donner mittel 4</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle05">
+                <English>STORM: Thunder middle 5</English>
+                <German>STORM: Donner mittel 5</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle06">
+                <English>STORM: Thunder middle 6</English>
+                <German>STORM: Donner mittel 6</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle07">
+                <English>STORM: Thunder middle 7</English>
+                <German>STORM: Donner mittel 7</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle08">
+                <English>STORM: Thunder middle 8</English>
+                <German>STORM: Donner mittel 8</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle09">
+                <English>STORM: Thunder middle 9</English>
+                <German>STORM: Donner mittel 9</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle10">
+                <English>STORM: Thunder middle 10</English>
+                <German>STORM: Donner mittel 10</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle11">
+                <English>STORM: Thunder middle 11</English>
+                <German>STORM: Donner mittel 11</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle12">
+                <English>STORM: Thunder middle 12</English>
+                <German>STORM: Donner mittel 12</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle13">
+                <English>STORM: Thunder middle 13</English>
+                <German>STORM: Donner mittel 13</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle14">
+                <English>STORM: Thunder middle 14</English>
+                <German>STORM: Donner mittel 14</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle15">
+                <English>STORM: Thunder middle 15</English>
+                <German>STORM: Donner mittel 15</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle16">
+                <English>STORM: Thunder middle 16</English>
+                <German>STORM: Donner mittel 16</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle17">
+                <English>STORM: Thunder middle 17</English>
+                <German>STORM: Donner mittel 17</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle18">
+                <English>STORM: Thunder middle 18</English>
+                <German>STORM: Donner mittel 18</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle19">
+                <English>STORM: Thunder middle 19</English>
+                <German>STORM: Donner mittel 19</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle20">
+                <English>STORM: Thunder middle 20</English>
+                <German>STORM: Donner mittel 20</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle21">
+                <English>STORM: Thunder middle 21</English>
+                <German>STORM: Donner mittel 21</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle22">
+                <English>STORM: Thunder middle 22</English>
+                <German>STORM: Donner mittel 22</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle23">
+                <English>STORM: Thunder middle 23</English>
+                <German>STORM: Donner mittel 23</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle24">
+                <English>STORM: Thunder middle 24</English>
+                <German>STORM: Donner mittel 24</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderMiddle25">
+                <English>STORM: Thunder middle 25</English>
+                <German>STORM: Donner mittel 25</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderNear01">
+                <English>STORM: Thunder near 1</English>
+                <German>STORM: Donner nah 1</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderNear02">
+                <English>STORM: Thunder near 2</English>
+                <German>STORM: Donner nah 2</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderNear03">
+                <English>STORM: Thunder near 3</English>
+                <German>STORM: Donner nah 3</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderNear04">
+                <English>STORM: Thunder near 4</English>
+                <German>STORM: Donner nah 4</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderNear05">
+                <English>STORM: Thunder near 5</English>
+                <German>STORM: Donner nah 5</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_ThunderNear06">
+                <English>STORM: Thunder near 6</English>
+                <German>STORM: Donner nah 6</German>
             </Key>
         </Container>
     </Package>

@@ -1,7 +1,7 @@
 #include "..\script_component.hpp"
 
 // metres. Further away there is nothing to see or hear
-#define VISIBLE_DISTANCE 5000
+#define VISIBLE_DISTANCE 10000
 #define SPEED_OF_SOUND 343
 
 // the same light as in the game's own strike
@@ -20,20 +20,21 @@
 * 0: Position ASL <ARRAY>
 * 1: Class of the bolt <STRING>
 * 2: Direction of the bolt <NUMBER>
-* 3: Thunder, class in CfgSounds <STRING>
+* 3: Thunder near, in the middle and far away, classes in CfgSounds <ARRAY>
+* 4: Pitch of the thunder <NUMBER>
 *
 * Return Value:
 * None
 *
 * Example:
-* [getPosASL player, "Lightning1_F", 0, "storm_sfx_lightning_Thunder1"] call storm_sfx_lightning_fnc_show
+* [getPosASL player, "Lightning1_F", 0, ["storm_sfx_lightning_ThunderNear01", "storm_sfx_lightning_ThunderMiddle01", "storm_sfx_lightning_ThunderFar01"], 1] call storm_sfx_lightning_fnc_show
 *
 * Public: No
 */
 
 if ( !hasInterface ) exitWith {};
 
-params ["_position", "_bolt", "_direction", "_thunder"];
+params ["_position", "_bolt", "_direction", "_thunder", "_pitch"];
 
 // the camera, so it is also right for Zeus and spectators
 private _distance = (AGLToASL positionCameraToWorld [0, 0, 0]) vectorDistance _position;
@@ -48,4 +49,4 @@ _light setLightBrightness LIGHT_FLASH;
 
 [FUNC(flicker), 0, [_light, _position, _bolt, _direction, diag_tickTime, objNull, 0]] call CBA_fnc_addPerFrameHandler;
 
-[FUNC(playThunder), [_position, _thunder], _distance / SPEED_OF_SOUND] call CBA_fnc_waitAndExecute;
+[FUNC(playThunder), [_position, _thunder, _pitch], _distance / SPEED_OF_SOUND] call CBA_fnc_waitAndExecute;

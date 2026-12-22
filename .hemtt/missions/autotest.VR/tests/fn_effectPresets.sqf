@@ -21,6 +21,7 @@
 #define IDC_WEATHER 58107
 #define IDC_FOG 58108
 #define IDC_AI_SKILL 58109
+#define IDC_LIGHTNING 58110
 
 #define ROOT "CfgStorm_EffectPresets"
 #define FOG "storm_fx_weather_fog_Static_30"
@@ -83,13 +84,14 @@ autotest_presets_entries = {
         } forEach [
             ["storm_modules_Preset_Weather", "weather",  7],
             ["storm_modules_Preset_Fog",     "fog",      4],
-            ["storm_modules_Preset_AiSkill", "ai_skill", 9]
+            ["storm_modules_Preset_AiSkill", "ai_skill", 9],
+            ["storm_modules_Preset_Lightning", "lightning", 14]
         ];
 
         {
             private _config = configFile >> "CfgVehicles" >> "storm_modules_Storm" >> "Attributes" >> _x;
             ["storm module: " + _x, isClass (configFile >> "Cfg3DEN" >> "Attributes" >> getText (_config >> "control"))] call autotest_fnc_check;
-        } forEach ["Weather", "Fog", "AiSkill"];
+        } forEach ["Weather", "Fog", "AiSkill", "Lightning"];
     }],
 
     ["Only valid presets are added", {
@@ -243,11 +245,12 @@ autotest_presets_entries = {
         ["fog: presets of the mod", FOG in _entries] call autotest_fnc_check;
         ["fog: no other effect", _entries findIf { _x in ["autotest_skill", SKILL, "storm_fx_weather_SnowStorm"] }, -1] call autotest_fnc_checkEqual;
         ["weather: presets of the mod", "storm_fx_weather_SnowStorm" in ([_display displayCtrl IDC_WEATHER] call autotest_presets_entries)] call autotest_fnc_check;
-        ["starts with: as in the storm", [IDC_WEATHER, IDC_FOG, IDC_AI_SKILL] apply { lbCurSel (_display displayCtrl _x) }, [0, 0, 0]] call autotest_fnc_checkEqual;
+        ["lightning: distant strikes", "storm_sfx_lightning_Distant" in ([_display displayCtrl IDC_LIGHTNING] call autotest_presets_entries)] call autotest_fnc_check;
+        ["starts with: as in the storm", [IDC_WEATHER, IDC_FOG, IDC_AI_SKILL, IDC_LIGHTNING] apply { lbCurSel (_display displayCtrl _x) }, [0, 0, 0, 0]] call autotest_fnc_checkEqual;
 
         (_display displayCtrl IDC_ACTION) lbSetCurSel 1;
         [_display] call storm_modules_fnc_zeusUpdate;
-        ["off for the end of the storm", [IDC_WEATHER, IDC_FOG, IDC_AI_SKILL] apply { ctrlEnabled (_display displayCtrl _x) }, [false, false, false]] call autotest_fnc_checkEqual;
+        ["off for the end of the storm", [IDC_WEATHER, IDC_FOG, IDC_AI_SKILL, IDC_LIGHTNING] apply { ctrlEnabled (_display displayCtrl _x) }, [false, false, false, false]] call autotest_fnc_checkEqual;
         (_display displayCtrl IDC_ACTION) lbSetCurSel 0;
         [_display] call storm_modules_fnc_zeusUpdate;
 
