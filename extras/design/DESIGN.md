@@ -803,7 +803,7 @@ Missing values come from `storm_sfx_interference_base`, which disturbs nothing. 
 
 Without ACRE2 or TFAR nothing happens. Neither is in `requiredAddons`, the code looks for them while it runs.
 
-The storm only makes the received signal weaker. ACRE2 and TFAR distort the voice themselves, as they do with every weak signal. It is never weaker than 95 %, because a distorted voice fits a storm better than silence (Zorn, 2026-12-22).
+The storm only makes the received signal weaker. ACRE2 and TFAR distort the voice themselves, as they do with every weak signal. Who would have contact without the storm keeps a weak one, at least 5 % of the signal. Who is out of range anyway stays out of range. A very weak signal is better than none (Zorn, 2026-12-22). ACRE2 does exactly that, TFAR only in part.
 
 | Mod | How | Back to normal |
 |---|---|---|
@@ -811,7 +811,7 @@ The storm only makes the received signal weaker. ACRE2 and TFAR distort the voic
 | TFAR | `tf_receivingDistanceMultiplicator` on the unit of the player. TFAR multiplies every distance with it, and distorts by distance | The value from before is set again, also after a respawn or a change of unit |
 
 - **Fading:** the signal rises and falls all the time, mostly a little, now and then fully for a second or two. Three waves of different length (`getRadioFade`) make it look random.
-- **Limit of TFAR:** there is only the distance, and beyond the range of a radio TFAR is silent. At a loss of 80 % every distance counts five times, more isn't used. Players close to each other hear little of the storm, and those beyond a fifth of the range lose contact. TFAR also sends the value to TeamSpeak only every 2 seconds while nobody changes a radio.
+- **Limit of TFAR:** there is only the distance, and beyond the range of a radio TFAR is silent. From a loss of 50 % on every distance counts twice, more isn't used. Players close to each other hear little of the storm, and those beyond half of the range can still lose contact. TFAR also sends the value to TeamSpeak only every 2 seconds while nobody changes a radio.
 - **Wishes for the mods**, to do it cleanly: TFAR needs a value for the loss of signal on the unit that adds to the distortion and leaves the range alone. ACRE2 needs a public `getCustomSignalFunc` and a public way to call its own calculation. Today the function from before is read from `acre_sys_signal_customSignalFunc`, and the calculation is `acre_sys_signal_fnc_getSignalCore`.
 - Only receiving gets worse, because every client calculates what it receives. The storm is the same for everyone.
 - The radio of the game itself (chat, voice of the engine) isn't disturbed.

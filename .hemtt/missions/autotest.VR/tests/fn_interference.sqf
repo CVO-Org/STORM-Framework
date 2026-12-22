@@ -253,7 +253,7 @@ autotest_helper_fnc_interferenceClear = {
         ["half of the signal is twice the distance", _unit call _factor, 2] call autotest_fnc_checkEqual;
         ["interference_Radio", 0, 1] call storm_core_fnc_request;
         uiSleep 1.5;
-        ["at most 5 times the distance", abs ((_unit call _factor) - 5) < 0.001, _unit call _factor] call autotest_fnc_check;
+        ["at most twice the distance", abs ((_unit call _factor) - 2) < 0.001, _unit call _factor] call autotest_fnc_check;
 
         // TFAR sets the unit itself, so only the function can be checked with it
         if ( !_isReal ) then {

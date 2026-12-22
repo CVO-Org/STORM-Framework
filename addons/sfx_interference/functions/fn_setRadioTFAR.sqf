@@ -2,8 +2,8 @@
 
 // TFAR multiplies every distance with it: 2 is half the range
 #define FACTOR "tf_receivingDistanceMultiplicator"
-// TFAR is silent beyond the range of a radio. So the distance is at most 5 times as far, or only those next to each other had contact
-#define MAX_LOSS 0.8
+// TFAR is silent beyond the range of a radio, and a weak signal is better than none. So the distance is at most twice as far
+#define MAX_LOSS 0.5
 
 /*
 * Author: Zorn
