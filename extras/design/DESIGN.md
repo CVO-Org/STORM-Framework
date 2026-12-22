@@ -819,39 +819,87 @@ Target: the next release (decided by Zorn, 2026-12-22, as far as time allows).
 - The dialog opens through an action in the action menu ("STORM Editor"), added again after respawn. Esc closes it; the storm keeps running.
 - Own dialog with sliders that act while they are dragged. Unlike the preset modules, every value always has one here: the editor starts from a preset and shows its values.
 
-### Limits of the values
+### Types and limits of the values
 
-Today each attribute of a preset module carries the limits of its value (`storm_modules_range`). The editor needs the same limits for every effect, so they move to the effect:
+Today each attribute of a preset module carries the limits of its value (`storm_modules_range`), and `storm_core_fnc_addEffectPreset` only compares the type with the mod's presets. The editor needs type and limits for every effect, so both move to the effect, one class per entry of its presets:
 
 ```cpp
 class CfgStorm_Effects {
     class weather {
         // runOn, onApply, ... as above
-        class parameters {
+        class entries {
             class overcast {
-                displayName = "$STR_storm_fx_weather_param_overcast";
-                tooltip = "$STR_storm_fx_weather_param_overcast_desc";
+                type = "number";
                 min = 0;
                 max = 1;
                 step = 0.01;
+                allowEmpty = 1;                     // "" leaves the weather as it is
+                displayName = "$STR_storm_fx_weather_param_overcast";
+                tooltip = "$STR_storm_fx_weather_param_overcast_desc";
                 unit = "";
+            };
+        };
+    };
+    class fog {
+        class entries {
+            class dynamic {
+                type = "bool";
+            };
+        };
+    };
+    class post {
+        class entries {
+            class blending_rgba {
+                type = "array";
+                count = 4;                          // number of elements
+                min = -1;                           // min and max apply to each element
+                max = 1;
             };
         };
     };
 };
 ```
 
-- The class name is the entry of the effect preset. An entry without a class here can't be changed in the editor, for example `cloudlet` or an array.
+The container is called `entries`, not `parameters`, because post-processing presets already have an entry `parameters[]`.
+
+| `type` | Value | Further entries |
+|---|---|---|
+| `number` | A number | `min`, `max`, `step`, `unit` |
+| `string` | Text | `allowEmpty` |
+| `enum` | One text of a fixed list | `values[]` |
+| `bool` | 0 or 1 | |
+| `array` | A list of numbers | `count`, `min`, `max` for each element |
+
+`allowEmpty = 1` also allows `""` for the other types, where a preset uses it for "not set".
+
+- The class name is the entry of the effect preset. An entry without a class can't be changed, neither in the editor nor through `storm_core_fnc_addEffectPreset`. That covers `cloudlet`, and replaces the fixed list `effect`, `slot`, `scope`, `classname` and `displayname`.
 - The value shown at the start, and the one that "reset" returns to, is the value of the preset the editor starts from. There is no separate default.
-- One source for the editor and the preset modules. `PRESET_VALUE` then only names the entry and reads its limits from here.
-- `storm_core_fnc_addEffectPreset` still doesn't check limits; the editor and the modules do.
 - Particles: their look is in `CfgCloudlets`, which can't change while the game runs. The editor offers STORM's own values ([Particles](#particles)). Changing the look would need `setParticleParams` and is not planned.
+
+Where the definitions are used:
+
+| Where | What |
+|---|---|
+| `storm_core_fnc_addEffectPreset` | Checks type and limits on the server, for modules, the editor and scripts alike. A value that doesn't fit is ignored with a log line, as today; the preset it starts from counts |
+| Preset modules | `PRESET_VALUE` only names the entry and reads type and limits from here. The message in the editor stays |
+| Editor | Slider range and step, choice lists, checks on import |
+| `autotest` | Every preset of the mod fits the definitions of its effect. Finds typing errors in the configs |
+
+- Presets from config are not checked while the game runs. A mission maker who writes a value outside the limits into `description.ext` gets what they wrote; the limits protect input in modules, editor and scripts.
+- An effect without `class entries` keeps today's behaviour: the type is compared with the mod's presets, limits aren't checked. So the effects can get their definitions one by one.
 
 ### Changed values in the running storm
 
 The editor builds on the [third source](#modules-for-effect-presets):
 
-- **Effect presets:** every change adds a new preset with `storm_core_fnc_addEffectPreset`, under a new name (`storm_editor_<number>_<effect>`), starting from the preset the editor started from. A preset can't change afterwards, so the editor never needs to replace one. The old ones stay until the mission ends, which doesn't matter in singleplayer.
+- **Effect presets:** a preset added with `storm_core_fnc_addEffectPreset` can't change afterwards, and its name can't be used again. So every change in the editor adds a new preset under a new name, starting from the preset the editor started from, and the next request uses it:
+
+  | Fog density in the editor | Preset added | Used by the request |
+  |---|---|---|
+  | 0.4 | `storm_editor_1_fog` | `storm_editor_1_fog` |
+  | 0.5 | `storm_editor_2_fog` | `storm_editor_2_fog` |
+
+  The player never sees these names; the export uses the name they gave the storm. The old presets stay until the mission ends, which doesn't matter in singleplayer. `core` needs no change for this.
 - **Presets of a storm:** the fourth argument of `storm_core_fnc_request` replaces the effect presets of the base storm and adds effects that aren't in it.
 - **`coef` per effect:** there is no way yet to change it without config. `core` needs one, for example `storm_core_fnc_addStormPreset`, the counterpart of `addEffectPreset` for storm presets: name, storm to start from, and per effect presets and `coef`. Then the editor sends only `[name, duration, intensity]`.
 
@@ -922,18 +970,18 @@ class CfgStorm_Presets {
 
 ### Order of work
 
-1. Limits in `CfgStorm_Effects` for weather, fog and AI skill; the preset modules read them from there.
+1. Types and limits in `CfgStorm_Effects` for weather, fog and AI skill. `storm_core_fnc_addEffectPreset` checks them, the preset modules read them from there, `autotest` checks the mod's presets against them.
 2. Storm presets without config in `core` (`coef` per effect).
 3. Addon, Altis scenario, action, dialog with the storm area.
 4. Effects area, first for the effects that have limits.
 5. Library, config export, import of editor text.
 6. Time and place, teleport points, map click.
-7. Limits for the other effects: each then shows up in the editor without changes to it.
+7. Types and limits for the other effects: each then shows up in the editor without changes to it.
 8. Terrain change as an experiment.
 
 ### Testing
 
-- `autotest`: the config export of a known change matches the expected text; editor text survives export and import unchanged; values outside the limits are rejected; library actions work on a test variable instead of the real profile entry.
+- `autotest`: the config export of a known change matches the expected text; editor text survives export and import unchanged; values of the wrong type or outside the limits are ignored by `storm_core_fnc_addEffectPreset`; every preset of the mod fits its definitions; library actions work on a test variable instead of the real profile entry.
 - By hand: the dialog, Live, teleports, date changes during a storm.
 
 ## Testing
