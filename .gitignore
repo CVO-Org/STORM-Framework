@@ -18,3 +18,6 @@ meta.cpp
 
 # tools\pictures.ps1: the mission of one run, deleted after it
 /.hemtt/missions/pictures.*
+
+# feedback.Altis: switches the mission to a short self test (tools\autotest.ps1 -Mission feedback), only for that run
+/.hemtt/missions/feedback.Altis/selftest.txt
