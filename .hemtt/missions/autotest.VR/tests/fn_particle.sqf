@@ -17,10 +17,10 @@
 
 #define SLOT(var1) ("particle_storm_fx_particle_" + var1)
 
-// sources that STORM holds: slot ID -> source
+// first source of every slot that STORM holds: slot ID -> source
 autotest_helper_fnc_sources = {
     private _sources = createHashMap;
-    { _sources set [_x, _y select 2] } forEach (missionNamespace getVariable ["storm_fx_particle_sources", createHashMap]);
+    { _sources set [_x, _y select 2 select 0 select 0] } forEach (missionNamespace getVariable ["storm_fx_particle_sources", createHashMap]);
     _sources
 };
 
@@ -99,9 +99,11 @@ autotest_helper_fnc_sourceError = {
             "storm_fx_particle_Dust_100", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_50",
             "storm_fx_particle_Embers", "storm_fx_particle_Hail", "storm_fx_particle_HeatShimmer",
             "storm_fx_particle_Leaves", "storm_fx_particle_Leaves_Dry",
+            "storm_fx_particle_SandBands", "storm_fx_particle_SandGrains", "storm_fx_particle_SandHaze", "storm_fx_particle_SandLow", "storm_fx_particle_SandPuffs", "storm_fx_particle_SandPuffs_Dark", "storm_fx_particle_SandPuffs_High",
             "storm_fx_particle_Smoke_100", "storm_fx_particle_Smoke_50",
-            "storm_fx_particle_Snow", "storm_fx_particle_Snow_25",
+            "storm_fx_particle_Snow", "storm_fx_particle_Snow_25", "storm_fx_particle_SnowBands",
             "storm_fx_particle_SnowBurst_35", "storm_fx_particle_SnowBurst_50", "storm_fx_particle_SnowBurst_75",
+            "storm_fx_particle_SnowHaze", "storm_fx_particle_SnowPuffs",
             "storm_fx_particle_Twigs"
         ]] call autotest_fnc_checkEqual;
 
@@ -116,7 +118,15 @@ autotest_helper_fnc_sourceError = {
             private _needed = getNumber (_cloudlet >> "lifeTime") / (_preset get "interval");
             [_x + ": leaves room for other particles", _needed < 12001, _needed] call autotest_fnc_check;
 
-            private _missing = ["interval", "leadtime", "leadtimeair", "windtime", "height"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
+            private _night = _preset get "cloudletnight";
+            if ( _night != "" ) then {
+                private _nightClass = configFile >> "CfgCloudlets" >> _night;
+                [_x + ": the cloudlet for the night exists", isClass _nightClass] call autotest_fnc_check;
+                private _nightInterval = [_preset get "interval", _preset get "intervalnight"] select (_preset get "intervalnight" > 0);
+                [_x + ": leaves room at night", getNumber (_nightClass >> "lifeTime") / _nightInterval < 12001] call autotest_fnc_check;
+            };
+
+            private _missing = ["interval", "leadtime", "leadtimeair", "windtime", "height", "intervalnight", "sources", "holdtime", "followwind", "placeradius", "placeheight"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
             [_x + ": all values are numbers", _missing, []] call autotest_fnc_checkEqual;
         } forEach _names;
     }],
@@ -358,5 +368,31 @@ autotest_helper_fnc_sourceError = {
 
         autotest_error = nil;
         storm_core_classCache = nil;
+    }],
+
+    ["Several sources, and other particles at night", {
+        private _slot = "autotest_bands";
+        private _date = date;
+        setDate [2035, 6, 21, 12, 0];
+        ["it is day", [{ sunOrMoon > 0.5 }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        [_slot, "storm_fx_particle_SandBands", 1, 1, 0] call storm_fx_particle_fnc_apply;
+        private _entry = storm_fx_particle_sources get _slot;
+        private _sources = (_entry select 2) apply { _x select 0 };
+        ["8 sources", { !isNull _x } count _sources, 8] call autotest_fnc_checkEqual;
+        ["8 places", count ((_entry select 2) apply { _x select 1 } arrayIntersect ((_entry select 2) apply { _x select 1 })), 8] call autotest_fnc_checkEqual;
+
+        private _far = (_entry select 2) select { ((_x select 1) select 2) > -500 && { (_x select 1) distance2D player > 60 } };
+        ["all places are around the player", count _far, 0] call autotest_fnc_checkEqual;
+        ["particles of the day", _entry param [3, false], false] call autotest_fnc_checkEqual;
+
+        setDate [2035, 6, 21, 0, 0];
+        ["it is night", [{ sunOrMoon < 0.5 }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+        [_slot, "storm_fx_particle_SandBands", 1] call storm_fx_particle_fnc_update;
+        ["particles of the night", _entry param [3, false], true] call autotest_fnc_checkEqual;
+
+        setDate _date;
+        [_slot] call storm_fx_particle_fnc_remove;
+        ["all sources are gone", [{ { !isNull _x } count _sources == 0 }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
     }]
 ]

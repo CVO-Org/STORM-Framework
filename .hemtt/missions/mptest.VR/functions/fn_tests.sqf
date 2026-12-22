@@ -70,6 +70,11 @@ private _fnc_test = {
     ["F01", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
     ["F02", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
     ["F03", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+    ["P01", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+    ["P02", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+    ["P03", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+    ["P04", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
+    ["P05", WEATHER, "wait", [], [["task", false]]] call _fnc_test,
 
     // AI skill: only with the option "skill" (fn_scenarioSkill.sqf)
     ["K01", STORMS, "wait", [], [["task", false]]] call _fnc_test,

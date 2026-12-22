@@ -37,11 +37,12 @@ autotest_presets_expected = [
     ["SnowStorm_Calm_Bleak", "SnowStorm_Calm", 1, 1, 5,   0.9, ["Snow"],                            0.3, ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"],    0.8],
 
     ["Sandstorm_Thunder",  "Sandstorm",      1,   0,   10,  0.7, ["Branches", "Dust_35", "Dust_100"],     1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],     1,   ["WindBursts", "WindLong"], 1,   [["Sand", 1]],   [["NonLethal", 1]]],
+    ["Sandstorm_Drift",    "Sandstorm",      1,   0,   10,  0.7, ["SandBands", "SandGrains", "SandHaze", "SandLow", "SandPuffs", "SandPuffs_Dark", "SandPuffs_High"], 1, ["CC_Mars_Storm_50", "FG_Storm", "DB_20"], 1, ["WindBursts", "WindLong"], 1, [], []],
     ["DustHaze",           "",               "",  "",  "",  0.5, ["Dust_50"],                             0,   ["CC_01", "FG_Basic", ""],                  0.8, [],                         0.5, [["Sand", 0.3]], []],
     ["Heatwave",           "Heatwave",       0,   0,   1.5, "",  ["HeatShimmer"],                         0,   ["CC_01", "", ""],                          0,   [],                         0.5, [],              []],
     ["SnowStorm_WhiteOut", "SnowStorm",      1,   1,   7.5, 0.9, ["Snow", "SnowBurst_35"],                1,   ["CC_ColdSnow", "FG_Storm_10", "DB_20"],    1,   ["WindBursts", "WindLong"], 1,   [["Snow", 1]],   []],
     ["SnowStorm_Thunder",  "SnowStorm",      1,   1,   7.5, 0.9, ["Snow"],                                1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],    1,   ["WindBursts", "WindLong"], 1,   [["Snow", 1]],   [["NonLethal", 1]]],
-    ["GroundBlizzard",     "GroundBlizzard", "",  0,   12,  0.5, ["SnowBurst_35", "SnowBurst_75"],        1,   ["CC_ColdSnow", "FG_Storm_10", ""],         0.8, ["WindBursts", "WindLong"], 1,   [["Snow", 1]],   []],
+    ["GroundBlizzard",     "GroundBlizzard", "",  0,   12,  0.5, ["SnowHaze", "SnowBands", "SnowPuffs"],1,   ["CC_ColdSnow", "FG_Storm_10", ""],         0.8, ["WindBursts", "WindLong"], 1,   [["Snow", 1]],   []],
     ["IceFog",             "IceFog",         "",  0,   0,   0.7, [],                                      0,   ["CC_Frosted_Blue_Purple", "FG_Basic", ""], 1,   [],                         1,   [],              []],
     ["Thunderstorm",       "Thunderstorm",   1,   1,   8,   0.3, ["Branches"],                            1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["WindBursts"],             1,   [],              [["Lethal_Rare", 1], ["NonLethal", 1]]],
     ["Gale",               "Gale",           0.7, 0,   18,  "",  ["Leaves", "Leaves_Dry", "Twigs"],       1,   ["", "", ""],                               0.2, ["WindBursts", "WindLong"], 1,   [],              []],
@@ -213,7 +214,12 @@ autotest_presets_fnc_checkValues = {
     if ( !_snow ) then { ["rain parameters aren't touched", rainParams, _before get "rainParams"] call autotest_fnc_checkEqual };
 
     ["particles", ["storm_fx_particle_sources"] call autotest_presets_fnc_slots, ["particle", _particles] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
-    ["one source per preset in the game", count allMissionObjects "#particlesource", count _particles] call autotest_fnc_checkEqual;
+    private _expectedSources = 0;
+    {
+        private _preset = ["CfgStorm_EffectPresets", "storm_fx_particle_" + _x] call storm_core_fnc_getPreset;
+        _expectedSources = _expectedSources + (_preset get "sources");
+    } forEach _particles;
+    ["all sources of the presets in the game, and no others", count allMissionObjects "#particlesource", _expectedSources] call autotest_fnc_checkEqual;
 
     ["sounds", ["storm_fx_sound_slots"] call autotest_presets_fnc_slots, ["sound", _sounds] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
     private _soundIntensity = (values (missionNamespace getVariable ["storm_fx_sound_slots", createHashMap])) apply { _x get "intensity" };
