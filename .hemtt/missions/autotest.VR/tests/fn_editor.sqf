@@ -184,7 +184,10 @@ autotest_editor_rows = {
             "displayName = ""myStorm"";",
             "presets[] = {""custom_myStorm_fx_weather_fog_Static_70""}; coef = 0.5;"
         ];
-        ["two storms import each class once", count ((([[_entry, _entry], "custom_"] call storm_editor_fnc_exportConfig) splitString toString [10]) select { "import fogtest_Static" in _x }), 1] call autotest_fnc_checkEqual;
+        private _twice = ([[_entry, _entry], "custom_"] call storm_editor_fnc_exportConfig) splitString toString [10];
+        ["two storms import each class once", count (_twice select { "import fogtest_Static" in _x }), 1] call autotest_fnc_checkEqual;
+        private _classes = (_twice select { "class custom_" in _x }) apply { toLowerANSI ((_x splitString " :") select 1) };
+        ["every class once", count _classes, count (_classes arrayIntersect _classes)] call autotest_fnc_checkEqual;
 
         // editor text survives export and import unchanged
         ["exportText"] call storm_editor_fnc_library;
@@ -203,6 +206,23 @@ autotest_editor_rows = {
         _wrong set [4, [[FOG, [["value", 7], ["decay", 0.01]]], ["autotest_unknown", [["value", 1]]]]];
         ([_wrong, true] call storm_editor_fnc_fromEntry) params ["_fits", "_messages"];
         ["values that don't fit are left out", [_fits, count _messages], [true, 2]] call autotest_fnc_checkEqual;
+
+        // pasted text is only stored as far as it fits: no config from it, no wrong types in the library
+        _wrong = +_entry;
+        _wrong set [3, [["fog"" }; class evil { x = 1", [FOG], 0.5], ["fog", [FOG], 0.5]]];
+        _wrong set [4, [[FOG, [["value", 7], ["blurriness", 1], ["decay", 0.01]]]]];
+        _wrong set [5, [1, 2]];
+        (_display displayCtrl IDC_EDITOR_LIB_TEXT) ctrlSetText str _wrong;
+        ["import with wrong parts", ["import"] call storm_editor_fnc_library] call autotest_fnc_check;
+        private _stored = (profileNamespace getVariable [LIBRARY, []]) select -1;
+        ["only what fits is stored", _stored select [3, 3], [[["fog", [FOG], 0.5]], [[FOG, [["decay", 0.01]]]], ""]] call autotest_fnc_checkEqual;
+        ["its config text has no foreign class", "evil" in ([[_stored]] call storm_editor_fnc_exportConfig), false] call autotest_fnc_checkEqual;
+        (profileNamespace getVariable [LIBRARY, []]) deleteAt -1;
+        {
+            (_display displayCtrl IDC_EDITOR_LIB_TEXT) ctrlSetText _x;
+            [format ["broken text isn't imported: %1", _x], ["import"] call storm_editor_fnc_library, false] call autotest_fnc_checkEqual;
+        } forEach ["[1, ""x""", "nothing", "[1, 2, 3]", "[[1, 5, 7, 8, 9, 10]]"];
+        ["the library is unchanged", count (profileNamespace getVariable [LIBRARY, []]), 2] call autotest_fnc_checkEqual;
 
         // load into the dialog
         ["base", "storm_presets_Sandstorm"] call storm_editor_fnc_changed;

@@ -38,6 +38,8 @@ private _fnc_value = {
 };
 
 private _imports = [[], []];
+// class names already written, in lower case: config isn't case-sensitive
+private _taken = [];
 private _presetClasses = [];
 private _stormClasses = [];
 
@@ -45,6 +47,12 @@ private _stormClasses = [];
     _x params ["", "_name", "_base", "_effects", "_valueList"];
     private _storm = _prefix + (_name regexReplace ["[^A-Za-z0-9_]", ""]);
     if ( _storm isEqualTo _prefix ) then { _storm = _prefix + "Storm" };
+    // "my storm" and "myStorm" give the same class, and so do names without latin letters
+    private _free = _storm;
+    private _number = 2;
+    while { toLowerANSI _free in _taken } do { _free = format ["%1_%2", _storm, _number]; _number = _number + 1 };
+    _storm = _free;
+    _taken pushBack toLowerANSI _storm;
 
     // effect presets with changed values
     private _renamed = createHashMap;

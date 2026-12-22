@@ -238,6 +238,10 @@
                 <English>Not loaded: the base storm %1 is missing.</English>
                 <German>Nicht geladen: Der Basis-Sturm %1 fehlt.</German>
             </Key>
+            <Key ID="STR_storm_editor_load_broken">
+                <English>Left out: a part of the text isn't an entry of the editor.</English>
+                <German>Weggelassen: Ein Teil des Textes ist kein Eintrag des Editors.</German>
+            </Key>
             <Key ID="STR_storm_editor_load_coef">
                 <English>Coef of %1 is 1 instead of %2.</English>
                 <German>Koeffizient von %1 ist 1 statt %2.</German>

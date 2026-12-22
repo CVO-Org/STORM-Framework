@@ -74,7 +74,11 @@ switch ( _action ) do {
     case "load": {
         if ( _selected isEqualTo [] ) exitWith { false };
         ([_selected] call FUNC(fromEntry)) params ["_loaded", "_messages"];
-        if ( _loaded ) then { [_display] call FUNC(refresh) };
+        if ( _loaded ) then {
+            [_display] call FUNC(refresh);
+            // as any other change of the storm
+            if ( (_settings getOrDefault ["live", false]) && { !isNil QGVAR(running) } ) then { ["live"] call FUNC(request) };
+        };
         private _lines = if ( _loaded ) then { [format [LLSTRING(lib_loaded), _selected select 1]] } else { [] };
         hint ((_lines + _messages) joinString toString [10]);
         _loaded
@@ -128,7 +132,10 @@ switch ( _action ) do {
     case "import": {
         private _text = trim ctrlText (_display displayCtrl IDC_EDITOR_LIB_TEXT);
         if ( _text isEqualTo "" ) then { _text = trim copyFromClipboard };
+        // parseSimpleArray gives [] for anything it can't read
+        if !( _text regexMatch "\[[\s\S]*\]" ) exitWith { hint LLSTRING(load_broken); false };
         private _parsed = parseSimpleArray _text;
+        if ( _parsed isEqualTo [] ) exitWith { hint LLSTRING(load_broken); false };
         // one entry starts with its version, a list with an entry
         private _entries = [_parsed, [_parsed]] select ((_parsed param [0, []]) isEqualType 0);
         private _messages = [];
@@ -136,11 +143,12 @@ switch ( _action ) do {
         {
             private _entry = _x;
             if !( _entry isEqualType [] ) then { continue };
-            ([_entry, true] call FUNC(fromEntry)) params ["_fits", "_problems"];
+            ([_entry, true] call FUNC(fromEntry)) params ["_fits", "_problems", "_clean"];
             _messages append _problems;
             if ( !_fits ) then { continue };
-            private _copy = +_entry;
-            _copy set [1, [_library, _entry select 1] call _fnc_freeName];
+            // only what fits is stored
+            private _copy = _clean;
+            _copy set [1, [_library, _clean select 1] call _fnc_freeName];
             _library pushBack _copy;
             _added = _added + 1;
         } forEach _entries;

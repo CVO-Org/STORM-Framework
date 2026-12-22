@@ -231,6 +231,7 @@ class GVAR(Dialog) {
         };
 
         class CoefLabel: BaseLabel {
+            idc = IDC_EDITOR_COEF_LABEL;
             text = CSTRING(coef);
             tooltip = CSTRING(coef_desc);
             x = QUOTE(EDITOR_X(28));
