@@ -325,7 +325,7 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 | `GroundBlizzard` | `GroundBlizzard` | `Static_50` | `SnowBurst_35`, `SnowBurst_75` | `CC_ColdSnow`, `FG_Storm_10` | `Snow` | | 0.8 |
 | `IceFog` | `IceFog` | `Static_70` | | `CC_Frosted_Blue_Purple`, `FG_Basic` | | | 1 |
 | `Thunderstorm` | `Thunderstorm` | `Static_30` | `Branches` | `CC_ColdSnow_Bleak` | | `NonLethal`, `Lethal_Rare` | 0.5 |
-| `Gale` | `Gale` | Unchanged | `Branches` | | | | 0.2 |
+| `Gale` | `Gale` | Unchanged | `Leaves`, `Leaves_Dry`, `Twigs` | | | | 0.2 |
 | `DenseFog` | Unchanged | `Static_90` | | `CC_Muted_Pale_Blue` | | | 1 |
 | `Hailstorm` | `Hailstorm` | `Static_30` | `Hail` | `CC_ColdSnow_Bleak` | | `NonLethal`, 0.3 | 0.5 |
 | `Monsoon` | `Monsoon` | `Static_50` | | `CC_Muted_Green_Yellow`, `DB_05` | | | 0.8 |
@@ -617,6 +617,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `Smoke_50`, `Smoke_100`, each | 3,000 |
 | `Embers` | 400 |
 | `HeatShimmer` | 160 |
+| `Leaves`, `Leaves_Dry`, `Twigs` | 700, 350, 60 |
 
 **Keep a storm at 15,000 or less.** In the measurement, 12,000 flakes plus a snow burst left a smoke of 20 seconds alone. With 15,000 flakes and about 450 other particles it was gone after about 14 seconds, so in practice the limit comes earlier than 18,000.
 

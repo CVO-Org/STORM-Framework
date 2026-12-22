@@ -45,3 +45,22 @@
         windTime = 0;
         height = 0;
     };
+
+    // leaves, dry leaves and twigs of Gale: 700, 350 and 60
+    class GVAR(Leaves): GVAR(base) {
+        scope = 2;
+        cloudlet = QGVAR(Leaves);
+        interval = 0.01;
+        leadTime = 2;
+        leadTimeAir = 2;
+        windTime = 2;
+        height = 0;
+    };
+    class GVAR(Leaves_Dry): GVAR(Leaves) {
+        cloudlet = QGVAR(Leaves_Dry);
+        interval = 0.02;
+    };
+    class GVAR(Twigs): GVAR(Leaves) {
+        cloudlet = QGVAR(Twigs);
+        interval = 0.12;
+    };
