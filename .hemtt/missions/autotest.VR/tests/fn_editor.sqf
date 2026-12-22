@@ -295,6 +295,12 @@ autotest_editor_rows = {
         ["the kept weather is back", abs (overcast - 0.9) < 0.01, overcast] call autotest_fnc_check;
         hintSilent "";
 
+        // terrain change: only the checks, loading would end the autotest
+        private _terrains = ([] call storm_editor_fnc_terrains) apply { toLowerANSI (_x select 0) };
+        ["terrains include Altis and this one", "altis" in _terrains && { toLowerANSI worldName in _terrains }, _terrains] call autotest_fnc_check;
+        ["no change to this terrain", [worldName, false] call storm_editor_fnc_changeTerrain, false] call autotest_fnc_checkEqual;
+        ["no change to an unknown one", ["autotest_noTerrain", false] call storm_editor_fnc_changeTerrain, false] call autotest_fnc_checkEqual;
+
         setDate _date;
         _weather params ["_overcast", "_rain", "_fog", "_wind"];
         0 setOvercast _overcast;

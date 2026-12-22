@@ -8,6 +8,7 @@ class CfgFunctions {
             class baseEffects {};
             class buildStorm {};
             class changed {};
+            class changeTerrain {};
             class changePresets {};
             class effectName {};
             class effectPresets {};
@@ -30,6 +31,7 @@ class CfgFunctions {
             class showEffect {};
             class showStatus {};
             class spots {};
+            class terrains {};
             class showTab {};
             class showValue {};
             class toEntry {};

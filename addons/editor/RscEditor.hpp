@@ -427,6 +427,25 @@ class GVAR(Dialog) {
             w = QUOTE(EDITOR_W(23.3));
             h = QUOTE(EDITOR_H(3));
         };
+        class PlaceTerrainLabel: PlaceDateLabel {
+            idc = IDC_EDITOR_PLACE_LABEL_TERRAIN;
+            text = CSTRING(terrain);
+            tooltip = CSTRING(terrain_desc);
+            y = QUOTE(EDITOR_Y(14.1));
+        };
+        class PlaceTerrains: PlaceSpots {
+            idc = IDC_EDITOR_TERRAINS;
+            tooltip = CSTRING(terrain_desc);
+            y = QUOTE(EDITOR_Y(14.1));
+            w = QUOTE(EDITOR_W(17.6));
+        };
+        class PlaceTerrainLoad: PlaceMapClick {
+            idc = IDC_EDITOR_TERRAIN_LOAD;
+            text = CSTRING(terrain_load);
+            tooltip = CSTRING(terrain_load_desc);
+            y = QUOTE(EDITOR_Y(14.1));
+            onButtonClick = QUOTE([ARR_2((ctrlParent (_this select 0)) displayCtrl IDC_EDITOR_TERRAINS,0)] call FUNC(changeTerrain));
+        };
 
         // --- Library
         class LibList: RscListBox {

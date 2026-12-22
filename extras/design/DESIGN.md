@@ -1103,7 +1103,7 @@ class CfgStorm_Presets {
 4. Effects area. Done. Warnings still use the values of the presets, not the changed ones.
 5. Library, config export, import of editor text. Done. Not yet: "save as" (save under the name of the storm area does the same), and the export for the preset modules.
 6. Time and place, teleport points, map click, start position on a terrain without spots. Weather before the storm: templates, take the current weather, reset. Done, in a third tab "Time and place" together with the weather, because the storm area has no room left. Spot positions are on the ground (height above it), not ASL.
-7. Terrain change in the dialog.
+7. Terrain change in the dialog. Done, in the tab "Time and place". The player starts at the first spot of the new terrain, or on the map without spots.
 8. `storm_editor_fnc_exportPreset` for presets of a mission.
 
 ### Testing

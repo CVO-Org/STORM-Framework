@@ -48,6 +48,16 @@ lbClear _spots;
 _spots lbSetCurSel 0;
 (_display displayCtrl IDC_EDITOR_TELEPORT) ctrlEnable (lbSize _spots > 0);
 
+private _terrains = _display displayCtrl IDC_EDITOR_TERRAINS;
+lbClear _terrains;
+{
+    _x params ["_world", "_name"];
+    private _index = _terrains lbAdd _name;
+    _terrains lbSetData [_index, _world];
+    _terrains lbSetTooltip [_index, _world];
+    if ( _world == worldName ) then { _terrains lbSetCurSel _index };
+} forEach ([] call FUNC(terrains));
+
 [_display] call FUNC(place);
 
 if ( _loading ) then { GVAR(loading) = nil };

@@ -410,6 +410,26 @@
                 <English>Moves you to the chosen spot.</English>
                 <German>Bringt dich zum gewählten Ort.</German>
             </Key>
+            <Key ID="STR_storm_editor_terrain">
+                <English>Terrain</English>
+                <German>Karte</German>
+            </Key>
+            <Key ID="STR_storm_editor_terrain_ask">
+                <English>Load %1? The storm ends, the settings and the library stay.</English>
+                <German>%1 laden? Der Sturm endet, Einstellungen und Bibliothek bleiben.</German>
+            </Key>
+            <Key ID="STR_storm_editor_terrain_desc">
+                <English>Loads the editor on another terrain. The settings and the library stay, the storm ends.</English>
+                <German>Lädt den Editor auf einer anderen Karte. Einstellungen und Bibliothek bleiben, der Sturm endet.</German>
+            </Key>
+            <Key ID="STR_storm_editor_terrain_load">
+                <English>Load</English>
+                <German>Laden</German>
+            </Key>
+            <Key ID="STR_storm_editor_terrain_load_desc">
+                <English>Loads the chosen terrain.</English>
+                <German>Lädt die gewählte Karte.</German>
+            </Key>
             <Key ID="STR_storm_editor_time">
                 <English>Time</English>
                 <German>Uhrzeit</German>
