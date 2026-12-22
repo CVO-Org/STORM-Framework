@@ -80,7 +80,8 @@ autotest_storms_slots = {
     }],
 
     ["A storm from a storm preset without config", {
-        ["request is accepted", ["autotest_storm", 0, 1] call storm_core_fnc_request] call autotest_fnc_check;
+        // the request gives no answer, the storm shows whether it was accepted
+        ["autotest_storm", 0, 1] call storm_core_fnc_request;
         ["storm runs", [{ !isNil "storm_core_state" }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
         private _used = values (storm_core_state getOrDefault ["slots", createHashMap]) apply { _x select 1 };
         ["its fog", FOG_50 in _used, _used] call autotest_fnc_check;
@@ -91,7 +92,6 @@ autotest_storms_slots = {
         [0] call storm_core_fnc_stop;
         ["effects have ended", [{ isNil "storm_core_state" }, 20] call autotest_fnc_waitFor] call autotest_fnc_check;
         storm_core_addedStorms = nil;
-        storm_core_classCache = nil;
         [5] call autotest_helper_fnc_checkClean;
         autotest_storms_slots = nil;
     }]

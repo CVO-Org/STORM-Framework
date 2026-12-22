@@ -112,7 +112,7 @@
             ["post",         "blending_rgba",  [0.1, 0.2, 0.3, 0.4],    true ],
             ["post",         "blending_rgba",  [0.1, 0.2, 0.3],         false],
             ["post",         "blending_rgba",  [0.1, 0.2, 0.3, "x"],    false],
-            ["post",         "blending_rgba",  [0.1, 0.2, 0.3, 3],      false],
+            ["post",         "blending_rgba",  [0.1, 0.2, 0.3, 4],      false],
             // can't be changed, or doesn't exist
             ["particle",     "cloudlet",       "autotest",              false],
             ["fog",          "effect",         "weather",               false],

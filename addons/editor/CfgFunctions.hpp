@@ -25,6 +25,7 @@ class CfgFunctions {
             class place {};
             class refresh {};
             class request {};
+            class resetRow {};
             class resetValues {};
             class setValue {};
             class showEffect {};
