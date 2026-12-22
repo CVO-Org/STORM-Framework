@@ -29,6 +29,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 3. **CBA events instead of `remoteExec`.**
 4. **Intensity 0 means "as before the storm"**, not "zero".
 5. **One loop and one cleanup**, in `core`. Effect addons only implement the effect.
+6. **No backward compatibility before 1.0** (Zorn, 2026-12-22). While STORM is in alpha and beta, functions, class names, config paths, attributes and saved formats change without shims, fallbacks or migration. A change replaces the old way in the same PR.
 
 ## Addons
 
@@ -886,7 +887,7 @@ Where the definitions are used:
 | `autotest` | Every preset of the mod fits the definitions of its effect. Finds typing errors in the configs |
 
 - Presets from config are not checked while the game runs. A mission maker who writes a value outside the limits into `description.ext` gets what they wrote; the limits protect input in modules, editor and scripts.
-- An effect without `class entries` keeps today's behaviour: the type is compared with the mod's presets, limits aren't checked. So the effects can get their definitions one by one.
+- Every effect has to define all entries of its presets. There is no fallback to the old checks: the comparison with the mod's presets in `storm_core_fnc_addEffectPreset` and `storm_modules_range` are removed in the same change. An entry of a mod preset without a definition fails the `autotest`.
 
 ### Changed values in the running storm
 
@@ -934,6 +935,7 @@ class CfgStorm_EditorSpots {
 ### Library
 
 - Stored in `profileNamespace` under `storm_editor_presets`. Each entry has the name, the base storm, the presets and `coef` per effect, the changed values, the save date and a format version. `saveProfileNamespace` runs after every change.
+- No migration while STORM is in alpha and beta: an entry or editor text of another format version is not loaded, with a message that names it. Entries that no longer fit the definitions, for example after a renamed entry, are loaded without the values that don't fit, with a message that names them.
 - Actions: new, save, save as, load, rename, duplicate, delete (asks first), import, export one, export all.
 - Two export formats:
   - **Config text** for `description.ext`. This is the goal of the editor. It can't be read back.
@@ -970,14 +972,13 @@ class CfgStorm_Presets {
 
 ### Order of work
 
-1. Types and limits in `CfgStorm_Effects` for weather, fog and AI skill. `storm_core_fnc_addEffectPreset` checks them, the preset modules read them from there, `autotest` checks the mod's presets against them.
+1. Types and limits in `CfgStorm_Effects` for all effects, in one change. `storm_core_fnc_addEffectPreset` checks them instead of comparing with the mod's presets, the preset modules read them instead of `storm_modules_range`, `autotest` checks the mod's presets against them.
 2. Storm presets without config in `core` (`coef` per effect).
 3. Addon, Altis scenario, action, dialog with the storm area.
-4. Effects area, first for the effects that have limits.
+4. Effects area.
 5. Library, config export, import of editor text.
 6. Time and place, teleport points, map click.
-7. Types and limits for the other effects: each then shows up in the editor without changes to it.
-8. Terrain change as an experiment.
+7. Terrain change as an experiment.
 
 ### Testing
 
