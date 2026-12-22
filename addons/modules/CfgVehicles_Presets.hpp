@@ -20,12 +20,13 @@
     }
 
 // A value of the preset. Empty leaves it as it is in the preset to start from.
-// SOURCE: addon of the effect, with the texts. ENTRY: entry of the effect preset, its type and limits are in CfgStorm_Effects >> <effect> >> entries
-#define PRESET_VALUE(MODULE,CLASSNAME,SOURCE,ENTRY) \
+// ENTRY: entry of the effect preset, its type and limits are in CfgStorm_Effects >> <effect> >> entries. The texts are the module's own,
+// with unit and limits, because a text field in Eden shows neither
+#define PRESET_VALUE(MODULE,CLASSNAME,ENTRY) \
     class CLASSNAME: Edit { \
         property = QGVAR(DOUBLES(MODULE,CLASSNAME)); \
-        displayName = ECSTRING(SOURCE,DOUBLES(entry,ENTRY)); \
-        tooltip = ECSTRING(SOURCE,TRIPLES(entry,ENTRY,desc)); \
+        displayName = CSTRING(DOUBLES(value,CLASSNAME)); \
+        tooltip = CSTRING(TRIPLES(value,CLASSNAME,desc)); \
         typeName = "STRING"; \
         defaultValue = "''"; \
         GVAR(entry) = QUOTE(ENTRY); \
@@ -57,13 +58,13 @@
 
         class Attributes: AttributesBase {
             PRESET_START(Preset_Weather,StartFrom_Weather);
-            PRESET_VALUE(Preset_Weather,Overcast,fx_weather,overcast);
-            PRESET_VALUE(Preset_Weather,Rain,fx_weather,rain);
-            PRESET_VALUE(Preset_Weather,Wind,fx_weather,wind);
-            PRESET_VALUE(Preset_Weather,Gusts,fx_weather,gusts);
-            PRESET_VALUE(Preset_Weather,Waves,fx_weather,waves);
-            PRESET_VALUE(Preset_Weather,Lightnings,fx_weather,lightnings);
-            PRESET_VALUE(Preset_Weather,Temperature,fx_weather,temperature);
+            PRESET_VALUE(Preset_Weather,Overcast,overcast);
+            PRESET_VALUE(Preset_Weather,Rain,rain);
+            PRESET_VALUE(Preset_Weather,Wind,wind);
+            PRESET_VALUE(Preset_Weather,Gusts,gusts);
+            PRESET_VALUE(Preset_Weather,Waves,waves);
+            PRESET_VALUE(Preset_Weather,Lightnings,lightnings);
+            PRESET_VALUE(Preset_Weather,Temperature,temperature);
             class ModuleDescription: ModuleDescription {};
         };
 
@@ -80,13 +81,13 @@
 
         class Attributes: AttributesBase {
             PRESET_START(Preset_Fog,StartFrom_Fog);
-            PRESET_VALUE(Preset_Fog,Density,fx_weather,value);
-            PRESET_VALUE(Preset_Fog,Decay,fx_weather,decay);
-            PRESET_VALUE(Preset_Fog,Altitude,fx_weather,base);
+            PRESET_VALUE(Preset_Fog,Density,value);
+            PRESET_VALUE(Preset_Fog,Decay,decay);
+            PRESET_VALUE(Preset_Fog,Altitude,base);
             class Dynamic: Combo {
                 property = QGVAR(Preset_Fog_Dynamic);
-                displayName = ECSTRING(fx_weather,entry_dynamic);
-                tooltip = ECSTRING(fx_weather,entry_dynamic_desc);
+                displayName = CSTRING(value_Dynamic);
+                tooltip = CSTRING(value_Dynamic_desc);
                 typeName = "STRING";
                 defaultValue = "''";
                 GVAR(entry) = "dynamic";
@@ -121,15 +122,15 @@
 
         class Attributes: AttributesBase {
             PRESET_START(Preset_AiSkill,StartFrom_AiSkill);
-            PRESET_VALUE(Preset_AiSkill,General,sfx_skill,general);
-            PRESET_VALUE(Preset_AiSkill,Courage,sfx_skill,courage);
-            PRESET_VALUE(Preset_AiSkill,AimingAccuracy,sfx_skill,aimingAccuracy);
-            PRESET_VALUE(Preset_AiSkill,AimingShake,sfx_skill,aimingShake);
-            PRESET_VALUE(Preset_AiSkill,AimingSpeed,sfx_skill,aimingSpeed);
-            PRESET_VALUE(Preset_AiSkill,Commanding,sfx_skill,commanding);
-            PRESET_VALUE(Preset_AiSkill,SpotDistance,sfx_skill,spotDistance);
-            PRESET_VALUE(Preset_AiSkill,SpotTime,sfx_skill,spotTime);
-            PRESET_VALUE(Preset_AiSkill,ReloadSpeed,sfx_skill,reloadSpeed);
+            PRESET_VALUE(Preset_AiSkill,General,general);
+            PRESET_VALUE(Preset_AiSkill,Courage,courage);
+            PRESET_VALUE(Preset_AiSkill,AimingAccuracy,aimingAccuracy);
+            PRESET_VALUE(Preset_AiSkill,AimingShake,aimingShake);
+            PRESET_VALUE(Preset_AiSkill,AimingSpeed,aimingSpeed);
+            PRESET_VALUE(Preset_AiSkill,Commanding,commanding);
+            PRESET_VALUE(Preset_AiSkill,SpotDistance,spotDistance);
+            PRESET_VALUE(Preset_AiSkill,SpotTime,spotTime);
+            PRESET_VALUE(Preset_AiSkill,ReloadSpeed,reloadSpeed);
             class ModuleDescription: ModuleDescription {};
         };
 

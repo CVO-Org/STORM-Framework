@@ -32,13 +32,14 @@ class CfgStorm_Effects {
             ENTRY_NUMBER(brightness,0,2,0.01,"");
             ENTRY_NUMBER(contrast,0,2,0.01,"");
             ENTRY_NUMBER(offset,-1,1,0.01,"");
-            ENTRY_ARRAY(blending_rgba,4,-2,2,0.01);
-            ENTRY_ARRAY(colorization_rgba,4,-2,2,0.01);
-            ENTRY_ARRAY(desaturation_rgb0,4,-2,2,0.001);
+            ENTRY_ARRAY(blending_rgba,4,-3,3,0.01);
+            ENTRY_ARRAY(colorization_rgba,4,-3,3,0.01);
+            ENTRY_ARRAY(desaturation_rgb0,4,-3,3,0.001);
 
             // FilmGrain
             ENTRY_NUMBER(intensity,0,1,0.01,"");
-            ENTRY_NUMBER(sharpness,0,5,0.01,"");
+            // not 0, see FG_base
+            ENTRY_NUMBER(sharpness,0.01,5,0.01,"");
             ENTRY_NUMBER(grainSize,0,10,0.01,"");
             ENTRY_NUMBER(intensityX0,0,2,0.01,"");
             ENTRY_NUMBER(intensityX1,0,2,0.01,"");
