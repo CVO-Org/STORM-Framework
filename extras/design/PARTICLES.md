@@ -337,6 +337,11 @@ How to make them:
 
 Own work has no licence problem. Pictures from the internet need a licence that allows it.
 
+**Done (#175, 2026-12-22):** two own sheets, made by script in `extras\textures` (texture, model and preview), classes in `addons\fx_particle\CfgCloudlets_Own.hpp`:
+- `Dust_Cloud_Own` 1 to 4: soft clouds without painted light, one row of the sheet per class. `Sandstorm_Drift` uses them instead of `SandHaze` and `SandLow`. At night, lit by the lamps, they look like soft dust, which the `smoke` picture of `SandLow` couldn't do. `SandHaze` and `SandLow` stay in the mod for missions.
+- `Sand_Band_Own` 1 to 4: long, thin, torn streaks, drawn out by the wind like `SandBands`. One streak alone looks right, but many of them still merge into soft patches on the ground, and at night they can't be seen. No storm uses them yet.
+- The game shows one picture of the sheet per class (checked close up). For now each class takes the first picture of one row and a preset uses four classes. Whether one class can show other or random pictures is not tested yet.
+
 ### Test plan
 
 Five experiments, sorted by what they tell us. Variants go into `tools\pictures\storms\variants.hpp`, their classes into `addons\fx_particle`. The views `motion`, `dark` and `house` exist only on the local branch `sandstorm-look`. Every run needs a go of the test coordinator.

@@ -117,8 +117,9 @@
         size[] = {4, 6, 8, 9};
         sizeVar = 1;
         // the texture is grey 200 with alpha up to 0.6. Alpha 0.75 and dark looked like smoke against the sky,
-        // alpha 0.45 in the colour of the haze could hardly be seen by day. In between, a bit darker than the haze
-        color[] = {{0.55, 0.45, 0.33, 0}, {0.55, 0.45, 0.33, 0.55}, {0.55, 0.45, 0.33, 0.5}, {0.55, 0.45, 0.33, 0}};
+        // alpha 0.45 in the colour of the haze could hardly be seen by day, and 0.55 in a darker colour was still a
+        // bit like dark smoke. Alpha 0.55 close to the colour of the haze
+        color[] = {{0.64, 0.53, 0.4, 0}, {0.64, 0.53, 0.4, 0.55}, {0.64, 0.53, 0.4, 0.5}, {0.64, 0.53, 0.4, 0}};
         colorVar[] = {0.03, 0.03, 0.03, 0.03};
         animationSpeed[] = {1};
     };

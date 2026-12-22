@@ -1,5 +1,5 @@
     // Particles with STORM's own textures, see CfgCloudlets_Own.hpp. Included at the end of CfgStorm_EffectPresets.
-    // Not used by any storm yet.
+    // Sandstorm_Drift uses the clouds. The streaks aren't used by any storm yet.
 
     // sand streaks, drawn out by the wind like SandBands: 4 presets with one picture each, 2 places each.
     // About 180 live streaks each, 730 together, day and night
