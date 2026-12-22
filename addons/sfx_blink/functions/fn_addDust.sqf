@@ -2,29 +2,28 @@
 
 /*
 * Author: Zorn
-* Client: dust on visible ACE goggles. Outside, with eye protection, a counter fills with the preset (gogglesDust) and the
-* intensity. Each DUST_STAGE points ACE puts the next stage of dust on the lens, which stays until the player wipes.
+* Client: dust on visible ACE goggles. Outside, with eye protection, a counter fills with the storm: the strongest
+* gogglesDust times intensity of its slots, whatever drives the eye irritation. Each DUST_STAGE points ACE puts the
+* next stage of dust on the lens, which stays until the player wipes.
 *
 * Notes:
 * - Without ACE goggles, with their effects off (0 or 1), or without visible goggles nothing happens: ACE would darken
 *   the eyes instead. A helmet with a visor protects, but isn't goggles for ACE.
 *
 * Arguments:
-* 0: Values of the preset <HASHMAP>
-* 1: Intensity <NUMBER>
+* None
 *
 * Return Value:
 * None
 *
 * Example:
-* [["storm_sfx_blink_Sand"] call storm_sfx_blink_fnc_getValues, 1] call storm_sfx_blink_fnc_addDust
+* [] call storm_sfx_blink_fnc_addDust
 *
 * Public: No
 */
 
-params ["_preset", "_intensity"];
-
-private _rate = (_preset getOrDefault ["gogglesdust", 0]) * _intensity;
+private _rate = 0;
+{ _rate = _rate max (((_y get "preset") getOrDefault ["gogglesdust", 0]) * (_y get "intensity")) } forEach GETMGVAR(slots,createHashMap);
 if ( _rate <= 0 ) exitWith {};
 
 if (

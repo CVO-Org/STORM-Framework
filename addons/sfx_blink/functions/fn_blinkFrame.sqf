@@ -26,7 +26,11 @@ if ( _progress >= 1 ) exitWith { [] call FUNC(endBlink) };
 private _closure = [_progress, _blink get "depth", _blink get "from", _blink get "until"] call FUNC(getClosure);
 private _squint = [] call FUNC(getSquint);
 
-[_closure max _squint, (_blink get "darkness") max ([0, SQUINT_ALPHA] select (_squint > 0))] call FUNC(showLids);
+// the lids are as dark as the blink, the part that is closed by squinting anyway blends into it
+private _lids = _closure max _squint;
+private _darkness = _blink get "darkness";
+if ( _squint > 0 ) then { _darkness = linearConversion [_squint, 1, _lids, SQUINT_ALPHA, _darkness, true] };
+[_lids, _darkness] call FUNC(showLids);
 
 // a blink on the key has no blur, and maybe no timer that made one
 if ( (_blink get "blur") > 0 && { !isNil QGVAR(blurHandle) } ) then {

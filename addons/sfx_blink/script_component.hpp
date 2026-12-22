@@ -32,6 +32,8 @@
 #define RELIEF_MAX 20
 #define KEY_RELIEF_MIN 10
 #define KEY_RELIEF_MAX 25
+// seconds between two blinks on the key, at least, in real time
+#define KEY_COOLDOWN 1
 
 // One blink: seconds, random in between
 #define BLINK_DURATION_MIN 0.15

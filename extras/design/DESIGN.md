@@ -736,13 +736,13 @@ A value from 0 to 100, kept locally on every client for its own player. Nothing 
 
 - **Rises** while the player is exposed (`storm_core_fnc_isExposed`): the rate of the preset times the intensity of the slot, or, with the background setting, times the wind between `windMin` and `windMax`. With both, the stronger rate counts, nothing is added up. There is only one timer for both layers.
 - **Falls** by 1 point per second in a building, a closed vehicle, with eye protection, without wind, and after the storm. The timer runs until the eyes have recovered, then ends by itself.
-- **Reset** on death, respawn and a change of unit. **Frozen** while the player can't blink (Zeus, spectator, map, unconscious).
+- **Reset** on death, respawn and a change of unit. **Frozen** while the player can't blink (Zeus, spectator, map, unconscious), as long as something still irritates the eyes; otherwise they recover there too.
 - **Squinting:** from 20 on the lids close a bit, smoothly with the value, at most a third of the screen at 100.
 - **Series:** from 70 on the player blinks. Every blink takes 5 to 20 points off, the series ends below 40. During a series the eyes get irritated half as fast, so that a dense storm doesn't keep the player blinking forever. A bit of steady blinking can stay in a dense storm: it is a clear sign for "goggles on or get inside".
 - **Every blink** is rolled on its own: 0.15 to 0.5 seconds; mostly fully closed, one in five only a flutter (40 to 70 %).
-- **Timing inside a series:** random gaps of 0.3 to 1.2 seconds. One blink in four is the first of a double blink: the lids only open to 25 to 50 % closed, and the next one follows after 0.1 to 0.2 seconds. Never two double blinks in a row, so never more than two fast blinks.
+- **Timing inside a series:** random gaps of 0.3 to 1.2 seconds, in real time. One blink in four is the first of a double blink: the lids only open to 25 to 50 % closed, and the next one follows after 0.1 to 0.2 seconds. Never two double blinks in a row, so never more than two fast blinks.
 - **No flicker:** at least 3 seconds between two series, in real time, also with accelerated time. No preset, intensity or setting can change that. A storm never begins with a blink.
-- **Key:** Ctrl + Shift + B blinks on purpose and takes 10 to 25 points off. Not during a blink or a series. KAT uses Ctrl + Shift + F for its own.
+- **Key:** Ctrl + Shift + B blinks on purpose and takes 10 to 25 points off. Not during a blink or a series, and at most once per second, so tapping the key can't make the screen flicker. KAT uses Ctrl + Shift + F for its own.
 - All these numbers are starting values in `script_component.hpp` and get tuned in game.
 
 ### Settings
@@ -752,7 +752,7 @@ A value from 0 to 100, kept locally on every client for its own player. Nothing 
 
 ### Lids
 
-Two black bars, one from the top and one from the bottom, in a layer of their own (`cutRsc`). Squinting keeps them a bit closed, a blink closes them; at 1 they meet. The darkness of a blink is the colour of the lids.
+Two black bars, one from the top and one from the bottom, in a layer of their own (`cutRsc`). Squinting keeps them a bit closed, a blink closes them; at 1 they meet. Squinting lids have a darkness of 0.9; while a blink closes them further, their darkness moves to that of the blink (preset times the setting). In the short gap of a double blink they stay half closed.
 
 **The picture always gets clear again.** The game removes the layer 2 seconds after it was last shown. Every blink frame and every run of the timer shows it again while it is needed, so the lids never stay if a script error stops either of them. The blur is a `ppEffect` that is turned off outside of a blink, and the timer ends a blink that doesn't end by itself. A blink ends at once, and with it its series, if the player dies, faints, changes the unit or the view, or opens the map or the pause menu.
 
@@ -762,7 +762,7 @@ Two black bars, one from the top and one from the bottom, in a layer of their ow
 
 Both without a hard dependency: nothing in `requiredAddons`.
 
-- **ACE, dust on the goggles:** outside with eye protection, the irritation doesn't rise. A counter fills with `gogglesDust` instead, and every 100 points `ace_goggles_fnc_applyDustEffect` puts the next of ACE's 2 dust stages on the lens. It stays until the player wipes. Sand about every 85 seconds, snow never.
+- **ACE, dust on the goggles:** outside with eye protection, the irritation doesn't rise. A counter fills with the storm instead (the strongest `gogglesDust` times intensity of its slots, whatever drives the irritation), and every 100 points `ace_goggles_fnc_applyDustEffect` puts the next of ACE's 2 dust stages on the lens. It stays until the player wipes. Sand about every 85 seconds, snow never.
 - **Only with visible goggles:** the function is called only if it exists, `ace_goggles_effects` is 2 or 3 and `ace_goggles_fnc_isGogglesVisible` is true. Without goggles ACE would darken the eyes, on top of the blinking. A helmet with a visor protects but isn't goggles for ACE, so it gets no dust.
 - **KAT, dust in the eyes:** once per series the client raises `["ace_goggles_effect", [player, "dust"]]` locally. KAT rolls dust into the eyes with its own settings (only if `kat_ophthalmology_enable` is on), and a medic has to wash it out. STORM never sets KAT's variables. Without KAT the event has no listener and nothing happens.
 - **To check in game:** KAT closes the lids itself with dust in the eyes. If that and our squinting together are too much, we squint less while KAT shows dust.

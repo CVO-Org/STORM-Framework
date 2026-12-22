@@ -25,6 +25,6 @@ ppEffectDestroy GVAR(blurHandle);
 
 { missionNamespace setVariable [_x, nil] } forEach [
     QGVAR(tickHandle), QGVAR(blurHandle), QGVAR(irritation), QGVAR(unit), QGVAR(series), QGVAR(seriesId), QGVAR(fastBlink),
-    QGVAR(dust), QGVAR(lastSeries), QGVAR(lastBlinkEnd), QGVAR(preset), QGVAR(lids), QGVAR(lidsShown)
+    QGVAR(dust), QGVAR(lastSeries), QGVAR(lastBlinkEnd), QGVAR(preset), QGVAR(lids), QGVAR(lidsShown), QGVAR(lastKey)
 ];
 uiNamespace setVariable [QGVAR(display), nil];

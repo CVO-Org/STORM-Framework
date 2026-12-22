@@ -407,7 +407,7 @@ autotest_helper_fnc_logRoof = {
             storm_sfx_blink_dust = 99;
             uiSleep 0.6;
             ["at 100, ACE gets the dust and the counter starts again", storm_sfx_blink_dust < 30, storm_sfx_blink_dust] call autotest_fnc_check;
-            ["condition: ACE shows its layer", !isNull (uiNamespace getVariable ["ace_goggles_DisplayEffects", displayNull])] call autotest_fnc_log;
+            ["ACE shows its dust on the lens", !isNull (uiNamespace getVariable ["ace_goggles_DisplayEffects", displayNull])] call autotest_fnc_check;
         };
         removeGoggles player;
         storm_sfx_blink_dust = 0;
@@ -422,7 +422,30 @@ autotest_helper_fnc_logRoof = {
         ["setting 0 %: no lids", call autotest_helper_fnc_lidHeight, 0] call autotest_fnc_checkEqual;
         storm_sfx_blink_irritation = 90;
         ["setting 0 %: no blinks", [6] call autotest_helper_fnc_recordBlinks, []] call autotest_fnc_checkEqual;
+
+        // half the setting, half as dark: also in a series, where the eyes squint
+        ["storm_sfx_blink_set_strength", 0.5, 0, "client"] call CBA_settings_fnc_set;
+        call autotest_helper_fnc_freshEyes;
+        isNil {
+            storm_sfx_blink_irritation = 90;
+            storm_sfx_blink_series = true;
+            storm_sfx_blink_seriesId = (missionNamespace getVariable ["storm_sfx_blink_seriesId", 0]) + 1;
+            [storm_sfx_blink_seriesId] call storm_sfx_blink_fnc_nextBlink;
+        };
+        ["condition: a blink of the series", call autotest_helper_fnc_blinks] call autotest_fnc_check;
+        private _darkness = -1;
+        isNil { if ( call autotest_helper_fnc_blinks ) then { _darkness = storm_sfx_blink_blink get "darkness" } };
+        ["setting 50 %: half as dark", abs (_darkness - 0.4) < 0.001, _darkness] call autotest_fnc_check;
+        call autotest_helper_fnc_freshEyes;
         ["storm_sfx_blink_set_strength", 1, 0, "client"] call CBA_settings_fnc_set;
+
+        // closed lids have the darkness of the blink, not that of squinting
+        [1, 1, 0, 0, 0.4, 0] call storm_sfx_blink_fnc_startBlink;
+        uiSleep 0.38;
+        private _display = call autotest_helper_fnc_blinkDisplay;
+        private _alpha = (ctrlBackgroundColor (_display displayCtrl 1)) param [3, -1];
+        ["closed lids", call autotest_helper_fnc_lidHeight > 0.45, call autotest_helper_fnc_lidHeight] call autotest_fnc_check;
+        ["as dark as the blink", abs (_alpha - 0.4) < 0.01, _alpha] call autotest_fnc_check;
         call autotest_helper_fnc_freshEyes;
     }, 60],
 
@@ -437,6 +460,10 @@ autotest_helper_fnc_logRoof = {
         ["it eases the eyes", storm_sfx_blink_irritation <= 40 && { storm_sfx_blink_irritation >= 25 }, storm_sfx_blink_irritation] call autotest_fnc_check;
         ["not during a blink", [] call storm_sfx_blink_fnc_keyBlink, false] call autotest_fnc_checkEqual;
         ["the blink ends", [{ !(call autotest_helper_fnc_blinks) }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["not again within a second", [] call storm_sfx_blink_fnc_keyBlink, false] call autotest_fnc_checkEqual;
+        uiSleep 1;
+        ["after a second it works again", [] call storm_sfx_blink_fnc_keyBlink] call autotest_fnc_check;
+        [{ !(call autotest_helper_fnc_blinks) }, 2] call autotest_fnc_waitFor;
         ["key blinks have no blur", ppEffectEnabled storm_sfx_blink_blurHandle, false] call autotest_fnc_checkEqual;
         ["the key exists", !isNil { ["storm - SFX Blink", "storm_sfx_blink_key_blink"] call CBA_fnc_getKeybind }] call autotest_fnc_check;
         call autotest_helper_fnc_freshEyes;

@@ -40,6 +40,10 @@ if ( player isNotEqualTo GVAR(unit) || { !alive player } ) then {
 GVAR(preset) = _preset;
 
 private _canBlink = [] call FUNC(canBlink);
+
+// frozen in Zeus or as a spectator, but nothing irritates the eyes any more: they recover, so the timer can end
+if ( !_canBlink && { _rate <= 0 } ) then { GVAR(irritation) = (GVAR(irritation) - DECAY * TICK) max 0 };
+
 if ( _canBlink ) then {
     private _strength = SET(strength);
 
@@ -50,15 +54,15 @@ if ( _canBlink ) then {
         GVAR(irritation) = (GVAR(irritation) - DECAY * TICK) max 0;
     };
 
-    [_preset, _intensity] call FUNC(addDust);
+    [] call FUNC(addDust);
 
     if ( !GVAR(series) && { _strength > 0 } && { isNil QGVAR(blink) } && { GVAR(irritation) >= SERIES_UPPER } && { diag_tickTime >= GVAR(lastSeries) + MIN_PAUSE } ) then {
         [] call FUNC(startSeries);
     };
 };
 
-// a blink draws the lids itself
-if ( isNil QGVAR(blink) ) then {
+// a blink draws the lids itself. In the gap of a double blink they stay half closed for the next one
+if ( isNil QGVAR(blink) && { !(GVAR(series) && GVAR(fastBlink)) } ) then {
     [[0, [] call FUNC(getSquint)] select _canBlink, SQUINT_ALPHA] call FUNC(showLids);
 };
 
