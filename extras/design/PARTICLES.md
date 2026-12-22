@@ -226,6 +226,8 @@ First the mistake that concerns most classes: the **vectors are written as `{x, 
 
 So about half of the snow and two thirds of the dust probably cost performance and particle limit and are never seen. With the right order, the same number of particles looks about twice as dense.
 
+Fixed in #168 (`Snow`, `Ash`, `Hail`, `Embers`, `HeatShimmer`) and in the PR after it (`Dust`, `SnowBurst`, `Smoke`, `Branches`, with the dust picture of the game).
+
 | Preset | Weak point | Why |
 |---|---|---|
 | `Dust_35` to `Dust_100` | Hardly visible | Spread over up to 100 m, only about 20 of 600 within 30 m (**M**). Round white picture, bright colour |
@@ -290,7 +292,7 @@ if ( lineIntersectsSurfaces [_start, _start vectorAdd [0, 0, 20], objNull, objNu
 | 9 | Amount by `particlesQuality` | Medium, only Low and Normal | Small |
 | 10 | Own textures | Medium to large | Large |
 | 11 | Far banks with `mrak` pictures, 80 to 150 m away | Small in fog | Small |
-| 12 | Pre-warming: for one life time after a source starts, drop 3 times as fast. A late joiner or a new source then sees a full storm at once | Medium, at the start and for late joiners | Small, in `fnc_update` |
+| 12 | ~~Pre-warming~~: not wanted. A player can wait a few seconds until the storm has filled the air (Zorn, 2026-12-22) | - | - |
 
 ### Values to start from
 
