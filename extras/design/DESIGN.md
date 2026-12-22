@@ -598,7 +598,7 @@ Values of a particle preset. Only `cloudlet` is necessary, missing values come f
 | `placeRadius`, `placeHeight` | Metres around the player for the places, and how much higher than `height` they can be |
 
 - **Moving sand:** in a fog, particles that are spread over 100 m can't be seen. `Sandstorm_Drift` has bands and groups close to the player instead. A new place has to be free: no roof above it, no wall and no steep ground on the way downwind. So no sand starts in a house.
-- **Night:** lamps and headlights light up particles, but not the fog. Bright sand would glow in front of black, so it has darker and smaller classes at night. The change comes when `sunOrMoon` falls below 0.5.
+- **Night:** lamps and headlights light up particles, but not the fog. Bright sand would glow in front of black, so it has darker and smaller classes at night. The change comes when `sunOrMoon` falls below 0.5. The class for the night must use the same `particleShape` and `particleFSNtieth` as the one for the day: `setParticleClass` on a running source doesn't change `particleFSNtieth`, and a change from a single picture to a picture of the `Universal` sheet shows the whole sheet.
 - **Amount:** the number of particles is proportional to intensity and client setting: half the intensity, half the particles. The old beta changed the interval in a straight line instead, so nearly nothing was visible until shortly before full intensity.
 - **Frame rate:** below 30 FPS the amount goes down by 5 % per second, to no less than half of what the client setting allows. Above 40 FPS it comes back. A second client setting turns this off.
 - **Late joiners** get the right drop rate at once. The air around them still needs a few seconds to fill.

@@ -394,5 +394,20 @@ autotest_helper_fnc_sourceError = {
         setDate _date;
         [_slot] call storm_fx_particle_fnc_remove;
         ["all sources are gone", [{ { !isNull _x } count _sources == 0 }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+    }],
+
+    // setParticleClass on a running source doesn't change particleFSNtieth: a night class with another picture or sheet
+    // split shows the whole Universal sheet
+    ["Night classes keep the picture of the day", {
+        private _presets = "getText (_x >> 'effect') == 'particle' && { getText (_x >> 'cloudletNight') != '' }" configClasses (configFile >> "CfgStorm_EffectPresets");
+        ["presets with a night class", count _presets > 0, count _presets] call autotest_fnc_check;
+        {
+            private _day = configFile >> "CfgCloudlets" >> getText (_x >> "cloudlet");
+            private _night = configFile >> "CfgCloudlets" >> getText (_x >> "cloudletNight");
+            private _name = configName _x;
+            [_name + ": night class exists", isClass _night, getText (_x >> "cloudletNight")] call autotest_fnc_check;
+            [_name + ": same picture", toLowerANSI getText (_night >> "particleShape"), toLowerANSI getText (_day >> "particleShape")] call autotest_fnc_checkEqual;
+            [_name + ": same sheet split", getNumber (_night >> "particleFSNtieth"), getNumber (_day >> "particleFSNtieth")] call autotest_fnc_checkEqual;
+        } forEach _presets;
     }]
 ]

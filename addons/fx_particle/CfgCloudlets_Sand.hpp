@@ -91,6 +91,15 @@
         colorVar[] = {0.08, 0.08, 0.08, 0.1};
     };
 
+    // Same picture as by day: setParticleClass doesn't change particleFSNtieth, so a change to a picture of the Universal
+    // sheet would show the whole sheet
+    class GVAR(SandLow_Night): GVAR(SandLow) {
+        size[] = {1.5, 2.5, 3.5, 4};
+        sizeVar = 0.5;
+        color[] = {{0.2, 0.16, 0.12, 0}, {0.2, 0.16, 0.12, 0.1}, {0.2, 0.16, 0.12, 0.07}, {0.2, 0.16, 0.12, 0}};
+        colorVar[] = {0.03, 0.03, 0.03, 0.03};
+    };
+
     // Denser places: a group that flies with the wind. Only all of them together are a cloud
     class GVAR(SandPuffs): GVAR(Sand_base) {
         particleFSFrameCount = 13;
