@@ -623,7 +623,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | The same |
 | SnowStorm | `Snow` | 30,000, far over the limit | 6,000, because the flakes live for 6 seconds instead of 30 |
 
-The vectors of a class in `CfgCloudlets` are `{x, up, y}`, not `{x, y, up}`. In the wrong order, the height was swapped with one of the horizontal directions. `Dust`, `SnowBurst`, `Smoke` and `Branches` still have the old order, because the look of their storms would change.
+The vectors of a class in `CfgCloudlets` are `{x, up, y}`, not `{x, y, up}`. In the wrong order, the height was swapped with one of the horizontal directions. All classes of STORM have the right order now.
 
 ## AI skill
 
