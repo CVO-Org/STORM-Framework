@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="sfx_debris">
+        <Container name="CBA_Settings">
+            <Key ID="STR_storm_sfx_debris_set_damage">
+                <English>Damage from debris</English>
+                <German>Schaden durch Trümmer</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_set_damage_desc">
+                <English>How much falling rocks and flying debris harm units and vehicles, if the storm uses a dangerous preset. 0 % makes all of them harmless. The storms of the mod are always harmless. Also works while a storm is running.</English>
+                <German>Wie stark herabfallende Steine und umherfliegende Trümmer Einheiten und Fahrzeuge verletzen, wenn der Sturm ein gefährliches Preset benutzt. Bei 0 % sind alle harmlos. Die Stürme der Mod sind immer harmlos. Wirkt auch während eines laufenden Sturms.</German>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings_Categories">
+            <Key ID="STR_storm_sfx_debris_set_cat_main">
+                <English>storm - SFX Debris</English>
+            </Key>
+        </Container>
+    </Package>
+</Project>

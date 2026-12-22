@@ -1,0 +1,42 @@
+#include "..\script_component.hpp"
+
+/*
+* Author: Zorn
+* Server: sends an object on its way. Chooses everything that has to look the same for all players, and does the damage when it
+* arrives.
+*
+* Arguments:
+* 0: Flight from storm_sfx_debris_fnc_traceFlight, is changed <HASHMAP>
+* 1: Values of the effect preset <HASHMAP>
+* 2: Slot ID, "" for a single object without a storm <STRING>
+*
+* Return Value:
+* None
+*
+* Example:
+* [_flight, _values, ""] call storm_sfx_debris_fnc_launch
+*
+* Public: No
+*/
+
+params ["_flight", "_values", "_slot"];
+
+(selectRandom (_values get "objects")) params ["_model", ["_sounds", []]];
+(_values get "size") params [["_sizeMin", 0], ["_sizeMax", 0]];
+
+_flight set ["slot", _slot];
+_flight set ["model", _model];
+_flight set ["sound", if ( _sounds isEqualTo [] ) then { "" } else { selectRandom _sounds }];
+_flight set ["size", _sizeMin + random (_sizeMax - _sizeMin)];
+_flight set ["axis", vectorNormalized [1 - random 2, 1 - random 2, 1 - random 2]];
+_flight set ["spin", (_values get "spin") * (0.4 + random 0.6)];
+_flight set ["trail", _values get "trail"];
+_flight set ["dust", _values get "dust"];
+_flight set ["glow", _values get "glow"];
+_flight set ["lifetime", _values get "lifetime"];
+
+[QGVAR(show), [_flight]] call CBA_fnc_globalEvent;
+
+if ( (_values get "damage") > 0 || { (_values get "damagevehicle") > 0 } ) then {
+    [FUNC(impact), [_flight, _values, _slot], _flight get "time"] call CBA_fnc_waitAndExecute;
+};

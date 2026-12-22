@@ -1,0 +1,568 @@
+/*
+* Author: Zorn
+* The effect "debris": how often and where objects come down, what stops them, what an object shows, what it harms, the limit of
+* live objects and the cleanup. What it looks and sounds like is nothing a test can tell.
+*
+* Notes:
+* - The objects that harm something are at SITE, far from the player and the units of the mission.
+* - "How many at once" also writes the frame rate with many objects to the log. It is only measured, never a reason to fail.
+*
+* Arguments:
+* None
+*
+* Return Value:
+* Tests <ARRAY>
+*
+* Example:
+* [["debris"]] spawn autotest_fnc_runAll;
+*
+* Public: No
+*/
+
+#define SITE (missionNamespace getVariable ["autotest_site", [3000, 3000, 0]])
+
+// OBJECT_LIMIT in fn_show.sqf
+#define OBJECT_LIMIT 40
+
+// starts to record the events of the effect: objects, and the damage that arrives on this machine
+autotest_helper_fnc_debrisRecord = {
+    autotest_flights = [];
+    autotest_debrisDamages = [];
+    if ( !isNil "autotest_debrisHandlers" ) exitWith {};
+    autotest_debrisHandlers = [
+        ["storm_sfx_debris_show",   { autotest_flights pushBack (_this select 0) }] call CBA_fnc_addEventHandler,
+        ["storm_sfx_debris_damage", { autotest_debrisDamages pushBack _this }] call CBA_fnc_addEventHandler
+    ];
+};
+
+// damage events for an object
+autotest_helper_fnc_debrisHits = {
+    params ["_object"];
+    { (_x select 0) isEqualTo _object } count autotest_debrisDamages
+};
+
+// everything that can tell that an object was harmed. The sum of the wounds comes from ACE medical
+autotest_helper_fnc_debrisState = {
+    params ["_object"];
+    private _wounds = 0;
+    { _wounds = _wounds + _x } forEach (_object getVariable ["ace_medical_bodyPartDamage", []]);
+    [alive _object, damage _object, (getAllHitPointsDamage _object) param [2, []], _wounds]
+};
+
+autotest_helper_fnc_debrisUnit = {
+    params ["_offset"];
+    private _unit = createGroup civilian createUnit ["C_man_1", SITE, [], 0, "CAN_COLLIDE"];
+    _unit disableAI "all";
+    _unit setPosATL (SITE vectorAdd _offset);
+    autotest_debrisObjects pushBack _unit;
+    _unit
+};
+
+autotest_helper_fnc_debrisObject = {
+    params ["_class", "_offset"];
+    private _object = createVehicle [_class, SITE vectorAdd _offset, [], 0, "CAN_COLLIDE"];
+    autotest_debrisObjects pushBack _object;
+    _object
+};
+
+autotest_helper_fnc_debrisDelete = {
+    { deleteVehicle _x } forEach autotest_debrisObjects;
+    autotest_debrisObjects = [];
+};
+
+// the objects of the effect in the world, no matter if the effect still knows them
+autotest_helper_fnc_debrisWorld = {
+    allSimpleObjects [] select { _x getVariable ["storm_sfx_debris_isDebris", false] }
+};
+
+autotest_helper_fnc_checkNoDebris = {
+    params [["_timeout", 3]];
+    ["no object left", [{ call autotest_helper_fnc_debrisWorld isEqualTo [] }, _timeout] call autotest_fnc_waitFor, count call autotest_helper_fnc_debrisWorld] call autotest_fnc_check;
+    ["no light left", [{ allMissionObjects "#lightpoint" isEqualTo [] }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
+    ["no particle source left", [{ allMissionObjects "#particlesource" isEqualTo [] }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
+    private _fnc_left = {
+        allVariables missionNamespace select {
+            (_x select [0, 17]) == "storm_sfx_debris_" && { !("_fnc_" in toLowerANSI _x) } && { !("_set_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
+        }
+    };
+    [{ call (_this select 0) isEqualTo [] }, 3, [_fnc_left]] call autotest_fnc_waitFor;
+    ["no variables left", call _fnc_left, []] call autotest_fnc_checkEqual;
+};
+
+[
+    ["Presets", {
+        autotest_debrisObjects = [];
+        call autotest_helper_fnc_debrisRecord;
+
+        // storms of this suite
+        storm_core_classCache = createHashMap;
+        {
+            _x params ["_name", "_presets"];
+            storm_core_classCache set ["cfgstorm_presets/" + toLowerANSI _name, createHashMapFromArray [
+                ["classname", _name], ["scope", 2], ["displayname", ""],
+                ["debris", createHashMapFromArray [ ["presets", _presets], ["coef", 1] ]]
+            ]];
+        } forEach [
+            ["debris_Both", ["storm_sfx_debris_Rocks", "storm_sfx_debris_Debris"]],
+            ["debris_Fast", ["autotest_debris_fast"]],
+            ["debris_Lethal", ["autotest_debris_lethal"]]
+        ];
+
+        // like classes in a mission that don't inherit from the base class: the other values are missing
+        private _objects = (["storm_sfx_debris_Rocks"] call storm_sfx_debris_fnc_getValues) get "objects";
+        {
+            _x params ["_name", "_values"];
+            storm_core_classCache set ["cfgstorm_effectpresets/" + _name, createHashMapFromArray ([
+                ["classname", _name], ["scope", 2], ["effect", "debris"], ["slot", ""]
+            ] + _values)];
+        } forEach [
+            // a shower with nearly every run of the loop
+            ["autotest_debris_fast",   [["objects", _objects], ["intervalmin", 1], ["intervalmax", 1], ["number", 2], ["trail", ["storm_sfx_debris_TrailSmoke"]], ["glow", 0.4]]],
+            // too far away to be shown, for tests with hundreds of objects
+            ["autotest_debris_far",    [["objects", _objects], ["intervalmin", 8], ["distancemin", 6000], ["distancemax", 6500]]],
+            // in the air for about 15 seconds
+            ["autotest_debris_lethal", [["objects", _objects], ["intervalmin", 1], ["intervalmax", 1], ["speed", 10], ["damage", 2], ["damageradius", 500]]],
+            ["autotest_debris_empty",  []]
+        ];
+
+        private _names = "getText (_x >> 'effect') == 'debris' && { getNumber (_x >> 'scope') == 2 }" configClasses (configFile >> "CfgStorm_EffectPresets");
+        _names = _names apply { configName _x };
+        _names sort true;
+        ["all presets", _names, ["storm_sfx_debris_Debris", "storm_sfx_debris_Debris_Dangerous", "storm_sfx_debris_Rocks", "storm_sfx_debris_Rocks_Dangerous"]] call autotest_fnc_checkEqual;
+
+        private _keys = ["intervalmin", "intervalmax", "number", "distancemin", "distancemax", "height", "flightdistance", "speed", "spin", "glow", "lifetime", "damage", "damagevehicle", "damageradius"];
+        {
+            private _name = _x;
+            private _values = [_name] call storm_sfx_debris_fnc_getValues;
+            [_name + ": all values are numbers", _keys select { !((_values getOrDefault [_x, ""]) isEqualType 0) }, []] call autotest_fnc_checkEqual;
+            [_name + ": a known direction", (_values get "direction") in ["ABOVE", "WIND"]] call autotest_fnc_check;
+
+            private _missing = (_values get "trail") + (_values get "dust") select { !isClass (configFile >> "CfgCloudlets" >> _x) };
+            [_name + ": all particle classes exist", _missing, []] call autotest_fnc_checkEqual;
+
+            private _files = [];
+            { _files pushBack (_x select 0); _files append (_x select 1) } forEach (_values get "objects");
+            [_name + ": all models and sounds exist", _files select { !fileExists _x }, []] call autotest_fnc_checkEqual;
+
+            private _damage = [_values get "damage", _values get "damagevehicle"];
+            if ( "Dangerous" in _name ) then {
+                [_name + " harms", selectMin _damage > 0, _damage] call autotest_fnc_check;
+            } else {
+                [_name + " has no damage", _damage, [0, 0]] call autotest_fnc_checkEqual;
+            };
+        } forEach _names;
+
+        storm_core_classCache set ["cfgstorm_effectpresets/autotest_other", createHashMapFromArray [["classname", "autotest_other"], ["scope", 2], ["effect", "sound"]]];
+        ["a preset of another effect is rejected", count (["autotest_other"] call storm_sfx_debris_fnc_getValues), 0] call autotest_fnc_checkEqual;
+        ["a preset without objects is rejected", count (["autotest_debris_empty"] call storm_sfx_debris_fnc_getValues), 0] call autotest_fnc_checkEqual;
+
+        // the sizes in the log help to choose models
+        {
+            {
+                private _object = createSimpleObject [_x select 0, [0, 0, 100], true];
+                private _box = 0 boundingBoxReal _object;
+                [format ["size of %1: %2", _x select 0, (_box select 1) vectorDiff (_box select 0)]] call autotest_fnc_log;
+                ["the model can be created", !isNull _object, _x select 0] call autotest_fnc_check;
+                deleteVehicle _object;
+            } forEach (([_x] call storm_sfx_debris_fnc_getValues) get "objects");
+        } forEach ["storm_sfx_debris_Rocks", "storm_sfx_debris_Debris"];
+    }],
+
+    ["Interval and number follow the intensity", {
+        private _values = ["storm_sfx_debris_Rocks"] call storm_sfx_debris_fnc_getValues;
+        {
+            _x params ["_intensity", "_expected"];
+            private _got = [_values, _intensity] call storm_sfx_debris_fnc_getInterval;
+            [format ["intensity %1", _intensity], abs (_got - _expected) < 0.1, _got] call autotest_fnc_check;
+        } forEach [ [0, 60], [0.5, 10.9], [1, 6] ];
+
+        // 2000 seconds of a storm at once. The showers come by chance, so only roughly as many as expected
+        private _fnc_count = {
+            params ["_intensity"];
+            isNil {
+                autotest_flights = [];
+                ["autotest_slot", "autotest_debris_far"] call storm_sfx_debris_fnc_apply;
+                for "_i" from 1 to 2000 do {
+                    (storm_sfx_debris_slots get "autotest_slot") set [1, CBA_missionTime - 1];
+                    ["autotest_slot", "autotest_debris_far", _intensity] call storm_sfx_debris_fnc_update;
+                };
+                ["autotest_slot"] call storm_sfx_debris_fnc_remove;
+            };
+            count autotest_flights
+        };
+        // number 2: one object per shower at 0.1, two at 1
+        {
+            _x params ["_intensity", "_expected"];
+            private _got = [_intensity] call _fnc_count;
+            [format ["objects in 2000 s at intensity %1, about %2", _intensity, _expected], abs (_got - _expected) <= _expected * 0.4, _got] call autotest_fnc_check;
+        } forEach [ [0, 0], [0.1, 55], [1, 500] ];
+    }],
+
+    ["Flights", {
+        private _units = [[0, 0, 0], [30, 0, 0]] apply { [_x] call autotest_helper_fnc_debrisUnit };
+        private _center = _units select 0;
+        {
+            private _name = _x;
+            private _values = [_name] call storm_sfx_debris_fnc_getValues;
+            private _min = _values get "distancemin";
+            private _max = _values get "distancemax";
+
+            private _flights = [];
+            for "_i" from 1 to 100 do { _flights pushBack ([_values, _center, _units] call storm_sfx_debris_fnc_findFlight) };
+            _flights = _flights select { count _x > 0 };
+            [_name + ": nearly always finds a flight", count _flights > 85, count _flights] call autotest_fnc_check;
+
+            private _distances = _flights apply { _center distance2D (_x get "impact") };
+            // something in the way can end a flight before its target
+            [_name + ": not much further than distanceMax", selectMax _distances <= _max + 80, selectMax _distances] call autotest_fnc_check;
+
+            private _closest = 1e6;
+            {
+                private _flight = _x;
+                for "_i" from 0 to 40 do {
+                    private _point = [_flight, (_flight get "time") * _i / 40] call storm_sfx_debris_fnc_getPoint;
+                    { _closest = _closest min (_point vectorDistance getPosASL _x) } forEach _units;
+                };
+            } forEach _flights;
+            // the effect looks at 10 points of the way, so it can be a bit closer in between
+            [_name + ": the whole way is away from both players", _closest > _min * 0.75, _closest] call autotest_fnc_check;
+
+            private _ends = _flights select { ([_x, _x get "time"] call storm_sfx_debris_fnc_getPoint) vectorDistance (_x get "impact") > 0.3 };
+            [_name + ": the way ends at the impact", count _ends, 0] call autotest_fnc_checkEqual;
+            private _floating = _flights select { !(_x get "water") && { nearestObjects [ASLToAGL (_x get "rest"), ["House"], 30] isEqualTo [] } && { abs ((ASLToATL (_x get "rest")) select 2) > 0.5 } };
+            [_name + ": they stay on the ground", count _floating, 0] call autotest_fnc_checkEqual;
+        } forEach ["storm_sfx_debris_Rocks", "storm_sfx_debris_Debris"];
+
+        // from above and with the wind
+        private _target = AGLToASL SITE;
+        private _above = [["storm_sfx_debris_Rocks"] call storm_sfx_debris_fnc_getValues, _target] call storm_sfx_debris_fnc_aimFlight;
+        private _velocity = vectorNormalized (_above get "velocity");
+        ["ABOVE: steeply down", (_velocity select 2) < -0.9, _velocity] call autotest_fnc_check;
+
+        private _windBefore = wind;
+        setWind [10, 0, true];
+        ["condition: the wind blows to the east", [{ (wind select 0) > 5 && { abs (wind select 1) < 2 } }, 60] call autotest_fnc_waitFor, wind] call autotest_fnc_check;
+        private _wind = [["storm_sfx_debris_Debris"] call storm_sfx_debris_fnc_getValues, _target] call storm_sfx_debris_fnc_aimFlight;
+        (_wind get "velocity") params ["_velocityX", "_velocityY"];
+        ["WIND: flies with the wind", _velocityX > 0 && { abs _velocityY < _velocityX * 0.7 }, _wind get "velocity"] call autotest_fnc_check;
+        ["WIND: starts upwind", ((_wind get "start") select 0) < (_target select 0)] call autotest_fnc_check;
+        setWind [_windBefore select 0, _windBefore select 1, false];
+
+        call autotest_helper_fnc_debrisDelete;
+    }, 120],
+
+    ["Who can be a target", {
+        ["the player is in the list", call storm_sfx_debris_fnc_getTargets, [player]] call autotest_fnc_checkEqual;
+
+        private _unit = [[0, 0, 0]] call autotest_helper_fnc_debrisUnit;
+        ["a normal unit", [_unit] call storm_sfx_debris_fnc_isTarget] call autotest_fnc_check;
+        _unit setVariable ["ace_spectator_isSet", true];
+        ["not a spectator", [_unit] call storm_sfx_debris_fnc_isTarget, false] call autotest_fnc_checkEqual;
+        _unit setVariable ["ace_spectator_isSet", nil];
+        _unit hideObjectGlobal true;
+        ["not a hidden unit", [_unit] call storm_sfx_debris_fnc_isTarget, false] call autotest_fnc_checkEqual;
+        _unit hideObjectGlobal false;
+        _unit setDamage 1;
+        ["not a dead one", [_unit] call storm_sfx_debris_fnc_isTarget, false] call autotest_fnc_checkEqual;
+
+        {
+            [_x + " is left out by its class", _x isKindOf ["VirtualMan_F", configFile >> "CfgVehicles"]] call autotest_fnc_check;
+        } forEach ["HeadlessClient_F", "VirtualCurator_F", "VirtualSpectator_F"];
+
+        private _curator = createGroup sideLogic createUnit ["ModuleCurator_F", [0, 0, 0], [], 0, "NONE"];
+        player assignCurator _curator;
+        ["the player is Zeus", [{ !isNull getAssignedCuratorLogic player }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["not a Zeus player", [player] call storm_sfx_debris_fnc_isTarget, false] call autotest_fnc_checkEqual;
+        unassignCurator _curator;
+        deleteVehicle _curator;
+        ["the player is no Zeus any more", [{ [player] call storm_sfx_debris_fnc_isTarget }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        call autotest_helper_fnc_debrisDelete;
+    }],
+
+    ["What stops an object", {
+        private _house = ["Land_i_House_Small_01_V1_F", [0, 0, 0]] call autotest_helper_fnc_debrisObject;
+        private _car = ["C_Offroad_01_F", [30, 0, 0]] call autotest_helper_fnc_debrisObject;
+        uiSleep 2;
+
+        private _fnc_trace = {
+            params ["_start", "_velocity"];
+            private _flight = createHashMapFromArray [["start", _start], ["velocity", _velocity], ["gravity", 0]];
+            [[_flight] call storm_sfx_debris_fnc_traceFlight, _flight]
+        };
+
+        private _ground = getTerrainHeightASL SITE;
+        ([(getPosASL _house) vectorAdd [0, 0, 100], [0, 0, -20]] call _fnc_trace) params ["_hit", "_flight"];
+        ["a roof", _hit && { (_flight get "impact" select 2) > _ground + 2 }, _flight] call autotest_fnc_check;
+        ["the object stays there", _flight get "rest", _flight get "impact"] call autotest_fnc_checkEqual;
+        ["after the right time", abs ((_flight get "time") - (100 + ((getPosASL _house) select 2) - (_flight get "impact" select 2)) / 20) < 0.05, _flight get "time"] call autotest_fnc_check;
+
+        ([(getPosASL _car) vectorAdd [0, 0, 100], [0, 0, -20]] call _fnc_trace) params ["_hitCar", "_flightCar"];
+        ["not a vehicle", _hitCar && { abs ((ASLToATL (_flightCar get "impact")) select 2) < 0.3 }, _flightCar] call autotest_fnc_check;
+
+        private _start = (getPosASL _house) vectorAdd [-60, 0, 1.5];
+        ([_start, [20, 0, 0]] call _fnc_trace) params ["_hitWall", "_flightWall"];
+        ["a wall", _hitWall && { (_flightWall get "impact") distance2D _house < 15 }, _flightWall] call autotest_fnc_check;
+        ["the object falls down from it", (_flightWall get "rest" select 2) < (_flightWall get "impact" select 2) - 0.5, _flightWall] call autotest_fnc_check;
+
+        ([(AGLToASL SITE) vectorAdd [0, 0, 100], [0, 0, 20]] call _fnc_trace) params ["_hitSky"];
+        ["the sky doesn't", _hitSky, false] call autotest_fnc_checkEqual;
+
+        private _sea = [[0, 0], [-500, -500], [worldSize, 0], [0, worldSize]] select { surfaceIsWater _x };
+        if ( _sea isEqualTo [] ) then {
+            ["no sea on this terrain, not tested"] call autotest_fnc_log;
+        } else {
+            (_sea select 0) params ["_seaX", "_seaY"];
+            ([[_seaX, _seaY, 100], [0, 0, -20]] call _fnc_trace) params ["_hitSea", "_flightSea"];
+            ["the sea", _hitSea && { _flightSea get "water" } && { abs (_flightSea get "impact" select 2) < 0.1 }, _flightSea] call autotest_fnc_check;
+        };
+
+        call autotest_helper_fnc_debrisDelete;
+    }],
+
+    ["What an object shows", {
+        call autotest_helper_fnc_checkNoDebris;
+        call autotest_helper_fnc_debrisRecord;
+
+        private _position = (getPosASL player) vectorAdd [0, 60, 0];
+        _position set [2, getTerrainHeightASL _position];
+        [_position] call storm_sfx_debris_fnc_drop;
+
+        ["one object", count autotest_flights, 1] call autotest_fnc_checkEqual;
+        private _flight = autotest_flights param [0, createHashMap];
+        private _object = (call autotest_helper_fnc_debrisWorld) param [0, objNull];
+        ["it is in the world", !isNull _object] call autotest_fnc_check;
+        ["nobody can collide with it", getPhysicsCollisionFlag _object, false] call autotest_fnc_checkEqual;
+        ["with two trails", count allMissionObjects "#particlesource", 2] call autotest_fnc_checkEqual;
+        ["and a light", count allMissionObjects "#lightpoint", 1] call autotest_fnc_checkEqual;
+
+        private _heights = [];
+        for "_i" from 1 to 5 do { _heights pushBack ((getPosWorld _object) select 2); uiSleep 0.3 };
+        private _sorted = +_heights;
+        _sorted sort false;
+        ["it falls", _heights isEqualTo _sorted && { (_heights select 0) > (_heights select 4) + 20 }, _heights] call autotest_fnc_check;
+
+        ["it arrives", [{ ((storm_sfx_debris_objects select 0) get "phase") isEqualTo 2 }, 6] call autotest_fnc_waitFor] call autotest_fnc_check;
+        private _entry = storm_sfx_debris_objects select 0;
+        ["at the impact", (getPosWorld _object) vectorDistance (_flight get "impact") < 1, [getPosWorld _object, _flight get "impact"]] call autotest_fnc_check;
+        ["which is where it was aimed at", (_flight get "impact") distance2D _position < 1, [_flight get "impact", _position]] call autotest_fnc_check;
+        ["in the right size", abs ((getObjectScale _object) - (_entry get "scale")) < 0.01, [getObjectScale _object, _entry get "scale"]] call autotest_fnc_check;
+        uiSleep 0.5;
+        ["the dust ends", count (_entry get "bursts"), 0] call autotest_fnc_checkEqual;
+
+        [15] call autotest_helper_fnc_checkNoDebris;
+    }, 60],
+
+    ["Rocks and Debris harm nothing", {
+        call autotest_helper_fnc_debrisRecord;
+        private _objects = [
+            [[0, 0, 0]] call autotest_helper_fnc_debrisUnit,
+            ["C_Offroad_01_F", [5, 0, 0]] call autotest_helper_fnc_debrisObject,
+            ["DemoCharge_Remote_Ammo", [1, 0, 0]] call autotest_helper_fnc_debrisObject,
+            ["APERSMine_Range_Ammo", [-2, 0, 0]] call autotest_helper_fnc_debrisObject
+        ];
+        uiSleep 2;
+        private _before = _objects apply { [_x] call autotest_helper_fnc_debrisState };
+
+        {
+            private _preset = _x;
+            { [getPosASL _x, _preset] call storm_sfx_debris_fnc_drop } forEach _objects;
+        } forEach ["storm_sfx_debris_Rocks", "storm_sfx_debris_Debris"];
+        uiSleep 8;
+        ["eight objects", count autotest_flights, 8] call autotest_fnc_checkEqual;
+        ["no damage was sent", autotest_debrisDamages, []] call autotest_fnc_checkEqual;
+        {
+            [format ["%1 is unharmed", typeOf _x], [_x] call autotest_helper_fnc_debrisState, _before select _forEachIndex] call autotest_fnc_checkEqual;
+        } forEach _objects;
+        ["explosives are still there", _objects findIf { isNull _x }, -1] call autotest_fnc_checkEqual;
+
+        call autotest_helper_fnc_debrisDelete;
+        [20] call autotest_helper_fnc_checkNoDebris;
+    }, 60],
+
+    ["Rocks_Dangerous harms once", {
+        private _medical = !isNil "ace_medical_fnc_addDamageToUnit";
+        [["ACE medical is not loaded", "with ACE medical"] select _medical] call autotest_fnc_log;
+
+        private _hit      = [[0, 0, 0]]    call autotest_helper_fnc_debrisUnit;
+        private _near     = [[0, 2, 0]]    call autotest_helper_fnc_debrisUnit;
+        private _far      = [[0, 5, 0]]    call autotest_helper_fnc_debrisUnit;
+        private _immortal = [[-0.7, 0, 0]] call autotest_helper_fnc_debrisUnit;
+        private _hidden   = [[0, -0.7, 0]] call autotest_helper_fnc_debrisUnit;
+        _immortal allowDamage false;
+        _hidden hideObjectGlobal true;
+        uiSleep 2;
+        private _untouched = [_far, _immortal, _hidden];
+        private _before = _untouched apply { [_x] call autotest_helper_fnc_debrisState };
+
+        call autotest_helper_fnc_debrisRecord;
+
+        // turned off by the setting
+        private _setting = storm_sfx_debris_set_damage;
+        storm_sfx_debris_set_damage = 0;
+        [AGLToASL SITE, "storm_sfx_debris_Rocks_Dangerous"] call storm_sfx_debris_fnc_drop;
+        uiSleep 6;
+        ["setting at 0 %: no damage", autotest_debrisDamages, []] call autotest_fnc_checkEqual;
+        storm_sfx_debris_set_damage = _setting;
+
+        [AGLToASL SITE, "storm_sfx_debris_Rocks_Dangerous"] call storm_sfx_debris_fnc_drop;
+        uiSleep 1;
+        ["no damage before the impact", autotest_debrisDamages, []] call autotest_fnc_checkEqual;
+        ["the unit at the impact dies", [{ !alive _this }, 12, _hit] call autotest_fnc_waitFor, [_hit] call autotest_helper_fnc_debrisState] call autotest_fnc_check;
+        uiSleep 1;
+
+        // 2 m away: damage 1.5 / 3 = 0.5, with ACE also its factor and some chance
+        private _state = [_near] call autotest_helper_fnc_debrisState;
+        private _wounds = [_state select 1, _state select 3] select _medical;
+        ["the unit 2 m away lives", _state select 0] call autotest_fnc_check;
+        ["it is injured, and only once", _wounds > 0.1 && { _wounds < 1 }, _state] call autotest_fnc_check;
+        ["one damage event each", [_hit, _near] apply { [_x] call autotest_helper_fnc_debrisHits }, [1, 1]] call autotest_fnc_checkEqual;
+        {
+            [format ["%1 is unharmed", ["unit 5 m away", "invulnerable unit", "hidden unit"] select _forEachIndex],
+                [_x] call autotest_helper_fnc_debrisState, _before select _forEachIndex] call autotest_fnc_checkEqual;
+        } forEach _untouched;
+        call autotest_helper_fnc_debrisDelete;
+
+        // a vehicle, and its driver
+        private _car = ["C_Offroad_01_F", [0, 0, 0]] call autotest_helper_fnc_debrisObject;
+        private _driver = [[10, 0, 0]] call autotest_helper_fnc_debrisUnit;
+        _driver moveInDriver _car;
+        uiSleep 3;
+        private _carBefore = selectMax (([_car] call autotest_helper_fnc_debrisState) select 2);
+        private _driverBefore = [_driver] call autotest_helper_fnc_debrisState;
+        [getPosASL _car, "storm_sfx_debris_Rocks_Dangerous"] call storm_sfx_debris_fnc_drop;
+        uiSleep 6;
+        private _carState = [_car] call autotest_helper_fnc_debrisState;
+        ["the car is damaged, but not destroyed", (_carState select 0) && { selectMax (_carState select 2) > _carBefore + 0.1 }, _carState] call autotest_fnc_check;
+        ["the driver is unharmed", [_driver] call autotest_helper_fnc_debrisState, _driverBefore] call autotest_fnc_checkEqual;
+
+        call autotest_helper_fnc_debrisDelete;
+        [20] call autotest_helper_fnc_checkNoDebris;
+    }, 90],
+
+    ["Roofs protect", {
+        private _house = ["Land_i_House_Small_01_V1_F", [0, 0, 0]] call autotest_helper_fnc_debrisObject;
+        private _inside = [[0, 0, 0]] call autotest_helper_fnc_debrisUnit;
+        _inside setPosATL (_house buildingPos 0);
+        private _hangar = ["Land_Hangar_F", [60, 0, 0]] call autotest_helper_fnc_debrisObject;
+        private _car = ["C_Offroad_01_F", [60, 0, 0]] call autotest_helper_fnc_debrisObject;
+        uiSleep 3;
+        call autotest_helper_fnc_debrisRecord;
+        private _before = [_inside, _car] apply { [_x] call autotest_helper_fnc_debrisState };
+
+        // through the whole way: the roof stops it, and the radius isn't large enough or the roof protects
+        [getPosASL _inside, "storm_sfx_debris_Rocks_Dangerous"] call storm_sfx_debris_fnc_drop;
+        uiSleep 6;
+        ["the roof was hit", ((autotest_flights select 0) get "impact" select 2) > (getPosASL _inside select 2) + 1.5, autotest_flights select 0] call autotest_fnc_check;
+        ["the unit inside is unharmed", [_inside] call autotest_helper_fnc_debrisState, _before select 0] call autotest_fnc_checkEqual;
+
+        // the damage arrives, but the roof is above them
+        { ["storm_sfx_debris_damage", [_x, 0.8], _x] call CBA_fnc_targetEvent } forEach [_inside, _car];
+        uiSleep 1;
+        ["the damage was sent", count autotest_debrisDamages >= 2, count autotest_debrisDamages] call autotest_fnc_check;
+        {
+            [format ["%1 is protected", typeOf _x], [_x] call autotest_helper_fnc_debrisState, _before select _forEachIndex] call autotest_fnc_checkEqual;
+        } forEach [_inside, _car];
+
+        call autotest_helper_fnc_debrisDelete;
+        [20] call autotest_helper_fnc_checkNoDebris;
+    }, 60],
+
+    ["A storm with debris", {
+        call autotest_helper_fnc_debrisRecord;
+        ["debris_Fast", 0, 1] call storm_core_fnc_request;
+        uiSleep 11;
+        ["about two objects per second", count autotest_flights >= 12 && { count autotest_flights <= 24 }, count autotest_flights] call autotest_fnc_check;
+        private _live = count call autotest_helper_fnc_debrisWorld;
+        ["many are there", _live > 10, _live] call autotest_fnc_check;
+        ["the effect knows all of them", count storm_sfx_debris_objects, _live] call autotest_fnc_checkEqual;
+        private _impacts = autotest_flights apply { _x get "impact" };
+        ["not closer than distanceMin", _impacts findIf { _x distance2D player < 15 }, -1] call autotest_fnc_checkEqual;
+
+        [0] call storm_core_fnc_stop;
+        [] call autotest_helper_fnc_checkClean;
+        // at once, not only after their time
+        call autotest_helper_fnc_checkNoDebris;
+        private _count = count autotest_flights;
+        uiSleep 4;
+        ["no object after the storm", count autotest_flights, _count] call autotest_fnc_checkEqual;
+
+        // dangerous ones that are still in the air when the storm ends
+        call autotest_helper_fnc_debrisRecord;
+        player allowDamage false;
+        ["debris_Lethal", 0, 1] call storm_core_fnc_request;
+        uiSleep 6;
+        ["objects are in the air", count autotest_flights > 3 && { autotest_debrisDamages isEqualTo [] }, [count autotest_flights, count autotest_debrisDamages]] call autotest_fnc_check;
+        [0] call storm_core_fnc_stop;
+        uiSleep 20;
+        ["they harm nobody any more", autotest_debrisDamages, []] call autotest_fnc_checkEqual;
+        player allowDamage true;
+        call autotest_helper_fnc_checkNoDebris;
+    }, 90],
+
+    ["Two presets and another storm", {
+        ["debris_Both", 0, 0.5] call storm_core_fnc_request;
+        uiSleep 1.5;
+        private _slots = keys (missionNamespace getVariable ["storm_sfx_debris_slots", createHashMap]);
+        _slots sort true;
+        ["two slots", _slots, ["debris_storm_sfx_debris_Debris", "debris_storm_sfx_debris_Rocks"]] call autotest_fnc_checkEqual;
+
+        ["debris_Fast", 2, 0.5] call storm_core_fnc_request;
+        uiSleep 4;
+        ["only the new one afterwards", keys (missionNamespace getVariable ["storm_sfx_debris_slots", createHashMap]), ["debris_autotest_debris_fast"]] call autotest_fnc_checkEqual;
+        private _others = (missionNamespace getVariable ["storm_sfx_debris_objects", []]) select { (_x get "flight" get "slot") isNotEqualTo "debris_autotest_debris_fast" };
+        ["no objects of the old ones", count _others, 0] call autotest_fnc_checkEqual;
+
+        [0] call storm_core_fnc_stop;
+        [] call autotest_helper_fnc_checkClean;
+        call autotest_helper_fnc_checkNoDebris;
+    }, 60],
+
+    ["How many at once", {
+        private _values = +(["storm_sfx_debris_Rocks"] call storm_sfx_debris_fnc_getValues);
+        // all of them stay in the air during the measurement
+        _values set ["height", 300];
+        _values set ["speed", 25];
+        private _center = getPosASL player;
+
+        private _fnc_frames = {
+            private _start = diag_tickTime;
+            private _frames = diag_frameNo;
+            uiSleep 4;
+            (diag_frameNo - _frames) / (diag_tickTime - _start)
+        };
+
+        [format ["0 objects: %1 FPS", call _fnc_frames]] call autotest_fnc_log;
+        private _created = 0;
+        {
+            while { _created < _x } do {
+                private _flight = [_values, _center vectorAdd [40 - random 80, 40 + random 100, 0]] call storm_sfx_debris_fnc_aimFlight;
+                if ( [_flight] call storm_sfx_debris_fnc_traceFlight ) then {
+                    [_flight, _values, ""] call storm_sfx_debris_fnc_launch;
+                    _created = _created + 1;
+                };
+            };
+            uiSleep 1;
+            private _fps = call _fnc_frames;
+            private _code = diag_codePerformance [{ { [_x] call storm_sfx_debris_fnc_animateObject } forEach storm_sfx_debris_objects }, [], 100];
+            [format ["%1 rocks with trail and light: %2 FPS, %3 ms script per frame", count storm_sfx_debris_objects, _fps, _code select 0]] call autotest_fnc_log;
+        } forEach [10, 20, OBJECT_LIMIT];
+
+        private _first = (storm_sfx_debris_objects select 0) get "object";
+        for "_i" from 1 to 10 do {
+            private _flight = [_values, _center vectorAdd [0, 60, 0]] call storm_sfx_debris_fnc_aimFlight;
+            if ( [_flight] call storm_sfx_debris_fnc_traceFlight ) then { [_flight, _values, ""] call storm_sfx_debris_fnc_launch };
+        };
+        uiSleep 0.5;
+        ["never more than the limit", count call autotest_helper_fnc_debrisWorld, OBJECT_LIMIT] call autotest_fnc_checkEqual;
+        ["the oldest one is gone", isNull _first] call autotest_fnc_check;
+
+        [""] call storm_sfx_debris_fnc_clear;
+        call autotest_helper_fnc_checkNoDebris;
+
+        ["storm_sfx_debris_show",   autotest_debrisHandlers select 0] call CBA_fnc_removeEventHandler;
+        ["storm_sfx_debris_damage", autotest_debrisHandlers select 1] call CBA_fnc_removeEventHandler;
+        autotest_debrisHandlers = nil;
+        storm_core_classCache = nil;
+    }, 90]
+]
