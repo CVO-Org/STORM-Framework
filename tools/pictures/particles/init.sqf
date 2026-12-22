@@ -62,7 +62,9 @@ particleshots_fnc_next = {
         ["Branches",     25, [0.25, 0.5, 1]],
         ["Snow",         10, [0.25, 0.5]],
         ["Snow_25",      12, [1]],
-        ["Sandstorm",    30, [0.5, 1]]
+        ["Sandstorm",    30, [0.5, 1]],
+        ["Sand_Band_Own",  10, [0.5, 1]],
+        ["Dust_Cloud_Own", 20, [0.5, 1]]
     ], { _x select 0 }] call pictures_fnc_only);
 
     // --- snow over time
