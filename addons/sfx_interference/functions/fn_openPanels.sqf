@@ -31,7 +31,7 @@ if ( isNull _object ) exitWith {};
     // only if the player is still there and has not opened something else
     if (
         _openClass isNotEqualTo ""
-        && { vehicle player isEqualTo _object }
+        && { _object in [player, objectParent player] }
         && { (infoPanel _panel) param [1, ""] isEqualTo "EmptyDisplayComponent" }
     ) then {
         setInfoPanel [_panel, _openClass];

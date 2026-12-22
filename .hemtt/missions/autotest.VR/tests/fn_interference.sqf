@@ -180,7 +180,7 @@ autotest_helper_fnc_interferenceClear = {
         };
         private _checkSignal = {
             params ["_name", "_expected"];
-            private _got = [30, 5000, "receiver", "transmitter"] call storm_sfx_interference_fnc_acreSignal;
+            private _got = [30, 5000, "receiver", "transmitter"] call acre_sys_signal_customSignalFunc;
             [_name, abs ((_got select 0) - (_expected select 0)) < 0.001 && { (_got select 1) isEqualTo (_expected select 1) }, _got] call autotest_fnc_check;
         };
 
@@ -190,7 +190,8 @@ autotest_helper_fnc_interferenceClear = {
 
         ["interference_Radio", 0, 0.5] call storm_core_fnc_request;
         uiSleep 1.5;
-        ["our function is set", (missionNamespace getVariable ["acre_sys_signal_customSignalFunc", {}]) isEqualTo storm_sfx_interference_fnc_acreSignal] call autotest_fnc_check;
+        ["our function is set", !isNil "acre_sys_signal_customSignalFunc" && { acre_sys_signal_customSignalFunc isEqualTo storm_sfx_interference_acreFunction }] call autotest_fnc_check;
+        ["it doesn't lock the variable of ACRE2", isFinal acre_sys_signal_customSignalFunc, false] call autotest_fnc_checkEqual;
         if ( !isNil "autotest_interference_fakeACRE" ) then {
             ["half of the quality, the strength for the squelch stays", [0.4, -70]] call _checkSignal;
         };
@@ -217,7 +218,9 @@ autotest_helper_fnc_interferenceClear = {
             ["the signal comes and goes within its limits", selectMin _losses >= 0.399 && { selectMax _losses <= 0.801 } && { selectMax _losses - selectMin _losses > 0.02 }, _losses] call autotest_fnc_check;
         };
 
-        // a function of the mission, set during the storm
+        // a function of the mission from before the storm
+        [0] call storm_core_fnc_stop;
+        [5] call autotest_helper_fnc_checkClean;
         autotest_interference_signal = { params ["", "_power"]; [1, _power] };
         [autotest_interference_signal] call acre_api_fnc_setCustomSignalFunc;
         ["interference_Radio", 0, 0.5] call storm_core_fnc_request;
@@ -227,7 +230,42 @@ autotest_helper_fnc_interferenceClear = {
         [0] call storm_core_fnc_stop;
         [5] call autotest_helper_fnc_checkClean;
         ["the function of the mission is back", (missionNamespace getVariable ["acre_sys_signal_customSignalFunc", {}]) isEqualTo autotest_interference_signal] call autotest_fnc_check;
+        ["nothing of ours is left", isNil "storm_sfx_interference_acreBefore" && { isNil "storm_sfx_interference_acreFunction" }] call autotest_fnc_check;
 
+        // another mod that wraps ours during the storm
+        ["interference_Radio", 0, 0.5] call storm_core_fnc_request;
+        uiSleep 1.5;
+        autotest_interference_inner = acre_sys_signal_customSignalFunc;
+        autotest_interference_wrapper = { _this call autotest_interference_inner };
+        [autotest_interference_wrapper] call acre_api_fnc_setCustomSignalFunc;
+        uiSleep 1.5;
+        ["a wrapper of another mod stays", acre_sys_signal_customSignalFunc isEqualTo autotest_interference_wrapper] call autotest_fnc_check;
+        ["the signal is weaker once", [0.5, 5000]] call _checkSignal;
+        [0] call storm_core_fnc_stop;
+        [5] call autotest_helper_fnc_checkClean;
+        ["after the storm the wrapper has a normal signal", [1, 5000]] call _checkSignal;
+
+        // a mod that was there before us registers again during the storm, so both call each other
+        if ( !isNil "autotest_interference_fakeACRE" ) then {
+            [{}] call acre_api_fnc_setCustomSignalFunc;
+            storm_sfx_interference_acreBefore = nil;
+            autotest_interference_inner = { _this call acre_sys_signal_fnc_getSignalCore };
+            [autotest_interference_wrapper] call acre_api_fnc_setCustomSignalFunc;
+            ["interference_Radio", 0, 0.5] call storm_core_fnc_request;
+            uiSleep 1.5;
+            autotest_interference_inner = acre_sys_signal_customSignalFunc;
+            [autotest_interference_wrapper] call acre_api_fnc_setCustomSignalFunc;
+            ["no endless calls", [0.4, -70]] call _checkSignal;
+            uiSleep 1.5;
+            ["no endless calls after an update", [0.4, -70]] call _checkSignal;
+            [0] call storm_core_fnc_stop;
+            [5] call autotest_helper_fnc_checkClean;
+        };
+
+        storm_sfx_interference_acreBefore = nil;
+        storm_sfx_interference_acreFunction = nil;
+        autotest_interference_inner = nil;
+        autotest_interference_wrapper = nil;
         [{}] call acre_api_fnc_setCustomSignalFunc;
         autotest_interference_signal = nil;
         if ( !isNil "autotest_interference_fakeACRE" ) then {
@@ -337,9 +375,10 @@ autotest_helper_fnc_interferenceClear = {
         private _before = [_target] call autotest_helper_fnc_interferencePanels;
         ["condition: it has a GPS", _before findIf { "Minimap" in (_x select 1) } >= 0, _before] call autotest_fnc_check;
         private _wasDisabled = equipmentDisabled _vehicle;
-        setInfoPanel ["left", "MinimapDisplayComponent"];
+        ["condition: the panel can be opened", setInfoPanel ["left", "MinimapDisplayComponent"], true] call autotest_fnc_checkEqual;
         uiSleep 0.3;
         private _open = infoPanel "left";
+        ["condition: the GPS is open", _open param [1, ""], "MinimapDisplayComponent"] call autotest_fnc_checkEqual;
 
         isNil { [1] call storm_sfx_interference_fnc_startFailure };
         uiSleep 0.3;
@@ -356,6 +395,21 @@ autotest_helper_fnc_interferenceClear = {
         moveOut player;
         uiSleep 1.5;
         ["left during a failure: the vehicle is normal", [_target] call autotest_helper_fnc_interferencePanels, _before] call autotest_fnc_checkEqual;
+
+        // a passenger has no turret, only the own GPS
+        player moveInCargo _vehicle;
+        ["condition: passenger", [{ (assignedVehicleRole player) param [0, ""] == "cargo" && { !isNull objectParent player } }, 3] call autotest_fnc_waitFor, assignedVehicleRole player] call autotest_fnc_check;
+        uiSleep 0.5;
+        while { openGPS false } do {};
+        ["condition: the passenger has the GPS open", openGPS true && { [{ visibleGPS }, 2] call autotest_fnc_waitFor }] call autotest_fnc_check;
+        _open = [infoPanel "left", infoPanel "right"];
+        isNil { [1] call storm_sfx_interference_fnc_startFailure };
+        uiSleep 0.3;
+        [format ["passenger: turret %1, stored %2", _vehicle unitTurret player, storm_sfx_interference_failure get "panels"]] call autotest_fnc_log;
+        ["passenger: the GPS is closed", visibleGPS, false] call autotest_fnc_checkEqual;
+        uiSleep 1.5;
+        ["passenger: the same panels are open", [infoPanel "left", infoPanel "right"], _open] call autotest_fnc_checkEqual;
+        moveOut player;
         deleteVehicle _vehicle;
     }],
 

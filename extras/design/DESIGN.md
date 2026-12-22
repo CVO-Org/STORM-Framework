@@ -807,12 +807,13 @@ The storm only makes the received signal weaker. ACRE2 and TFAR distort the voic
 
 | Mod | How | Back to normal |
 |---|---|---|
-| ACRE2 | `acre_api_fnc_setCustomSignalFunc` with a function that calls the calculation of ACRE2 and lowers the quality it returns. The strength in dBm stays, because the squelch makes a radio silent below it. So nobody loses a contact, at any distance | The function from before is set again. If another mod or the mission has one, ours calls it |
+| ACRE2 | `acre_api_fnc_setCustomSignalFunc` with a function that calls the calculation of ACRE2 and lowers the quality it returns. The strength in dBm stays, because the squelch makes a radio silent below it. So nobody loses a contact, at any distance | The function from before is set again. If another mod or the mission has one, ours calls it. If somebody sets one during the storm, it stays |
 | TFAR | `tf_receivingDistanceMultiplicator` on the unit of the player. TFAR multiplies every distance with it, and distorts by distance | The value from before is set again, also after a respawn or a change of unit |
 
 - **Fading:** the signal rises and falls all the time, mostly a little, now and then fully for a second or two. Three waves of different length (`getRadioFade`) make it look random.
 - **Limit of TFAR:** there is only the distance, and beyond the range of a radio TFAR is silent. From a loss of 50 % on every distance counts twice, more isn't used. Players close to each other hear little of the storm, and those beyond half of the range can still lose contact. TFAR also sends the value to TeamSpeak only every 2 seconds while nobody changes a radio.
 - **Wishes for the mods**, to do it cleanly: TFAR needs a value for the loss of signal on the unit that adds to the distortion and leaves the range alone. ACRE2 needs a public `getCustomSignalFunc` and a public way to call its own calculation. Today the function from before is read from `acre_sys_signal_customSignalFunc`, and the calculation is `acre_sys_signal_fnc_getSignalCore`.
+- ACRE2 gets a plain wrapper, never the function from `CfgFunctions`: that one is final and would lock the variable of ACRE2 until the end of the mission. A guard stops endless calls if another mod wraps ours.
 - Only receiving gets worse, because every client calculates what it receives. The storm is the same for everyone.
 - The radio of the game itself (chat, voice of the engine) isn't disturbed.
 

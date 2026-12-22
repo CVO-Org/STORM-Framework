@@ -24,12 +24,18 @@
 * Public: No
 */
 
+// the function from before may have wrapped ours in the meantime. Then we call ourselves: go straight to ACRE2
+if ( !isNil QGVAR(acreIsRunning) ) exitWith { _this call acre_sys_signal_fnc_getSignalCore };
+GVAR(acreIsRunning) = true;
+
 private _before = missionNamespace getVariable [QGVAR(acreBefore), {}];
 private _signal = if ( _before isEqualTo {} ) then {
     _this call acre_sys_signal_fnc_getSignalCore
 } else {
     _this call _before
 };
+GVAR(acreIsRunning) = nil;
+
 _signal params ["_quality", "_dBm"];
 
 [_quality * (1 - (missionNamespace getVariable [QGVAR(acreLoss), 0])), _dBm]
