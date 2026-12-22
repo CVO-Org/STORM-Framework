@@ -172,7 +172,11 @@ private _row = 0;
                 private _text = trim ctrlText _control;
                 private _value = switch ( true ) do {
                     case ( (_control getVariable QGVAR(type)) isEqualTo "string" ): { _text };
-                    case ( _text select [0, 1] isEqualTo "[" ): { parseSimpleArray _text };
+                    // text that isn't an array stays text, then the check names the wrong type
+                    case ( _text select [0, 1] isEqualTo "[" ): {
+                        private _array = parseSimpleArray _text;
+                        [_text, _array] select (_array isNotEqualTo [] || { _text regexMatch "\[\s*\]" })
+                    };
                     case ( _text isEqualTo "" ): { "" };
                     case ( _text regexMatch "[+-]?[0-9]+(\.[0-9]*)?" ): { parseNumber _text };
                     default { _text };
@@ -190,8 +194,10 @@ private _row = 0;
     _input setVariable [QGVAR(row), [_active, _entry, _def, _label, _text, _reset]];
     _reset ctrlAddEventHandler ["ButtonClick", {
         params ["_control"];
-        [_control getVariable QGVAR(input), nil] call FUNC(setValue);
-        [ctrlParent _control] call FUNC(showEffect);
+        // only the row changes. Building the area again here would delete this button inside its own event, which crashes the game
+        private _input = _control getVariable QGVAR(input);
+        [_input, nil] call FUNC(setValue);
+        [_input] call FUNC(showValue);
     }];
     _reset setVariable [QGVAR(input), _input];
 

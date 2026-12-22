@@ -302,6 +302,10 @@
                 <English>Build a storm, see it in the game at once, and copy it into your mission.</English>
                 <German>Einen Sturm bauen, ihn sofort im Spiel sehen und in die eigene Mission übernehmen.</German>
             </Key>
+            <Key ID="STR_storm_editor_serverOnly">
+                <English>Not the host: the base storm is started without the changes of the dialog.</English>
+                <German>Nicht der Host: Der Basis-Sturm startet ohne die Änderungen des Dialogs.</German>
+            </Key>
             <Key ID="STR_storm_editor_stackable">
                 <English>stackable: any number of presets</English>
                 <German>stapelbar: beliebig viele Presets</German>
