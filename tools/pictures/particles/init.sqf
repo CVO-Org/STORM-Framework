@@ -86,17 +86,17 @@ particleshots_fnc_next = {
         {
             _x params ["_shape", "_side"];
             private _particle = drop [_shape, "", "Billboard", 1, 60, [_side, 2, 15], [0, 0, 0], 0, 1.275, 1, 0,
-                [3], [[0.25, 0.2, 0.15, 1]], [1000], 0, 0, "", "", player];
+                [2], [[0.25, 0.2, 0.15, 1]], [1000], 0, 0, "", "", player];
             ["check", "own diag", str _shape, str _particle] call pictures_fnc_log;
         } forEach [
-            [["\A3\data_f\ParticleEffects\Universal\Universal", 16, 12, 8, 0], -10],
-            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 1, 0, 1, 0], -6],
-            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 2, 0, 1, 0], -2],
-            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 4, 0, 1, 0], 2],
-            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 8, 0, 1, 0], 6],
-            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 16, 0, 1, 0], 10],
-            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 4, 0, 2, 0], 14],
-            [["\A3\data_f\ParticleEffects\Universal\Universal", 4, 0, 1, 0], 18]
+            [["\A3\data_f\ParticleEffects\Universal\Universal", 16, 12, 8, 0], -7.7],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 1, 0, 1, 0], -5.5],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 2, 0, 1, 0], -3.3],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 4, 0, 1, 0], -1.1],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 8, 0, 1, 0], 1.1],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 16, 0, 1, 0], 3.3],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 4, 0, 2, 0], 5.5],
+            [["\A3\data_f\ParticleEffects\Universal\Universal", 4, 0, 1, 0], 7.7]
         ];
         uiSleep 3;
         ["foot_Own_Diag"] call pictures_fnc_shot;
