@@ -18,6 +18,8 @@ Dynamic, immersive weather events for Arma 3: sandstorms, snowstorms and more, w
 ## Documentation
 - [Design](extras/design/DESIGN.md) - how the rebuild works and why
 - [Weather engine](extras/design/WEATHER-ENGINE.md) - what we know about the weather in Arma 3: measurements, quirks and rules for overcast, rain, snow, fog, wind and temperature
+- [Own storms in a mission](extras/examples/description.ext) - example for `description.ext`
+- [Own storms in a mod](extras/extension-template/README.md) - template for an extension mod, with a guide for beginners
 <!-- /workshop-skip -->
 
 ## License

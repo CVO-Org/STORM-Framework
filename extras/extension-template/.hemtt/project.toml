@@ -1,0 +1,18 @@
+# The two words that make your mod unique. They have to be the same as in addons\storms\$PBOPREFIX$
+mainprefix = "mytag"        # your tag: you, your unit or your team
+prefix = "mystorms"         # the short name of your mod
+
+name = "My Storms"
+author = "Your Name"
+
+[version]
+# Raise it for every release
+major = 0
+minor = 1
+patch = 0
+git_hash = 0                # the project also works without git
+
+[files]
+include = [                 # mod.cpp and LICENSE are always copied
+    "*.bikey",
+]
