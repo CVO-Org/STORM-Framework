@@ -77,8 +77,9 @@
         weight = 30;
         volume = 1;
         rubbing = 0.05;
-        bounceOnSurface = 0.3;
-        bounceOnSurfaceVar = 0.1;
+        // share of the speed that is left after the impact. At about 20 m/s, 0.1 is a jump of 20 cm, 0.3 almost 2 m
+        bounceOnSurface = 0.07;
+        bounceOnSurfaceVar = 0.03;
 
         size[] = {0.04};
         sizeVar = 0.03;
