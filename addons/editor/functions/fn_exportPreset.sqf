@@ -11,7 +11,11 @@
 * - Nearest: the class it inherits from in the config, if that is one of a mod, or the one it was added from by script
 *   (storm_core_fnc_addEffectPreset, storm_core_fnc_addStormPreset). Otherwise the preset of a mod of the same effect with the
 *   fewest different values, and for a storm the first storm of a mod.
-* - Values the preset of the mod doesn't have, and fixed values, can't be changed in the editor and are left out.
+* - Values the preset of the mod doesn't have, and fixed values, can't be changed in the editor and are left out. So the
+*   fallback prefers a preset with the same fixed values (cloudlet, sounds, type of post-processing).
+* - Only presets and storms of a mod with scope 2: the editor doesn't use base classes.
+* - Each preset of a mod at most once per effect: two stackable presets from the same parent would share their values in the
+*   editor. The second one gets the next nearest preset.
 *
 * Arguments:
 * 0: Storm preset, not case-sensitive: from the mission, a mod or added by script <STRING>
@@ -35,16 +39,21 @@ if ( count _preset isEqualTo 0 ) exitWith {
 };
 _storm = _preset get "classname";
 
-// the nearest class of a mod in the config inheritance of the mission, or ""
+// a usable class of a mod: scope 2
+private _fnc_isMod = {
+    params ["_root", "_name"];
+    getNumber (configFile >> _root >> _name >> "scope") isEqualTo 2
+};
+// the nearest usable class of a mod in the config inheritance of the mission, or ""
 private _fnc_modParent = {
     params ["_root", "_name"];
+    if ( [_root, _name] call _fnc_isMod ) exitWith { configName (configFile >> _root >> _name) };
     private _class = missionConfigFile >> _root >> _name;
     private _found = "";
     while { isClass _class } do {
-        if ( isClass (configFile >> _root >> configName _class) ) exitWith { _found = configName (configFile >> _root >> configName _class) };
+        if ( [_root, configName _class] call _fnc_isMod ) exitWith { _found = configName (configFile >> _root >> configName _class) };
         _class = inheritsFrom _class;
     };
-    if ( _found isEqualTo "" && { isClass (configFile >> _root >> _name) } ) then { _found = configName (configFile >> _root >> _name) };
     _found
 };
 
@@ -57,6 +66,20 @@ private _fnc_changeable = {
         count _definition > 0 && { (_definition getOrDefault ["fixed", 0]) isNotEqualTo 1 }
     } apply { [_x, _values get _x] }
 };
+// fallback: fewer is nearer. A different fixed value counts much more, it can't be changed in the editor
+private _fnc_distance = {
+    params ["_effect", "_values", "_candidate"];
+    private _entries = (["CfgStorm_Effects", _effect] call EFUNC(core,loadClass)) getOrDefault ["entries", createHashMap];
+    private _distance = 0;
+    {
+        private _definition = _entries getOrDefault [_x, createHashMap];
+        if ( count _definition isEqualTo 0 ) then { continue };
+        if ( !(_x in _candidate) || { (_values get _x) isNotEqualTo (_candidate get _x) } ) then {
+            _distance = _distance + ([1, 100] select ((_definition getOrDefault ["fixed", 0]) isEqualTo 1));
+        };
+    } forEach keys _values;
+    _distance
+};
 private _fnc_differences = {
     params ["_effect", "_values", "_modValues"];
     ([_effect, _values] call _fnc_changeable) select { !((_x select 0) in _modValues) || { (_x select 1) isNotEqualTo (_modValues get (_x select 0)) } }
@@ -65,7 +88,7 @@ private _fnc_differences = {
 // the base storm
 private _base = ["CfgStorm_Presets", _storm] call _fnc_modParent;
 if ( _base isEqualTo "" ) then { _base = _preset getOrDefault ["addedfrom", ""] };
-if ( _base isEqualTo "" || { !isClass (configFile >> "CfgStorm_Presets" >> _base) } ) then {
+if ( _base isEqualTo "" || { !(["CfgStorm_Presets", _base] call _fnc_isMod) } ) then {
     _base = configName (("getNumber (_x >> 'scope') isEqualTo 2" configClasses (configFile >> "CfgStorm_Presets")) param [0, configNull]);
 };
 private _baseValues = [configFile >> "CfgStorm_Presets" >> _base] call EFUNC(core,readClass);
@@ -90,15 +113,18 @@ private _groups = keys _preset select { (_preset get _x) isEqualType createHashM
             _from = ["CfgStorm_EffectPresets", _from get "addedfrom"] call EFUNC(core,loadClass);
             _steps = _steps + 1;
         };
+        // already used by another preset of this effect
+        if ( _presets findIf { _x == _mod } > -1 ) then { _mod = "" };
         private _modValues = if ( _mod isEqualTo "" ) then { createHashMap } else { [configFile >> "CfgStorm_EffectPresets" >> _mod] call EFUNC(core,readClass) };
         if ( _mod isEqualTo "" ) then {
-            // the preset of a mod of the same effect with the fewest different values
+            // the nearest unused preset of a mod of the same effect
             private _best = 1e9;
             {
                 private _candidate = [_x] call EFUNC(core,readClass);
-                private _count = count ([_effect, _values, _candidate] call _fnc_differences);
-                if ( _count < _best ) then { _best = _count; _mod = configName _x; _modValues = _candidate };
-            } forEach (("getNumber (_x >> 'scope') isEqualTo 2" configClasses (configFile >> "CfgStorm_EffectPresets")) select { getText (_x >> "effect") == _effect });
+                private _distance = [_effect, _values, _candidate] call _fnc_distance;
+                if ( _distance < _best ) then { _best = _distance; _mod = configName _x; _modValues = _candidate };
+            } forEach (("getNumber (_x >> 'scope') isEqualTo 2" configClasses (configFile >> "CfgStorm_EffectPresets"))
+                select { getText (_x >> "effect") == _effect && { private _name = configName _x; _presets findIf { _x == _name } isEqualTo -1 } });
         };
         if ( _mod isEqualTo "" ) then { continue };
         _presets pushBack _mod;
