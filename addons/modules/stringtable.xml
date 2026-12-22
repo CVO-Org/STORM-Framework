@@ -171,8 +171,8 @@
                 <German>Böen</German>
             </Key>
             <Key ID="STR_storm_modules_value_Gusts_desc">
-                <English>0 to 1.</English>
-                <German>0 bis 1.</German>
+                <English>0 to 1. With wind, the storm makes its own gusts: at 1 up to 40 % more wind.</English>
+                <German>0 bis 1. Mit Wind macht der Sturm eigene Böen: bei 1 bis zu 40 % mehr Wind.</German>
             </Key>
             <Key ID="STR_storm_modules_value_Lightnings">
                 <English>Lightning</English>

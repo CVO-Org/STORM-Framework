@@ -503,6 +503,18 @@ dedicated server:  wait = 60 * part + (1 - part) * duration / 2
 - A preset only has a speed. The direction stays that of the baseline.
 - After the storm the wind is unlocked. There is no way to read whether the mission had locked it. With ACE's wind simulation this makes no difference, because ACE locks it again within a second.
 
+### Gusts
+
+The engine adds its own gust on top of `setWind`. It draws one every 30 to 60 seconds or later, and its size seems to follow the wind of that moment: in a hurricane it was 9 to 10 m/s, and it stayed for at least a minute after the storm. A script can't end it or make the engine draw a new one (facts: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#wind-and-gusts)). So **a storm that sets the wind makes its own gusts** (decided by Zorn on 2026-12-22):
+
+- **The engine's gusts are 0** on every machine for the whole storm, from the first frame. The baseline keeps the value from before, and it comes back when the storm ends. A gust that the engine drew before the storm stays, but it is as small as the wind was then.
+- **Our gusts** are added to the wind in the wind loop, every frame, on the server only. `setWind` is global, so clients and late joiners get the same wind. The loop runs for the whole storm, not only during the transition.
+- A gust rises and falls smoothly (sine squared) over 5 to 12 seconds, comes up to 15 degrees from the side, and has a random strength of 40 to 100 %. Between two gusts there is a pause of 0.5 to 1.5 times `gustPause`.
+- **Strength:** the strongest gust is `gusts x 0.4 x wind speed` on top of the wind. A sandstorm with 10 m/s and gusts 1 has gusts of up to 4 m/s, a hurricane with 30 m/s up to 12 m/s.
+- **In presets:** `gusts` (0..1) is the strength. It moves with the intensity like the other values, from what was set last to `gusts x intensity`, so at the end of a storm the gusts fade out with the transition and nothing is left. `gustPause` (seconds, optional, default 12) is how often. A preset without `gusts`, or with 0 like `IceFog` and `ClearSky`, has no gusts.
+- A preset with `gusts` but without `wind` doesn't control the wind. There the engine's gusts are set as before.
+- Without "Manual Override" for the wind in the Eden intel settings, `setGusts` has no effect, and the engine's gusts follow overcast. That can't be changed by STORM.
+
 ### Temperature
 
 A preset gives the change in degrees Celsius (`temperature = -15`), on top of ACE's temperature. How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).

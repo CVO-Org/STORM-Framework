@@ -115,7 +115,8 @@
         ["no rain at the switch", (_ctx getOrDefault ["rainAtSwitch", 1]) < 0.05, _ctx get "rainAtSwitch"] call autotest_fnc_check;
         ["rain at its target", abs (rain - 0.7) < 0.1, rain] call autotest_fnc_check;
         ["dry footsteps", abs (humidity - 0.25) < 0.05, humidity] call autotest_fnc_check;
-        ["wind loop ends with the transition", isNil "storm_fx_weather_windHandle"] call autotest_fnc_check;
+        ["wind loop runs on for the gusts", !isNil "storm_fx_weather_windHandle"] call autotest_fnc_check;
+        ["the engine's gusts are off", gusts < 0.01, gusts] call autotest_fnc_check;
         ["wind target", vectorMagnitude ((storm_fx_weather_transition get "target") get "wind") > 3] call autotest_fnc_check;
         ["JIP event for the rain parameters", !isNil { cba_events_eventNamespaceJIP getVariable "storm_fx_weather_rainParams" }] call autotest_fnc_check;
     }, 90],
@@ -177,7 +178,7 @@
         [format ["wind 10 s later: %1", wind]] call autotest_fnc_log;
 
         // the baseline stays on purpose until the clouds are back
-        private _left = ["transition", "windHandle", "aceWindDisabled", "humidity", "baselineOvercast"] select { !isNil { missionNamespace getVariable ("storm_fx_weather_" + _x) } };
+        private _left = ["transition", "windHandle", "gust", "aceWindDisabled", "humidity", "baselineOvercast"] select { !isNil { missionNamespace getVariable ("storm_fx_weather_" + _x) } };
         ["nothing left", _left, []] call autotest_fnc_checkEqual;
         ["no JIP event left", isNil { cba_events_eventNamespaceJIP getVariable "storm_fx_weather_rainParams" } && { isNil { cba_events_eventNamespaceJIP getVariable "storm_fx_weather_localValues" } }] call autotest_fnc_check;
         ["no wind loop left", cba_common_perFrameHandlerArray findIf { (_x select 0) isEqualTo storm_fx_weather_fnc_windLoop }, -1] call autotest_fnc_checkEqual;
@@ -239,11 +240,68 @@
         private _forecast = overcastForecast;
         ["weathertest_OnlyWind", 2, 1] call storm_core_fnc_request;
         uiSleep 4;
-        ["only wind is changed", keys (storm_fx_weather_transition get "target"), ["wind"]] call autotest_fnc_checkEqual;
+        private _keys = keys (storm_fx_weather_transition get "target");
+        _keys sort true;
+        ["only wind is changed, and the engine's gusts are off", _keys, ["gusts", "wind"]] call autotest_fnc_checkEqual;
+        ["no own gusts without a value in the preset", storm_fx_weather_transition get "gustTarget", 0] call autotest_fnc_checkEqual;
         ["overcast", overcastForecast, _forecast] call autotest_fnc_checkEqual;
         [2] call storm_core_fnc_stop;
         [4] call autotest_helper_fnc_checkClean;
     }, 30],
+
+    ["Own gusts: within the range of the preset, nothing left after the end", {
+        // ACE stays paused after the storm as well, so only the engine and STORM set the wind
+        private _aceBefore = missionNamespace getVariable ["ace_weather_disableWindSimulation", false];
+        ace_weather_disableWindSimulation = true;
+        setWind [3, 4, true];
+        uiSleep 5;
+
+        ["weathertest_Gusts", 3, 1] call storm_core_fnc_request;
+        uiSleep 8;
+        private _baseline = +storm_fx_weather_baseline;
+        ["the engine's gusts are off", gusts < 0.01, gusts] call autotest_fnc_check;
+        ["the wind loop runs for the gusts", !isNil "storm_fx_weather_windHandle"] call autotest_fnc_check;
+
+        // 10 m/s, at gusts 1 up to 40 % more. 1.5 m/s for the engine, which follows setWind with a delay
+        private _min = 1e9;
+        private _max = 0;
+        private _course = [];
+        private _time = CBA_missionTime;
+        while { CBA_missionTime < _time + 30 } do {
+            private _speed = vectorMagnitude wind;
+            _min = _min min _speed;
+            _max = _max max _speed;
+            _course pushBack (round (_speed * 10) / 10);
+            uiSleep 0.5;
+        };
+        [format ["wind during the storm: %1", _course]] call autotest_fnc_log;
+        ["no gust takes away wind", _min > 8.5, _min] call autotest_fnc_check;
+        ["gusts within the range of the preset", _max < 15.5, _max] call autotest_fnc_check;
+        ["there are gusts", _max > 11.2, _max] call autotest_fnc_check;
+
+        // our gusts fade out with the transition. A gust of the engine would stay for minutes
+        private _wind = _baseline get "wind";
+        [3] call storm_core_fnc_stop;
+        _time = CBA_missionTime;
+        private _back = [{ (wind vectorDistance _this) < 1 }, 3, _wind] call autotest_fnc_waitFor;
+        ["wind back at the baseline within the end time", _back, format ["%1 after %2 s, baseline %3", wind, CBA_missionTime - _time, _wind]] call autotest_fnc_check;
+        [{ isNil "storm_core_state" }, 3] call autotest_fnc_waitFor;
+        private _far = 0;
+        _course = [];
+        _time = CBA_missionTime;
+        while { CBA_missionTime < _time + 20 } do {
+            _far = _far max (wind vectorDistance _wind);
+            _course pushBack (round ((wind vectorDistance _wind) * 10) / 10);
+            uiSleep 0.5;
+        };
+        [format ["m/s from the baseline after the storm: %1", _course]] call autotest_fnc_log;
+        ["no gust left after the storm", _far < 1, _far] call autotest_fnc_check;
+        ["the engine's gusts are back", abs (gusts - (_baseline get "gusts")) < 0.01, format ["%1, before %2", gusts, _baseline get "gusts"]] call autotest_fnc_check;
+        ["no gust variable left", isNil "storm_fx_weather_gust"] call autotest_fnc_check;
+        [] call autotest_helper_fnc_checkClean;
+
+        ace_weather_disableWindSimulation = _aceBefore;
+    }, 90],
 
     ["A dry storm stays dry and keeps its wind (4 minutes)", {
         // the engine starts its own rain above 0.5

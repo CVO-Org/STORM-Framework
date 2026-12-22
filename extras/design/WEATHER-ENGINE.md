@@ -377,7 +377,15 @@ After `setWind [3, 4, true]` (5 m/s) in singleplayer, `wind` rose from 0 by abou
 - With gusts 0 from the start, `wind` was exactly the value that was set.
 - With gusts 1 and a wind of 5 m/s, `wind` was 1.0 to 1.9 m/s above it, also slightly from the side. The game draws a new gust after 30 to 60 seconds, sometimes later, and holds it until then.
 - **`setGusts` with 0 or 0.01 doesn't end a gust.** It stopped at 1.5 m/s for the whole 3.5 minutes with 0, also after `setWind` with 0 m/s, and at 1.7 m/s for 2 minutes with 0.01.
-- Going from 0 or 0.01 up to 1 draws a new one at once. With a wind of 0 m/s the gust was 0 then. Why, isn't known.
+- An earlier note here said that going from 0 or 0.01 up to 1 draws a new gust at once. **That is wrong**, see the next measurement.
+
+**A script can't remove a gust or make the engine draw a new one.** Measured on 2026-12-17 in singleplayer on VR, with "Manual Override" for the wind and ACE's wind simulation paused (**M**, test mission `autotest.VR`):
+
+- A gust drawn during a hurricane of 30 m/s was 9 to 10 m/s. It stayed for at least 60 s after the storm, so a wind of 5 m/s that was set became about 14 m/s.
+- None of these removed it: `setGusts 0`; `setGusts` from 0 to 1 and back to 0; a wind of 0 m/s for 0.4 s; all of it within one frame; waiting for a new gust with a wind of 5 m/s.
+- So the engine alone decides when a gust ends. Its size seems to come from the wind at the moment the engine draws it (**A**).
+
+That is why STORM switches the engine's gusts off during a storm with wind and makes its own, see "Gusts" in [DESIGN.md](DESIGN.md#gusts). A gust that the engine drew before the storm stays, but at the small wind from before the storm.
 
 During storms, `wind` was 0.7 to 5.4 m/s above the value that was set, about 70 measurements. The part was the same for a weak and a strong storm: 8 m/s became 10.23 and 18 m/s became 20.23. Two things follow from that:
 
@@ -534,6 +542,7 @@ Known from the old beta and the issues, not tested again (**O**):
 | `nextWeatherChange`: at least 90 min for the next random change | 19 and 24 min on a dedicated server |
 | `nextWeatherChange`, Zorn's note: `setOvercast` doesn't change it | True in singleplayer. On a dedicated server it is set to the duration |
 | `setWind`: sets the current wind vector | `wind` gets there over many seconds, and ends up to about a third stronger |
+| `setGusts`: changes the gusts | It changes how strong the next gust will be, not the one that blows now. That one stays until the engine draws a new one |
 
 ## Practical rules
 
@@ -548,7 +557,8 @@ Known from the old beta and the issues, not tested again (**O**):
 7. Set the fog again before its timer runs out, and limit a base that follows the players at sea level.
 8. Switch rain parameters while it doesn't rain, and set `humidity` for snow.
 9. Pause ACE's wind simulation for the whole storm, and bring the wind back before it resumes.
-10. Always use the same id for ACE's temperature shift, and mind [the bug](#bug-in-aces-temperature-shift) in 3.21.3 and 3.21.4.
+10. Set the engine's gusts to 0 before a strong wind, and make gusts with `setWind` instead. A gust of the engine from a strong wind stays for minutes.
+11. Always use the same id for ACE's temperature shift, and mind [the bug](#bug-in-aces-temperature-shift) in 3.21.3 and 3.21.4.
 
 **Avoid**
 

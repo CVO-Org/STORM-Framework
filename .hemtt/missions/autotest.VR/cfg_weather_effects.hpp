@@ -8,6 +8,14 @@ class weathertest_fx_Rain: storm_fx_weather_Sandstorm {
     wind = 4;
     class RainParticles {};
 };
+// the storm's own gusts, often, so a test sees several
+class weathertest_fx_Gusts {
+    scope = 2;
+    effect = "weather";
+    wind = 10;
+    gusts = 1;
+    gustPause = 3;
+};
 class weathertest_fx_OnlyWind {
     scope = 2;
     effect = "weather";
