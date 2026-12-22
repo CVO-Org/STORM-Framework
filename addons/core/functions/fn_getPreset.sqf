@@ -25,6 +25,29 @@ params [ ["_root", "", [""]], ["_name", "", [""]] ];
 
 private _preset = [_root, _name] call FUNC(loadClass);
 
+// Old names: the special effects got the prefix sfx_ after v0.6.0-beta.1. Missions with the old names still work, with one log line per name
+if ( count _preset isEqualTo 0 && { _root == "CfgStorm_EffectPresets" } ) then {
+    private _lower = toLowerANSI _name;
+    {
+        _x params ["_old", "_new"];
+        if ( (_lower select [0, count _old]) isEqualTo _old ) exitWith {
+            private _newName = _new + (_name select [count _old]);
+            _preset = [_root, _newName] call FUNC(loadClass);
+            if ( count _preset isEqualTo 0 ) exitWith {};
+
+            if ( isNil QGVAR(oldNamesLogged) ) then { GVAR(oldNamesLogged) = createHashMap };
+            if ( _lower in GVAR(oldNamesLogged) ) exitWith {};
+            GVAR(oldNamesLogged) set [_lower, true];
+            WARNING_2("Effect preset '%1' has a new name: '%2'. Please use the new name - the old one will stop working in a later version",_name,_newName);
+        };
+    } forEach [
+        ["storm_fx_blink_", "storm_sfx_blink_"],
+        ["storm_fx_lightning_", "storm_sfx_lightning_"],
+        ["storm_fx_ai_skill_", "storm_sfx_skill_"],
+        ["storm_fx_interference_", "storm_sfx_interference_"]
+    ];
+};
+
 if ( count _preset isEqualTo 0 ) exitWith {
     WARNING_2("Preset '%1' rejected: not found in %2 of the mission or any loaded mod",_name,_root);
     createHashMap

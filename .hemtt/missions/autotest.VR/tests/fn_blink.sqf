@@ -22,27 +22,27 @@ autotest_helper_fnc_blinkHandlers = {
     { (_x select 0) isEqualTo _function } count _handlers
 };
 
-autotest_helper_fnc_blinks = { !isNil "storm_fx_blink_blink" };
-autotest_helper_fnc_blinkDisplay = { uiNamespace getVariable ["storm_fx_blink_display", displayNull] };
+autotest_helper_fnc_blinks = { !isNil "storm_sfx_blink_blink" };
+autotest_helper_fnc_blinkDisplay = { uiNamespace getVariable ["storm_sfx_blink_display", displayNull] };
 
 // nothing on the screen, and nothing that runs every frame
 autotest_helper_fnc_checkClear = {
     params ["_name"];
     [_name + ": no blink", call autotest_helper_fnc_blinks, false] call autotest_fnc_checkEqual;
     [_name + ": the dark layer is gone", isNull (call autotest_helper_fnc_blinkDisplay)] call autotest_fnc_check;
-    [_name + ": no handler for every frame", [storm_fx_blink_fnc_blinkFrame] call autotest_helper_fnc_blinkHandlers, 0] call autotest_fnc_checkEqual;
-    if ( !isNil "storm_fx_blink_blurHandle" ) then {
-        [_name + ": the blur is off", ppEffectEnabled storm_fx_blink_blurHandle, false] call autotest_fnc_checkEqual;
+    [_name + ": no handler for every frame", [storm_sfx_blink_fnc_blinkFrame] call autotest_helper_fnc_blinkHandlers, 0] call autotest_fnc_checkEqual;
+    if ( !isNil "storm_sfx_blink_blurHandle" ) then {
+        [_name + ": the blur is off", ppEffectEnabled storm_sfx_blink_blurHandle, false] call autotest_fnc_checkEqual;
     };
 };
 
 autotest_helper_fnc_checkNoBlinking = {
     ["after the storm"] call autotest_helper_fnc_checkClear;
-    ["no timer left", [storm_fx_blink_fnc_tick] call autotest_helper_fnc_blinkHandlers, 0] call autotest_fnc_checkEqual;
+    ["no timer left", [storm_sfx_blink_fnc_tick] call autotest_helper_fnc_blinkHandlers, 0] call autotest_fnc_checkEqual;
     private _variables = allVariables missionNamespace select {
-        (_x select [0, 15]) == "storm_fx_blink_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
+        (_x select [0, 16]) == "storm_sfx_blink_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
-    ["only the setting is left", _variables apply { toLowerANSI _x }, ["storm_fx_blink_set_strength"]] call autotest_fnc_checkEqual;
+    ["only the setting is left", _variables apply { toLowerANSI _x }, ["storm_sfx_blink_set_strength"]] call autotest_fnc_checkEqual;
 };
 
 // writes everything above the eyes of the player to the log, to see what isOutside takes for a roof
@@ -73,7 +73,7 @@ autotest_helper_fnc_countBlinks = {
     private _starts = [];
     private _end = diag_tickTime + _seconds;
     while { diag_tickTime < _end } do {
-        isNil { if ( call autotest_helper_fnc_blinks ) then { _starts pushBackUnique (storm_fx_blink_blink get "start") } };
+        isNil { if ( call autotest_helper_fnc_blinks ) then { _starts pushBackUnique (storm_sfx_blink_blink get "start") } };
         uiSleep 0.02;
     };
     _starts
@@ -93,14 +93,14 @@ autotest_helper_fnc_countBlinks = {
         {
             storm_core_classCache set ["cfgstorm_presets/blink_" + toLowerANSI _x, createHashMapFromArray [
                 ["classname", "blink_" + _x], ["scope", 2], ["displayname", ""],
-                ["blink", createHashMapFromArray [ ["presets", ["storm_fx_blink_" + _x]], ["coef", 1] ]]
+                ["blink", createHashMapFromArray [ ["presets", ["storm_sfx_blink_" + _x]], ["coef", 1] ]]
             ]];
         } forEach ["Sand", "Snow", "Often", "Quiet", "Bare"];
 
         {
             _x params ["_name", "_values"];
-            storm_core_classCache set ["cfgstorm_effectpresets/storm_fx_blink_" + toLowerANSI _name, createHashMapFromArray ([
-                ["classname", "storm_fx_blink_" + _name], ["scope", 2], ["effect", "blink"]
+            storm_core_classCache set ["cfgstorm_effectpresets/storm_sfx_blink_" + toLowerANSI _name, createHashMapFromArray ([
+                ["classname", "storm_sfx_blink_" + _name], ["scope", 2], ["effect", "blink"]
             ] + _values)];
         } forEach [
             // asks for more than the limits allow
@@ -114,7 +114,7 @@ autotest_helper_fnc_countBlinks = {
         private _names = "getText (_x >> 'effect') == 'blink' && { getNumber (_x >> 'scope') == 2 }" configClasses (configFile >> "CfgStorm_EffectPresets");
         _names = _names apply { configName _x };
         _names sort true;
-        ["all presets", _names, ["storm_fx_blink_Sand", "storm_fx_blink_Snow"]] call autotest_fnc_checkEqual;
+        ["all presets", _names, ["storm_sfx_blink_Sand", "storm_sfx_blink_Snow"]] call autotest_fnc_checkEqual;
 
         {
             private _preset = ["CfgStorm_EffectPresets", _x] call storm_core_fnc_getPreset;
@@ -125,8 +125,8 @@ autotest_helper_fnc_countBlinks = {
             [_x + ": the limits don't change its pauses", (_preset get "pausemin") * 0.6 >= 3] call autotest_fnc_check;
         } forEach _names;
 
-        private _sand = ["CfgStorm_EffectPresets", "storm_fx_blink_Sand"] call storm_core_fnc_getPreset;
-        private _snow = ["CfgStorm_EffectPresets", "storm_fx_blink_Snow"] call storm_core_fnc_getPreset;
+        private _sand = ["CfgStorm_EffectPresets", "storm_sfx_blink_Sand"] call storm_core_fnc_getPreset;
+        private _snow = ["CfgStorm_EffectPresets", "storm_sfx_blink_Snow"] call storm_core_fnc_getPreset;
         ["sand is stronger than snow",
             (_sand get "pausemin") < (_snow get "pausemin") && { (_sand get "pausemax") < (_snow get "pausemax") } && { (_sand get "darkness") > (_snow get "darkness") }
         ] call autotest_fnc_check;
@@ -136,7 +136,7 @@ autotest_helper_fnc_countBlinks = {
         private _preset = createHashMapFromArray [ ["pausemin", 10], ["pausemax", 50] ];
         {
             _x params ["_intensity", "_variation", "_expected"];
-            private _got = [_preset, _intensity, _variation] call storm_fx_blink_fnc_getPause;
+            private _got = [_preset, _intensity, _variation] call storm_sfx_blink_fnc_getPause;
             [format ["intensity %1, factor %2", _intensity, _variation], abs (_got - _expected) < 0.001, _got] call autotest_fnc_check;
         } forEach [
             [0,   1,   50],
@@ -149,9 +149,9 @@ autotest_helper_fnc_countBlinks = {
         ];
 
         private _none = createHashMapFromArray [ ["pausemin", -5], ["pausemax", 0] ];
-        ["no preset gets below 3 seconds", [0, 0.5, 1, 2] apply { [_none, _x, 0.6] call storm_fx_blink_fnc_getPause }, [3, 3, 3, 3]] call autotest_fnc_checkEqual;
+        ["no preset gets below 3 seconds", [0, 0.5, 1, 2] apply { [_none, _x, 0.6] call storm_sfx_blink_fnc_getPause }, [3, 3, 3, 3]] call autotest_fnc_checkEqual;
 
-        private _closure = [0, 0.15, 0.3, 0.45, 0.725, 1, 2] apply { round (([_x] call storm_fx_blink_fnc_getClosure) * 100) };
+        private _closure = [0, 0.15, 0.3, 0.45, 0.725, 1, 2] apply { round (([_x] call storm_sfx_blink_fnc_getClosure) * 100) };
         ["a blink begins and ends with open eyes", _closure, [0, 50, 100, 100, 50, 0, 0]] call autotest_fnc_checkEqual;
     }],
 
@@ -289,8 +289,8 @@ autotest_helper_fnc_countBlinks = {
     }, 60],
 
     ["Blinks in a storm", {
-        ["the setting is 100 % by default", storm_fx_blink_set_strength, 1] call autotest_fnc_checkEqual;
-        ["condition: the player can blink", [] call storm_fx_blink_fnc_canBlink] call autotest_fnc_check;
+        ["the setting is 100 % by default", storm_sfx_blink_set_strength, 1] call autotest_fnc_checkEqual;
+        ["condition: the player can blink", [] call storm_sfx_blink_fnc_canBlink] call autotest_fnc_check;
         ["condition: the player is exposed", [player] call storm_core_fnc_isExposed] call autotest_fnc_check;
 
         private _start = diag_tickTime;
@@ -304,7 +304,7 @@ autotest_helper_fnc_countBlinks = {
         ["there is a dark layer", !isNull _display] call autotest_fnc_check;
         private _dark = ctrlBackgroundColor (_display displayCtrl 1) param [3, 0];
         ["it is dark", _dark > 0.3 && { _dark < 0.81 }, _dark] call autotest_fnc_check;
-        ["the blur is on", ppEffectEnabled storm_fx_blink_blurHandle] call autotest_fnc_check;
+        ["the blur is on", ppEffectEnabled storm_sfx_blink_blurHandle] call autotest_fnc_check;
 
         ["the blink ends", [{ !(call autotest_helper_fnc_blinks) }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
         uiSleep 0.1;
@@ -334,16 +334,16 @@ autotest_helper_fnc_countBlinks = {
         ["goggles", [8] call autotest_helper_fnc_countBlinks, []] call autotest_fnc_checkEqual;
         removeGoggles player;
 
-        ["storm_fx_blink_set_strength", 0, 0, "client"] call CBA_settings_fnc_set;
-        if ( storm_fx_blink_set_strength isNotEqualTo 0 ) exitWith { ["the setting is forced on this PC"] call autotest_fnc_skip };
+        ["storm_sfx_blink_set_strength", 0, 0, "client"] call CBA_settings_fnc_set;
+        if ( storm_sfx_blink_set_strength isNotEqualTo 0 ) exitWith { ["the setting is forced on this PC"] call autotest_fnc_skip };
         ["setting 0 %", [8] call autotest_helper_fnc_countBlinks, []] call autotest_fnc_checkEqual;
 
-        ["storm_fx_blink_set_strength", 0.5, 0, "client"] call CBA_settings_fnc_set;
+        ["storm_sfx_blink_set_strength", 0.5, 0, "client"] call CBA_settings_fnc_set;
         [autotest_helper_fnc_blinks, 8] call autotest_fnc_waitFor;
         private _darkness = -1;
-        isNil { if ( call autotest_helper_fnc_blinks ) then { _darkness = storm_fx_blink_blink get "darkness" } };
+        isNil { if ( call autotest_helper_fnc_blinks ) then { _darkness = storm_sfx_blink_blink get "darkness" } };
         ["setting 50 %: half as dark", abs (_darkness - 0.4) < 0.001, _darkness] call autotest_fnc_check;
-        ["storm_fx_blink_set_strength", 1, 0, "client"] call CBA_settings_fnc_set;
+        ["storm_sfx_blink_set_strength", 1, 0, "client"] call CBA_settings_fnc_set;
     }, 60],
 
     ["The picture always gets clear again", {
@@ -351,15 +351,15 @@ autotest_helper_fnc_countBlinks = {
         ["blink_Quiet", 0, 1] call storm_core_fnc_request;
         uiSleep 2;
         [{ !(call autotest_helper_fnc_blinks) }, 2] call autotest_fnc_waitFor;
-        ["another preset keeps one timer", [storm_fx_blink_fnc_tick] call autotest_helper_fnc_blinkHandlers, 1] call autotest_fnc_checkEqual;
+        ["another preset keeps one timer", [storm_sfx_blink_fnc_tick] call autotest_helper_fnc_blinkHandlers, 1] call autotest_fnc_checkEqual;
 
         private _unit = createGroup civilian createUnit ["C_man_1", [20, 20, 0], [], 0, "NONE"];
         private _player = player;
 
         {
             _x params ["_name", "_interrupt", "_undo"];
-            [{ [] call storm_fx_blink_fnc_canBlink }, 5] call autotest_fnc_waitFor;
-            [1, 1, 2] call storm_fx_blink_fnc_startBlink;
+            [{ [] call storm_sfx_blink_fnc_canBlink }, 5] call autotest_fnc_waitFor;
+            [1, 1, 2] call storm_sfx_blink_fnc_startBlink;
             uiSleep 0.3;
             [_name + ": condition: in the middle of a blink", call autotest_helper_fnc_blinks] call autotest_fnc_check;
             [_unit, _player] call _interrupt;
@@ -369,7 +369,7 @@ autotest_helper_fnc_countBlinks = {
             [_unit, _player] call _undo;
             uiSleep 1;
         } forEach [
-            ["pause menu",        { [] call storm_fx_blink_fnc_endBlink }, {}],
+            ["pause menu",        { [] call storm_sfx_blink_fnc_endBlink }, {}],
             ["unconscious",       { player setUnconscious true },          { player setUnconscious false }],
             ["unconscious (ACE)", { player setVariable ["ACE_isUnconscious", true] }, { player setVariable ["ACE_isUnconscious", nil] }],
             ["map",               { openMap true },                        { openMap false }],
@@ -381,10 +381,10 @@ autotest_helper_fnc_countBlinks = {
                 [{ !isNull getAssignedCuratorLogic player }, 5] call autotest_fnc_waitFor;
                 // this takes longer than the blink, so start another one
                 [{ !(call autotest_helper_fnc_blinks) }, 2] call autotest_fnc_waitFor;
-                [1, 1, 2] call storm_fx_blink_fnc_startBlink;
+                [1, 1, 2] call storm_sfx_blink_fnc_startBlink;
                 openCuratorInterface;
                 [{ !isNull curatorCamera }, 5] call autotest_fnc_waitFor;
-                ["Zeus can't blink", [] call storm_fx_blink_fnc_canBlink, false] call autotest_fnc_checkEqual;
+                ["Zeus can't blink", [] call storm_sfx_blink_fnc_canBlink, false] call autotest_fnc_checkEqual;
             }, {
                 findDisplay 312 closeDisplay 2;
                 [{ isNull curatorCamera }, 5] call autotest_fnc_waitFor;
@@ -394,21 +394,21 @@ autotest_helper_fnc_countBlinks = {
         ];
         deleteVehicle _unit;
         ["the player is back", player, _player] call autotest_fnc_checkEqual;
-        ["can blink again", [{ [] call storm_fx_blink_fnc_canBlink }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["can blink again", [{ [] call storm_sfx_blink_fnc_canBlink }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
 
         // the classes for the pause menu call the function
         {
-            private _entry = getText (configFile >> "Extended_DisplayLoad_EventHandlers" >> _x >> "storm_fx_blink");
-            [_x + " ends a blink", "storm_fx_blink_fnc_endBlink" in _entry, _entry] call autotest_fnc_check;
+            private _entry = getText (configFile >> "Extended_DisplayLoad_EventHandlers" >> _x >> "storm_sfx_blink");
+            [_x + " ends a blink", "storm_sfx_blink_fnc_endBlink" in _entry, _entry] call autotest_fnc_check;
         } forEach ["RscDisplayInterrupt", "RscDisplayMPInterrupt"];
     }, 90],
 
     ["A script error leaves nothing behind", {
-        [1, 1, 2] call storm_fx_blink_fnc_startBlink;
+        [1, 1, 2] call storm_sfx_blink_fnc_startBlink;
         uiSleep 0.3;
         isNil {
             // as if the script had stopped with a fully dark screen
-            [storm_fx_blink_blink get "handle"] call CBA_fnc_removePerFrameHandler;
+            [storm_sfx_blink_blink get "handle"] call CBA_fnc_removePerFrameHandler;
             ((call autotest_helper_fnc_blinkDisplay) displayCtrl 1) ctrlSetBackgroundColor [0, 0, 0, 1];
         };
         private _start = diag_tickTime;
@@ -420,8 +420,8 @@ autotest_helper_fnc_countBlinks = {
     }],
 
     ["End of the storm in the middle of a blink", {
-        private _blur = storm_fx_blink_blurHandle;
-        [1, 1, 2] call storm_fx_blink_fnc_startBlink;
+        private _blur = storm_sfx_blink_blurHandle;
+        [1, 1, 2] call storm_sfx_blink_fnc_startBlink;
         uiSleep 0.1;
         ["condition: in the middle of a blink", call autotest_helper_fnc_blinks] call autotest_fnc_check;
 
@@ -440,8 +440,8 @@ autotest_helper_fnc_countBlinks = {
 
         ["blink_Bare", 0, 1] call storm_core_fnc_request;
         uiSleep 1.5;
-        ["STORM has its own blur", storm_fx_blink_blurHandle > _other, [storm_fx_blink_blurHandle, _other]] call autotest_fnc_check;
-        ["missing values come from the base class", ((storm_fx_blink_slots get "blink") get "preset") get "pausemax", 60] call autotest_fnc_checkEqual;
+        ["STORM has its own blur", storm_sfx_blink_blurHandle > _other, [storm_sfx_blink_blurHandle, _other]] call autotest_fnc_check;
+        ["missing values come from the base class", ((storm_sfx_blink_slots get "blink") get "preset") get "pausemax", 60] call autotest_fnc_checkEqual;
 
         [2] call storm_core_fnc_stop;
         [5] call autotest_helper_fnc_checkClean;

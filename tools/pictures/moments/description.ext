@@ -7,8 +7,8 @@ debriefing = 0;
 
 // the mission starts every blink itself, so there must be none in between
 class CfgStorm_EffectPresets {
-    import storm_fx_blink_Sand from CfgStorm_EffectPresets;
-    class moments_blink: storm_fx_blink_Sand {
+    import storm_sfx_blink_Sand from CfgStorm_EffectPresets;
+    class moments_blink: storm_sfx_blink_Sand {
         pauseMin = 9999;
         pauseMax = 9999;
     };

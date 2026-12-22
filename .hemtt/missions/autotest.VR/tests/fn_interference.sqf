@@ -16,7 +16,7 @@
 */
 
 // [angle, shortest pause, longest pause], or [] for a normal compass
-autotest_helper_fnc_compass = { missionNamespace getVariable ["storm_fx_interference_compass", []] };
+autotest_helper_fnc_compass = { missionNamespace getVariable ["storm_sfx_interference_compass", []] };
 
 autotest_helper_fnc_checkCompass = {
     params ["_name", "_expected"];
@@ -32,15 +32,15 @@ autotest_helper_fnc_checkCompass = {
         {
             storm_core_classCache set ["cfgstorm_presets/interference_" + toLowerANSI _x, createHashMapFromArray [
                 ["classname", "interference_" + _x], ["scope", 2], ["displayname", ""],
-                ["interference", createHashMapFromArray [ ["presets", ["storm_fx_interference_" + _x]], ["coef", 1] ]]
+                ["interference", createHashMapFromArray [ ["presets", ["storm_sfx_interference_" + _x]], ["coef", 1] ]]
             ]];
         } forEach ["Light", "Heavy", "Bare"];
         // like a class in a mission that doesn't inherit from the base class
-        storm_core_classCache set ["cfgstorm_effectpresets/storm_fx_interference_bare", createHashMapFromArray [
-            ["classname", "storm_fx_interference_Bare"], ["scope", 2], ["effect", "interference"]
+        storm_core_classCache set ["cfgstorm_effectpresets/storm_sfx_interference_bare", createHashMapFromArray [
+            ["classname", "storm_sfx_interference_Bare"], ["scope", 2], ["effect", "interference"]
         ]];
 
-        ["the setting is on by default", storm_fx_interference_set_compass, true] call autotest_fnc_checkEqual;
+        ["the setting is on by default", storm_sfx_interference_set_compass, true] call autotest_fnc_checkEqual;
         ["normal compass", []] call autotest_helper_fnc_checkCompass;
     }],
 
@@ -62,10 +62,10 @@ autotest_helper_fnc_checkCompass = {
     }],
 
     ["The setting turns it off during a storm", {
-        storm_fx_interference_set_compass = false;
+        storm_sfx_interference_set_compass = false;
         uiSleep 1.5;
         ["off", []] call autotest_helper_fnc_checkCompass;
-        storm_fx_interference_set_compass = true;
+        storm_sfx_interference_set_compass = true;
         uiSleep 1.5;
         ["on again", [25, 2, 6]] call autotest_helper_fnc_checkCompass;
     }],
@@ -84,7 +84,7 @@ autotest_helper_fnc_checkCompass = {
         [2] call storm_core_fnc_stop;
         [5] call autotest_helper_fnc_checkClean;
         ["normal compass", []] call autotest_helper_fnc_checkCompass;
-        ["no preset left", isNil "storm_fx_interference_preset" && { isNil "storm_fx_interference_compassTime" }] call autotest_fnc_check;
+        ["no preset left", isNil "storm_sfx_interference_preset" && { isNil "storm_sfx_interference_compassTime" }] call autotest_fnc_check;
         storm_core_classCache = nil;
     }]
 ]

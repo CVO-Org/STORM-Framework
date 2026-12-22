@@ -165,7 +165,7 @@ autotest_presets_fnc_checkValues = {
 
     private _slots = storm_core_state get "slots";
     private _got = [_slots getOrDefault ["weather", ["", ""]], _slots getOrDefault ["ai_skill", ["", ""]]] apply { _x select 1 };
-    private _should = [["storm_fx_weather_" + _weather, ""] select (_weather isEqualTo ""), ["storm_fx_ai_skill_reducedVisibility", ""] select (_skillCoef isEqualTo 0)];
+    private _should = [["storm_fx_weather_" + _weather, ""] select (_weather isEqualTo ""), ["storm_sfx_skill_reducedVisibility", ""] select (_skillCoef isEqualTo 0)];
     ["weather and AI presets", _got, _should] call autotest_fnc_checkEqual;
 
     // the values the effect has calculated, then those of the game
@@ -239,7 +239,7 @@ autotest_presets_fnc_checkValues = {
         private _active = count (missionNamespace getVariable [format ["storm_fx_%1_slots", _effect], createHashMap]);
         [_effect + ": active", _active, count _presets] call autotest_fnc_checkEqual;
     } forEach [["blink", _blink], ["lightning", _lightning], ["interference", _interference]];
-    ["compass is disturbed", !isNil "storm_fx_interference_compass", _interference isNotEqualTo []] call autotest_fnc_checkEqual;
+    ["compass is disturbed", !isNil "storm_sfx_interference_compass", _interference isNotEqualTo []] call autotest_fnc_checkEqual;
 
     // spotDistance has the factor 0.1
     private _skill = 0.8 * (1 - 0.9 * _skillCoef * _intensity);
@@ -350,7 +350,7 @@ _tests append [
         private _slots = ["myMission_WhiteOut"] call storm_core_fnc_getStormSlots;
         ["own fog is used",                         (_slots get "fog") select 1,                     "myMission_fog_WhiteOut"                     ] call autotest_fnc_checkEqual;
         ["own colours are used",                    (_slots get "post_colorcorrections_0") select 1, "myMission_post_Dark"                        ] call autotest_fnc_checkEqual;
-        ["changed coef, inherited list",            _slots get "ai_skill",                           ["ai_skill", "storm_fx_ai_skill_reducedVisibility", 1]] call autotest_fnc_checkEqual;
+        ["changed coef, inherited list",            _slots get "ai_skill",                           ["ai_skill", "storm_sfx_skill_reducedVisibility", 1]] call autotest_fnc_checkEqual;
         ["the rest is as in the storm of the mod",  (_slots get "weather") select 1,                 "storm_fx_weather_SnowStorm"                 ] call autotest_fnc_checkEqual;
 
         private _before = call autotest_presets_fnc_remember;

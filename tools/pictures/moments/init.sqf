@@ -32,14 +32,14 @@ moments_fnc_setTime = {
 moments_fnc_strike = {
     params ["_name", "_position", "_model"];
     [format ["lightning-%1-%2", _name, _model], [50, 300, 500], {
-        ["storm_fx_lightning_show", _this] call CBA_fnc_localEvent;
-    }, [_position, format ["Lightning%1_F", _model], 0, "storm_fx_lightning_Thunder1"]] call moments_fnc_burst;
+        ["storm_sfx_lightning_show", _this] call CBA_fnc_localEvent;
+    }, [_position, format ["Lightning%1_F", _model], 0, "storm_sfx_lightning_Thunder1"]] call moments_fnc_burst;
 };
 
 // the point on the ground ahead of the camera
 moments_fnc_ahead = {
     params ["_distance"];
-    [moments_spot getPos [_distance, moments_dir], 0] call storm_fx_lightning_fnc_getStrikePoint
+    [moments_spot getPos [_distance, moments_dir], 0] call storm_sfx_lightning_fnc_getStrikePoint
 };
 
 moments_fnc_toSpot = {
@@ -52,7 +52,7 @@ moments_fnc_toSpot = {
 // looks at an object from a distance, and lets lightning strike it
 moments_fnc_strikeObject = {
     params ["_name", "_object"];
-    private _strike = [getPosASL _object, 10] call storm_fx_lightning_fnc_getStrikePoint;
+    private _strike = [getPosASL _object, 10] call storm_sfx_lightning_fnc_getStrikePoint;
     private _height = (_strike select 2) - (getTerrainHeightASL _strike);
     private _distance = 25 + _height * 1.5;
     private _camera = (ASLToAGL _strike) getPos [_distance, (_object getDir moments_spot)];
@@ -122,9 +122,9 @@ moments_fnc_blink = {
     params ["_name", "_duration", "_darkness", "_blur"];
     // from 30 to 45 % of the time it is darkest
     private _keep = [0.15, 0.375, 0.7] apply { round (_x * _duration * 1000) };
-    ["check", _name, "can blink " + str ([] call storm_fx_blink_fnc_canBlink), "vision mode " + str currentVisionMode player] call pictures_fnc_log;
+    ["check", _name, "can blink " + str ([] call storm_sfx_blink_fnc_canBlink), "vision mode " + str currentVisionMode player] call pictures_fnc_log;
     ["blink-" + _name, _keep, {
-        _this call storm_fx_blink_fnc_startBlink;
+        _this call storm_sfx_blink_fnc_startBlink;
     }, [_duration, _darkness, _blur]] call moments_fnc_burst;
 };
 

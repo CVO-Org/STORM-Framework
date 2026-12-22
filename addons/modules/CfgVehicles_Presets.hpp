@@ -118,7 +118,7 @@
         scope = 2;
         displayName = CSTRING(Preset_AiSkill);
         GVAR(effect) = "ai_skill";
-        GVAR(base) = QEGVAR(fx_ai_skill,base);
+        GVAR(base) = QEGVAR(sfx_skill,base);
 
         class Attributes: AttributesBase {
             PRESET_START(Preset_AiSkill,StartFrom_AiSkill);

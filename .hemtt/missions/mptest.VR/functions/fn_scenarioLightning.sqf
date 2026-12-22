@@ -80,7 +80,7 @@ private _later = count ((["read"] call mptest_fnc_lightningClient) select 0);
 // a dedicated server draws nothing, but it has to know how tall objects are
 private _tower = createVehicle ["Land_TTowerBig_2_F", SITE, [], 0, "CAN_COLLIDE"];
 uiSleep 1;
-private _point = [SITE vectorAdd [30, 0, 0], 50] call storm_fx_lightning_fnc_getStrikePoint;
+private _point = [SITE vectorAdd [30, 0, 0], 50] call storm_sfx_lightning_fnc_getStrikePoint;
 private _height = (_point select 2) - getTerrainHeightASL _point;
 ["L01", _point distance2D _tower < 1 && { _height > 20 } && { _height < 100 }, format ["a mast draws the strike | %1 m high, %2", _height, _point]] call _fnc_check;
 deleteVehicle _tower;
