@@ -23,12 +23,6 @@ if ( isNull _display ) exitWith {};
 private _loading = isNil QGVAR(loading);
 if ( _loading ) then { GVAR(loading) = true };
 
-date params ["_year", "_month", "_day", "_hour", "_minute"];
-private _pad = { [str _this, "0" + str _this] select (_this < 10) };
-(_display displayCtrl IDC_EDITOR_DATE) ctrlSetText format ["%1-%2-%3", _year, _month call _pad, _day call _pad];
-(_display displayCtrl IDC_EDITOR_TIME) sliderSetPosition (_hour + _minute / 60);
-(_display displayCtrl IDC_EDITOR_TIME_TEXT) ctrlSetText format ["%1:%2", _hour call _pad, _minute call _pad];
-
 private _fnc_fill = {
     params ["_control", "_classes", "_none"];
     lbClear _control;
@@ -58,6 +52,7 @@ lbClear _terrains;
     if ( _world == worldName ) then { _terrains lbSetCurSel _index };
 } forEach ([] call FUNC(terrains));
 
+// date, time and weather
 [_display] call FUNC(place);
 
 if ( _loading ) then { GVAR(loading) = nil };
