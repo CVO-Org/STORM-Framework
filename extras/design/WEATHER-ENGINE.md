@@ -546,7 +546,7 @@ What follows:
 
 - **The engine doesn't send every call.** With 338 calls per second, the client's `wind` changed only about 3 times per second. With 64 calls per second it was the same. The traffic didn't grow with the number of calls either: 3.10 Kbps at 338 calls per second, 2.79 and 2.85 at 64.
 - **The traffic follows the changes, not the calls.** A wind that doesn't change cost nothing extra, even when set every frame ("Normal" was the lowest of all, lower than ACE's wind simulation, which changes the wind about once per second). The gusts cost about 0.3 to 0.4 Kbps (40 to 50 bytes per second) for one client, compared to no storm at the same frame rate. That is close to the resolution of `#monitords` (whole Kbps per second).
-- **10 calls per second save nothing measurable.** The traffic was between that of "every frame" and no storm. The client then got fewer and slightly larger steps (0.45 s instead of 0.3 s, up to 0.34 m/s). Whether that is visible in the vegetation hasn't been looked at.
+- **10 calls per second save about 0.2 Kbps per client** (about 25 bytes per second), at both frame rates: 2.85 instead of 3.10, and 2.61 and 2.65 instead of 2.79 and 2.85. That is about half of what the gusts cost. The client then got fewer and slightly larger steps (0.45 s instead of 0.3 s, up to 0.34 m/s). Whether that is visible in the vegetation hasn't been looked at.
 - ACE's own wind simulation makes larger steps than the gusts (up to 2.5 m/s, about once per second).
 - The `NG` and `G` numbers of `#monitords` stayed at 0 all the time, so the number of messages couldn't be read.
 
