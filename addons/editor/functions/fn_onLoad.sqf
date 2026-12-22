@@ -37,7 +37,12 @@ private _combo = _display displayCtrl IDC_EDITOR_BASE;
 if ( lbCurSel _combo isEqualTo -1 && { lbSize _combo > 0 } ) then {
     _combo lbSetCurSel 0;
     _settings set ["base", _combo lbData 0];
+    _settings deleteAt "effects";
 };
+
+if !( "effects" in _settings ) then { _settings set ["effects", [_settings get "base"] call FUNC(baseEffects)] };
+[_display] call FUNC(fillEffects);
+[_display] call FUNC(showEffect);
 
 (_display displayCtrl IDC_EDITOR_NAME) ctrlSetText (_settings getOrDefault ["name", ""]);
 (_display displayCtrl IDC_EDITOR_INTENSITY) sliderSetPosition (_settings getOrDefault ["intensity", 0.75]);

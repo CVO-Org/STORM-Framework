@@ -9,7 +9,7 @@
 *   one request, not one per step.
 *
 * Arguments:
-* 0: Setting: "base", "name", "intensity", "duration" or "live" <STRING>
+* 0: Setting: "base", "name", "intensity", "duration", "live", "effect" (the effect shown) or "effects" (presets, coef or values) <STRING>
 * 1: Value, as the control gives it <ANY>
 *
 * Return Value:
@@ -40,12 +40,27 @@ switch ( _key ) do {
         (_display displayCtrl IDC_EDITOR_DURATION) ctrlSetText str (_settings get "duration");
     };
     case "name": { _settings set ["name", trim _value] };
+    // a new base storm starts again from its effects, without changes
+    case "base": {
+        _settings set ["base", _value];
+        _settings set ["effects", [_value] call FUNC(baseEffects)];
+        _settings set ["values", createHashMap];
+        _settings set ["active", createHashMap];
+        [_display] call FUNC(fillEffects);
+        [_display] call FUNC(showEffect);
+    };
+    case "effect": {
+        _settings set ["effect", _value];
+        [_display] call FUNC(showEffect);
+    };
+    // already kept by storm_editor_fnc_changePresets and storm_editor_fnc_setValue
+    case "effects": {};
     default { _settings set [_key, _value] };
 };
 
 [_display, true] call FUNC(showStatus);
 
-if ( _key in ["base", "intensity"] && { _settings getOrDefault ["live", false] } && { !isNil QGVAR(running) } ) then {
+if ( _key in ["base", "intensity", "effects"] && { _settings getOrDefault ["live", false] } && { !isNil QGVAR(running) } ) then {
     GVAR(liveToken) = diag_tickTime;
     [{
         params ["_token"];

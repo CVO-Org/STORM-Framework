@@ -6,6 +6,10 @@
                 <English>STORM Editor</English>
                 <German>STORM-Editor</German>
             </Key>
+            <Key ID="STR_storm_editor_add">
+                <English>+ Add a preset</English>
+                <German>+ Preset hinzufügen</German>
+            </Key>
             <Key ID="STR_storm_editor_apply">
                 <English>Apply</English>
                 <German>Übernehmen</German>
@@ -30,6 +34,14 @@
                 <English>Closes the editor. A storm keeps running.</English>
                 <German>Schließt den Editor. Ein Sturm läuft weiter.</German>
             </Key>
+            <Key ID="STR_storm_editor_coef">
+                <English>Coef</English>
+                <German>Koeffizient</German>
+            </Key>
+            <Key ID="STR_storm_editor_coef_desc">
+                <English>Strength of this effect against the rest of the storm. 1 is as strong as the storm, 0 turns it off.</English>
+                <German>Stärke dieses Effekts gegenüber dem Rest des Sturms. 1 ist so stark wie der Sturm, 0 schaltet ihn ab.</German>
+            </Key>
             <Key ID="STR_storm_editor_duration">
                 <English>Transition (s)</English>
                 <German>Übergang (s)</German>
@@ -37,6 +49,54 @@
             <Key ID="STR_storm_editor_duration_desc">
                 <English>Seconds for Start and Stop, to test transitions and cross-fades. 0 changes everything at once.</English>
                 <German>Sekunden für Start und Stop, um Übergänge und Überblendungen zu testen. 0 ändert alles sofort.</German>
+            </Key>
+            <Key ID="STR_storm_editor_effect_ai_skill">
+                <English>AI skill</English>
+                <German>KI-Fähigkeiten</German>
+            </Key>
+            <Key ID="STR_storm_editor_effect_blink">
+                <English>Blinking</English>
+                <German>Blinzeln</German>
+            </Key>
+            <Key ID="STR_storm_editor_effect_fog">
+                <English>Fog</English>
+                <German>Nebel</German>
+            </Key>
+            <Key ID="STR_storm_editor_effect_interference">
+                <English>Interference</English>
+                <German>Störungen</German>
+            </Key>
+            <Key ID="STR_storm_editor_effect_lightning">
+                <English>Lightning strikes</English>
+                <German>Blitzeinschläge</German>
+            </Key>
+            <Key ID="STR_storm_editor_effect_particle">
+                <English>Particles</English>
+                <German>Partikel</German>
+            </Key>
+            <Key ID="STR_storm_editor_effect_post">
+                <English>Post-processing</English>
+                <German>Post-Processing</German>
+            </Key>
+            <Key ID="STR_storm_editor_effect_sound">
+                <English>Sound</English>
+                <German>Sound</German>
+            </Key>
+            <Key ID="STR_storm_editor_effect_tooltip">
+                <English>%1 presets, %2 changed values</English>
+                <German>%1 Presets, %2 geänderte Werte</German>
+            </Key>
+            <Key ID="STR_storm_editor_effect_weather">
+                <English>Weather</English>
+                <German>Wetter</German>
+            </Key>
+            <Key ID="STR_storm_editor_effects">
+                <English>Effects</English>
+                <German>Effekte</German>
+            </Key>
+            <Key ID="STR_storm_editor_exclusive">
+                <English>exclusive: one preset</English>
+                <German>exklusiv: ein Preset</German>
             </Key>
             <Key ID="STR_storm_editor_intensity">
                 <English>Intensity</English>
@@ -62,6 +122,34 @@
                 <English>Class name of the storm in the export: letters, numbers and _.</English>
                 <German>Klassenname des Sturms im Export: Buchstaben, Zahlen und _.</German>
             </Key>
+            <Key ID="STR_storm_editor_noPreset">
+                <English>No preset: this effect is off in the storm.</English>
+                <German>Kein Preset: Dieser Effekt ist im Sturm aus.</German>
+            </Key>
+            <Key ID="STR_storm_editor_none">
+                <English>(none: effect off)</English>
+                <German>(keins: Effekt aus)</German>
+            </Key>
+            <Key ID="STR_storm_editor_remove">
+                <English>Remove</English>
+                <German>Entfernen</German>
+            </Key>
+            <Key ID="STR_storm_editor_remove_desc">
+                <English>Takes the selected preset out of the storm.</English>
+                <German>Nimmt das ausgewählte Preset aus dem Sturm.</German>
+            </Key>
+            <Key ID="STR_storm_editor_resetAll">
+                <English>All back</English>
+                <German>Alle zurück</German>
+            </Key>
+            <Key ID="STR_storm_editor_resetAll_desc">
+                <English>Sets every value of this preset back to that of the preset.</English>
+                <German>Setzt jeden Wert dieses Presets auf den des Presets zurück.</German>
+            </Key>
+            <Key ID="STR_storm_editor_reset_desc">
+                <English>Back to the value of the preset.</English>
+                <German>Zurück auf den Wert des Presets.</German>
+            </Key>
             <Key ID="STR_storm_editor_scenario">
                 <English>STORM Editor</English>
                 <German>STORM-Editor</German>
@@ -69,6 +157,10 @@
             <Key ID="STR_storm_editor_scenario_desc">
                 <English>Build a storm, see it in the game at once, and copy it into your mission.</English>
                 <German>Einen Sturm bauen, ihn sofort im Spiel sehen und in die eigene Mission übernehmen.</German>
+            </Key>
+            <Key ID="STR_storm_editor_stackable">
+                <English>stackable: any number of presets</English>
+                <German>stapelbar: beliebig viele Presets</German>
             </Key>
             <Key ID="STR_storm_editor_start">
                 <English>Start</English>
@@ -110,9 +202,17 @@
                 <English>STORM Editor</English>
                 <German>STORM-Editor</German>
             </Key>
+            <Key ID="STR_storm_editor_values">
+                <English>Values of %1</English>
+                <German>Werte von %1</German>
+            </Key>
             <Key ID="STR_storm_editor_warnings_none">
                 <English>No warnings for this storm.</English>
                 <German>Keine Warnungen für diesen Sturm.</German>
+            </Key>
+            <Key ID="STR_storm_editor_wrongValue">
+                <English>%1: %2 doesn't fit and is ignored.</English>
+                <German>%1: %2 passt nicht und wird ignoriert.</German>
             </Key>
         </Container>
     </Package>

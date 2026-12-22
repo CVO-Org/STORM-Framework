@@ -1046,7 +1046,7 @@ The editor knows no effect, preset or place by name. Everything comes from confi
 
 | What is added | Where | In the editor |
 |---|---|---|
-| Effect | `CfgStorm_Effects`, with `class entries` | An effect of its own, its controls built from `entries` |
+| Effect | `CfgStorm_Effects`, with `class entries`, optionally `displayName` | An effect of its own, its controls built from `entries`. Without `displayName` its name is the class name |
 | Effect preset | `CfgStorm_EffectPresets`, `scope = 2` | In the preset choice of its effect |
 | Storm | `CfgStorm_Presets`, `scope = 2` | In the list of base storms |
 | Teleport point | `CfgStorm_Editor >> Spots >> <worldName>` | In the list of its terrain |
@@ -1100,7 +1100,7 @@ class CfgStorm_Presets {
 1. Types and limits in `CfgStorm_Effects` for all effects, in one change. `storm_core_fnc_addEffectPreset` checks them instead of comparing with the mod's presets, the preset modules read them instead of `storm_modules_range`, `autotest` checks the mod's presets against them. Done.
 2. Storm presets without config in `core` (`coef` per effect). Done.
 3. Addon, Altis scenario, action, dialog with the storm area. Done, without the weather before the storm: its templates are config of `CfgStorm_Editor`, so they come with step 6.
-4. Effects area.
+4. Effects area. Done. Warnings still use the values of the presets, not the changed ones.
 5. Library, config export, import of editor text.
 6. Time and place, teleport points, map click, start position on a terrain without spots. Weather before the storm: templates, take the current weather, reset.
 7. Terrain change in the dialog.

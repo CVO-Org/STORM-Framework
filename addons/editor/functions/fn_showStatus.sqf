@@ -43,6 +43,9 @@ private _settings = uiNamespace getVariable [EDITOR_SETTINGS, createHashMap];
 private _intensity = _settings getOrDefault ["intensity", 0.75];
 (_display displayCtrl IDC_EDITOR_INTENSITY_TEXT) ctrlSetText format ["%1 %2", round (_intensity * 100), "%"];
 
-private _warnings = [_settings getOrDefault ["base", ""], _settings getOrDefault ["duration", 60], _intensity] call EFUNC(core,getWarnings);
+// the presets of the dialog, but those of the base storm with their values: a change of values or coef isn't in the warnings
+private _presets = [];
+{ _presets append (_y get "presets") } forEach (_settings getOrDefault ["effects", createHashMap]);
+private _warnings = [_settings getOrDefault ["base", ""], _settings getOrDefault ["duration", 60], _intensity, overcast, _presets] call EFUNC(core,getWarnings);
 private _text = if ( _warnings isEqualTo [] ) then { LLSTRING(warnings_none) } else { _warnings joinString "<br/>" };
 (_display displayCtrl IDC_EDITOR_WARNINGS) ctrlSetStructuredText parseText _text;

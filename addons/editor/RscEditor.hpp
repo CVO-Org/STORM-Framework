@@ -1,4 +1,4 @@
-// Dialog of the preset editor. Step 3 of #141: the storm area. Effects, time and place and the library follow
+// Dialog of the preset editor (#141): the storm area on the left, the effects on the right. Time and place and the library follow
 class RscText;
 class RscStructuredText;
 class RscCombo;
@@ -6,6 +6,8 @@ class RscEdit;
 class RscXSliderH;
 class RscCheckBox;
 class RscButtonMenu;
+class RscListBox;
+class RscControlsGroup;
 
 class GVAR(Dialog) {
     idd = IDD_EDITOR;
@@ -166,11 +168,120 @@ class GVAR(Dialog) {
             colorBackground[] = {0.17, 0.14, 0.09, 0.6};
         };
 
+        // --- Effects
+        class EffectsLabel: BaseLabel {
+            text = CSTRING(effects);
+            x = QUOTE(EDITOR_X(18.5));
+            y = QUOTE(EDITOR_Y(1.7));
+            w = QUOTE(EDITOR_W(9));
+        };
+        class Effects: RscListBox {
+            idc = IDC_EDITOR_EFFECTS;
+            x = QUOTE(EDITOR_X(18.5));
+            y = QUOTE(EDITOR_Y(2.9));
+            w = QUOTE(EDITOR_W(9));
+            h = QUOTE(EDITOR_H(14.6));
+            colorBackground[] = {0, 0, 0, 0.4};
+            onLBSelChanged = QUOTE([ARR_2('effect',(_this select 0) lbData (_this select 1))] call FUNC(changed));
+        };
+
+        class EffectTitle: RscText {
+            idc = IDC_EDITOR_EFFECT_TITLE;
+            x = QUOTE(EDITOR_X(28));
+            y = QUOTE(EDITOR_Y(1.7));
+            w = QUOTE(EDITOR_W(19.5));
+            h = QUOTE(EDITOR_H(1));
+        };
+        // exclusive effects: one preset
+        class Preset: RscCombo {
+            idc = IDC_EDITOR_PRESET;
+            x = QUOTE(EDITOR_X(28));
+            y = QUOTE(EDITOR_Y(2.9));
+            w = QUOTE(EDITOR_W(19.5));
+            h = QUOTE(EDITOR_H(1));
+            onLBSelChanged = QUOTE([ARR_2('preset',(_this select 0) lbData (_this select 1))] call FUNC(changePresets));
+        };
+        // stackable effects: a list
+        class PresetList: RscListBox {
+            idc = IDC_EDITOR_PRESET_LIST;
+            x = QUOTE(EDITOR_X(28));
+            y = QUOTE(EDITOR_Y(2.9));
+            w = QUOTE(EDITOR_W(19.5));
+            h = QUOTE(EDITOR_H(3));
+            colorBackground[] = {0, 0, 0, 0.4};
+            onLBSelChanged = QUOTE([ARR_2('select',(_this select 0) lbData (_this select 1))] call FUNC(changePresets));
+        };
+        class PresetAdd: RscCombo {
+            idc = IDC_EDITOR_PRESET_ADD;
+            x = QUOTE(EDITOR_X(28));
+            y = QUOTE(EDITOR_Y(6));
+            w = QUOTE(EDITOR_W(14));
+            h = QUOTE(EDITOR_H(1));
+            onLBSelChanged = QUOTE([ARR_2('add',(_this select 0) lbData (_this select 1))] call FUNC(changePresets));
+        };
+        class PresetRemove: Start {
+            idc = IDC_EDITOR_PRESET_REMOVE;
+            text = CSTRING(remove);
+            tooltip = CSTRING(remove_desc);
+            x = QUOTE(EDITOR_X(42.2));
+            y = QUOTE(EDITOR_Y(6));
+            w = QUOTE(EDITOR_W(5.3));
+            onButtonClick = QUOTE([ARR_2('remove','')] call FUNC(changePresets));
+        };
+
+        class CoefLabel: BaseLabel {
+            text = CSTRING(coef);
+            tooltip = CSTRING(coef_desc);
+            x = QUOTE(EDITOR_X(28));
+            y = QUOTE(EDITOR_Y(7.3));
+            w = QUOTE(EDITOR_W(5));
+        };
+        class Coef: Intensity {
+            idc = IDC_EDITOR_COEF;
+            x = QUOTE(EDITOR_X(33));
+            y = QUOTE(EDITOR_Y(7.3));
+            w = QUOTE(EDITOR_W(11));
+            sliderRange[] = {0, COEF_MAX};
+            onSliderPosChanged = QUOTE([ARR_2('coef',(round ((_this select 1) * 20)) / 20)] call FUNC(changePresets));
+        };
+        class CoefText: IntensityText {
+            idc = IDC_EDITOR_COEF_TEXT;
+            x = QUOTE(EDITOR_X(44.2));
+            y = QUOTE(EDITOR_Y(7.3));
+            w = QUOTE(EDITOR_W(3.3));
+        };
+
+        class ValuesTitle: BaseLabel {
+            idc = IDC_EDITOR_VALUES_TITLE;
+            text = "";
+            x = QUOTE(EDITOR_X(28));
+            y = QUOTE(EDITOR_Y(8.6));
+            w = QUOTE(EDITOR_W(13.5));
+        };
+        class ResetAll: Start {
+            idc = IDC_EDITOR_RESET_ALL;
+            text = CSTRING(resetAll);
+            tooltip = CSTRING(resetAll_desc);
+            x = QUOTE(EDITOR_X(41.7));
+            y = QUOTE(EDITOR_Y(8.6));
+            w = QUOTE(EDITOR_W(5.8));
+            onButtonClick = QUOTE([] call FUNC(resetValues));
+        };
+        // one row per value, made by storm_editor_fnc_showEffect
+        class Values: RscControlsGroup {
+            idc = IDC_EDITOR_VALUES;
+            x = QUOTE(EDITOR_X(28));
+            y = QUOTE(EDITOR_Y(9.8));
+            w = QUOTE(EDITOR_W(19.5));
+            h = QUOTE(EDITOR_H(7.7));
+            class controls {};
+        };
+
         class Close: Start {
             idc = 2;
             text = CSTRING(close);
             tooltip = CSTRING(close_desc);
-            x = QUOTE(EDITOR_X(12));
+            x = QUOTE(EDITOR_X(42));
             y = QUOTE(EDITOR_Y(17.8));
             onButtonClick = "";
         };

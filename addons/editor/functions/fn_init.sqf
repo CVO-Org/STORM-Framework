@@ -26,8 +26,13 @@ if ( isNil { uiNamespace getVariable EDITOR_SETTINGS } ) then {
         ["name", "myStorm"],
         ["intensity", 0.75],
         ["duration", 60],
-        ["live", true]
+        ["live", true],
+        ["effect", ""],
+        ["values", createHashMap],
+        ["active", createHashMap]
     ]];
+    private _settings = uiNamespace getVariable EDITOR_SETTINGS;
+    _settings set ["effects", [_settings get "base"] call FUNC(baseEffects)];
 };
 
 [{ !isNull player }, {
