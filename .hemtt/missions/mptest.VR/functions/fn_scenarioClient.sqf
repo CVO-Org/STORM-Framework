@@ -74,7 +74,7 @@ private _result = switch ( _action ) do {
             (["CfgStorm_EffectPresets", "mptest_moduleFog"] call storm_core_fnc_loadClass) getOrDefault ["value", -1],
             (["CfgStorm_EffectPresets", "mptest_moduleSkill"] call storm_core_fnc_loadClass) getOrDefault ["general", -1],
             fogParams select 0,
-            (missionNamespace getVariable ["storm_fx_ai_skill_factors", []]) param [0, -1]
+            (missionNamespace getVariable ["storm_sfx_skill_factors", []]) param [0, -1]
         ]
     };
 

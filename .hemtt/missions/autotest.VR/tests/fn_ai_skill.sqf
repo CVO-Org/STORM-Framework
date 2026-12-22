@@ -70,23 +70,23 @@ autotest_helper_fnc_checkSkills = {
 
 autotest_helper_fnc_skillHandlers = {
     private _handlers = cba_common_perFrameHandlerArray + (missionNamespace getVariable ["cba_common_eachFrameHandlerArray", []]);
-    { (_x select 0) isEqualTo storm_fx_ai_skill_fnc_processQueue } count _handlers
+    { (_x select 0) isEqualTo storm_sfx_skill_fnc_processQueue } count _handlers
 };
 
 // everything is back as it was, and nothing is left
 autotest_helper_fnc_checkSkillsClean = {
     params ["_units", "_originals"];
-    ["effect has ended", [{ isNil "storm_core_state" && { isNil "storm_fx_ai_skill_handle" } }, 20] call autotest_fnc_waitFor] call autotest_fnc_check;
+    ["effect has ended", [{ isNil "storm_core_state" && { isNil "storm_sfx_skill_handle" } }, 20] call autotest_fnc_waitFor] call autotest_fnc_check;
 
     private _wrong = [];
     { if ( ([_x] call autotest_helper_fnc_readSkills) isNotEqualTo (_originals select _forEachIndex) ) then { _wrong pushBack _x } } forEach _units;
     ["original skills, exactly", _wrong, []] call autotest_fnc_checkEqual;
 
-    private _marked = entities [["CAManBase"], [], true, false] select { !isNil { _x getVariable "storm_fx_ai_skill_original" } };
+    private _marked = entities [["CAManBase"], [], true, false] select { !isNil { _x getVariable "storm_sfx_skill_original" } };
     ["no variable left on a unit", _marked, []] call autotest_fnc_checkEqual;
 
     private _variables = allVariables missionNamespace select {
-        (_x select [0, 18]) == "storm_fx_ai_skill_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
+        (_x select [0, 16]) == "storm_sfx_skill_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
     ["no global variable left", _variables, []] call autotest_fnc_checkEqual;
     ["no handler left", call autotest_helper_fnc_skillHandlers, 0] call autotest_fnc_checkEqual;
@@ -111,14 +111,14 @@ autotest_helper_fnc_checkSkillsClean = {
                 ["ai_skill", createHashMapFromArray [ ["presets", [_preset]], ["coef", 1] ]]
             ]];
         } forEach [
-            ["skill_Low",   "storm_fx_ai_skill_reducedVisibility"],
+            ["skill_Low",   "storm_sfx_skill_reducedVisibility"],
             ["skill_Other", "autotest_skill_Other"               ]
         ];
 
-        private _preset = ["CfgStorm_EffectPresets", "storm_fx_ai_skill_reducedVisibility"] call storm_core_fnc_getPreset;
+        private _preset = ["CfgStorm_EffectPresets", "storm_sfx_skill_reducedVisibility"] call storm_core_fnc_getPreset;
         ["values of the preset", SKILLS apply { _preset get toLowerANSI _x }, LOW] call autotest_fnc_checkEqual;
-        ["exclusive slot", (["storm_fx_ai_skill_reducedVisibility"] call storm_core_fnc_resolveEffectPreset) param [1, ""], "ai_skill"] call autotest_fnc_checkEqual;
-        ["base class can't be used", ["storm_fx_ai_skill_base"] call storm_core_fnc_resolveEffectPreset, []] call autotest_fnc_checkEqual;
+        ["exclusive slot", (["storm_sfx_skill_reducedVisibility"] call storm_core_fnc_resolveEffectPreset) param [1, ""], "ai_skill"] call autotest_fnc_checkEqual;
+        ["base class can't be used", ["storm_sfx_skill_base"] call storm_core_fnc_resolveEffectPreset, []] call autotest_fnc_checkEqual;
 
         // the effect can only restore skills if the game returns what was set
         private _set = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1];
@@ -157,10 +157,10 @@ autotest_helper_fnc_checkSkillsClean = {
         uiSleep 3;
         ["still the same after some rounds", _units, _originals, LOW, 0.5] call autotest_helper_fnc_checkSkills;
 
-        private _stored = _units apply { _x getVariable ["storm_fx_ai_skill_original", []] };
+        private _stored = _units apply { _x getVariable ["storm_sfx_skill_original", []] };
         ["original skills stored on the units", _stored, _originals] call autotest_fnc_checkEqual;
         ["player keeps the skills", [player] call autotest_helper_fnc_readSkills, _ctx get "player"] call autotest_fnc_checkEqual;
-        ["no variable on the player", isNil { player getVariable "storm_fx_ai_skill_original" }] call autotest_fnc_check;
+        ["no variable on the player", isNil { player getVariable "storm_sfx_skill_original" }] call autotest_fnc_check;
         ["one handler", call autotest_helper_fnc_skillHandlers, 1] call autotest_fnc_checkEqual;
     }],
 
@@ -170,7 +170,7 @@ autotest_helper_fnc_checkSkillsClean = {
         private _unit = (_ctx get "units") select 1;
 
         ["skill_Low", 0, 0] call storm_core_fnc_request;
-        [{ isNil "storm_fx_ai_skill_handle" }, 20] call autotest_fnc_waitFor;
+        [{ isNil "storm_sfx_skill_handle" }, 20] call autotest_fnc_waitFor;
         ["skill_Low", 10, 1] call storm_core_fnc_request;
 
         private _fnc_compare = {
@@ -249,12 +249,12 @@ autotest_helper_fnc_checkSkillsClean = {
         private _player = player;
 
         selectPlayer _unit;
-        ["unit of the player is restored", [{ isNil { _this getVariable "storm_fx_ai_skill_original" } }, 4, _unit] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["unit of the player is restored", [{ isNil { _this getVariable "storm_sfx_skill_original" } }, 4, _unit] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["with its original skills", [_unit] call autotest_helper_fnc_readSkills, _original] call autotest_fnc_checkEqual;
-        ["the old unit is AI now", [{ !isNil { _this getVariable "storm_fx_ai_skill_original" } }, 4, _player] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["the old unit is AI now", [{ !isNil { _this getVariable "storm_sfx_skill_original" } }, 4, _player] call autotest_fnc_waitFor] call autotest_fnc_check;
 
         selectPlayer _player;
-        ["back again", [{ isNil { _this getVariable "storm_fx_ai_skill_original" } }, 4, _player] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["back again", [{ isNil { _this getVariable "storm_sfx_skill_original" } }, 4, _player] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["player has the original skills", [_player] call autotest_helper_fnc_readSkills, _ctx get "player"] call autotest_fnc_checkEqual;
         ["all units follow the storm again", _ctx get "units", _ctx get "originals", OTHER, 1] call autotest_helper_fnc_checkSkills;
     }],
@@ -266,7 +266,7 @@ autotest_helper_fnc_checkSkillsClean = {
 
         // dies during the storm: no variable may stay on the body
         private _dead = ([[[1, 1, 1, 1, 1, 1, 1, 1, 1]]] call autotest_helper_fnc_skillUnits) select 0;
-        ["unit got the variable", [{ !isNil { _this getVariable "storm_fx_ai_skill_original" } }, 4, _dead] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["unit got the variable", [{ !isNil { _this getVariable "storm_sfx_skill_original" } }, 4, _dead] call autotest_fnc_waitFor] call autotest_fnc_check;
         _dead setDamage 1;
 
         // changed in the last moment, before the next round has seen it
@@ -294,7 +294,7 @@ autotest_helper_fnc_checkSkillsClean = {
         [format ["first round of 150 units took %1 s at %2 fps", (diag_tickTime - _start) toFixed 2, round diag_fps]] call autotest_fnc_log;
 
         // per unit that needs no change, the normal case. A frame handles 10 units
-        private _cost = (diag_codePerformance [{ [_this] call storm_fx_ai_skill_fnc_updateUnit }, _units select 0, 1000]) select 0;
+        private _cost = (diag_codePerformance [{ [_this] call storm_sfx_skill_fnc_updateUnit }, _units select 0, 1000]) select 0;
         ["costs less than 1 ms per frame", _cost * 10 < 1, format ["%1 ms per unit", _cost]] call autotest_fnc_check;
 
         // in the frame in which some units are restored and some are not. Every frame, so in an own handler
@@ -302,8 +302,8 @@ autotest_helper_fnc_checkSkillsClean = {
         autotest_skillSplit = [];
         [0] call storm_core_fnc_stop;
         private _handle = [{
-            if ( !isNil "storm_fx_ai_skill_factors" || { autotest_skillSplit isNotEqualTo [] } ) exitWith {};
-            private _left = { !isNil { _x getVariable "storm_fx_ai_skill_original" } } count autotest_skillUnits;
+            if ( !isNil "storm_sfx_skill_factors" || { autotest_skillSplit isNotEqualTo [] } ) exitWith {};
+            private _left = { !isNil { _x getVariable "storm_sfx_skill_original" } } count autotest_skillUnits;
             if ( _left isEqualTo 150 || { _left isEqualTo 0 } ) exitWith {};
             autotest_skillSplit = [_left];
             ["skill_Low", 0, 0.5] call storm_core_fnc_request;
@@ -353,7 +353,7 @@ autotest_helper_fnc_checkSkillsClean = {
 
         ["skill_Low", 8, 1] call storm_core_fnc_request;
         uiSleep 11;
-        private _stored = _units apply { _x getVariable ["storm_fx_ai_skill_original", []] };
+        private _stored = _units apply { _x getVariable ["storm_sfx_skill_original", []] };
         private _worst = 0;
         {
             private _original = _originals select _forEachIndex;
@@ -371,7 +371,7 @@ autotest_helper_fnc_checkSkillsClean = {
 
         [_handle] call CBA_fnc_removePerFrameHandler;
         [0] call storm_core_fnc_stop;
-        ["effect has ended", [{ isNil "storm_fx_ai_skill_handle" }, 20] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["effect has ended", [{ isNil "storm_sfx_skill_handle" }, 20] call autotest_fnc_waitFor] call autotest_fnc_check;
         _error = 0;
         { _error = _error max ([_x, _originals select _forEachIndex] call autotest_helper_fnc_skillError) } forEach _units;
         ["original skills are back", _error < 0.005, _error] call autotest_fnc_check;

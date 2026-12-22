@@ -41,10 +41,10 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `fx_particle` | Particle sources around the player |
 | `fx_sound` | Steady wind in 2D, gusts in 3D around the player and at buildings |
 | `fx_post` | Post-processing |
-| `fx_ai_skill` | AI sub-skills |
-| `fx_lightning` | Lightning strikes near the players |
-| `fx_blink` | Blinking of players without eye protection |
-| `fx_interference` | Disturbed devices, only the compass so far |
+| `sfx_skill` | AI sub-skills |
+| `sfx_lightning` | Lightning strikes near the players |
+| `sfx_blink` | Blinking of players without eye protection |
+| `sfx_interference` | Disturbed devices, only the compass so far |
 | `presets` | The storm presets that ship with the mod |
 | `modules` | Storm module for Zeus and Eden |
 | `editor` | Preset editor scenario (planned, see [Preset editor](#planned-preset-editor-141)) |
@@ -84,7 +84,7 @@ flowchart TD
 ["storm_presets_SnowStorm", 600, 0.75] call storm_core_fnc_getWarnings;
 
 // a single lightning strike at a position ASL, with or without a storm. Harmless without the second argument
-[getPosASL myTower, "storm_fx_lightning_Lethal"] call storm_fx_lightning_fnc_strike;
+[getPosASL myTower, "storm_sfx_lightning_Lethal"] call storm_sfx_lightning_fnc_strike;
 ```
 
 - All can be called on any machine. `request` and `stop` raise a server event; the server validates and decides.
@@ -181,9 +181,9 @@ Stopping a storm is the same operation with an empty new preset. This fixes the 
 | `storm_core_askOvercast`, `storm_core_answerOvercast` | `CBA_fnc_globalEvent`, then `CBA_fnc_serverEvent` | Overcast of the clients for the warning in the log, see [below](#warnings-before-a-transition) |
 | `storm_fx_weather_rainParams` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Switch between rain and snow, see [Rain parameters](#rain-parameters) |
 | `storm_fx_weather_localValues` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Targets of gusts, waves and lightning for the clients, which the engine doesn't synchronise |
-| `storm_fx_lightning_strike` | `CBA_fnc_serverEvent` | A single strike, requested on any machine |
-| `storm_fx_lightning_show` | `CBA_fnc_globalEvent` | A strike as every player sees it. Not for late joiners, they see the next one |
-| `storm_fx_lightning_damage` | `CBA_fnc_targetEvent` | Damage for one unit or vehicle, to the machine where it is local |
+| `storm_sfx_lightning_strike` | `CBA_fnc_serverEvent` | A single strike, requested on any machine |
+| `storm_sfx_lightning_show` | `CBA_fnc_globalEvent` | A strike as every player sees it. Not for late joiners, they see the next one |
+| `storm_sfx_lightning_damage` | `CBA_fnc_targetEvent` | Damage for one unit or vehicle, to the machine where it is local |
 | `storm_fx_weather_askRainParams`, `storm_fx_weather_answerRainParams` | `CBA_fnc_targetEvent`, then `CBA_fnc_serverEvent` | A dedicated server asks one client for the rain parameters of the mission |
 
 - The fixed JIP ID means each update overwrites the previous one. A late joiner gets only the latest state.
@@ -283,7 +283,7 @@ class CfgStorm_Presets {
         displayName = "$STR_storm_presets_SnowStorm";
         class weather: weather   { presets[] = {"storm_fx_weather_SnowStorm"}; };
         class particle: particle { presets[] = {"storm_fx_particle_Snow"}; };
-        class ai_skill: ai_skill { presets[] = {"storm_fx_ai_skill_reducedVisibility"}; coef = 0.8; };
+        class ai_skill: ai_skill { presets[] = {"storm_sfx_skill_reducedVisibility"}; coef = 0.8; };
     };
 };
 ```
@@ -664,7 +664,7 @@ The vectors of a class in `CfgCloudlets` are `{x, up, y}`, not `{x, y, up}`. In 
 
 - The effect runs on all machines, each handling its own local AI. Players are never changed.
 - A preset has one factor per sub-skill at intensity 1. The skill is always `original * (1 + (factor - 1) * intensity)`, calculated from the original and never from the current skill, so nothing can add up.
-- The original skills are stored on the unit as a public variable (`storm_fx_ai_skill_original`), so a new owner can restore them.
+- The original skills are stored on the unit as a public variable (`storm_sfx_skill_original`), so a new owner can restore them.
 - With another preset, the factors move from the current ones to the new ones over the duration of the request.
 - Every machine goes through its local AI in rounds, about one per second and 10 units per frame. A round finds new units and units that have changed the owner, so there are no event handlers on units.
 - `setSkill` is only called for a difference of 0.01 or more. After the storm the skills are the original ones.
@@ -692,7 +692,7 @@ Real strikes near the players. The distant lightning of the engine is part of th
 | `damageVehicle` | The same for vehicles. 1 or more destroys | 0 | 0.6 |
 | `damageRadius` | Metres at which the damage has gone down to 0 | 10 | 10 |
 
-The names are `storm_fx_lightning_NonLethal` and `storm_fx_lightning_Lethal`. Missing values come from `storm_fx_lightning_base`, which is harmless.
+The names are `storm_sfx_lightning_NonLethal` and `storm_sfx_lightning_Lethal`. Missing values come from `storm_sfx_lightning_base`, which is harmless.
 
 - **No storm preset of the mod uses them yet.** With snow, strikes are unusual, so the storm preset decides. A storm can use both presets, for example many harmless strikes and a few lethal ones.
 - **Time:** the server decides once per second, by chance. The interval is an average, so two strikes can follow each other closely. The number of strikes is proportional to the intensity: at 0.5 the presets have one every 36 seconds.
@@ -718,7 +718,7 @@ The names are `storm_fx_lightning_NonLethal` and `storm_fx_lightning_Lethal`. Mi
 
 ## Blinking
 
-Players who are outside without eye protection blink now and then: the picture gets dark and slightly blurred for a moment (#2). Effect `blink`, presets `storm_fx_blink_Sand` and the weaker `storm_fx_blink_Snow`.
+Players who are outside without eye protection blink now and then: the picture gets dark and slightly blurred for a moment (#2). Effect `blink`, presets `storm_sfx_blink_Sand` and the weaker `storm_sfx_blink_Snow`.
 
 | Entry of a preset | Meaning |
 |---|---|
@@ -755,7 +755,7 @@ Effects can ask `[unit] call storm_core_fnc_isExposed`: the unit is outside and 
 
 ## Interference
 
-First version of #137: in an electric storm the needle of the compass swings around, also on the map. Effect `interference`, presets `storm_fx_interference_Light` and `storm_fx_interference_Heavy`.
+First version of #137: in an electric storm the needle of the compass swings around, also on the map. Effect `interference`, presets `storm_sfx_interference_Light` and `storm_sfx_interference_Heavy`.
 
 | Entry of a preset | Meaning |
 |---|---|

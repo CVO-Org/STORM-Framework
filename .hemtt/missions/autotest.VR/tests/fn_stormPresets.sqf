@@ -143,7 +143,7 @@ autotest_presets_fnc_checkClean = {
     // Only the weather baseline stays until the clouds are back
     private _fnc_left = {
         private _left = allVariables missionNamespace apply { toLowerANSI _x } select {
-            (_x select [0, 9]) isEqualTo "storm_fx_"
+            ((_x select [0, 9]) isEqualTo "storm_fx_" || { (_x select [0, 10]) isEqualTo "storm_sfx_" })
             && { !("_fnc_" in _x) }
             && { !("_set_" in _x) }
             && { !(_x in ["storm_fx_weather_baseline", "storm_fx_weather_lastend"]) }
@@ -171,7 +171,7 @@ autotest_presets_fnc_checkValues = {
 
     private _slots = storm_core_state get "slots";
     private _got = [_slots getOrDefault ["weather", ["", ""]], _slots getOrDefault ["ai_skill", ["", ""]]] apply { _x select 1 };
-    private _should = [["storm_fx_weather_" + _weather, ""] select (_weather isEqualTo ""), ["storm_fx_ai_skill_reducedVisibility", ""] select (_skillCoef isEqualTo 0)];
+    private _should = [["storm_fx_weather_" + _weather, ""] select (_weather isEqualTo ""), ["storm_sfx_skill_reducedVisibility", ""] select (_skillCoef isEqualTo 0)];
     ["weather and AI presets", _got, _should] call autotest_fnc_checkEqual;
 
     // the values the effect has calculated, then those of the game
@@ -244,16 +244,16 @@ autotest_presets_fnc_checkValues = {
     {
         _x params ["_effect", "_presets"];
         private _targets = [_effect] call autotest_presets_fnc_targets;
-        private _names = _presets apply { format ["storm_fx_%1_%2", _effect, _x select 0] };
+        private _names = _presets apply { format ["storm_sfx_%1_%2", _effect, _x select 0] };
         [_effect + ": presets", _targets apply { _x select 0 }, _names] call autotest_fnc_checkEqual;
         private _wrong = [];
         { if ( abs ((_x select 1) - ((_presets param [_forEachIndex, ["", 0]]) select 1) * _intensity) > 0.01 ) then { _wrong pushBack _x } } forEach _targets;
         [_effect + ": own intensity", _wrong, []] call autotest_fnc_checkEqual;
         if ( _effect isEqualTo "interference" ) then { continue };
-        private _active = count (missionNamespace getVariable [format ["storm_fx_%1_slots", _effect], createHashMap]);
+        private _active = count (missionNamespace getVariable [format ["storm_sfx_%1_slots", _effect], createHashMap]);
         [_effect + ": active", _active, count _presets] call autotest_fnc_checkEqual;
     } forEach [["blink", _blink], ["lightning", _lightning], ["interference", _interference]];
-    ["compass is disturbed", !isNil "storm_fx_interference_compass", _interference isNotEqualTo []] call autotest_fnc_checkEqual;
+    ["compass is disturbed", !isNil "storm_sfx_interference_compass", _interference isNotEqualTo []] call autotest_fnc_checkEqual;
 
     // spotDistance has the factor 0.1
     private _skill = 0.8 * (1 - 0.9 * _skillCoef * _intensity);
@@ -364,7 +364,7 @@ _tests append [
         private _slots = ["myMission_WhiteOut"] call storm_core_fnc_getStormSlots;
         ["own fog is used",                         (_slots get "fog") select 1,                     "myMission_fog_WhiteOut"                     ] call autotest_fnc_checkEqual;
         ["own colours are used",                    (_slots get "post_colorcorrections_0") select 1, "myMission_post_Dark"                        ] call autotest_fnc_checkEqual;
-        ["changed coef, inherited list",            _slots get "ai_skill",                           ["ai_skill", "storm_fx_ai_skill_reducedVisibility", 1]] call autotest_fnc_checkEqual;
+        ["changed coef, inherited list",            _slots get "ai_skill",                           ["ai_skill", "storm_sfx_skill_reducedVisibility", 1]] call autotest_fnc_checkEqual;
         ["the rest is as in the storm of the mod",  (_slots get "weather") select 1,                 "storm_fx_weather_SnowStorm"                 ] call autotest_fnc_checkEqual;
 
         private _before = call autotest_presets_fnc_remember;

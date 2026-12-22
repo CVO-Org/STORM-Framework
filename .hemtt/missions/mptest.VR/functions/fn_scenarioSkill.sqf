@@ -17,7 +17,7 @@
 * Public: No
 */
 
-// factors of storm_fx_ai_skill_reducedVisibility at intensity 1, written down here on purpose
+// factors of storm_sfx_skill_reducedVisibility at intensity 1, written down here on purpose
 #define FACTORS [0.4, 0.3, 0.15, 0.5, 0.4, 0.4, 0.1, 0.1, 0.5]
 // 0.01 is not set, plus the rounding of the game: up to 0.004 for a new owner, up to 0.002 after setSkill
 #define TOLERANCE 0.016
@@ -128,7 +128,7 @@ uiSleep 9;
 private _ownerClient = owner _player1;
 _groupA setGroupOwner 2;
 _groupB setGroupOwner _ownerClient;
-["K03", [{ isNil "storm_fx_ai_skill_handle" && { isNil "storm_core_state" } }, 70] call _fnc_waitFor, "effect has ended | on the server"] call _fnc_check;
+["K03", [{ isNil "storm_sfx_skill_handle" && { isNil "storm_core_state" } }, 70] call _fnc_waitFor, "effect has ended | on the server"] call _fnc_check;
 uiSleep 5;
 ["K03", format ["after the storm, owners %1", _units apply { owner _x }], 0] call _fnc_skillCompare;
 

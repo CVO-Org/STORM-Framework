@@ -54,14 +54,14 @@ if ( _mode isEqualTo "create" ) then {
 
 private _units = (missionNamespace getVariable ["mptest_skillUnits", []]) apply {
     private _unit = _x;
-    [local _unit, _unit getVariable ["storm_fx_ai_skill_original", []], _names apply { _unit skill _x }]
+    [local _unit, _unit getVariable ["storm_sfx_skill_original", []], _names apply { _unit skill _x }]
 };
 
 private _left = ["transition", "factors", "records", "queue", "nextRound", "handle", "restoreStart"] select {
-    !isNil { missionNamespace getVariable ("storm_fx_ai_skill_" + _x) }
+    !isNil { missionNamespace getVariable ("storm_sfx_skill_" + _x) }
 };
 {
-    if ( !isNil { _x getVariable "storm_fx_ai_skill_original" } ) then { _left pushBack str _x };
+    if ( !isNil { _x getVariable "storm_sfx_skill_original" } ) then { _left pushBack str _x };
 } forEach (entities [["CAManBase"], [], true, false]);
 
 [_units, _left]

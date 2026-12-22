@@ -47,7 +47,7 @@ class CfgStorm_Presets {
     // the real effect, see fn_scenarioSkill.sqf
     class mptest_storm_Skill {
         scope = 2;
-        class ai_skill { presets[] = {"storm_fx_ai_skill_reducedVisibility"}; coef = 1; };
+        class ai_skill { presets[] = {"storm_sfx_skill_reducedVisibility"}; coef = 1; };
     };
     class mptest_storm_Lightning {
         scope = 2;
