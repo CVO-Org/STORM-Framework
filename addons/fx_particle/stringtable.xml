@@ -22,6 +22,7 @@
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_storm_fx_particle_set_cat_main">
                 <English>storm - FX Particle</English>
+                <German>storm - FX Particle</German>
             </Key>
         </Container>
     </Package>

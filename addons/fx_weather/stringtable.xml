@@ -22,14 +22,17 @@
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_storm_fx_weather_set_cat_main">
                 <English>storm - FX Weather</English>
+                <German>storm - FX Weather</German>
             </Key>
         </Container>
         <Container name="Warnings">
             <Key ID="STR_storm_fx_weather_warning_late">
                 <English>Clouds change slowly: rain or snow can start up to %1 minutes late.</English>
+                <German>Wolken ändern sich langsam: Regen oder Schnee kann bis zu %1 Minuten später einsetzen.</German>
             </Key>
             <Key ID="STR_storm_fx_weather_warning_noRain">
                 <English>Not enough clouds for rain or snow: they need an overcast of at least 50 percent, and this storm only reaches %1 percent.</English>
+                <German>Zu wenig Wolken für Regen oder Schnee: Dafür ist eine Bewölkung von mindestens 50 Prozent nötig, dieser Sturm erreicht nur %1 Prozent.</German>
             </Key>
         </Container>
     </Package>
