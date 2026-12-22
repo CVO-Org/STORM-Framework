@@ -19,8 +19,11 @@
 // most live particles of one storm, see "Particle limit" in DESIGN.md
 #define PARTICLE_LIMIT 15000
 
-// m/s that the wind in the game can be above the one that was set. The most in 70 measurements was 5.4
-#define WIND_EXTRA 6
+// m/s of the storm's own gusts for each m/s of wind, at gusts 1. See "Gusts" in DESIGN.md
+#define GUST_FACTOR 0.4
+// m/s that the wind in the game can be above the one that was set and the gusts: a gust of the engine from before the storm
+// and the delay of setWind. See "Wind and gusts" in WEATHER-ENGINE.md
+#define WIND_EXTRA 2.5
 
 // What every storm has to do at intensity 1, written down here on purpose and not read from the mod:
 // [name, weather, overcast, rain, wind, fog density, particles, sound coef, post, skill coef,
@@ -128,6 +131,8 @@ autotest_presets_fnc_checkClean = {
     if ( _hasWeather ) then {
         private _rain = storm_fx_weather_baseline get "rain";
         ["rain as before", [{ abs (rain - _this) < 0.1 }, 5, _rain] call autotest_fnc_waitFor, format ["%1, before %2", rain, _rain]] call autotest_fnc_check;
+        private _gusts = storm_fx_weather_baseline get "gusts";
+        ["the engine's gusts as before", [{ abs (gusts - _this) < 0.01 }, 2, _gusts] call autotest_fnc_waitFor, format ["%1, before %2", gusts, _gusts]] call autotest_fnc_check;
         private _overcast = storm_fx_weather_baseline get "overcast";
         ["clouds move back", abs (overcastForecast - _overcast) < 0.02, format ["%1, before %2", overcastForecast, _overcast]] call autotest_fnc_check;
     };
@@ -195,8 +200,11 @@ autotest_presets_fnc_checkValues = {
         private _strong = [{ vectorMagnitude wind >= 0.7 * _this }, 5 max _windSpeed, _windSpeed] call autotest_fnc_waitFor;
         ["wind in the game is strong enough", _strong, format ["%1 m/s, set %2", vectorMagnitude wind, _windSpeed]] call autotest_fnc_check;
 
-        // the game adds up to 5.4 m/s to every wind, the same to a weak and a strong one: see "Wind and gusts" in WEATHER-ENGINE.md
-        ["wind in the game isn't too strong", vectorMagnitude wind < _windSpeed + WIND_EXTRA, format ["%1 m/s, set %2", vectorMagnitude wind, _windSpeed]] call autotest_fnc_check;
+        // the storm's own gusts on top, the engine's are off
+        private _gusts = storm_fx_weather_transition get "gustTarget";
+        private _most = _windSpeed * (1 + GUST_FACTOR * _gusts) + WIND_EXTRA;
+        ["wind in the game isn't too strong", vectorMagnitude wind < _most, format ["%1 m/s, set %2, at most %3", vectorMagnitude wind, _windSpeed, _most]] call autotest_fnc_check;
+        ["the engine's gusts are off", gusts < 0.01, gusts] call autotest_fnc_check;
     };
 
     if ( _fog isNotEqualTo "" ) then {

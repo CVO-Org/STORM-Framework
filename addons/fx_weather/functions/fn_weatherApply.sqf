@@ -1,5 +1,8 @@
 #include "..\script_component.hpp"
 
+// average seconds between two of the storm's own gusts, if the preset doesn't set "gustPause"
+#define GUST_PAUSE 12
+
 /*
 * Author: Zorn
 * Server: onApply of the effect "weather". Starts a transition from the weather right now to the values of the preset.
@@ -45,10 +48,23 @@ if ( _rainParams isNotEqualTo "" ) then { _always pushBackUnique "rain" };
 
 private _target = [_preset, _to, _baseline, _always] call FUNC(getTargets);
 
+// With the setting "advanced", a storm that sets the wind makes its own gusts in storm_fx_weather_fnc_windLoop. The engine's are
+// off on every machine at once, because a gust of the engine stays for minutes, also after the storm. The baseline brings them
+// back at the end. With "normal", "gusts" is the value of the engine
+private _advanced = SET(gusts) isEqualTo "advanced" && { "wind" in _target };
+private _gusts = _preset getOrDefault ["gusts", ""];
+private _ownGusts = 0;
+if ( _advanced && { _gusts isEqualType 0 } && { (_preset getOrDefault ["wind", ""]) isEqualType 0 } ) then { _ownGusts = _gusts * _to };
+private _gustPause = _preset getOrDefault ["gustPause", ""];
+if !( _gustPause isEqualType 0 ) then { _gustPause = GUST_PAUSE };
+if ( _advanced ) then { _target set ["gusts", 0] };
+
 private _start = [] call FUNC(getCurrent);
 if ( _running ) then {
     { if !( _x in ["overcast", "temperature"] ) then { _start set [_x, [_x] call FUNC(getValue)] } } forEach keys (GVAR(transition) get "target");
 };
+if ( _advanced ) then { _start set ["gusts", 0] };
+private _gustStart = if ( _running ) then { [] call FUNC(getGusts) } else { 0 };
 
 GVAR(transition) = createHashMapFromArray [
     ["start",        _start],
@@ -57,7 +73,10 @@ GVAR(transition) = createHashMapFromArray [
     ["timeEnd",      CBA_missionTime + _remaining],
     ["rainParams",   _rainParams],
     ["activeParams", _activeParams],
-    ["switchRain",   _rainParams isNotEqualTo _activeParams]
+    ["switchRain",   _rainParams isNotEqualTo _activeParams],
+    ["gustStart",    _gustStart],
+    ["gustTarget",   _ownGusts],
+    ["gustPause",    _gustPause]
 ];
 
 [_target, CBA_missionTime + _remaining, false] call FUNC(sendLocalValues);
@@ -72,6 +91,6 @@ if ( "wind" in _target ) then {
         ace_weather_disableWindSimulation = true;
     };
 
-    // every frame, because steps of a second are visible in the vegetation
+    // every frame, because steps of a second are visible in the vegetation. It runs until the end of the storm, for the gusts
     if ( isNil QGVAR(windHandle) ) then { GVAR(windHandle) = [FUNC(windLoop)] call CBA_fnc_addPerFrameHandler };
 };

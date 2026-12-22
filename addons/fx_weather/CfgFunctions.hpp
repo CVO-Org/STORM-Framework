@@ -11,6 +11,7 @@ class CfgFunctions {
             class fogUpdate {};
             class getCurrent {};
             class getFog {};
+            class getGusts {};
             class getLocalValues {};
             class getPlayerAltitude {};
             class getRainParams {};
