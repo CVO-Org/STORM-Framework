@@ -727,12 +727,34 @@ Players who are outside without eye protection blink now and then: the picture g
 | `darkness` | 0 not dark at all, 1 black |
 | `blur` | Strength of the blur, 0 for none |
 
-- **No flicker:** there are always at least 3 seconds between two blinks, in real time, also with accelerated time. No preset, intensity or setting can change that. A storm never begins with a blink.
+- **No flicker:** there are always at least 3 seconds between two series of blinks, in real time, also with accelerated time. No preset, intensity or setting can change that. A storm never begins with a blink. Today every blink is a series of one. Inside a series, planned with the eye irritation below, blinks may come faster, but never more than two fast ones in a row.
 - **Setting:** every player can make it weaker or turn it off (0 %). Server and mission can force a value, like with any other CBA setting.
 - **Cheap:** the timer runs twice per second and only compares times. The player is checked when a blink is due. Only a blink itself runs every frame.
 - **Who blinks:** the player, while they see the world through the eyes of their own unit. Not Zeus, also not while controlling a unit, not spectators, the dead and the unconscious, not in the arsenal and not while the map is open. Scripted cameras only count if they are registered with `CBA_fnc_registerFeatureCamera`.
 
 **The picture always gets clear again.** The darkness is a layer of its own (`cutRsc`) that the game removes after 1.5 seconds, also if a script error stops the blink. A colour correction would stay. The blur is a `ppEffect` that is turned off outside of a blink, and the timer turns it off if a blink doesn't end by itself. A blink ends at once if the player dies, faints, changes the unit or the view, or opens the map or the pause menu.
+
+### Planned: eye irritation (#41)
+
+Blinking becomes lively: sometimes one blink is enough, sometimes it takes five. A value from 0 to 100, kept locally on every client for its own player, replaces the fixed pauses.
+
+- **Rises** while the player is exposed: a little in wind above a threshold, a lot in a storm (rate of the preset times the intensity). If both apply, the stronger rate counts. The same value serves the storm and the persistent layer, so there is only one blink timer.
+- **Falls slowly by itself** in a building, a closed vehicle, with eye protection or without wind. Reset on death, respawn or a change of unit, frozen in Zeus and as a spectator.
+- **Squinting:** above about 20 the eyelids close a bit, smoothly with the value, at most about a third of the screen height.
+- **Series:** above an upper threshold a series starts. Every blink subtracts a random amount, and the series ends only below a lower threshold. Duration and depth of every blink are rolled on their own. A blink on a key also subtracts a random amount.
+- **Timing inside a series:** random gaps of 0.3 to 1.2 seconds. Sometimes a double blink, with only 0.1 to 0.2 seconds between the two and the lids opening only partly in between. Never more than two fast blinks in a row, then at least 0.3 seconds.
+- **Open:** a dense storm can irritate faster than blinking relieves. Either the value rises slower during a series, or a series is followed by a minimum pause, or both.
+
+All numbers are starting values for the presets and get tuned in game.
+
+### Planned: ACE goggles and KAT (#41)
+
+Both without a hard dependency: the code is in `sfx_blink`, nothing in `requiredAddons`.
+
+- **ACE, dust on the goggles:** with eye protection the irritation doesn't rise. A separate counter fills with the storm instead, and at a threshold `ace_goggles_fnc_applyDustEffect` (public) puts the next of 2 dust stages on the lens. It stays until the player wipes. No dust in snow.
+- **Only with visible goggles:** the function is called only if it exists, `ace_goggles_effects` is 2 or 3 and `ace_goggles_fnc_isGogglesVisible` is true. Without goggles ACE would darken the eyes, on top of the blinking. A helmet with a visor protects but isn't goggles for ACE, so it gets no dust.
+- **KAT, dust in the eyes:** at most once per blink series the client raises `["ace_goggles_effect", [ACE_player, "dust"]]` locally. KAT rolls dust into the eyes with its own settings (only if `kat_ophthalmology_enable` is on), and a medic has to wash it out. STORM never sets KAT's variables. Without KAT the event has no listener and nothing happens.
+- **To check in a test:** KAT closes the lids itself with dust in the eyes. If that and our squinting together are too much, we squint less while KAT shows dust.
 
 ### Exposed to the weather
 
