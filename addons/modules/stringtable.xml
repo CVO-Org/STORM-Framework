@@ -86,6 +86,166 @@
                 <English>Nothing, only the values below</English>
                 <German>Keine, nur die Werte unten</German>
             </Key>
+            <Key ID="STR_storm_modules_value_AimingAccuracy">
+                <English>Aiming accuracy</English>
+                <German>Zielgenauigkeit</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_AimingAccuracy_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_AimingShake">
+                <English>Aiming steadiness</English>
+                <German>Ruhe beim Zielen</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_AimingShake_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_AimingSpeed">
+                <English>Aiming speed</English>
+                <German>Zielgeschwindigkeit</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_AimingSpeed_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Altitude">
+                <English>Base altitude (m)</English>
+                <German>Basishöhe (m)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Altitude_desc">
+                <English>-500 to 5000, above sea level. With a decay of 0 it makes no difference.</English>
+                <German>-500 bis 5000, über dem Meeresspiegel. Bei Abnahme 0 ohne Wirkung.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Commanding">
+                <English>Commanding</English>
+                <German>Führung</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Commanding_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Courage">
+                <English>Courage</English>
+                <German>Mut</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Courage_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Decay">
+                <English>Decay</English>
+                <German>Abnahme mit der Höhe</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Decay_desc">
+                <English>-1 to 1. With 0 the fog is the same at every altitude, 0.0157 halves it about every 160 m.</English>
+                <German>-1 bis 1. Mit 0 ist der Nebel in jeder Höhe gleich dicht, mit 0.0157 halbiert er sich etwa alle 160 m.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Density">
+                <English>Density</English>
+                <German>Dichte</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Density_desc">
+                <English>0 to 1. From about 0.5 the fog also hides the sky.</English>
+                <German>0 bis 1. Ab etwa 0.5 verdeckt der Nebel auch den Himmel.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Dynamic">
+                <English>Follow the players</English>
+                <German>Den Spielern folgen</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Dynamic_desc">
+                <English>The base altitude counts from the ground where most players are, and follows them.</English>
+                <German>Die Basishöhe zählt ab dem Boden, auf dem die meisten Spieler sind, und folgt ihnen.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_General">
+                <English>General</English>
+                <German>Allgemein</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_General_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Gusts">
+                <English>Gusts</English>
+                <German>Böen</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Gusts_desc">
+                <English>0 to 1. With wind, the storm makes its own gusts: at 1 up to 40 % more wind.</English>
+                <German>0 bis 1. Mit Wind macht der Sturm eigene Böen: bei 1 bis zu 40 % mehr Wind.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Lightnings">
+                <English>Lightning</English>
+                <German>Blitze</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Lightnings_desc">
+                <English>0 to 1. Only visible with Manual Override in the weather settings of the mission, and never with snow.</English>
+                <German>0 bis 1. Nur sichtbar, wenn der Wert in den Wettereinstellungen der Mission manuell festgelegt ist, und nie bei Schnee.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Overcast">
+                <English>Overcast</English>
+                <German>Bewölkung</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Overcast_desc">
+                <English>0 to 1. Rain and snow need clouds, about 0.5 or more.</English>
+                <German>0 bis 1. Regen und Schnee brauchen Wolken, etwa 0.5 oder mehr.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Rain">
+                <English>Rain or snow</English>
+                <German>Regen oder Schnee</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Rain_desc">
+                <English>0 to 1. The preset it starts from decides if it rains or snows.</English>
+                <German>0 bis 1. Die Vorlage bestimmt, ob es regnet oder schneit.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_ReloadSpeed">
+                <English>Reload speed</English>
+                <German>Nachladetempo</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_ReloadSpeed_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_SpotDistance">
+                <English>Spotting distance</English>
+                <German>Erkennungsdistanz</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_SpotDistance_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_SpotTime">
+                <English>Spotting time</English>
+                <German>Erkennungszeit</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_SpotTime_desc">
+                <English>Factor, 0 to 1. 1 changes nothing.</English>
+                <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Temperature">
+                <English>Temperature change (°C)</English>
+                <German>Temperaturänderung (°C)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Temperature_desc">
+                <English>-40 to 40, on top of the temperature of ACE. -15 is 15 degrees colder.</English>
+                <German>-40 bis 40, zusätzlich zur Temperatur von ACE. -15 ist 15 Grad kälter.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Waves">
+                <English>Waves</English>
+                <German>Wellen</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Waves_desc">
+                <English>0 to 1. Only visible with Manual Override in the weather settings of the mission.</English>
+                <German>0 bis 1. Nur sichtbar, wenn der Wert in den Wettereinstellungen der Mission manuell festgelegt ist.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Wind">
+                <English>Wind (m/s)</English>
+                <German>Wind (m/s)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Wind_desc">
+                <English>0 to 60. The direction stays as it is.</English>
+                <German>0 bis 60. Die Richtung bleibt, wie sie ist.</German>
+            </Key>
             <Key ID="STR_storm_modules_yes">
                 <English>Yes</English>
                 <German>Ja</German>

@@ -29,7 +29,7 @@
 params [ ["_effect", "", [""]], ["_entry", "", [""]], "_value", ["_withFixed", false, [false]] ];
 
 private _definition = ((["CfgStorm_Effects", _effect] call FUNC(loadClass)) getOrDefault ["entries", createHashMap]) getOrDefault [toLowerANSI _entry, createHashMap];
-if ( _definition isEqualTo createHashMap ) exitWith { format ["effect '%1' has no such entry", _effect] };
+if ( count _definition isEqualTo 0 ) exitWith { format ["effect '%1' has no such entry", _effect] };
 if ( !_withFixed && { (_definition getOrDefault ["fixed", 0]) isEqualTo 1 } ) exitWith { "it can't be changed" };
 if ( isNil "_value" ) exitWith { "there is no value" };
 
