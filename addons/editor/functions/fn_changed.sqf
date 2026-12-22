@@ -64,6 +64,8 @@ if ( _key in ["base", "intensity", "effects"] && { _settings getOrDefault ["live
     GVAR(liveToken) = diag_tickTime;
     [{
         params ["_token"];
-        if ( _token isEqualTo GVAR(liveToken) && { !isNil QGVAR(running) } ) then { ["live"] call FUNC(request) };
+        // Live may have been switched off in the meantime
+        private _live = (uiNamespace getVariable [EDITOR_SETTINGS, createHashMap]) getOrDefault ["live", false];
+        if ( _live && { _token isEqualTo GVAR(liveToken) } && { !isNil QGVAR(running) } ) then { ["live"] call FUNC(request) };
     }, [GVAR(liveToken)], LIVE_DELAY] call CBA_fnc_waitAndExecute;
 };
