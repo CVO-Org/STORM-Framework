@@ -12,6 +12,16 @@
         class blink              { presets[] = {QEGVAR(fx_blink,Sand)}; coef = 1; };
     };
 
+    // sand that can be seen moving, with less fog and colour in front of it
+    class GVAR(Sandstorm_Drift): GVAR(Sandstorm) {
+        displayName = CSTRING(Sandstorm_Drift);
+
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_70)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,SandBands), QEGVAR(fx_particle,SandGrains), QEGVAR(fx_particle,SandHaze), QEGVAR(fx_particle,SandLow), QEGVAR(fx_particle,SandPuffs), QEGVAR(fx_particle,SandPuffs_Dark), QEGVAR(fx_particle,SandPuffs_High)}; };
+        class post: post         { presets[] = {QEGVAR(fx_post,CC_Mars_Storm_50), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
+        class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 1; };
+    };
+
     // no weather: wind and clouds stay as they are
     class GVAR(DustHaze): GVAR(base) {
         scope = 2;
@@ -60,7 +70,7 @@
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,GroundBlizzard)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_50)}; };
-        class particle: particle { presets[] = {QEGVAR(fx_particle,SnowBurst_35), QEGVAR(fx_particle,SnowBurst_75)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,SnowHaze), QEGVAR(fx_particle,SnowBands), QEGVAR(fx_particle,SnowPuffs)}; };
         class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow), QEGVAR(fx_post,FG_Storm_10)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 0.8; };
@@ -97,7 +107,7 @@
         displayName = CSTRING(Gale);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,Gale)}; };
-        class particle: particle { presets[] = {QEGVAR(fx_particle,Branches)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Leaves), QEGVAR(fx_particle,Leaves_Dry), QEGVAR(fx_particle,Twigs)}; };
         class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 0.2; };
     };
