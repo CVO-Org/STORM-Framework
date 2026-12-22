@@ -98,9 +98,11 @@ autotest_helper_fnc_sourceError = {
             "storm_fx_particle_Branches",
             "storm_fx_particle_Dust_100", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_50",
             "storm_fx_particle_Embers", "storm_fx_particle_Hail", "storm_fx_particle_HeatShimmer",
+            "storm_fx_particle_Leaves", "storm_fx_particle_Leaves_Dry",
             "storm_fx_particle_Smoke_100", "storm_fx_particle_Smoke_50",
             "storm_fx_particle_Snow", "storm_fx_particle_Snow_25",
-            "storm_fx_particle_SnowBurst_35", "storm_fx_particle_SnowBurst_50", "storm_fx_particle_SnowBurst_75"
+            "storm_fx_particle_SnowBurst_35", "storm_fx_particle_SnowBurst_50", "storm_fx_particle_SnowBurst_75",
+            "storm_fx_particle_Twigs"
         ]] call autotest_fnc_checkEqual;
 
         {

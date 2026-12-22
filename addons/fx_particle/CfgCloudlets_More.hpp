@@ -115,3 +115,51 @@
         animationSpeed[] = {1};
         destroyOnWaterSurface = 1;
     };
+
+
+    // Leaves and twigs of Gale, close to the ground. The weight of the falling leaves of the game, so they don't fly away.
+    // Vectors are {x, up, y}
+    class GVAR(Leaves): GVAR(base) {
+        particleShape = "\A3\Plants_F\_Leafs\leaf_damage_small_green.p3d";
+        particleType = "SpaceObject";
+
+        lifeTime = 7;
+        lifeTimeVar = 2;
+
+        position[] = {0, 2, 0};
+        positionVar[] = {22, 2.5, 22};
+        moveVelocity[] = {0, 1, 0};
+        moveVelocityVar[] = {3, 1.5, 3};
+        circleRadius = 0;
+        circleVelocity[] = {0, 0, 0};
+
+        angleVar = 360;
+        rotationVelocity = 1;
+        rotationVelocityVar = 2;
+        randomDirectionPeriod = 0.6;
+        randomDirectionPeriodVar = 0.3;
+        randomDirectionIntensity = 0.6;
+        randomDirectionIntensityVar = 0.3;
+
+        weight = 1.45;
+        volume = 1;
+        rubbing = 0.5;
+        bounceOnSurface = 0.2;
+
+        size[] = {1.2};
+        sizeVar = 0.5;
+        color[] = {{1, 1, 1, 1}};
+        animationSpeed[] = {1};
+    };
+    class GVAR(Leaves_Dry): GVAR(Leaves) {
+        particleShape = "\A3\data_f\cl_leaf_dry.p3d";
+        size[] = {0.12};
+        sizeVar = 0.05;
+    };
+    class GVAR(Twigs): GVAR(Leaves) {
+        particleShape = "\A3\data_f\ParticleEffects\Hit_Leaves\Sticks_Green.p3d";
+        weight = 1.6;
+        rubbing = 0.3;
+        size[] = {1};
+        sizeVar = 0.4;
+    };
