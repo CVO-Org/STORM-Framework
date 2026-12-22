@@ -88,4 +88,9 @@ class CfgStorm_Presets {
     class storm_presets_SnowStorm_dark80_burst: storm_presets_SnowStorm_dark80 {
         class particle: particle { presets[] = {"storm_fx_particle_Snow", "storm_fx_particle_SnowBurst_35"}; };
     };
+
+    // --- Sandstorm with STORM's own sand bands (addons\fx_particle\CfgCloudlets_Own.hpp) on top of the dust
+    class storm_presets_Sandstorm_ownbands: storm_presets_Sandstorm {
+        class particle: particle { presets[] = {"storm_fx_particle_Branches", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_100", "storm_fx_particle_Sand_Band_Own", "storm_fx_particle_Sand_Band_Own_2", "storm_fx_particle_Sand_Band_Own_3", "storm_fx_particle_Sand_Band_Own_4"}; };
+    };
 };

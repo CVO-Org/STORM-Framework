@@ -74,4 +74,5 @@ class CfgStorm_EffectPresets {
     };
 
     #include "CfgStorm_More.hpp"
+    #include "CfgStorm_Own.hpp"
 };

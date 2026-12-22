@@ -1,0 +1,27 @@
+# Own particle textures
+
+Sources of the textures and models in `addons\fx_particle\data`. Everything here is own work, made by script from
+random numbers. No picture or model of the game or of anyone else is in it.
+
+| File | What it is |
+|---|---|
+| `make_bands.py` | Makes `sand_bands_ca.png`: 4 x 4 long, torn bands of blowing sand, 512 x 512 each. Grey 200 everywhere, the shape is only in the alpha (highest 0.58), no painted light |
+| `sand_bands_ca.png` | The sheet, source of `addons\fx_particle\data\sand_bands_ca.paa` |
+| `make_quad.py` | Writes the particle model `addons\fx_particle\data\sand_bands.p3d` (MLOD): a flat square of 1 x 1 m with the texture. Corners, UVs and the side it faces are the same as in the particle model of the game, checked by comparing both after binarizing |
+
+Make them again (Python with numpy and Pillow):
+
+```powershell
+python -I extras\textures\make_bands.py extras\textures\sand_bands_ca.png --preview $env:TEMP\bands
+```
+
+```powershell
+hemtt utils paa convert extras\textures\sand_bands_ca.png addons\fx_particle\data\sand_bands_ca.paa
+```
+
+```powershell
+python -I extras\textures\make_quad.py addons\fx_particle\data\sand_bands.p3d "zrn\storm\addons\fx_particle\data\sand_bands_ca.paa"
+```
+
+`--preview` saves the sheet on grey, on dark and on sand, to look at it. Another `--seed` gives other bands.
+The PNG stays out of the mod, only the PAA is packed.
