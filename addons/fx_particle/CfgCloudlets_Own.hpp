@@ -1,9 +1,11 @@
     // Included at the end of CfgCloudlets: classes with STORM's own textures, for the presets in CfgStorm_Own.hpp.
-    // Not tested in game yet. extras\textures has the scripts that made the texture and the model.
+    // extras\textures has the scripts that made the textures and the models.
+    // Each sheet has 4 x 4 pictures. For now each class takes the first picture of one row, and a preset uses four
+    // classes. A night class must keep the particleShape and particleFSNtieth of its day class: setParticleClass
+    // doesn't change particleFSNtieth on a source that already exists.
 
-    // Sand band: a long, torn streak of sand that the wind carries over the ground, about knee high.
-    // data\sand_bands_ca.paa has 4 x 4 bands. For now each class takes the first picture of one row, and the preset
-    // uses four sources. Not tested yet: whether a class can take another picture of the row, or a random one.
+    // Sand streak: a long, thin, torn streak of sand that the wind carries over the ground, about knee high.
+    // The source stands still for a moment (holdTime in CfgStorm_Own.hpp), so the wind draws a line of streaks
     class GVAR(Sand_Band_Own): GVAR(base) {
         particleShape = QPATHTOF(data\sand_bands.p3d);
         particleType = "Billboard";
@@ -12,37 +14,33 @@
         particleFSFrameCount = 1;
         particleFSLoop = 0;
 
-        lifeTime = 2;
-        lifeTimeVar = 0.3;
+        lifeTime = 2.2;
+        lifeTimeVar = 0.4;
 
-        // the band is in the middle of the picture, so the middle of the particle is the height of the band.
-        // A small area: in the first pictures 25 m around the source spread them too thin to be seen
-        position[] = {0, 0.9, 0};
-        positionVar[] = {12, 0.4, 12};
+        position[] = {0, 0, 0};
+        positionVar[] = {0.5, 0.15, 0.5};
         moveVelocity[] = {0, 0, 0};
-        moveVelocityVar[] = {0.5, 0.1, 0.5};
+        moveVelocityVar[] = {0.6, 0, 0.6};
         circleRadius = 0;
         circleVelocity[] = {0, 0, 0};
 
-        // no turning: the band stays level
+        // no turning: the streak stays level
         angle = 0;
         angleVar = 0;
         rotationVelocity = 0;
         rotationVelocityVar = 0;
 
-        // as heavy as the air, and carried by the wind
+        // as heavy as the air, and carried by the wind faster than the clouds
         weight = 1.275;
         volume = 1;
-        rubbing = 1;
+        rubbing = 3;
 
-        // thinner than at first: large bands on top of each other made one brown layer over the ground
-        size[] = {2, 2.5, 3};
-        sizeVar = 0.3;
-        // the texture is grey 200 with alpha up to 0.58, so the game shows about 0.78 times this colour and about
-        // half this alpha. With alpha 0.3 and the colour of the haze, the bands couldn't be seen at all. Darker than
-        // the ground and the haze, so they stand out
-        color[] = {{0.42, 0.33, 0.23, 0}, {0.42, 0.33, 0.23, 0.6}, {0.42, 0.33, 0.23, 0.5}, {0.42, 0.33, 0.23, 0}};
-        colorVar[] = {0.03, 0.03, 0.03, 0.05};
+        size[] = {2.5, 3, 3.5};
+        sizeVar = 0.5;
+        // the texture is grey 200 with alpha up to 0.75. Darker than the ground and the haze, so the thin streaks
+        // stand out. Invisible at the start, so a new streak doesn't pop up
+        color[] = {{0.42, 0.33, 0.23, 0}, {0.42, 0.33, 0.23, 0.8}, {0.42, 0.33, 0.23, 0.7}, {0.42, 0.33, 0.23, 0}};
+        colorVar[] = {0.03, 0.03, 0.03, 0.1};
         animationSpeed[] = {1};
     };
     class GVAR(Sand_Band_Own_2): GVAR(Sand_Band_Own) {
@@ -54,6 +52,22 @@
     class GVAR(Sand_Band_Own_4): GVAR(Sand_Band_Own) {
         particleFSIndex = 3;
     };
+
+    // at night: lamps light up the whole particle, so darker and fainter
+    class GVAR(Sand_Band_Own_Night): GVAR(Sand_Band_Own) {
+        color[] = {{0.2, 0.16, 0.12, 0}, {0.2, 0.16, 0.12, 0.5}, {0.2, 0.16, 0.12, 0.4}, {0.2, 0.16, 0.12, 0}};
+        colorVar[] = {0.02, 0.02, 0.02, 0.05};
+    };
+    class GVAR(Sand_Band_Own_2_Night): GVAR(Sand_Band_Own_Night) {
+        particleFSIndex = 1;
+    };
+    class GVAR(Sand_Band_Own_3_Night): GVAR(Sand_Band_Own_Night) {
+        particleFSIndex = 2;
+    };
+    class GVAR(Sand_Band_Own_4_Night): GVAR(Sand_Band_Own_Night) {
+        particleFSIndex = 3;
+    };
+
     // only for the close-up picture in tools\pictures\particles: the band class with its shape and picture
     // settings unchanged, but dark, not see-through and standing still, so one picture or the whole sheet is clear
     class GVAR(Sand_Band_Own_Check): GVAR(Sand_Band_Own) {
@@ -71,7 +85,7 @@
 
 
     // Soft cloud: a soft, uneven cloud of dust without painted light, as haze around the player. Started from
-    // "Haze" in extras\design\PARTICLES.md, part 3, made much stronger after the first pictures. data\clouds_ca.paa has 4 x 4 clouds, one row per class
+    // "Haze" in extras\design\PARTICLES.md, part 3
     class GVAR(Dust_Cloud_Own): GVAR(base) {
         particleShape = QPATHTOF(data\clouds.p3d);
         particleType = "Billboard";
@@ -102,10 +116,10 @@
 
         size[] = {4, 6, 8, 9};
         sizeVar = 1;
-        // the texture is grey 200 with alpha up to 0.6. With alpha 0.1 the clouds couldn't be seen at all, with 0.75 and
-        // a dark colour they looked like smoke against the sky. Lighter, close to the colour of the haze
-        color[] = {{0.72, 0.6, 0.46, 0}, {0.72, 0.6, 0.46, 0.45}, {0.72, 0.6, 0.46, 0.4}, {0.72, 0.6, 0.46, 0}};
-        colorVar[] = {0.03, 0.03, 0.03, 0.02};
+        // the texture is grey 200 with alpha up to 0.6. Alpha 0.75 and dark looked like smoke against the sky,
+        // alpha 0.45 in the colour of the haze could hardly be seen by day. In between, a bit darker than the haze
+        color[] = {{0.55, 0.45, 0.33, 0}, {0.55, 0.45, 0.33, 0.55}, {0.55, 0.45, 0.33, 0.5}, {0.55, 0.45, 0.33, 0}};
+        colorVar[] = {0.03, 0.03, 0.03, 0.03};
         animationSpeed[] = {1};
     };
     class GVAR(Dust_Cloud_Own_2): GVAR(Dust_Cloud_Own) {
@@ -115,5 +129,20 @@
         particleFSIndex = 2;
     };
     class GVAR(Dust_Cloud_Own_4): GVAR(Dust_Cloud_Own) {
+        particleFSIndex = 3;
+    };
+
+    // at night: the look of the third round, lit by the lamps it was soft dust. Same picture as by day
+    class GVAR(Dust_Cloud_Own_Night): GVAR(Dust_Cloud_Own) {
+        color[] = {{0.72, 0.6, 0.46, 0}, {0.72, 0.6, 0.46, 0.45}, {0.72, 0.6, 0.46, 0.4}, {0.72, 0.6, 0.46, 0}};
+        colorVar[] = {0.03, 0.03, 0.03, 0.02};
+    };
+    class GVAR(Dust_Cloud_Own_2_Night): GVAR(Dust_Cloud_Own_Night) {
+        particleFSIndex = 1;
+    };
+    class GVAR(Dust_Cloud_Own_3_Night): GVAR(Dust_Cloud_Own_Night) {
+        particleFSIndex = 2;
+    };
+    class GVAR(Dust_Cloud_Own_4_Night): GVAR(Dust_Cloud_Own_Night) {
         particleFSIndex = 3;
     };

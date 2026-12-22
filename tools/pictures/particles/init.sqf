@@ -78,6 +78,17 @@ particleshots_fnc_next = {
         call particleshots_fnc_next;
     };
 
+    // --- own sand streaks over time: one still can't show whether single streaks move. A picture every 3.4 s or so
+    if ( [["Own_Burst"]] call pictures_fnc_only isNotEqualTo [] ) then {
+        ["shots_Sand_Band_Own", 0, 1] call storm_core_fnc_request;
+        uiSleep 8;
+        {
+            [format ["foot_Own_Burst_%1", _x]] call pictures_fnc_shot;
+            uiSleep 0.4;
+        } forEach [1, 2, 3, 4, 5];
+        call particleshots_fnc_next;
+    };
+
     // --- own textures: are they drawn at all? One particle source each, 15 m in front of the player, as STORM uses
     // them. From left to right: a white ball and the square of the game, our band model with 4 and 1 picture per row,
     // our cloud model, and our class of the bands. All but the class the same: dark, alpha 1, 2 m, standing still

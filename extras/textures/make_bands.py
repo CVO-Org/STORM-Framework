@@ -18,7 +18,7 @@ SHEET = 2048
 GRID = 4
 CELL = SHEET // GRID  # 512
 MARGIN = 28  # pixels at the border of each field that stay at alpha 0
-PEAK_ALPHA = 0.58
+PEAK_ALPHA = 0.75
 GREY = 200
 
 
@@ -50,52 +50,50 @@ def smoothstep(e0, e1, x):
 
 
 def band(seed):
+    """One streak: a few thin threads of sand side by side, nearly as long as the field and about a tenth as high.
+    The first version was a soft band only 2.5 times as long as high, which looked like a blob in the game."""
     rng = np.random.default_rng(seed)
     y, x = np.mgrid[0:CELL, 0:CELL].astype(np.float32)
-    u = x / (CELL - 1)  # 0..1 along the band
+    u = x / (CELL - 1)  # 0..1 along the streak
     v = y / (CELL - 1)  # 0..1 across
 
-    # centre line: a slow wave, a little tilt
+    # centre line: a slow, flat wave and a little tilt
     line = smooth_noise(rng, 2, 1)[0]  # one value per column, 0..1
-    tilt = rng.uniform(-0.04, 0.04)
-    centre = 0.5 + (line - 0.5) * 0.10 + tilt * (u - 0.5)
+    tilt = rng.uniform(-0.03, 0.03)
+    centre = 0.5 + (line - 0.5) * 0.05 + tilt * (u - 0.5)
 
-    # thickness along the band: uneven
-    thick_noise = smooth_noise(rng, 4, 1)[0]
-    half = rng.uniform(0.035, 0.06) * (0.5 + 1.0 * thick_noise)
+    # ends: each streak starts and stops at another place. The head, where the gust lifts the sand, is a bit
+    # thicker and denser, the tail thins out
+    start = rng.uniform(0.04, 0.08)
+    stop = rng.uniform(0.92, 0.96)
+    head = rng.uniform(0.2, 0.5)
+    rise = smoothstep(start, start + rng.uniform(0.08, 0.15), u)
+    fall = 1 - smoothstep(stop - rng.uniform(0.3, 0.5), stop, u)
+    length = rise * fall * (0.6 + 0.4 * np.exp(-((u - head) / 0.25) ** 2))
+    taper = 0.3 + 0.7 * rise * fall
 
-    # ends: each band starts and stops at another place. One end is denser (where the gust lifts the sand),
-    # the other one thins out into a long tail
-    start = rng.uniform(0.05, 0.10)
-    stop = rng.uniform(0.90, 0.95)
-    head = rng.uniform(0.25, 0.75)
-    rise = smoothstep(start, start + rng.uniform(0.15, 0.3), u)
-    fall = 1 - smoothstep(stop - rng.uniform(0.15, 0.35), stop, u)
-    weight = 0.55 + 0.45 * np.exp(-((u - head) / 0.3) ** 2)
-    length = rise * fall * weight
-    half = half * (0.15 + 0.85 * rise * fall)
+    def thread(line, half, tear_amp):
+        # a thread with torn edges: the distance to its line moves with noise that is stretched along the wind
+        tear = fbm(rng, 3, 24, octaves=3) - 0.5
+        dist = np.abs(v - line) + tear * tear_amp
+        return (1 - smoothstep(0.0, 1.0, dist / (half * 2.0))) ** 1.5
 
-    def strand(centre, half, tear_amp):
-        # torn edges: move the distance to the centre line with noise that is stretched along the wind
-        tear = fbm(rng, 4, 16, octaves=4) - 0.5
-        dist = np.abs(v - centre) + tear * tear_amp
-        s = 1 - smoothstep(0.0, 1.0, dist / (half * 2.0))
-        return s ** 1.8
+    # 3 to 5 threads close together, each with its own breaks along the length
+    across = np.zeros((CELL, CELL), np.float32)
+    for i in range(rng.integers(3, 6)):
+        off = 0 if i == 0 else rng.uniform(-0.045, 0.045)
+        tline = centre + off + (smooth_noise(rng, 3, 1)[0] - 0.5) * 0.012
+        half = rng.uniform(0.009, 0.015) * (1.4 if i == 0 else 1.0) * taper
+        part = smoothstep(0.25, 0.6, smooth_noise(rng, 6, 1))  # breaks: a thread is not there along all the length
+        strength = 1.0 if i == 0 else rng.uniform(0.45, 0.85)
+        across = np.maximum(across, thread(tline, half, 0.008) * part * strength)
 
-    across = strand(centre, half, 0.07)
-    # a few thin wisps above and below the main band
-    for _ in range(rng.integers(2, 5)):
-        off = rng.choice([-1, 1]) * rng.uniform(0.04, 0.10)
-        wline = centre + off + (smooth_noise(rng, 3, 1)[0] - 0.5) * 0.05
-        wpart = smoothstep(0.3, 0.7, smooth_noise(rng, 3, 1))  # a wisp is only along part of the band
-        across = np.maximum(across, strand(wline, half * rng.uniform(0.3, 0.5), 0.035) * wpart * rng.uniform(0.4, 0.8))
+    # a faint veil around the threads, so they belong together
+    veil = (1 - smoothstep(0.0, 1.0, np.abs(v - centre) / 0.065)) ** 2 * 0.3
+    # fine streaks inside, in the direction of the wind
+    streak = smoothstep(0.2, 0.8, fbm(rng, 2, 64, octaves=3))
 
-    # fine streaks inside: long thin lines in the direction of the wind
-    streak = smoothstep(0.2, 0.8, fbm(rng, 2, 48, octaves=3))
-    # holes: soft gaps along the band, so it is not one solid tube
-    holes = smoothstep(0.25, 0.75, fbm(rng, 7, 5, octaves=3))
-
-    alpha = across * length * (0.35 + 0.65 * streak) * (0.3 + 0.7 * holes)
+    alpha = np.maximum(across * (0.5 + 0.5 * streak), veil) * length
 
     # nothing may reach the border of the field
     edge = np.minimum.reduce([x, y, CELL - 1 - x, CELL - 1 - y])
