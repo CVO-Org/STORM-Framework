@@ -97,8 +97,10 @@ autotest_helper_fnc_sourceError = {
             "storm_fx_particle_Ash", "storm_fx_particle_Ash_Light",
             "storm_fx_particle_Branches",
             "storm_fx_particle_Dust_100", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_50",
+            "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4",
             "storm_fx_particle_Embers", "storm_fx_particle_Hail", "storm_fx_particle_HeatShimmer",
             "storm_fx_particle_Leaves", "storm_fx_particle_Leaves_Dry",
+            "storm_fx_particle_Sand_Band_Own", "storm_fx_particle_Sand_Band_Own_2", "storm_fx_particle_Sand_Band_Own_3", "storm_fx_particle_Sand_Band_Own_4",
             "storm_fx_particle_SandBands", "storm_fx_particle_SandGrains", "storm_fx_particle_SandHaze", "storm_fx_particle_SandLow", "storm_fx_particle_SandPuffs", "storm_fx_particle_SandPuffs_Dark", "storm_fx_particle_SandPuffs_High",
             "storm_fx_particle_Smoke_100", "storm_fx_particle_Smoke_50",
             "storm_fx_particle_Snow", "storm_fx_particle_Snow_25", "storm_fx_particle_SnowBands",
@@ -122,6 +124,8 @@ autotest_helper_fnc_sourceError = {
             if ( _night != "" ) then {
                 private _nightClass = configFile >> "CfgCloudlets" >> _night;
                 [_x + ": the cloudlet for the night exists", isClass _nightClass] call autotest_fnc_check;
+                // setParticleClass doesn't change these on a running source: another value shows the wrong picture
+                [_x + ": the same picture at night", [getText (_nightClass >> "particleShape"), getNumber (_nightClass >> "particleFSNtieth")], [getText (_cloudlet >> "particleShape"), getNumber (_cloudlet >> "particleFSNtieth")]] call autotest_fnc_checkEqual;
                 private _nightInterval = [_preset get "interval", _preset get "intervalnight"] select (_preset get "intervalnight" > 0);
                 [_x + ": leaves room at night", getNumber (_nightClass >> "lifeTime") / _nightInterval < 12001] call autotest_fnc_check;
             };

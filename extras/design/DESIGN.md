@@ -318,7 +318,7 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 | `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur | Blinking | Lightning | AI |
 |---|---|---|---|---|---|---|---|
 | `Sandstorm_Thunder` | `Sandstorm` | `Static_70` | As `Sandstorm` | As `Sandstorm` | `Sand` | `NonLethal` | 1 |
-| `Sandstorm_Drift` | `Sandstorm` | `Static_70` | `SandHaze`, `SandBands`, `SandLow`, `SandPuffs`, `SandPuffs_Dark`, `SandPuffs_High`, `SandGrains` | `CC_Mars_Storm_50`, `FG_Storm`, `DB_20` | | | 1 |
+| `Sandstorm_Drift` | `Sandstorm` | `Static_70` | `Dust_Cloud_Own` 1 to 4, `SandBands`, `SandPuffs`, `SandPuffs_Dark`, `SandPuffs_High`, `SandGrains` | `CC_Mars_Storm_50`, `FG_Storm`, `DB_20` | | | 1 |
 | `DustHaze` | Unchanged | `Static_50` | `Dust_50` | `CC_01`, `FG_Basic`, all at 0.5 | `Sand`, 0.3 | | 0.8 |
 | `Heatwave` | `Heatwave` | Unchanged | `HeatShimmer` | `CC_01` at 0.5 | | | Unchanged |
 | `SnowStorm_WhiteOut` | `SnowStorm` | `Static_90` | `Snow`, `SnowBurst_35` | `CC_ColdSnow`, `FG_Storm_10`, `DB_20` | `Snow` | | 1 |
@@ -647,7 +647,9 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `HeatShimmer` | 160 |
 | `Leaves`, `Leaves_Dry`, `Twigs` | 700, 350, 60 |
 | `SnowHaze`, `SnowBands`, `SnowPuffs` of `GroundBlizzard` | About 1,900 by day, 2,100 at night |
-| All of `Sandstorm_Drift` together | About 3,700 by day, 4,100 at night |
+| `Dust_Cloud_Own` 1 to 4 together, STORM's own soft clouds | 500 |
+| `Sand_Band_Own` 1 to 4 together, STORM's own streaks, not used by a storm | About 730 |
+| All of `Sandstorm_Drift` together | About 3,000 by day, 3,100 at night |
 
 **Keep a storm at 15,000 or less.** In the measurement, 12,000 flakes plus a snow burst left a smoke of 20 seconds alone. With 15,000 flakes and about 450 other particles it was gone after about 14 seconds, so in practice the limit comes earlier than 18,000.
 
@@ -869,7 +871,7 @@ Target: the next release (decided by Zorn, 2026-12-22, as far as time allows).
 ### Addon and scenario
 
 - New addon `editor`. It depends on `core` and uses whichever effect addons are loaded. It is a tool for mission makers: no mission needs it.
-- One scenario per terrain in `CfgMissions`, listed under Scenarios. Altis first. The mission holds only the player unit and calls `storm_editor_fnc_init`; all logic is in the addon.
+- One scenario in `CfgMissions`, listed under Scenarios, starting on Altis. Other terrains are loaded from it (see Terrain change below). The mission holds only the player unit and calls `storm_editor_fnc_init`; all logic is in the addon.
 - The dialog opens through an action in the action menu ("STORM Editor"), added again after respawn. Esc closes it; the storm keeps running.
 - Own dialog with sliders that act while they are dragged. Unlike the preset modules, every value always has one here: the editor starts from a preset and shows its values.
 
@@ -923,8 +925,11 @@ The container is called `entries`, not `parameters`, because post-processing pre
 | `enum` | One text of a fixed list | `values[]` |
 | `bool` | 0 or 1 | |
 | `array` | A list of numbers | `count`, `min`, `max` for each element |
+| `color` | `[r, g, b]` or `[r, g, b, a]`, each 0..1 | `alpha` (1: with alpha) |
 
 `allowEmpty = 1` also allows `""` for the other types, where a preset uses it for "not set".
+
+- `color` shows sliders for each channel and a preview, like the colour setting of CBA settings. It is only for real colours. The colour arrays of `ppEffectAdjust`, such as `colorization_rgba`, have values outside 0..1 and stay `array`.
 
 - The class name is the entry of the effect preset. An entry without a class can't be changed, neither in the editor nor through `storm_core_fnc_addEffectPreset`. That covers `cloudlet`, and replaces the fixed list `effect`, `slot`, `scope`, `classname` and `displayname`.
 - The value shown at the start, and the one that "reset" returns to, is the value of the preset the editor starts from. There is no separate default.
@@ -961,29 +966,79 @@ The editor builds on the [third source](#modules-for-effect-presets):
 
 | Area | Content |
 |---|---|
-| Storm | Base storm, name, intensity, duration. Start, Apply, Stop, a "Live" checkbox, status, warnings from `storm_core_fnc_getWarnings`. Weather before the storm: choose a template, take the current weather, reset |
+| Storm | Base storm, name, intensity, duration. Start, Apply, Stop, a "Live" checkbox, status, warnings from `storm_core_fnc_getWarnings`. Weather before the storm: choose a template from the config, take the current weather, reset |
 | Effects | Effect types with `coef` and the number of changed values. Per type: choose presets (exclusive: one, stackable: a list), `coef`, and the values of the selected preset with slider, limits, value of the base and reset |
-| Time and place | Date, time of day, quick picks (dawn, noon, evening, night). Teleport to points from the config or to a map click. Change the terrain (experimental) |
+| Time and place | Date, time of day, quick picks from the config (dawn, noon, evening, night). Teleport to points from the config or to a map click. Change the terrain |
 | Library | Presets saved in the profile, import and export |
 
 - **Start** uses the chosen duration, to test transitions and cross-fades.
 - **Live** collects changes and, about 3 s after the last one, sends a request with the same intensity and a duration of 3 s. Without Live, **Apply** does the same once.
 - Map click uses the `MapSingleClick` mission event handler.
-- Teleport points are config, per `worldName`, so other terrains need no code:
+- **Time and date use `setDate`, never `skipTime`.** Tested 2026-12-22 on Altis, sandstorm at 0.8, values logged right after each jump and up to 20 s later:
+
+  | Jump | Overcast | Fog | Gusts | Storm |
+  |---|---|---|---|---|
+  | `setDate`, same day 12:00 -> 18:00 | Unchanged (0.30) | Unchanged (0.72) | Unchanged | All 12 slots and 3 particle sources stay |
+  | `setDate`, other date (June -> December) | Unchanged | Unchanged | Unchanged | Same |
+  | `skipTime 10` | Jumps 0.30 -> 0.80 at once | Jumps 0.72 -> 0.83, STORM pulls it back (0.74 after 20 s) | Jumps 0.21 -> 0.56 and stays | Slots stay |
+
+  - `skipTime` lets the engine simulate the weather of the skipped hours, so the clouds reach their forecast at once. After the storm they are still at 0.80 and only return to the baseline at the engine's slow rate ([Overcast](#overcast)). The gusts stay at their new value.
+  - `setDate` changes neither weather nor storm, also without a storm. The editor can jump freely during a running storm.
+  - Not looked at: how the jump looks (light, fog colour at night), multiplayer.
+- Teleport points, weather templates and quick picks for the time are config, in one root class:
 
 ```cpp
-class CfgStorm_EditorSpots {
-    class Altis {
-        class SaltFlats {
-            displayName = "$STR_storm_editor_spot_Altis_SaltFlats";
-            position[] = {X, Y, 0};                 // ASL
-            direction = 0;
+class CfgStorm_Editor {
+    class Spots {
+        class Altis {                               // worldName
+            class SaltFlats {
+                displayName = "$STR_storm_editor_spot_Altis_SaltFlats";
+                position[] = {X, Y, 0};             // ASL
+                direction = 0;
+            };
+        };
+    };
+    class Weather {
+        class Clear {
+            displayName = "$STR_storm_editor_weather_Clear";
+            overcast = 0.1;
+            rain = 0;
+            fog[] = {0, 0, 0};                      // like fogParams
+            wind[] = {1, 1};                        // m/s east, north
+        };
+    };
+    class Times {
+        class Dawn {
+            displayName = "$STR_storm_editor_time_Dawn";
+            time = 5.5;                             // hours, like dayTime
         };
     };
 };
 ```
 
-- Terrain change: `playScriptedMission` can load another terrain from a running mission. According to the BI wiki it only works with `ignoreChildWindow = true`, after closing all displays and ending the mission, and its config parameter doesn't work. The editor saves its state in the profile first and loads it on the new terrain. It is an experiment and comes last.
+- **Terrain without spots:** at the start the map opens, and the player picks the start position with a click. Later teleports use map clicks too.
+- **Terrain change:** `playScriptedMission` loads another terrain from the running scenario, so the editor is **one** scenario for all terrains: it starts on Altis and loads any other terrain by its `worldName`.
+  - **Tested 2026-12-22** (CBA, ACE, ADT, ZEN): a scenario from an addon on Altis called `playScriptedMission ["Stratis", code, missionConfigFile, true]`, closed every display except `#0` and ended with `failMission "END1"`. Three seconds later the code ran on Stratis. With `debriefing = 0` nothing waited for a click.
+  - On the new terrain the code runs in an empty mission: it has to create the player unit itself (`createUnit`, `selectPlayer`). CBA runs (`CBA_missionTime` counts), STORM's functions exist, and a storm started there at once.
+  - Values in `uiNamespace` and `profileNamespace` arrive. The editor passes its state through `uiNamespace` and keeps the library in the profile as before.
+  - The new mission has no `description.ext` of its own; the wiki says the config parameter doesn't work. Not needed: the editor sets everything by script.
+
+### Extending the editor
+
+The editor knows no effect, preset or place by name. Everything comes from config, also from other mods:
+
+| What is added | Where | In the editor |
+|---|---|---|
+| Effect | `CfgStorm_Effects`, with `class entries` | An effect of its own, its controls built from `entries` |
+| Effect preset | `CfgStorm_EffectPresets`, `scope = 2` | In the preset choice of its effect |
+| Storm | `CfgStorm_Presets`, `scope = 2` | In the list of base storms |
+| Teleport point | `CfgStorm_Editor >> Spots >> <worldName>` | In the list of its terrain |
+| Weather template, time quick pick | `CfgStorm_Editor >> Weather`, `>> Times` | In their lists |
+| Terrain | Its `worldName` | In the terrain list, with or without spots |
+
+Not config:
+- **A new kind of value** beyond the types above needs code in the dialog.
+- **Presets of a mission:** the editor runs as its own scenario and only reads the mod's config. A mission maker gets them in through the import instead: in their mission they run `[preset] call storm_editor_fnc_exportPreset` in the debug console. It copies the storm as editor text to the clipboard, with each effect preset resolved to the nearest preset of a mod and the values that differ from it. The editor imports that text into the library.
 
 ### Library
 
@@ -1030,8 +1085,9 @@ class CfgStorm_Presets {
 3. Addon, Altis scenario, action, dialog with the storm area.
 4. Effects area.
 5. Library, config export, import of editor text.
-6. Time and place, teleport points, map click.
-7. Terrain change as an experiment.
+6. Time and place, teleport points, map click, start position on a terrain without spots.
+7. Terrain change in the dialog.
+8. `storm_editor_fnc_exportPreset` for presets of a mission.
 
 ### Testing
 
@@ -1069,5 +1125,3 @@ Minimum scenarios for 0.6:
 ## Open points
 
 1. An option to keep the storm's weather at the end (#74). Not planned for 0.6; the previous weather is always restored.
-2. Preset editor: does `setDate` during a storm disturb the weather or the storm? Test it in game before the time controls are built.
-3. Preset editor: does the terrain change with `playScriptedMission` work from a scenario that comes from an addon?

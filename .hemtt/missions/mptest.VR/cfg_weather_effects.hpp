@@ -11,3 +11,10 @@ class mptest_weather_Rain: storm_fx_weather_SnowStorm {
 class mptest_weather_NoClouds: storm_fx_weather_SnowStorm {
     overcast = 0.2;
 };
+// only wind with the gusts, for the measurement of the traffic (fn_scenarioWindNet.sqf)
+class mptest_weather_Wind {
+    scope = 2;
+    effect = "weather";
+    wind = 10;
+    gusts = 1;
+};
