@@ -10,6 +10,22 @@
                 <English>In some storms the needle of the compass swings around. Turn it off to keep a normal compass. Also works while a storm is running.</English>
                 <German>In manchen Stürmen schlägt die Nadel des Kompasses aus. Ausschalten, um einen normalen Kompass zu behalten. Wirkt auch während eines laufenden Sturms.</German>
             </Key>
+            <Key ID="STR_storm_sfx_interference_set_devices">
+                <English>Storms disturb electronic devices</English>
+                <German>Stürme stören elektronische Geräte</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_set_devices_desc">
+                <English>In some storms GPS, sensors, night vision, thermal sights and the picture of drones fail for short moments, with noise and crackling. Also works while a storm is running.</English>
+                <German>In manchen Stürmen fallen GPS, Sensoren, Nachtsicht, Wärmebild und das Bild von Drohnen für kurze Momente aus, mit Rauschen und Knistern. Wirkt auch während eines laufenden Sturms.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_set_radio">
+                <English>Storms disturb radios</English>
+                <German>Stürme stören Funkgeräte</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_set_radio_desc">
+                <English>In some storms your radios receive a weaker signal, so voices are distorted. Only with ACRE2 or TFAR. Also works while a storm is running.</English>
+                <German>In manchen Stürmen empfangen deine Funkgeräte ein schwächeres Signal, Stimmen sind verzerrt. Nur mit ACRE2 oder TFAR. Wirkt auch während eines laufenden Sturms.</German>
+            </Key>
         </Container>
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_storm_sfx_interference_set_cat_main">
