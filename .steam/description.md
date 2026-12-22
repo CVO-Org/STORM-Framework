@@ -4,12 +4,32 @@
 # [Join Our Discord!](https://discord.gg/ag4v6kxYAa)
 
 # STORM Framework
-Dynamic weather events for Arma 3, such as sandstorms and snowstorms. A storm builds up over time and combines weather, fog, wind, particles, sound, post-processing and AI skill.
+Dynamic weather events for Arma 3. A storm builds up over time, stays for a while and fades out again, and the weather from before the storm comes back.
+
+Each storm combines several effects:
+- **Weather:** overcast, rain, wind, fog and temperature
+- **Particles:** sand, dust, snow, hail, ash and more
+- **Sound:** wind and storm sounds
+- **Post-processing:** colour and blur, so the picture matches the storm
+- **AI skill:** the AI sees worse in dense storms
+- **Special effects:** lightning strikes and blinking for players without eye protection
+
+# Storms
+About 20 storms come with the mod, from sandstorms and blizzards to hail, monsoon, hurricane, ice fog and ion storms. Only one storm runs at a time; a new one blends into the running one.
+
+# For mission makers
+- **Eden modules:** start and stop a storm, choose intensity and duration
+- **Zeus modules:** the same, live during the mission
+- **Own presets:** missions can bring their own storms and effect presets, and Eden modules can create them without writing config
+- Works on a dedicated server and for players who join later
 
 # What you need
 - The mod has to be loaded on the server and on all clients.
 - [CBA_A3](https://steamcommunity.com/sharedfiles/filedetails/?id=450814997)
 - [ACE3](https://steamcommunity.com/sharedfiles/filedetails/?id=463939057)
+
+# Want the newest features?
+The [DEV version](https://steamcommunity.com/sharedfiles/filedetails/?id=3820802190) gets every pre-release first. Don't load both at the same time.
 
 # Found an Issue?
 Please report it on GitHub: [github.com/CVO-Org/STORM-Framework/issues](https://github.com/CVO-Org/STORM-Framework/issues)
