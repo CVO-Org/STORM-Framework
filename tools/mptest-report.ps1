@@ -21,7 +21,7 @@
     .\tools\mptest-report.ps1
     .\tools\mptest-report.ps1 C:\rpts\server.rpt, C:\rpts\client1.rpt, C:\rpts\client2.rpt
     .\tools\mptest-report.ps1 C:\rpts -Timeline
-    .\tools\mptest-report.ps1 -Mission test.VR        # the tasks of the singleplayer test mission
+    .\tools\mptest-report.ps1 -Mission test.Altis        # the tasks of the singleplayer test mission
     .\tools\mptest-report.ps1 C:\rpts -Session S20261212T140100
 #>
 param(

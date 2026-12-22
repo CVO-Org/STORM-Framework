@@ -10,7 +10,7 @@
 * Environment <STRING>
 *
 * Example:
-* [] call autotest_fnc_banner; // "2.22.154089 | VR | CBA, ACE, ZEN"
+* [] call autotest_fnc_banner; // "2.22.154089 | Altis | CBA, ACE, ZEN"
 *
 * Public: No
 */

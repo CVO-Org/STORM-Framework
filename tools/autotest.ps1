@@ -3,7 +3,7 @@
     Runs the autotest mission unattended and reports the result from the RPT.
 
 .DESCRIPTION
-    Starts `hemtt launch <profiles> autotest`. The autotest mission (.hemtt\missions\autotest.VR) starts its preview by
+    Starts `hemtt launch <profiles> autotest`. The autotest mission (.hemtt\missions\autotest.Altis) starts its preview by
     itself, runs every suite, and the game quits by itself afterwards - no input needed.
     This script waits for the game to quit (or closes it after -TimeoutMinutes), then reads this run's RPT:
       - the test lines ("[ T1.02    ] ...", "[ AUTOTEST ] ..."; without -Full only the lines of tests that did not pass),
@@ -126,7 +126,7 @@ if ($Rpt) {
     }
 
     # The mission folder: the 'mission = "..."' of the -Mission profile in launch.toml
-    $missionName = 'autotest.VR'
+    $missionName = 'autotest.Altis'
     $inProfile = $false
     foreach ($l in Get-Content (Join-Path $root '.hemtt\launch.toml')) {
         if ($l -match '^\s*\[([^\]]+)\]') { $inProfile = $Matches[1].Trim() -eq $Mission }

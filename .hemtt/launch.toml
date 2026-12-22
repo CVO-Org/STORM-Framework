@@ -27,11 +27,11 @@ workshop = [
 dlc = []
 
 
-# Test mission for a look around. Map > Tasks lists what to look at (test.VR\functions\fn_tests.sqf):
+# Test mission for a look around. Map > Tasks lists what to look at (test.Altis\functions\fn_tests.sqf):
 #   hemtt launch test
 [test]
 extends = "default"
-mission = "test.VR"
+mission = "test.Altis"
 
 # Multiplayer test mission in the editor. Chain it last, after a modset:
 #   hemtt launch default mptest
@@ -40,11 +40,11 @@ mission = "test.VR"
 [mptest]
 mission = "mptest.VR"
 
-# Unattended test run: switches the mission to autotest.VR. Chain it last, after a modset:
+# Unattended test run: switches the mission to autotest.Altis. Chain it last, after a modset:
 #   hemtt launch default autotest
 # tools\autotest.ps1 runs it and reports the result. The game starts the preview and quits by itself.
 [autotest]
-mission = "autotest.VR"
+mission = "autotest.Altis"
 
 # Pictures of storms and single effects. Only for tools\pictures.ps1, which makes the missions (tools\pictures) and takes the pictures:
 #   tools\pictures.ps1 storms

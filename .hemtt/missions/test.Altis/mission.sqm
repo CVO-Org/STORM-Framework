@@ -12,7 +12,7 @@ class EditorData
 	};
 	class Camera
 	{
-		pos[]={0.47298321,29.067928,-25.468061};
+		pos[]={14420,37,17035};
 		dir[]={0.031283207,-0.75997806,0.64924896};
 		up[]={0.036577139,0.64992648,0.75911689};
 		aside[]={0.99886912,1.7450247e-007,-0.04813011};
@@ -79,7 +79,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={0,5.0014391,-7.9499998};
+						position[]={14420,13.629,17052.05};
 					};
 					side="West";
 					flags=7;
@@ -138,7 +138,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={0,5.0014391,0.050000191};
+						position[]={14420,13.415,17060.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -199,7 +199,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={3.9643297,5.0014391,0.03087908};
+						position[]={14423.964,13.456,17060.031};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -260,7 +260,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={8,5.0014391,0.050000012};
+						position[]={14428,13.473,17060.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -321,7 +321,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={12,5.0014391,0.050000012};
+						position[]={14432,13.423,17060.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -382,7 +382,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={16.016474,5.0014391,-0.014723413};
+						position[]={14436.016,13.621,17059.985};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -443,7 +443,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={0,5.0014391,4.0500002};
+						position[]={14420,13.384,17064.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -504,7 +504,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={3.9643297,5.0014391,4.030879};
+						position[]={14423.964,13.415,17064.031};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -565,7 +565,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={8,5.0014391,4.0500002};
+						position[]={14428,13.405,17064.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -626,7 +626,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={12,5.0014391,4.0500002};
+						position[]={14432,13.54,17064.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -687,7 +687,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={16.016476,5.0014391,3.9852765};
+						position[]={14436.016,13.779,17063.985};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -748,7 +748,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={4.7683716e-007,5.0014391,8.0500002};
+						position[]={14420,13.437,17068.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -809,7 +809,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={3.9643302,5.0014391,8.03088};
+						position[]={14423.964,13.49,17068.031};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -870,7 +870,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={8,5.0014391,8.0500002};
+						position[]={14428,13.526,17068.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -931,7 +931,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={12,5.0014391,8.0500002};
+						position[]={14432,13.667,17068.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -992,7 +992,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={16.016474,5.0014391,7.9852772};
+						position[]={14436.016,13.774,17067.985};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1053,7 +1053,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={4.7683716e-007,5.0014391,12.05};
+						position[]={14420,13.544,17072.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1114,7 +1114,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={3.9643302,5.0014391,12.030879};
+						position[]={14423.964,13.574,17072.031};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1175,7 +1175,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={8,5.0014391,12.05};
+						position[]={14428,13.617,17072.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1236,7 +1236,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={12,5.0014391,12.05};
+						position[]={14432,13.649,17072.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1297,7 +1297,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={16.016474,5.0014391,11.985277};
+						position[]={14436.016,13.724,17071.985};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1358,7 +1358,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-20.016476,5.0014391,0.11472297};
+						position[]={14399.984,13.591,17060.115};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1419,7 +1419,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-16.052143,5.0014391,0.095601797};
+						position[]={14403.948,13.586,17060.096};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1480,7 +1480,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-12.016475,5.0014391,0.11472297};
+						position[]={14407.984,13.61,17060.115};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1541,7 +1541,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-8.0164738,5.0014391,0.11472297};
+						position[]={14411.984,13.557,17060.115};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1602,7 +1602,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-4,5.0014391,0.049999952};
+						position[]={14416,13.431,17060.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1663,7 +1663,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-20.016476,5.0014391,4.1147232};
+						position[]={14399.984,13.655,17064.115};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1724,7 +1724,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-16.052143,5.0014391,4.095602};
+						position[]={14403.948,13.677,17064.096};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1785,7 +1785,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-12.016475,5.0014391,4.1147232};
+						position[]={14407.984,13.649,17064.115};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1846,7 +1846,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-8.0164738,5.0014391,4.1147232};
+						position[]={14411.984,13.499,17064.115};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1907,7 +1907,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-3.9999981,5.0014391,4.0499992};
+						position[]={14416,13.379,17064.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -1968,7 +1968,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-20.016472,5.0014391,8.1147232};
+						position[]={14399.984,13.746,17068.115};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -2029,7 +2029,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-16.052143,5.0014391,8.095603};
+						position[]={14403.948,13.73,17068.096};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -2090,7 +2090,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-12.016475,5.0014391,8.1147232};
+						position[]={14407.984,13.665,17068.115};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -2151,7 +2151,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-8.0164738,5.0014391,8.1147232};
+						position[]={14411.984,13.499,17068.115};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -2212,7 +2212,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-4,5.0014391,8.0500002};
+						position[]={14416,13.368,17068.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -2273,7 +2273,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-20.016472,5.0014391,12.114723};
+						position[]={14399.984,13.77,17072.115};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -2334,7 +2334,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-16.052143,5.0014391,12.095602};
+						position[]={14403.948,13.717,17072.096};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -2395,7 +2395,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-12.016475,5.0014391,12.114723};
+						position[]={14407.984,13.672,17072.115};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -2456,7 +2456,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-8.0164738,5.0014391,12.114723};
+						position[]={14411.984,13.496,17072.115};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";
@@ -2517,7 +2517,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={-4,5.0014391,12.05};
+						position[]={14416,13.454,17072.05};
 						angles[]={0,3.1415927,0};
 					};
 					side="Civilian";

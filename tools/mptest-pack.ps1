@@ -33,13 +33,13 @@ if ($Destination -eq '') { $Destination = Join-Path $root '.hemttout' }
 New-Item -ItemType Directory -Force -Path $Destination | Out-Null
 $pbo = Join-Path $Destination "$($found[0].Name).pbo"
 
-# test.VR has the same framework: a mission can't use files of another one
-$other = Join-Path $root '.hemtt\missions\test.VR\framework'
+# test.Altis has the same framework: a mission can't use files of another one
+$other = Join-Path $root '.hemtt\missions\test.Altis\framework'
 if (Test-Path -LiteralPath $other) {
     foreach ($file in Get-ChildItem -LiteralPath (Join-Path $mission 'framework') -Filter '*.sqf') {
         $twin = Join-Path $other $file.Name
         if (-not (Test-Path -LiteralPath $twin) -or (Get-FileHash $twin).Hash -ne (Get-FileHash $file.FullName).Hash) {
-            Write-Warning "framework\$($file.Name) differs from the one in test.VR"
+            Write-Warning "framework\$($file.Name) differs from the one in test.Altis"
         }
     }
 }

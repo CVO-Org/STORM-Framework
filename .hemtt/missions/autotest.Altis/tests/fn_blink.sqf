@@ -86,7 +86,7 @@ autotest_helper_fnc_countBlinks = {
         _ctx set ["loadout", getUnitLoadout player];
         removeGoggles player;
         removeHeadgear player;
-        player setPosATL [0, 0, 0];
+        player setPosATL autotest_base;
 
         // storms of this suite. The effect presets Often, Quiet and Bare exist only here
         storm_core_classCache = createHashMap;
@@ -238,19 +238,19 @@ autotest_helper_fnc_countBlinks = {
         ["not exposed with goggles", [player] call storm_core_fnc_isExposed, false] call autotest_fnc_checkEqual;
         removeGoggles player;
 
-        private _house = createVehicle ["Land_i_House_Small_01_V1_F", [100, 100, 0], [], 0, "CAN_COLLIDE"];
+        private _house = createVehicle ["Land_i_House_Small_01_V1_F", autotest_base vectorAdd [50, 50, 0], [], 0, "CAN_COLLIDE"];
         player setPosATL (_house buildingPos 0);
         uiSleep 2;
         [format ["insideBuilding in the house: %1", insideBuilding player]] call autotest_fnc_log;
         ["in a house", false] call _check;
-        player setPosATL [0, 0, 0];
+        player setPosATL autotest_base;
         uiSleep 1;
         ["left the house", true] call _check;
         deleteVehicle _house;
 
         {
             _x params ["_name", "_class", "_getIn", "_expected"];
-            private _vehicle = createVehicle [_class, [50, 50, 0], [], 0, "NONE"];
+            private _vehicle = createVehicle [_class, autotest_base vectorAdd [50, 50, 0], [], 0, "NONE"];
             [player, _vehicle] call _getIn;
             uiSleep 1;
             [_name + ": the player is in it", vehicle player isEqualTo _vehicle] call autotest_fnc_check;
@@ -258,7 +258,7 @@ autotest_helper_fnc_countBlinks = {
             [_name, _expected] call _check;
             isNil {
                 moveOut player;
-                player setPosATL [0, 0, 0];
+                player setPosATL autotest_base;
                 player setVelocity [0, 0, 0];
             };
             deleteVehicle _vehicle;
@@ -271,10 +271,10 @@ autotest_helper_fnc_countBlinks = {
             ["pickup, on the back",    "C_Offroad_01_F",       { (_this select 0) moveInTurret [_this select 1, [0]] }, true ],
             ["quad bike",              "B_Quadbike_01_F",      { (_this select 0) moveInDriver (_this select 1) },     true ],
             ["open buggy, driver",     "B_LSV_01_unarmed_F",   { (_this select 0) moveInDriver (_this select 1) },     true ],
-            ["parachute",              "Steerable_Parachute_F", { (_this select 1) setPosATL [50, 50, 200]; (_this select 0) moveInDriver (_this select 1) }, true ]
+            ["parachute",              "Steerable_Parachute_F", { (_this select 1) setPosATL (autotest_base vectorAdd [50, 50, 200]); (_this select 0) moveInDriver (_this select 1) }, true ]
         ];
 
-        private _tank = createVehicle ["B_MBT_01_cannon_F", [50, 50, 0], [], 0, "NONE"];
+        private _tank = createVehicle ["B_MBT_01_cannon_F", autotest_base vectorAdd [50, 50, 0], [], 0, "NONE"];
         player moveInCommander _tank;
         uiSleep 1;
         ["tank, turned in", false] call _check;
@@ -284,7 +284,7 @@ autotest_helper_fnc_countBlinks = {
         ["tank, turned out", true] call _check;
         moveOut player;
         deleteVehicle _tank;
-        player setPosATL [0, 0, 0];
+        player setPosATL autotest_base;
         uiSleep 1;
     }, 60],
 
@@ -353,7 +353,7 @@ autotest_helper_fnc_countBlinks = {
         [{ !(call autotest_helper_fnc_blinks) }, 2] call autotest_fnc_waitFor;
         ["another preset keeps one timer", [storm_sfx_blink_fnc_tick] call autotest_helper_fnc_blinkHandlers, 1] call autotest_fnc_checkEqual;
 
-        private _unit = createGroup civilian createUnit ["C_man_1", [20, 20, 0], [], 0, "NONE"];
+        private _unit = createGroup civilian createUnit ["C_man_1", autotest_base vectorAdd [20, 20, 0], [], 0, "NONE"];
         private _player = player;
 
         {
