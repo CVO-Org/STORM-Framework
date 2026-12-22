@@ -170,6 +170,7 @@ class GVAR(Dialog) {
 
         // --- Effects
         class EffectsLabel: BaseLabel {
+            idc = IDC_EDITOR_EFFECTS_LABEL;
             text = CSTRING(effects);
             x = QUOTE(EDITOR_X(18.5));
             y = QUOTE(EDITOR_Y(1.7));
@@ -275,6 +276,132 @@ class GVAR(Dialog) {
             w = QUOTE(EDITOR_W(19.5));
             h = QUOTE(EDITOR_H(7.7));
             class controls {};
+        };
+
+        // --- Tabs, in the title bar
+        class TabEffects: Start {
+            idc = IDC_EDITOR_TAB_EFFECTS;
+            text = CSTRING(effects);
+            tooltip = "";
+            x = QUOTE(EDITOR_X(30.3));
+            y = QUOTE(EDITOR_Y(0.1));
+            w = QUOTE(EDITOR_W(8.5));
+            onButtonClick = QUOTE([ARR_2(ctrlParent (_this select 0),'effects')] call FUNC(showTab));
+        };
+        class TabLibrary: TabEffects {
+            idc = IDC_EDITOR_TAB_LIBRARY;
+            text = CSTRING(library);
+            x = QUOTE(EDITOR_X(39));
+            onButtonClick = QUOTE([ARR_2(ctrlParent (_this select 0),'library')] call FUNC(showTab));
+        };
+
+        // --- Library
+        class LibList: RscListBox {
+            idc = IDC_EDITOR_LIB_LIST;
+            x = QUOTE(EDITOR_X(18.5));
+            y = QUOTE(EDITOR_Y(1.7));
+            w = QUOTE(EDITOR_W(14));
+            h = QUOTE(EDITOR_H(8.3));
+            colorBackground[] = {0, 0, 0, 0.4};
+        };
+        class LibSave: Start {
+            idc = IDC_EDITOR_LIB_SAVE;
+            text = CSTRING(lib_save);
+            tooltip = CSTRING(lib_save_desc);
+            x = QUOTE(EDITOR_X(33));
+            y = QUOTE(EDITOR_Y(1.7));
+            w = QUOTE(EDITOR_W(7));
+            onButtonClick = QUOTE(['save'] call FUNC(library));
+        };
+        class LibLoad: LibSave {
+            idc = IDC_EDITOR_LIB_LOAD;
+            text = CSTRING(lib_load);
+            tooltip = CSTRING(lib_load_desc);
+            y = QUOTE(EDITOR_Y(2.9));
+            onButtonClick = QUOTE(['load'] call FUNC(library));
+        };
+        class LibDuplicate: LibSave {
+            idc = IDC_EDITOR_LIB_DUPLICATE;
+            text = CSTRING(lib_duplicate);
+            tooltip = CSTRING(lib_duplicate_desc);
+            y = QUOTE(EDITOR_Y(4.1));
+            onButtonClick = QUOTE(['duplicate'] call FUNC(library));
+        };
+        class LibRename: LibSave {
+            idc = IDC_EDITOR_LIB_RENAME;
+            text = CSTRING(lib_rename);
+            tooltip = CSTRING(lib_rename_desc);
+            y = QUOTE(EDITOR_Y(5.3));
+            onButtonClick = QUOTE(['rename'] call FUNC(library));
+        };
+        class LibDelete: LibSave {
+            idc = IDC_EDITOR_LIB_DELETE;
+            text = CSTRING(lib_delete);
+            tooltip = CSTRING(lib_delete_desc);
+            y = QUOTE(EDITOR_Y(6.5));
+            onButtonClick = QUOTE(['delete'] call FUNC(library));
+        };
+        class LibExportConfig: LibSave {
+            idc = IDC_EDITOR_LIB_EXPORT_CONFIG;
+            text = CSTRING(lib_exportConfig);
+            tooltip = CSTRING(lib_exportConfig_desc);
+            x = QUOTE(EDITOR_X(40.5));
+            onButtonClick = QUOTE(['exportConfig'] call FUNC(library));
+        };
+        class LibExportText: LibExportConfig {
+            idc = IDC_EDITOR_LIB_EXPORT_TEXT;
+            text = CSTRING(lib_exportText);
+            tooltip = CSTRING(lib_exportText_desc);
+            y = QUOTE(EDITOR_Y(2.9));
+            onButtonClick = QUOTE(['exportText'] call FUNC(library));
+        };
+        class LibExportAll: LibExportConfig {
+            idc = IDC_EDITOR_LIB_EXPORT_ALL;
+            text = CSTRING(lib_exportAll);
+            tooltip = CSTRING(lib_exportAll_desc);
+            y = QUOTE(EDITOR_Y(4.1));
+            onButtonClick = QUOTE(['exportAll'] call FUNC(library));
+        };
+        class LibImport: LibExportConfig {
+            idc = IDC_EDITOR_LIB_IMPORT;
+            text = CSTRING(lib_import);
+            tooltip = CSTRING(lib_import_desc);
+            y = QUOTE(EDITOR_Y(5.3));
+            onButtonClick = QUOTE(['import'] call FUNC(library));
+        };
+        class LibPrefixLabel: BaseLabel {
+            idc = IDC_EDITOR_LIB_PREFIX_LABEL;
+            text = CSTRING(lib_prefix);
+            tooltip = CSTRING(lib_prefix_desc);
+            x = QUOTE(EDITOR_X(33));
+            y = QUOTE(EDITOR_Y(8.9));
+            w = QUOTE(EDITOR_W(7));
+        };
+        class LibPrefix: Name {
+            idc = IDC_EDITOR_LIB_PREFIX;
+            x = QUOTE(EDITOR_X(40.5));
+            y = QUOTE(EDITOR_Y(8.9));
+            w = QUOTE(EDITOR_W(7));
+            onKillFocus = QUOTE([ARR_2('prefix',ctrlText (_this select 0))] call FUNC(changed));
+        };
+        class LibTextLabel: BaseLabel {
+            idc = IDC_EDITOR_LIB_TEXT_LABEL;
+            text = CSTRING(lib_text);
+            tooltip = CSTRING(lib_text_desc);
+            x = QUOTE(EDITOR_X(18.5));
+            y = QUOTE(EDITOR_Y(10.3));
+            w = QUOTE(EDITOR_W(29));
+        };
+        class LibText: Name {
+            idc = IDC_EDITOR_LIB_TEXT;
+            style = 16;
+            x = QUOTE(EDITOR_X(18.5));
+            y = QUOTE(EDITOR_Y(11.4));
+            w = QUOTE(EDITOR_W(29));
+            h = QUOTE(EDITOR_H(6.1));
+            sizeEx = QUOTE(EDITOR_H(0.8));
+            font = "EtelkaMonospacePro";
+            onKillFocus = "";
         };
 
         class Close: Start {

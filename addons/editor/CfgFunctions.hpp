@@ -11,17 +11,24 @@ class CfgFunctions {
             class changePresets {};
             class effectName {};
             class effectPresets {};
+            class exportConfig {};
             class fillEffects {};
+            class fillLibrary {};
+            class fromEntry {};
             class init {};
+            class library {};
             class onLoad {};
             class onUnload {};
             class open {};
+            class refresh {};
             class request {};
             class resetValues {};
             class setValue {};
             class showEffect {};
             class showStatus {};
+            class showTab {};
             class showValue {};
+            class toEntry {};
 
         };
     };

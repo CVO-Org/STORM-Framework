@@ -44,6 +44,35 @@
 #define IDC_EDITOR_RESET_ALL 58228
 #define IDC_EDITOR_VALUES 58229
 #define IDC_EDITOR_VALUES_TITLE 58230
+#define IDC_EDITOR_EFFECTS_LABEL 58231
+// all of the effects area, shown with its tab
+#define IDCS_EFFECTS [58220, 58221, 58222, 58223, 58224, 58225, 58226, 58227, 58228, 58229, 58230, 58231]
+
+// tabs
+#define IDC_EDITOR_TAB_EFFECTS 58235
+#define IDC_EDITOR_TAB_LIBRARY 58236
+
+// library
+#define IDC_EDITOR_LIB_LIST 58240
+#define IDC_EDITOR_LIB_SAVE 58241
+#define IDC_EDITOR_LIB_LOAD 58242
+#define IDC_EDITOR_LIB_DUPLICATE 58243
+#define IDC_EDITOR_LIB_RENAME 58244
+#define IDC_EDITOR_LIB_DELETE 58245
+#define IDC_EDITOR_LIB_EXPORT_CONFIG 58246
+#define IDC_EDITOR_LIB_EXPORT_TEXT 58247
+#define IDC_EDITOR_LIB_EXPORT_ALL 58248
+#define IDC_EDITOR_LIB_IMPORT 58249
+#define IDC_EDITOR_LIB_PREFIX_LABEL 58250
+#define IDC_EDITOR_LIB_PREFIX 58251
+#define IDC_EDITOR_LIB_TEXT 58252
+#define IDC_EDITOR_LIB_TEXT_LABEL 58253
+#define IDCS_LIBRARY [58240, 58241, 58242, 58243, 58244, 58245, 58246, 58247, 58248, 58249, 58250, 58251, 58252, 58253]
+
+// format of the entries of the library and of the editor text. No migration before 1.0: another version isn't loaded
+#define LIBRARY_VERSION 1
+// variable in profileNamespace. The autotest uses another one through storm_editor_libraryVariable
+#define LIBRARY_VARIABLE (missionNamespace getVariable [QGVAR(libraryVariable), QGVAR(presets)])
 
 // rows of the values, inside IDC_EDITOR_VALUES
 #define ROW_H 1.1

@@ -29,7 +29,9 @@ if ( isNil { uiNamespace getVariable EDITOR_SETTINGS } ) then {
         ["live", true],
         ["effect", ""],
         ["values", createHashMap],
-        ["active", createHashMap]
+        ["active", createHashMap],
+        ["tab", "effects"],
+        ["prefix", "custom_"]
     ]];
     private _settings = uiNamespace getVariable EDITOR_SETTINGS;
     _settings set ["effects", [_settings get "base"] call FUNC(baseEffects)];

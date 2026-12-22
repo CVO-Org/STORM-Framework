@@ -9,7 +9,8 @@
 *   one request, not one per step.
 *
 * Arguments:
-* 0: Setting: "base", "name", "intensity", "duration", "live", "effect" (the effect shown) or "effects" (presets, coef or values) <STRING>
+* 0: Setting: "base", "name", "intensity", "duration", "live", "effect" (the effect shown), "effects" (presets, coef or values)
+*    or "prefix" (of the class names in the export) <STRING>
 * 1: Value, as the control gives it <ANY>
 *
 * Return Value:
@@ -52,6 +53,12 @@ switch ( _key ) do {
     case "effect": {
         _settings set ["effect", _value];
         [_display] call FUNC(showEffect);
+    };
+    // letters, numbers and _, or nothing. Anything else shows the last prefix again
+    case "prefix": {
+        private _prefix = trim _value;
+        if ( _prefix isEqualTo "" || { _prefix regexMatch "[a-z_][a-z0-9_]*/i" } ) then { _settings set ["prefix", _prefix] };
+        (_display displayCtrl IDC_EDITOR_LIB_PREFIX) ctrlSetText (_settings getOrDefault ["prefix", "custom_"]);
     };
     // already kept by storm_editor_fnc_changePresets and storm_editor_fnc_setValue
     case "effects": {};

@@ -42,7 +42,7 @@ if ( lbCurSel _combo isEqualTo -1 && { lbSize _combo > 0 } ) then {
 
 if !( "effects" in _settings ) then { _settings set ["effects", [_settings get "base"] call FUNC(baseEffects)] };
 [_display] call FUNC(fillEffects);
-[_display] call FUNC(showEffect);
+[_display, _settings getOrDefault ["tab", "effects"]] call FUNC(showTab);
 
 (_display displayCtrl IDC_EDITOR_NAME) ctrlSetText (_settings getOrDefault ["name", ""]);
 (_display displayCtrl IDC_EDITOR_INTENSITY) sliderSetPosition (_settings getOrDefault ["intensity", 0.75]);

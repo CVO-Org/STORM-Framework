@@ -106,6 +106,126 @@
                 <English>Strength of the storm, 0 to 100 %.</English>
                 <German>Stärke des Sturms, 0 bis 100 %.</German>
             </Key>
+            <Key ID="STR_storm_editor_lib_copied">
+                <English>Copied to the clipboard.</English>
+                <German>In die Zwischenablage kopiert.</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_delete">
+                <English>Delete</English>
+                <German>Löschen</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_deleteAsk">
+                <English>Delete &quot;%1&quot; from the library?</English>
+                <German>&quot;%1&quot; aus der Bibliothek löschen?</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_delete_desc">
+                <English>Deletes the selected entry, after asking.</English>
+                <German>Löscht den ausgewählten Eintrag nach einer Rückfrage.</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_duplicate">
+                <English>Duplicate</English>
+                <German>Duplizieren</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_duplicate_desc">
+                <English>Copies the selected entry.</English>
+                <German>Kopiert den ausgewählten Eintrag.</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_exportAll">
+                <English>Config: all</English>
+                <German>Config: alle</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_exportAll_desc">
+                <English>Config text of every entry, each class imported once.</English>
+                <German>Config-Text aller Einträge, jede Klasse nur einmal importiert.</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_exportConfig">
+                <English>Config text</English>
+                <German>Config-Text</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_exportConfig_desc">
+                <English>Config text of the selected entry for description.ext. Goes to the text field and the clipboard.</English>
+                <German>Config-Text des ausgewählten Eintrags für die description.ext. Kommt ins Textfeld und in die Zwischenablage.</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_exportText">
+                <English>Editor text</English>
+                <German>Editor-Text</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_exportText_desc">
+                <English>The selected entry as editor text, to share it and import it again.</English>
+                <German>Der ausgewählte Eintrag als Editor-Text, um ihn weiterzugeben und wieder zu importieren.</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_import">
+                <English>Import</English>
+                <German>Importieren</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_import_desc">
+                <English>Adds editor text from the text field to the library, or from the clipboard if the field is empty.</English>
+                <German>Fügt Editor-Text aus dem Textfeld der Bibliothek hinzu, oder aus der Zwischenablage, wenn das Feld leer ist.</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_imported">
+                <English>Imported: %1</English>
+                <German>Importiert: %1</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_load">
+                <English>Load</English>
+                <German>Laden</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_load_desc">
+                <English>Loads the selected entry into the dialog.</English>
+                <German>Lädt den ausgewählten Eintrag in den Dialog.</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_loaded">
+                <English>Loaded: %1</English>
+                <German>Geladen: %1</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_nameTaken">
+                <English>&quot;%1&quot; is already in the library.</English>
+                <German>&quot;%1&quot; ist schon in der Bibliothek.</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_noName">
+                <English>The storm needs a name.</English>
+                <German>Der Sturm braucht einen Namen.</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_prefix">
+                <English>Class prefix</English>
+                <German>Klassen-Präfix</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_prefix_desc">
+                <English>Start of the class names in the config text, for example the tag of the mission.</English>
+                <German>Anfang der Klassennamen im Config-Text, zum Beispiel das Kürzel der Mission.</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_rename">
+                <English>Rename</English>
+                <German>Umbenennen</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_rename_desc">
+                <English>Gives the selected entry the name from the storm area.</English>
+                <German>Gibt dem ausgewählten Eintrag den Namen aus dem Sturmbereich.</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_save">
+                <English>Save</English>
+                <German>Speichern</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_save_desc">
+                <English>Saves the storm of the dialog in the profile, under its name. An entry with the same name is replaced.</English>
+                <German>Speichert den Sturm des Dialogs im Profil, unter seinem Namen. Ein Eintrag mit gleichem Namen wird ersetzt.</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_saved">
+                <English>Saved: %1</English>
+                <German>Gespeichert: %1</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_text">
+                <English>Text</English>
+                <German>Text</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_text_desc">
+                <English>Exports appear here. Paste editor text here to import it.</English>
+                <German>Exporte erscheinen hier. Editor-Text zum Importieren hier einfügen.</German>
+            </Key>
+            <Key ID="STR_storm_editor_library">
+                <English>Library</English>
+                <German>Bibliothek</German>
+            </Key>
             <Key ID="STR_storm_editor_live">
                 <English>Live: show changes after about 3 s</English>
                 <German>Live: Änderungen nach etwa 3 s zeigen</German>
@@ -113,6 +233,30 @@
             <Key ID="STR_storm_editor_live_desc">
                 <English>While a storm of the editor runs, each change is sent about 3 seconds after the last one, with a short transition.</English>
                 <German>Während ein Sturm des Editors läuft, wird jede Änderung etwa 3 Sekunden nach der letzten mit kurzem Übergang gesendet.</German>
+            </Key>
+            <Key ID="STR_storm_editor_load_base">
+                <English>Not loaded: the base storm %1 is missing.</English>
+                <German>Nicht geladen: Der Basis-Sturm %1 fehlt.</German>
+            </Key>
+            <Key ID="STR_storm_editor_load_coef">
+                <English>Coef of %1 is 1 instead of %2.</English>
+                <German>Koeffizient von %1 ist 1 statt %2.</German>
+            </Key>
+            <Key ID="STR_storm_editor_load_effect">
+                <English>Left out: effect %1 is not loaded.</English>
+                <German>Weggelassen: Effekt %1 ist nicht geladen.</German>
+            </Key>
+            <Key ID="STR_storm_editor_load_preset">
+                <English>Left out: preset %1 of %2 is missing.</English>
+                <German>Weggelassen: Preset %1 von %2 fehlt.</German>
+            </Key>
+            <Key ID="STR_storm_editor_load_value">
+                <English>Left out: %1, %2: %3</English>
+                <German>Weggelassen: %1, %2: %3</German>
+            </Key>
+            <Key ID="STR_storm_editor_load_version">
+                <English>Not loaded: format %1, this editor reads format %2.</English>
+                <German>Nicht geladen: Format %1, dieser Editor liest Format %2.</German>
             </Key>
             <Key ID="STR_storm_editor_name">
                 <English>Name</English>
