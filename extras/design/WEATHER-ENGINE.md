@@ -410,7 +410,7 @@ During storms, `wind` was 0.7 to 5.4 m/s above the value that was set, about 70 
 - A storm without wind, like `IceFog`, isn't calm if it starts after a storm with gusts.
 - After a storm, a gust can stay in a mission without gusts. This hasn't been looked at with ACE's wind simulation, which sets the wind again every second.
 
-Steps of one second are visible in the vegetation, so a smooth change should be set every frame. **O**
+Steps of one second are visible in the vegetation, so a smooth change should be set every frame. **O** On a client of a dedicated server, the wind arrives about 3 times per second anyway, also when the server sets it every frame. See [Traffic of `setWind`](#traffic-of-setwind).
 
 ### ACE wind simulation
 
@@ -518,6 +518,36 @@ The test used the storm's value (0.9) instead of `overcast`, which is nearly the
 
 ![A late joiner before and after the local repair](weather-engine/late-joiner.jpg)
 
+### Traffic of `setWind`
+
+STORM's own gusts call `setWind` on the server every frame for the whole storm. Does that cost network traffic? All **M**, 2026-12-22, one round of the multiplayer test (`tools\mptest-local.ps1 -Options windnet,only`, part `fn_scenarioWindNet.sqf`):
+
+- Dedicated server (`arma3_x64.exe -server`) and one client with Steam, on one PC, VR, CBA and ACE. Arma 3 2.22.
+- Four cases of 40 s each, in turns, three times. The storm: wind 10 m/s, gusts 1, gust pause 12 s.
+- Traffic: the server's own numbers from `#monitords 1` (one line per second in the server's console log, in whole Kbps), averaged over the 40 s.
+- The client recorded its `wind` every frame for 12 s after each window.
+- The server ran at about 338 FPS for the first five windows, then at about 64 FPS for the rest, and the client at about 335 and later 32. The cause is unknown, nothing in the test changed. So each case was measured at both frame rates.
+
+| Case | `setWind` calls per s | Server out, Kbps: mean (3 runs) | Client: seconds between two changes of `wind` | Client: mean / largest step |
+|---|---|---|---|---|
+| No storm (ACE's wind simulation runs) | 0 | 2.65 (2.55 to 2.71) | 1.0 to 1.3 | 0.9 to 1.6 / up to 2.5 m/s |
+| Storm, "Advanced", every frame (as in the mod) | 338, later 64 | 2.91 (2.79 to 3.10) | 0.29 to 0.34 | 0.13 to 0.17 / up to 0.26 m/s |
+| Storm, "Advanced", at most 10 per s (test only) | 10 | 2.70 (2.61 to 2.85) | 0.43 to 0.48 | 0.13 to 0.23 / up to 0.34 m/s |
+| Storm, "Normal": every frame, but the value doesn't change | 338, later 64 | 2.10 (2.00 to 2.23) | 0 or 1 change in 12 s | the one change: 0.9 and 3.0 m/s, probably a gust of the engine (**A**) |
+
+What follows:
+
+- **The engine doesn't send every call.** With 338 calls per second, the client's `wind` changed only about 3 times per second. With 64 calls per second it was the same. The traffic didn't grow with the number of calls either: 3.10 Kbps at 338 calls per second, 2.79 and 2.85 at 64.
+- **The traffic follows the changes, not the calls.** A wind that doesn't change cost nothing extra, even when set every frame ("Normal" was the lowest of all, lower than ACE's wind simulation, which changes the wind about once per second). The gusts cost about 0.25 Kbps (about 30 bytes per second) for one client, compared to no storm. That is close to the noise: the ranges of the runs don't overlap, but they are only 0.08 Kbps apart.
+- **10 calls per second save nothing measurable.** The traffic was between that of "every frame" and no storm. The client then got fewer and slightly larger steps (0.45 s instead of 0.3 s, up to 0.34 m/s). Whether that is visible in the vegetation hasn't been looked at.
+- ACE's own wind simulation makes larger steps than the gusts (up to 2.5 m/s, about once per second).
+- The `NG` and `G` numbers of `#monitords` stayed at 0 all the time, so the number of messages couldn't be read.
+
+What one client doesn't tell:
+
+- The wind is the same for everyone, so the server probably sends the same updates to every client. Then the extra traffic grows with the number of players: about 0.25 Kbps each, 15 Kbps for 60 players. **A**, only one client was measured.
+- A real network, packet loss, a full server with many objects and players, and a server that has to share its bandwidth limit with other traffic were not tested. The server's frame time with many scripts wasn't measured either: the frame rate was the same with and without the gusts, within 1 %.
+
 ## The way back
 
 - Without a force, singleplayer needs at least 60 min. **M**
@@ -600,6 +630,7 @@ Known from the old beta and the issues, not tested again (**O**):
 - Small time skips with snow, with fog, on the way back, in singleplayer, or on more than one client. No test is planned, because STORM doesn't use them.
 - How much a time skip really disturbs other scripts and mods.
 - A real network, more than two clients, weaker PCs. The stall may well be longer there.
+- The traffic of `setWind` with more than one client, and whether steps of 0.45 s instead of 0.3 s are visible in the vegetation.
 - Other terrains, other cloud quality settings, night.
 - Everything marked **C**, and ACE's temperature shift on a dedicated server without our way around the bug.
 - Whether another value makes fog on Livonia as dense as elsewhere.
