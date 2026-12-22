@@ -323,7 +323,7 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 | `Heatwave` | `Heatwave` | Unchanged | `HeatShimmer` | `CC_01` at 0.5 | | | Unchanged |
 | `SnowStorm_WhiteOut` | `SnowStorm` | `Static_90` | `Snow`, `SnowBurst_35` | `CC_ColdSnow`, `FG_Storm_10`, `DB_20` | `Snow` | | 1 |
 | `SnowStorm_Thunder` | `SnowStorm` | `Static_90` | `Snow` | As `SnowStorm` | `Snow` | `NonLethal` | 1 |
-| `GroundBlizzard` | `GroundBlizzard` | `Static_50` | `SnowBurst_35`, `SnowBurst_75` | `CC_ColdSnow`, `FG_Storm_10` | `Snow` | | 0.8 |
+| `GroundBlizzard` | `GroundBlizzard` | `Static_50` | `SnowHaze`, `SnowBands`, `SnowPuffs` | `CC_ColdSnow`, `FG_Storm_10` | `Snow` | | 0.8 |
 | `IceFog` | `IceFog` | `Static_70` | | `CC_Frosted_Blue_Purple`, `FG_Basic` | | | 1 |
 | `Thunderstorm` | `Thunderstorm` | `Static_30` | `Branches` | `CC_ColdSnow_Bleak` | | `NonLethal`, `Lethal_Rare` | 0.5 |
 | `Gale` | `Gale` | Unchanged | `Leaves`, `Leaves_Dry`, `Twigs` | | | | 0.2 |
@@ -626,6 +626,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `Embers` | 400 |
 | `HeatShimmer` | 160 |
 | `Leaves`, `Leaves_Dry`, `Twigs` | 700, 350, 60 |
+| `SnowHaze`, `SnowBands`, `SnowPuffs` of `GroundBlizzard` | About 1,900 by day, 2,100 at night |
 | All of `Sandstorm_Drift` together | About 3,700 by day, 4,100 at night |
 
 **Keep a storm at 15,000 or less.** In the measurement, 12,000 flakes plus a snow burst left a smoke of 20 seconds alone. With 15,000 flakes and about 450 other particles it was gone after about 14 seconds, so in practice the limit comes earlier than 18,000.

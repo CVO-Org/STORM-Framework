@@ -84,3 +84,24 @@
         windTime = 0.7;
         height = 1.5;
     };
+
+    // --- Snow of GroundBlizzard: about 1,900 live particles by day, 2,100 at night
+    class GVAR(SnowHaze): GVAR(SandHaze) {
+        cloudlet = QGVAR(SnowHaze);
+        cloudletNight = QGVAR(SnowHaze_Night);
+        intervalNight = 0.005;
+    };
+    class GVAR(SnowBands): GVAR(SandBands) {
+        cloudlet = QGVAR(SnowBands);
+        cloudletNight = QGVAR(SnowBands_Night);
+        interval = 0.0019;
+        intervalNight = 0.0025;
+    };
+    class GVAR(SnowPuffs): GVAR(SandPuffs) {
+        cloudlet = QGVAR(SnowPuffs);
+        cloudletNight = QGVAR(SnowPuffs_Night);
+        interval = 0.025;
+        intervalNight = 0;
+        sources = 2;
+        holdTime = 1.4;
+    };
