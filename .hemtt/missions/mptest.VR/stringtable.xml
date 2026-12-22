@@ -183,6 +183,26 @@
             <English>Colder during a snowstorm</English>
             <German>Kälter während eines Schneesturms</German>
         </Key>
+        <Key ID="STR_mptest_P01_title">
+            <English>Moving sand by day</English>
+            <German>Bewegter Sand am Tag</German>
+        </Key>
+        <Key ID="STR_mptest_P02_title">
+            <English>Moving sand changes at night</English>
+            <German>Bewegter Sand wechselt bei Nacht</German>
+        </Key>
+        <Key ID="STR_mptest_P03_title">
+            <English>Moving sand for a late joiner at night</English>
+            <German>Bewegter Sand für später Beitretende bei Nacht</German>
+        </Key>
+        <Key ID="STR_mptest_P04_title">
+            <English>Moving sand by day again</English>
+            <German>Bewegter Sand wieder am Tag</German>
+        </Key>
+        <Key ID="STR_mptest_P05_title">
+            <English>Moving sand is gone after the storm</English>
+            <German>Bewegter Sand ist nach dem Sturm weg</German>
+        </Key>
         <Key ID="STR_mptest_F01_title">
             <English>Fog that follows the players</English>
             <German>Nebel, der den Spielern folgt</German>
