@@ -28,10 +28,14 @@ if ( _data get "ambience" ) exitWith {
 // the game deletes the source of a sound when it has ended
 if ( !isNull (_data get "source") ) exitWith { _data set ["pauseStart", CBA_missionTime] };
 
+private _preset = _data get "preset";
+// silent in weaker wind. Once it gets stronger, the first sound waits for a pause too
+if ( (_data get "intensity") <= (_preset get "intensitystart") ) exitWith { _data set ["pauseStart", CBA_missionTime] };
+
 private _intensity = (_data get "intensity") * (_data get "variation");
 if ( _intensity <= 0 ) exitWith {};
 
-private _pause = [_data get "preset", _intensity] call FUNC(getPause);
+private _pause = [_preset, _intensity] call FUNC(getPause);
 if ( CBA_missionTime < (_data get "pauseStart") + _pause ) exitWith {};
 
 [_slot] call FUNC(play);

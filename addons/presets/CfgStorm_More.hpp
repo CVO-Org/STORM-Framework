@@ -71,7 +71,7 @@
         class weather: weather   { presets[] = {QEGVAR(fx_weather,GroundBlizzard)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_50)}; };
         class particle: particle { presets[] = {QEGVAR(fx_particle,SnowHaze), QEGVAR(fx_particle,SnowBands), QEGVAR(fx_particle,SnowPuffs)}; };
-        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts)}; };
+        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts), QEGVAR(fx_sound,Gusts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow), QEGVAR(fx_post,FG_Storm_10)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 0.8; };
         class blink              { presets[] = {QEGVAR(fx_blink,Snow)}; coef = 1; };
@@ -108,7 +108,7 @@
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,Gale)}; };
         class particle: particle { presets[] = {QEGVAR(fx_particle,Leaves), QEGVAR(fx_particle,Leaves_Dry), QEGVAR(fx_particle,Twigs)}; };
-        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts)}; };
+        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts), QEGVAR(fx_sound,Gusts)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 0.2; };
     };
 
@@ -152,7 +152,7 @@
         class weather: weather   { presets[] = {QEGVAR(fx_weather,Hurricane)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_70)}; };
         class particle: particle { presets[] = {QEGVAR(fx_particle,Branches)}; };
-        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts)}; };
+        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts), QEGVAR(fx_sound,Gusts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow_Bleak), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 1; };
         class lightning          { presets[] = {QEGVAR(fx_lightning,NonLethal)}; coef = 0.3; };
