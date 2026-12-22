@@ -140,3 +140,33 @@
         color[] = {{0.45, 0.36, 0.25, 0}, {0.45, 0.36, 0.25, 0.8}, {0.45, 0.36, 0.25, 0.8}, {0.45, 0.36, 0.25, 0}};
         colorVar[] = {0.15, 0.15, 0.15, 0.1};
     };
+
+    // --- Snow blown over the ground, for GroundBlizzard. The same shapes as the sand, white and softer
+
+    class GVAR(SnowHaze): GVAR(SandHaze) {
+        color[] = {{0.8, 0.85, 0.9, 0}, {0.8, 0.85, 0.9, 0.08}, {0.8, 0.85, 0.9, 0.08}, {0.8, 0.85, 0.9, 0}};
+    };
+
+    class GVAR(SnowHaze_Night): GVAR(SandHaze_Night) {
+        color[] = {{0.28, 0.3, 0.32, 0}, {0.28, 0.3, 0.32, 0.06}, {0.28, 0.3, 0.32, 0.06}, {0.28, 0.3, 0.32, 0}};
+    };
+
+    // soft picture 8: the torn one looked like cotton wool in white
+    class GVAR(SnowBands): GVAR(SandBands) {
+        particleFSFrameCount = 8;
+        size[] = {0.5, 0.8, 1.2, 1.5, 1.8, 2};
+        color[] = {{0.82, 0.88, 0.95, 0}, {0.82, 0.88, 0.95, 0}, {0.82, 0.88, 0.95, 0.33}, {0.82, 0.88, 0.95, 0.25}, {0.82, 0.88, 0.95, 0.13}, {0.82, 0.88, 0.95, 0}};
+    };
+
+    class GVAR(SnowBands_Night): GVAR(SandBands_Night) {
+        color[] = {{0.34, 0.36, 0.4, 0}, {0.34, 0.36, 0.4, 0}, {0.34, 0.36, 0.4, 0.24}, {0.34, 0.36, 0.4, 0.2}, {0.34, 0.36, 0.4, 0.1}, {0.34, 0.36, 0.4, 0}};
+    };
+
+    class GVAR(SnowPuffs): GVAR(SandPuffs) {
+        particleFSFrameCount = 8;
+        color[] = {{0.82, 0.88, 0.95, 0}, {0.82, 0.88, 0.95, 0.05}, {0.82, 0.88, 0.95, 0.04}, {0.82, 0.88, 0.95, 0}};
+    };
+
+    class GVAR(SnowPuffs_Night): GVAR(SandPuffs_Night) {
+        color[] = {{0.28, 0.3, 0.33, 0}, {0.28, 0.3, 0.33, 0.1}, {0.28, 0.3, 0.33, 0.07}, {0.28, 0.3, 0.33, 0}};
+    };
