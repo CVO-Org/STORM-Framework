@@ -306,16 +306,16 @@ All in the addon `presets`, taken over from the old beta. Their looks are not tu
 
 | `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur (`storm_fx_post_`) | Differences |
 |---|---|---|---|---|---|
-| `Sandstorm` | `Sandstorm` | `Static_90` | `Branches`, `Dust_35`, `Dust_100` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
+| `Sandstorm` | `Sandstorm` | `Dynamic_40` | `Branches`, `Dust_35`, `Dust_100` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
 | `Sandstorm_Light` | Same | Same | Same | `CC_01`, `FG_Storm`, `DB_20` | |
 | `Duststorm_Green` | Same | Same | Same | `CC_Alias`, `FG_Storm`, `DB_20` | |
-| `SnowStorm` | `SnowStorm` | `Static_90` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
-| `SnowStorm_lessFog` | Same | `Static_70` | Same | Same | `coef` of `ai_skill` 0.5 |
-| `SnowStorm_Bleak` | Same | `Static_90` | Same | `CC_ColdSnow_Bleak`, `FG_Storm_10`, `DB_20` | |
-| `SnowStorm_Calm` | `SnowStorm_Calm` | `Static_90` | Same | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `coef` of `sound` 0.3 |
-| `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Static_90` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
+| `SnowStorm` | `SnowStorm` | `Dynamic_40` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
+| `SnowStorm_lessFog` | Same | `Dynamic_20` | Same | Same | `coef` of `ai_skill` 0.5 |
+| `SnowStorm_Bleak` | Same | `Dynamic_40` | Same | `CC_ColdSnow_Bleak`, `FG_Storm_10`, `DB_20` | |
+| `SnowStorm_Calm` | `SnowStorm_Calm` | `Dynamic_40` | Same | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `coef` of `sound` 0.3 |
+| `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Dynamic_40` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
 
-- The fog is the simple one, see [Fog](#fog). 0.9 is an estimate that still has to be seen in game.
+- The fog is the dynamic one, with nearly the values of the old beta, see [Fog](#fog).
 - All use the sounds `WindLong` and `WindBursts`, and `reducedVisibility` for the AI with `coef` 0.8.
 - A sandstorm has about 6,500 live particles, a snowstorm 6,000 (see [Particle limit](#particle-limit)).
 - The autotest suite `stormPresets` starts every one of them with all effects.
@@ -330,8 +330,8 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 | `Sandstorm_Drift` | `Sandstorm` | `Static_70` | `Dust_Cloud_Own` 1 to 4, `SandBands`, `SandPuffs`, `SandPuffs_Dark`, `SandPuffs_High`, `SandGrains` | `CC_Mars_Storm_50`, `FG_Storm`, `DB_20` | | | 1 |
 | `DustHaze` | Unchanged | `Static_50` | `Dust_50` | `CC_01`, `FG_Basic`, all at 0.5 | `Sand`, 0.3 | | 0.8 |
 | `Heatwave` | `Heatwave` | Unchanged | `HeatShimmer` | `CC_01` at 0.5 | | | Unchanged |
-| `SnowStorm_WhiteOut` | `SnowStorm` | `Static_90` | `Snow`, `SnowBurst_35` | `CC_ColdSnow`, `FG_Storm_10`, `DB_20` | `Snow` | | 1 |
-| `SnowStorm_Thunder` | `SnowStorm` | `Static_90` | `Snow` | As `SnowStorm` | `Snow` | `NonLethal` | 1 |
+| `SnowStorm_WhiteOut` | `SnowStorm` | `Dynamic_40` | `Snow`, `SnowBurst_35` | `CC_ColdSnow`, `FG_Storm_10`, `DB_20` | `Snow` | | 1 |
+| `SnowStorm_Thunder` | `SnowStorm` | `Dynamic_40` | `Snow` | As `SnowStorm` | `Snow` | `NonLethal` | 1 |
 | `GroundBlizzard` | `GroundBlizzard` | `Static_50` | `SnowHaze`, `SnowBands`, `SnowPuffs` | `CC_ColdSnow`, `FG_Storm_10` | `Snow` | | 0.8 |
 | `IceFog` | `IceFog` | `Static_70` | | `CC_Frosted_Blue_Purple`, `FG_Basic` | | | 1 |
 | `Thunderstorm` | `Thunderstorm` | `Static_30` | `Branches` | `CC_ColdSnow_Bleak` | | `NonLethal`, `Lethal_Rare` | 0.5 |
@@ -562,7 +562,7 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
 | `base` | Altitude above sea level |
 | `dynamic` | 1: `base` is above the ground where most players are, and follows them |
 
-**Simple fog is the default (decided by Zorn):** the storms of the mod use the static presets, `[density, 0, 0]`. All players see the same fog, no matter their altitude. The dynamic presets stay as an optional advanced fog, which still needs tuning on different terrains.
+**Which fog a storm uses (decided by Zorn, 2026-12-22):** the sandstorms and snowstorms from the old beta, and the snowstorms made from them, use the dynamic presets, so at intensity 1 players see only a few metres. For a while they had the simple fog with 0.9 and 0.7. That was too thin: a fog with a base above the players is denser on the ground than density 1, the most that simple fog can do. In pictures from Altis, `Dynamic_40` hid nearly everything, `Dynamic_20` was slightly denser than `Static_70`. The price: aircraft and high mountains are above the fog. All other storms use the static presets, `[density, 0, 0]`.
 
 - **Static** (`storm_fx_weather_fog_Static_30`, `_50`, `_70`, `_90`): the same density at every altitude, so aircraft are in it too.
 - **Dynamic** (`storm_fx_weather_fog_Dynamic_20`, `_40`): thinner with altitude, so mountains and aircraft can be above it. The decay is 0.0157 and not 0.013 as in the old beta. This is what clients always got from 0.013 in multiplayer, and now singleplayer looks the same.
