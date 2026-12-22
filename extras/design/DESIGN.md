@@ -943,7 +943,7 @@ The container is called `entries`, not `parameters`, because post-processing pre
 For all types:
 - `allowEmpty = 1` also allows `""`, where a preset uses it for "not set".
 - `fixed = 1`: the entry can't be changed, neither in modules, the editor nor `storm_core_fnc_addEffectPreset`. Its type is still checked in the `autotest`. Used for `cloudlet`, the sounds of a sound preset and `type`, `parameters` and `neutral` of post-processing.
-- `displayName` and `tooltip` are needed for every entry that can be changed. The macros take them from the stringtable of the addon: `STR_storm_<addon>_entry_<entry>` and `..._desc`. The preset modules use the same texts.
+- `displayName` and `tooltip` are needed for every entry that can be changed. The macros take them from the stringtable of the addon: `STR_storm_<addon>_entry_<entry>` and `..._desc`. The preset modules keep their own texts, with unit and limits, because a text field in Eden shows neither.
 
 - The class name is the entry of the effect preset. An entry without a class can't be changed. Only `effect`, `slot` and `scope` have none: they say what a preset is and where it belongs.
 - `color` shows sliders for each channel and a preview, like the colour setting of CBA settings. It is only for real colours. The colour arrays of `ppEffectAdjust`, such as `colorization_rgba`, have values outside 0..1 and stay `array`. No effect uses `color` yet.
@@ -955,8 +955,8 @@ Where the definitions are used:
 | Where | What |
 |---|---|
 | `storm_core_fnc_checkEntry` | Checks one value against its definition and returns the reason if it doesn't fit |
-| `storm_core_fnc_addEffectPreset` | Checks each value with `checkEntry`, for modules, the editor and scripts alike. A value that doesn't fit is ignored with a log line; the preset it starts from counts |
-| Preset modules | `PRESET_VALUE` only names the entry and the addon with its texts, type and limits come from here. The message in the editor names the limits |
+| `storm_core_fnc_addEffectPreset` | Checks each value with `checkEntry`, for modules, the editor and scripts alike, and that the preset it starts from has the entry. A value that doesn't fit is ignored with a log line; the preset it starts from counts |
+| Preset modules | `PRESET_VALUE` only names the entry, type and limits come from here. The message in the editor names the limits |
 | Editor | Slider range and step, choice lists, checks on import |
 | `autotest` (suite `entries`) | Every definition is complete, and every preset of the mods has a definition for each entry and fits it |
 

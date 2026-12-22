@@ -11,6 +11,7 @@
 * - Each value is checked against the definition of its entry in CfgStorm_Effects >> <effect> >> entries: type and limits, see
 *   storm_core_fnc_checkEntry. A value that doesn't fit is ignored with a log line, the preset to start from counts.
 * - Entries without a definition can't be changed, like "effect", "slot" and "scope", and neither can entries with fixed = 1.
+* - An entry that the preset to start from doesn't have is ignored too: a blur value does nothing on a colour correction.
 *   The name is also the display name.
 *
 * Arguments:
@@ -54,7 +55,11 @@ private _effect = _baseValues getOrDefault ["effect", ""];
 
 private _values = +_baseValues;
 {
-    private _problem = if ( _x isEqualType "" ) then { [_effect, _x, _y] call FUNC(checkEntry) } else { "the name of an entry is a text" };
+    private _problem = switch ( true ) do {
+        case ( !(_x isEqualType "") ): { "the name of an entry is a text" };
+        case ( !(toLowerANSI _x in _baseValues) ): { format ["'%1' has no such entry", _base] };
+        default { [_effect, _x, _y] call FUNC(checkEntry) };
+    };
     if ( _problem isNotEqualTo "" ) then {
         WARNING_3("Effect preset '%1': '%2' is ignored because %3",_name,_x,_problem);
         continue

@@ -74,7 +74,7 @@ autotest_presets_entries = {
                 if !( toLowerANSI _entry in _base ) then { _wrong pushBack ["entry", _entry] };
                 // type and limits come from the effect
                 private _definition = ((["CfgStorm_Effects", _effect] call storm_core_fnc_loadClass) getOrDefault ["entries", createHashMap]) getOrDefault [toLowerANSI _entry, createHashMap];
-                if ( _definition isEqualTo createHashMap || { (_definition getOrDefault ["fixed", 0]) isEqualTo 1 } ) then { _wrong pushBack ["definition", _entry] };
+                if ( count _definition isEqualTo 0 || { (_definition getOrDefault ["fixed", 0]) isEqualTo 1 } ) then { _wrong pushBack ["definition", _entry] };
                 if ( isText (_x >> "storm_modules_range") || { isArray (_x >> "storm_modules_range") } ) then { _wrong pushBack ["old range", _entry] };
 
                 // a missing text shows its key
@@ -143,6 +143,9 @@ autotest_presets_entries = {
             ["text that isn't in the list",       "storm_fx_sound_base",       "type",     "autotest", "around"],
             ["fixed entry",                       "storm_fx_particle_base",    "cloudlet", "autotest", ""]
         ];
+        // a blur value does nothing on a colour correction
+        ["autotest_other_kind", "storm_fx_post_CC_01", createHashMapFromArray [["blurriness", 0.5]]] call storm_core_fnc_addEffectPreset;
+        ["entry the preset doesn't have", "blurriness" in ([ROOT, "autotest_other_kind"] call storm_core_fnc_loadClass), false] call autotest_fnc_checkEqual;
         ["the name can't be used again", ["Autotest_Own", FOG] call storm_core_fnc_addEffectPreset, false] call autotest_fnc_checkEqual;
         storm_core_addedPresets = nil;
     }],
