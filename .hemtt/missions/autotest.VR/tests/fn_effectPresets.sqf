@@ -72,8 +72,10 @@ autotest_presets_entries = {
                 if ( _entry isEqualTo "" ) then { continue };
                 _entries = _entries + 1;
                 if !( toLowerANSI _entry in _base ) then { _wrong pushBack ["entry", _entry] };
-                getArray (_x >> "storm_modules_range") params [["_min", 0], ["_max", 0]];
-                if ( _min >= _max ) then { _wrong pushBack ["range", _entry] };
+                // type and limits come from the effect
+                private _definition = ((["CfgStorm_Effects", _effect] call storm_core_fnc_loadClass) getOrDefault ["entries", createHashMap]) getOrDefault [toLowerANSI _entry, createHashMap];
+                if ( _definition isEqualTo createHashMap || { (_definition getOrDefault ["fixed", 0]) isEqualTo 1 } ) then { _wrong pushBack ["definition", _entry] };
+                if ( isText (_x >> "storm_modules_range") || { isArray (_x >> "storm_modules_range") } ) then { _wrong pushBack ["old range", _entry] };
 
                 // a missing text shows its key
                 { if ( getText _x isEqualTo "" || { "str_" in toLowerANSI getText _x } ) then { _wrong pushBack ["text", _entry] } } forEach [_x >> "displayName", _x >> "tooltip"];
@@ -122,7 +124,7 @@ autotest_presets_entries = {
         ["fixed entries stay", ["effect", "scope", "classname", "displayname", "value"] apply { _preset get _x }, ["fog", 2, "autotest_fixed", "autotest_fixed", 0.5]] call autotest_fnc_checkEqual;
         ["no slot of its own", "slot" in _preset, false] call autotest_fnc_checkEqual;
 
-        // types: fog only has numbers, weather also "", the base class of the weather only has ""
+        // types and limits of CfgStorm_Effects >> <effect> >> entries, more in fn_entries.sqf
         {
             _x params ["_test", "_base", "_entry", "_value", "_expected"];
             private _name = format ["autotest_type_%1", _forEachIndex];
@@ -132,11 +134,14 @@ autotest_presets_entries = {
             ["string for a number",               FOG,                         "value",    "0.5",     0.3],
             ["array for a number",                FOG,                         "value",    [0.5],     0.3],
             ["empty string for a number",         FOG,                         "value",    "",        0.3],
+            ["number above the limit",            FOG,                         "value",    1.5,       0.3],
             ["number for an unset value",         "storm_fx_weather_base",     "wind",     12,        12 ],
             ["string for an unset value",         "storm_fx_weather_base",     "wind",     "12",      "" ],
+            ["number below the limit",            "storm_fx_weather_base",     "wind",     -1,        "" ],
             ["unset a value of the weather",      "storm_fx_weather_ClearSky", "wind",     "",        "" ],
-            ["string for a string",               "storm_fx_particle_base",    "cloudlet", "autotest", "autotest"],
-            ["number for a string",               "storm_fx_particle_base",    "cloudlet", 1,         "" ]
+            ["text of a list",                    "storm_fx_sound_base",       "type",     "corner",  "corner"],
+            ["text that isn't in the list",       "storm_fx_sound_base",       "type",     "autotest", "around"],
+            ["fixed entry",                       "storm_fx_particle_base",    "cloudlet", "autotest", ""]
         ];
         ["the name can't be used again", ["Autotest_Own", FOG] call storm_core_fnc_addEffectPreset, false] call autotest_fnc_checkEqual;
         storm_core_addedPresets = nil;

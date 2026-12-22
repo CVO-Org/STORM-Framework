@@ -1,3 +1,5 @@
+#include "\zrn\storm\addons\core\script_entries.hpp"
+
 class CfgStorm_Effects {
     // clouds, rain or snow, wind, gusts, waves, lightning and temperature. The server changes them for everyone
     class weather {
@@ -7,6 +9,18 @@ class CfgStorm_Effects {
         onRemove = QFUNC(weatherRemove);
         slot = "weather";
         getWarnings = QFUNC(weatherGetWarnings);
+
+        class entries {
+            ENTRY_NUMBER_EMPTY(overcast,0,1,0.01,"");
+            ENTRY_NUMBER_EMPTY(rain,0,1,0.01,"");
+            ENTRY_NUMBER_EMPTY(wind,0,60,0.5,"m/s");
+            ENTRY_NUMBER_EMPTY(gusts,0,1,0.01,"");
+            ENTRY_NUMBER_EMPTY(gustPause,1,120,1,"s");
+            ENTRY_NUMBER_EMPTY(waves,0,1,0.01,"");
+            ENTRY_NUMBER_EMPTY(lightnings,0,1,0.01,"");
+            ENTRY_NUMBER_EMPTY(temperature,-40,40,0.5,"°C");
+            ENTRY_FIXED(RainParticles,"class");
+        };
     };
 
     class fog {
@@ -15,6 +29,13 @@ class CfgStorm_Effects {
         onUpdate = QFUNC(fogUpdate);
         onRemove = QFUNC(fogRemove);
         slot = "fog";
+
+        class entries {
+            ENTRY_NUMBER(value,0,1,0.01,"");
+            ENTRY_NUMBER(decay,-1,1,0.0001,"");
+            ENTRY_NUMBER(base,-500,5000,10,"m");
+            ENTRY_BOOL(dynamic);
+        };
     };
 };
 

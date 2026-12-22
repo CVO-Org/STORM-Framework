@@ -1,9 +1,42 @@
+#include "\zrn\storm\addons\core\script_entries.hpp"
+
 class CfgStorm_Effects {
     class sound {
         runOn = "client";
         onApply = QFUNC(apply);
         onUpdate = QFUNC(update);
         onRemove = QFUNC(remove);
+
+        class entries {
+            class type {
+                type = "enum";
+                values[] = {"around", "corner", "ambience"};
+                ENTRY_TEXTS(type);
+            };
+            // classes in CfgSounds. Can't be changed: a mission can't add sounds to a running game, only to its own config
+            class sounds {
+                type = "array";
+                elementType = "string";
+                fixed = 1;
+            };
+            // "WIND", "RAND" or degrees
+            class direction {
+                type = "enum";
+                values[] = {"WIND", "RAND"};
+                min = 0;
+                max = 360;
+                step = 1;
+                unit = "°";
+                ENTRY_TEXTS(direction);
+            };
+            ENTRY_NUMBER(distanceMin,0,2000,5,"m");
+            ENTRY_NUMBER(distanceMax,0,2000,5,"m");
+            ENTRY_NUMBER(pauseMin,0,600,1,"s");
+            ENTRY_NUMBER(pauseMax,0,600,1,"s");
+            ENTRY_NUMBER(intensityStart,0,1,0.05,"");
+            ENTRY_NUMBER(volume,0,5,0.1,"");
+            ENTRY_NUMBER(interval,1,120,1,"s");
+        };
     };
 };
 

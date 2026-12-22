@@ -1,3 +1,5 @@
+#include "\zrn\storm\addons\core\script_entries.hpp"
+
 class CfgStorm_Effects {
     class ai_skill {
         runOn = "all";      // every machine for the AI that is local to it
@@ -5,6 +7,19 @@ class CfgStorm_Effects {
         onUpdate = QFUNC(update);
         onRemove = QFUNC(remove);
         slot = "ai_skill";
+
+        // factors for the skill of a unit, 1 changes nothing
+        class entries {
+            ENTRY_NUMBER(general,0,1,0.01,"");
+            ENTRY_NUMBER(courage,0,1,0.01,"");
+            ENTRY_NUMBER(aimingAccuracy,0,1,0.01,"");
+            ENTRY_NUMBER(aimingShake,0,1,0.01,"");
+            ENTRY_NUMBER(aimingSpeed,0,1,0.01,"");
+            ENTRY_NUMBER(commanding,0,1,0.01,"");
+            ENTRY_NUMBER(spotDistance,0,1,0.01,"");
+            ENTRY_NUMBER(spotTime,0,1,0.01,"");
+            ENTRY_NUMBER(reloadSpeed,0,1,0.01,"");
+        };
     };
 };
 

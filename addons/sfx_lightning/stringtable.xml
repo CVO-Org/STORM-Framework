@@ -15,5 +15,71 @@
                 <German>STORM: Donner 3</German>
             </Key>
         </Container>
+        <Container name="Entries">
+            <Key ID="STR_storm_sfx_lightning_entry_attraction">
+                <English>Attraction</English>
+                <German>Anziehung</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_attraction_desc">
+                <English>The tallest object within this distance draws the strike: a mast, a building or a tree. 0 for none.</English>
+                <German>Das höchste Objekt in diesem Umkreis zieht den Blitz an: ein Mast, ein Gebäude oder ein Baum. 0 für keins.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_damage">
+                <English>Damage to units</English>
+                <German>Schaden an Einheiten</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_damageRadius">
+                <English>Damage radius</English>
+                <German>Schadensradius</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_damageRadius_desc">
+                <English>Distance at which the damage has gone down to 0.</English>
+                <German>Abstand, bei dem der Schaden auf 0 gesunken ist.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_damageVehicle">
+                <English>Damage to vehicles</English>
+                <German>Schaden an Fahrzeugen</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_damageVehicle_desc">
+                <English>Right at the strike, down to 0 at the damage radius. 1 or more destroys a vehicle.</English>
+                <German>Direkt am Einschlag, bis zum Schadensradius auf 0 abnehmend. Ab 1 wird ein Fahrzeug zerstört.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_damage_desc">
+                <English>Right at the strike, down to 0 at the damage radius. 1 or more kills.</English>
+                <German>Direkt am Einschlag, bis zum Schadensradius auf 0 abnehmend. Ab 1 tödlich.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_distanceMax">
+                <English>Farthest distance</English>
+                <German>Größter Abstand</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_distanceMax_desc">
+                <English>Strikes are at most this far from a player.</English>
+                <German>Einschläge sind höchstens so weit von einem Spieler entfernt.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_distanceMin">
+                <English>Closest distance</English>
+                <German>Geringster Abstand</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_distanceMin_desc">
+                <English>No strike is closer than this to any player.</English>
+                <German>Kein Einschlag ist einem Spieler näher als dieser Abstand.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_intervalMax">
+                <English>Pause when weak</English>
+                <German>Pause bei geringer Stärke</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_intervalMax_desc">
+                <English>Average time between two strikes near intensity 0. In between, the number of strikes follows the intensity.</English>
+                <German>Mittlere Zeit zwischen zwei Einschlägen nahe Intensität 0. Dazwischen folgt die Zahl der Einschläge der Intensität.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_intervalMin">
+                <English>Pause at full strength</English>
+                <German>Pause bei voller Stärke</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_intervalMin_desc">
+                <English>Average time between two strikes at intensity 1, for every group of players.</English>
+                <German>Mittlere Zeit zwischen zwei Einschlägen bei Intensität 1, für jede Spielergruppe.</German>
+            </Key>
+        </Container>
     </Package>
 </Project>

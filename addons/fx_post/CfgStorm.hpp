@@ -1,8 +1,52 @@
+#include "\zrn\storm\addons\core\script_entries.hpp"
+
 class CfgStorm_Effects {
     class post {
         runOn = "client";
         onApply = QFUNC(apply);
         onRemove = QFUNC(remove);
+
+        // one list for all types: each preset only has the entries of its type
+        class entries {
+            // they make it another effect
+            class type {
+                type = "string";
+                allowEmpty = 1;
+                fixed = 1;
+            };
+            class parameters {
+                type = "array";
+                elementType = "string";
+                fixed = 1;
+            };
+            // numbers and "same", see the base class
+            class neutral {
+                type = "array";
+                elementType = "any";
+                fixed = 1;
+            };
+            ENTRY_NUMBER(priority,0,10000,1,"");
+            ENTRY_NUMBER(minimum,0,1,0.05,"");
+
+            // ColorCorrections. The colour arrays of ppEffectAdjust go outside 0..1, so they are no "color"
+            ENTRY_NUMBER(brightness,0,2,0.01,"");
+            ENTRY_NUMBER(contrast,0,2,0.01,"");
+            ENTRY_NUMBER(offset,-1,1,0.01,"");
+            ENTRY_ARRAY(blending_rgba,4,-2,2,0.01);
+            ENTRY_ARRAY(colorization_rgba,4,-2,2,0.01);
+            ENTRY_ARRAY(desaturation_rgb0,4,-2,2,0.001);
+
+            // FilmGrain
+            ENTRY_NUMBER(intensity,0,1,0.01,"");
+            ENTRY_NUMBER(sharpness,0,5,0.01,"");
+            ENTRY_NUMBER(grainSize,0,10,0.01,"");
+            ENTRY_NUMBER(intensityX0,0,2,0.01,"");
+            ENTRY_NUMBER(intensityX1,0,2,0.01,"");
+            ENTRY_BOOL(monochromatic);
+
+            // DynamicBlur
+            ENTRY_NUMBER(blurriness,0,2,0.01,"");
+        };
     };
 };
 
