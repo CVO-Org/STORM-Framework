@@ -78,6 +78,26 @@ particleshots_fnc_next = {
         call particleshots_fnc_next;
     };
 
+    // --- own textures, one particle each, large and strong, in front of the player: are they drawn at all?
+    // from left to right: the square of the game (row 12, picture 8), our band model, our band model as one picture,
+    // our cloud model. All the same colour, size and alpha, they stay where they are
+    if ( [["Own_Diag"]] call pictures_fnc_only isNotEqualTo [] ) then {
+        {
+            _x params ["_shape", "_side"];
+            private _particle = drop [_shape, "", "Billboard", 1, 60, [_side, 12, 1.5], [0, 0, 0], 0, 1.275, 1, 0,
+                [4], [[0.25, 0.2, 0.15, 1]], [1000], 0, 0, "", "", player];
+            ["check", "own diag", str _shape, str _particle] call pictures_fnc_log;
+        } forEach [
+            [["\A3\data_f\ParticleEffects\Universal\Universal", 16, 12, 8, 0], -7.5],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 4, 0, 1, 0], -2.5],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 1, 0, 1, 0], 2.5],
+            [["\zrn\storm\addons\fx_particle\data\clouds.p3d", 4, 0, 1, 0], 7.5]
+        ];
+        uiSleep 3;
+        ["foot_Own_Diag"] call pictures_fnc_shot;
+        call particleshots_fnc_next;
+    };
+
     // --- on the move: [name, class, speed in m/s, height in m, metres before the runway]
     {
         _x params ["_name", "_class", "_speed", "_height", "_before"];
