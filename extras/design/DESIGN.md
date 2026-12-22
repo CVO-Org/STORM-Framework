@@ -869,7 +869,7 @@ Target: the next release (decided by Zorn, 2026-12-22, as far as time allows).
 ### Addon and scenario
 
 - New addon `editor`. It depends on `core` and uses whichever effect addons are loaded. It is a tool for mission makers: no mission needs it.
-- One scenario in `CfgMissions`, listed under Scenarios, starting on Altis. Other terrains are loaded from it (see Terrain change below); if that doesn't work, there is one scenario per terrain. The mission holds only the player unit and calls `storm_editor_fnc_init`; all logic is in the addon.
+- One scenario in `CfgMissions`, listed under Scenarios, starting on Altis. Other terrains are loaded from it (see Terrain change below). The mission holds only the player unit and calls `storm_editor_fnc_init`; all logic is in the addon.
 - The dialog opens through an action in the action menu ("STORM Editor"), added again after respawn. Esc closes it; the storm keeps running.
 - Own dialog with sliders that act while they are dragged. Unlike the preset modules, every value always has one here: the editor starts from a preset and shows its values.
 
@@ -1004,7 +1004,11 @@ class CfgStorm_Editor {
 ```
 
 - **Terrain without spots:** at the start the map opens, and the player picks the start position with a click. Later teleports use map clicks too.
-- **Terrain change:** `playScriptedMission` can load another terrain from a running mission. According to the BI wiki it only works with `ignoreChildWindow = true`, after closing all displays and ending the mission, and its config parameter doesn't work. If a test confirms it, the editor is **one** scenario for all terrains: it starts on Altis and loads any other terrain by its `worldName`. The editor saves its state in the profile first and loads it on the new terrain. If it doesn't work, there is one scenario per terrain.
+- **Terrain change:** `playScriptedMission` loads another terrain from the running scenario, so the editor is **one** scenario for all terrains: it starts on Altis and loads any other terrain by its `worldName`.
+  - **Tested 2026-12-22** (CBA, ACE, ADT, ZEN): a scenario from an addon on Altis called `playScriptedMission ["Stratis", code, missionConfigFile, true]`, closed every display except `#0` and ended with `failMission "END1"`. Three seconds later the code ran on Stratis. With `debriefing = 0` nothing waited for a click.
+  - On the new terrain the code runs in an empty mission: it has to create the player unit itself (`createUnit`, `selectPlayer`). CBA runs (`CBA_missionTime` counts), STORM's functions exist, and a storm started there at once.
+  - Values in `uiNamespace` and `profileNamespace` arrive. The editor passes its state through `uiNamespace` and keeps the library in the profile as before.
+  - The new mission has no `description.ext` of its own; the wiki says the config parameter doesn't work. Not needed: the editor sets everything by script.
 
 ### Extending the editor
 
@@ -1017,7 +1021,7 @@ The editor knows no effect, preset or place by name. Everything comes from confi
 | Storm | `CfgStorm_Presets`, `scope = 2` | In the list of base storms |
 | Teleport point | `CfgStorm_Editor >> Spots >> <worldName>` | In the list of its terrain |
 | Weather template, time quick pick | `CfgStorm_Editor >> Weather`, `>> Times` | In their lists |
-| Terrain | Its `worldName` | If the terrain change works: in the terrain list, with or without spots |
+| Terrain | Its `worldName` | In the terrain list, with or without spots |
 
 Not config:
 - **A new kind of value** beyond the types above needs code in the dialog.
@@ -1063,14 +1067,13 @@ class CfgStorm_Presets {
 
 ### Order of work
 
-0. Test the terrain change with `playScriptedMission` from a scenario of an addon. It decides whether there is one scenario or one per terrain.
 1. Types and limits in `CfgStorm_Effects` for all effects, in one change. `storm_core_fnc_addEffectPreset` checks them instead of comparing with the mod's presets, the preset modules read them instead of `storm_modules_range`, `autotest` checks the mod's presets against them.
 2. Storm presets without config in `core` (`coef` per effect).
 3. Addon, Altis scenario, action, dialog with the storm area.
 4. Effects area.
 5. Library, config export, import of editor text.
 6. Time and place, teleport points, map click, start position on a terrain without spots.
-7. Terrain change in the dialog, if step 0 worked.
+7. Terrain change in the dialog.
 8. `storm_editor_fnc_exportPreset` for presets of a mission.
 
 ### Testing
@@ -1110,4 +1113,3 @@ Minimum scenarios for 0.6:
 
 1. An option to keep the storm's weather at the end (#74). Not planned for 0.6; the previous weather is always restored.
 2. Preset editor: does `setDate` during a storm disturb the weather or the storm? Test it in game before the time controls are built.
-3. Preset editor: does the terrain change with `playScriptedMission` work from a scenario that comes from an addon?
