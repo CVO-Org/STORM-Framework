@@ -111,7 +111,7 @@ class CfgStorm_EffectPresets {
         dynamic = 0;        // 1: base is above the ground where most players are, and follows them
     };
 
-    // Simple fog, the default for storms: the same density everywhere, so all players see the same at any altitude
+    // Simple fog: the same density everywhere, so all players see the same at any altitude. Not dense enough for a sight of a few metres
     class GVAR(fog_Static_30): GVAR(fog_base) {
         scope = 2;
         value = 0.3;
@@ -126,7 +126,8 @@ class CfgStorm_EffectPresets {
         value = 0.9;
     };
 
-    // Advanced fog, optional: thinner with altitude, so mountains and aircraft are above it. Harder to control on different terrains
+    // Dense fog that follows the players: much denser on the ground than value says, and thinner with altitude, so mountains and
+    // aircraft are above it. Used by the sandstorms and snowstorms
     class GVAR(fog_Dynamic_20): GVAR(fog_base) {
         scope = 2;
         value = 0.2;
