@@ -79,19 +79,24 @@ particleshots_fnc_next = {
     };
 
     // --- own textures, one particle each, large and strong, in front of the player: are they drawn at all?
-    // from left to right: the square of the game (row 12, picture 8), our band model, our band model as one picture,
-    // our cloud model. All the same colour, size and alpha, they stay where they are
+    // In the first check the game made no particle with particleFSNtieth = 4. So: the square of the game, then our
+    // band model with every number of pictures per row from 1 to 16. All the same colour, size and alpha, they stay
+    // where they are. The position is {x, up, y}, like in CfgCloudlets
     if ( [["Own_Diag"]] call pictures_fnc_only isNotEqualTo [] ) then {
         {
             _x params ["_shape", "_side"];
-            private _particle = drop [_shape, "", "Billboard", 1, 60, [_side, 12, 1.5], [0, 0, 0], 0, 1.275, 1, 0,
-                [4], [[0.25, 0.2, 0.15, 1]], [1000], 0, 0, "", "", player];
+            private _particle = drop [_shape, "", "Billboard", 1, 60, [_side, 2, 15], [0, 0, 0], 0, 1.275, 1, 0,
+                [3], [[0.25, 0.2, 0.15, 1]], [1000], 0, 0, "", "", player];
             ["check", "own diag", str _shape, str _particle] call pictures_fnc_log;
         } forEach [
-            [["\A3\data_f\ParticleEffects\Universal\Universal", 16, 12, 8, 0], -7.5],
-            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 4, 0, 1, 0], -2.5],
-            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 1, 0, 1, 0], 2.5],
-            [["\zrn\storm\addons\fx_particle\data\clouds.p3d", 4, 0, 1, 0], 7.5]
+            [["\A3\data_f\ParticleEffects\Universal\Universal", 16, 12, 8, 0], -10],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 1, 0, 1, 0], -6],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 2, 0, 1, 0], -2],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 4, 0, 1, 0], 2],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 8, 0, 1, 0], 6],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 16, 0, 1, 0], 10],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 4, 0, 2, 0], 14],
+            [["\A3\data_f\ParticleEffects\Universal\Universal", 4, 0, 1, 0], 18]
         ];
         uiSleep 3;
         ["foot_Own_Diag"] call pictures_fnc_shot;
