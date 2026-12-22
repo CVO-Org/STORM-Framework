@@ -7,6 +7,7 @@ random numbers. No picture or model of the game or of anyone else is in it.
 |---|---|
 | `make_bands.py` | Makes `sand_bands_ca.png`: 4 x 4 long, torn bands of blowing sand, 512 x 512 each. Grey 200 everywhere, the shape is only in the alpha (highest 0.58), no painted light |
 | `sand_bands_ca.png` | The sheet, source of `addons\fx_particle\data\sand_bands_ca.paa` |
+| `sand_bands_preview.jpg` | The sheet on grey (left) and on dark (right), tinted like sand on the right |
 | `make_quad.py` | Writes the particle model `addons\fx_particle\data\sand_bands.p3d` (MLOD): a flat square of 1 x 1 m with the texture. Corners, UVs and the side it faces are the same as in the particle model of the game, checked by comparing both after binarizing |
 
 Make them again (Python with numpy and Pillow):
