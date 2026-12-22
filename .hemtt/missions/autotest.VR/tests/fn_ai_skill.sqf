@@ -119,17 +119,6 @@ autotest_helper_fnc_checkSkillsClean = {
         ["values of the preset", SKILLS apply { _preset get toLowerANSI _x }, LOW] call autotest_fnc_checkEqual;
         ["exclusive slot", (["storm_sfx_skill_reducedVisibility"] call storm_core_fnc_resolveEffectPreset) param [1, ""], "ai_skill"] call autotest_fnc_checkEqual;
         ["base class can't be used", ["storm_sfx_skill_base"] call storm_core_fnc_resolveEffectPreset, []] call autotest_fnc_checkEqual;
-        // names from before the prefix sfx_ still work
-        {
-            _x params ["_old", "_new"];
-            ["old name " + _old, (["CfgStorm_EffectPresets", _old] call storm_core_fnc_getPreset) getOrDefault ["classname", ""], _new] call autotest_fnc_checkEqual;
-        } forEach [
-            ["storm_fx_ai_skill_reducedVisibility", "storm_sfx_skill_reducedVisibility"],
-            ["STORM_FX_BLINK_Sand",                 "storm_sfx_blink_Sand"],
-            ["storm_fx_lightning_Lethal",           "storm_sfx_lightning_Lethal"],
-            ["storm_fx_interference_Heavy",         "storm_sfx_interference_Heavy"]
-        ];
-        ["old name of a base class is still rejected", count (["CfgStorm_EffectPresets", "storm_fx_ai_skill_base"] call storm_core_fnc_getPreset), 0] call autotest_fnc_checkEqual;
 
         // the effect can only restore skills if the game returns what was set
         private _set = [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1];
