@@ -5,7 +5,9 @@ This folder is a small, complete Arma 3 mod. It brings one storm of its own, the
 **You only want an own storm in one mission?** Then you don't need a mod. Copy [`extras/examples/description.ext`](https://github.com/CVO-Org/STORM-Framework/blob/main/extras/examples/description.ext) into your mission instead. A mod is better if you want to use a storm in many missions, let Zeus start it on any server, or make own particles, because particles don't work from a mission.
 
 ## What you need
-- Arma 3, and these mods from the Steam Workshop: [CBA_A3](https://steamcommunity.com/sharedfiles/filedetails/?id=450814997), [ACE3](https://steamcommunity.com/sharedfiles/filedetails/?id=463939057) and [STORM Framework (DEV)](https://steamcommunity.com/sharedfiles/filedetails/?id=3820802190). It has to be **newer than 0.6.0-beta.1**, because some names have changed since then.
+- Arma 3, and these mods from the Steam Workshop: [CBA_A3](https://steamcommunity.com/sharedfiles/filedetails/?id=450814997), [ACE3](https://steamcommunity.com/sharedfiles/filedetails/?id=463939057) and [STORM Framework (DEV)](https://steamcommunity.com/sharedfiles/filedetails/?id=3820802190).
+
+  **STORM has to be newer than v0.6.0-beta.1.** That version still has the old names of some effects, so the template doesn't work with it. Look at the [releases of STORM](https://github.com/CVO-Org/STORM-Framework/releases) to see if there is a newer one.
 - [HEMTT](https://hemtt.dev), the program that builds the mod. Press the Windows key, type `powershell`, press Enter, and run:
 
   ```powershell
@@ -21,8 +23,8 @@ This folder is a small, complete Arma 3 mod. It brings one storm of its own, the
 Two mods with the same names break each other, so do this before anything else.
 
 1. Open your folder in Visual Studio Code: **File > Open Folder**.
-2. Open **Edit > Replace in Files** and turn on **Match Case** (the button `Aa`).
-3. Replace these four texts everywhere. Do the first two exactly as written: only small letters and numbers, no spaces, and start with a letter.
+2. Open **Edit > Replace in Files** and turn on **Match Case** (the button `Aa`). Click the three dots below the text fields and write `README.md` into **files to exclude**. Otherwise this guide changes too.
+3. Replace these four texts in all other files. Do the first two exactly as written: only small letters and numbers, no spaces, and start with a letter.
 
 | Search | Replace with | Example |
 |---|---|---|
@@ -65,11 +67,11 @@ Open `addons\storms\CfgStorm_Presets.hpp`. A storm is a list of parts, called ef
 Good to know:
 - **Start small.** Change one value, check, look at it in the game, then change the next one.
 - **You can leave out values.** Then the value of the base class counts, the one after the `:`.
-- **You can use the parts of STORM.** They are in the files `CfgStorm*.hpp` in the [addons of STORM](https://github.com/CVO-Org/STORM-Framework/tree/main/addons), for example `storm_fx_particle_Snow`. The Config Viewer of the game shows them too, under `CfgStorm_EffectPresets`.
+- **You can use the parts of STORM.** The Config Viewer of the game shows all of them with their full names, under `CfgStorm_EffectPresets`: in the editor, open **Tools > Config Viewer**. They are also in the files `CfgStorm*.hpp` in the [addons of STORM](https://github.com/CVO-Org/STORM-Framework/tree/main/addons), but with short names: `GVAR(Snow)` in the addon `fx_particle` is `storm_fx_particle_Snow`. The pattern is `storm_<addon>_<name>`.
 - **Intensity:** all values are those of the full storm. At half intensity, the storm is half way between the normal weather and your values.
 
 ### Add a second storm
-1. In `CfgStorm_Presets.hpp`, copy `mytag_storm_RedDust` with everything between its `{` and `};`, and give the copy a new name.
+1. In `CfgStorm_Presets.hpp`, copy `mytag_storm_RedDust` with everything between its `{` and `};`, and give the copy a new class name and a new `displayName`. That is the name in the lists of the modules.
 2. Do the same with the presets in `effects` that should be different, and put their new names into the lists of your new storm.
 3. Add a line for the storm in `.hemtt\missions\test.Altis\initPlayerLocal.sqf`, so that you can start it in the test mission.
 
@@ -82,8 +84,8 @@ Only use sounds that you are allowed to publish. `gust_1.ogg` of this template i
 
 ### Use an effect that is not in this template
 STORM gets new effects from time to time. All work the same way:
-1. Look for the addon of the effect in the [addons of STORM](https://github.com/CVO-Org/STORM-Framework/tree/main/addons). Its file `CfgStorm.hpp` shows the name of the effect, the base class and all values.
-2. In `config.cpp`, add the addon to `requiredAddons[]`, for example `"storm_sfx_lightning"`.
+1. Look for the addon of the effect in the [addons of STORM](https://github.com/CVO-Org/STORM-Framework/tree/main/addons). Its file `CfgStorm.hpp` shows the name of the effect, the base class and all values. `GVAR(base)` in the addon `sfx_interference` is `storm_sfx_interference_base`.
+2. In `config.cpp`, add the addon to `requiredAddons[]`, for example `"storm_sfx_interference"`.
 3. Make a new file in `effects`, like the others, and add an `#include` line for it in `config.cpp`.
 4. Add a class with the name of the effect to your storm in `CfgStorm_Presets.hpp`.
 
@@ -101,7 +103,9 @@ The server and all players need your mod, STORM Framework, CBA and ACE.
 1. In `.hemtt\project.toml`, raise the version for every release.
 2. Double-click `release.bat`. The finished mod is then in `.hemttout\release`, and as a zip file in `releases`.
 3. Install **Arma 3 Tools** in Steam (Library > Tools), start **Publisher**, and choose the folder `.hemttout\release`.
-4. On the Workshop page, add CBA_A3, ACE3 and STORM Framework as **required items**.
+4. On the Workshop page, add CBA_A3, ACE3 and STORM Framework as **required items**. For STORM, use the [DEV item](https://steamcommunity.com/sharedfiles/filedetails/?id=3820802190) until version 0.6 is out as a stable release.
+
+Think about a license too: a file `LICENSE` in the main folder says what others may do with your mod. The build copies it into the mod.
 
 ## When something doesn't work
 
@@ -110,7 +114,7 @@ The server and all players need your mod, STORM Framework, CBA and ACE.
 | `HEMTT was not found` | Install it as shown at the top, then open the `.bat` file again |
 | `check.bat` shows an error | Look at the line it names, and the line above it. Often a `;`, a `}` or a `"` is missing |
 | `launch.bat` can't find a mod | Subscribe to CBA_A3, ACE3 and STORM Framework, and wait until Steam has downloaded them |
-| The game says that an addon needs `storm_...` | STORM isn't loaded, or it is older than the template needs |
+| The game says that an addon needs `storm_...` | STORM is not loaded, or it is older than the template needs. Or CBA_A3 or ACE3 is missing: STORM then leaves out its own addons, so the message names STORM although it is loaded |
 | The storm doesn't start, or a part is missing | Open the newest `.rpt` file in `%localappdata%\Arma 3` and search for `storm`. STORM writes there what it didn't find. Most times a name is written differently in two files |
 | The game gets slow | Raise `interval` in `effects\particle.hpp` |
 | Rain or snow comes late | The clouds of the game change slowly. Start the test mission with more clouds, or give the storm more time |

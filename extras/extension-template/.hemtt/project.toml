@@ -13,6 +13,6 @@ patch = 0
 git_hash = 0                # the project also works without git
 
 [files]
-include = [                 # mod.cpp and LICENSE are always copied
+include = [                 # mod.cpp is always copied, and a file LICENSE if you add one
     "*.bikey",
 ]
