@@ -42,6 +42,14 @@
                 <English>Strength of this effect against the rest of the storm. 1 is as strong as the storm, 0 turns it off.</English>
                 <German>Stärke dieses Effekts gegenüber dem Rest des Sturms. 1 ist so stark wie der Sturm, 0 schaltet ihn ab.</German>
             </Key>
+            <Key ID="STR_storm_editor_date">
+                <English>Date</English>
+                <German>Datum</German>
+            </Key>
+            <Key ID="STR_storm_editor_date_desc">
+                <English>Year, month and day as YYYY-MM-DD. Set with setDate: the weather and the storm stay as they are.</English>
+                <German>Jahr, Monat und Tag als JJJJ-MM-TT. Gesetzt mit setDate: Wetter und Sturm bleiben, wie sie sind.</German>
+            </Key>
             <Key ID="STR_storm_editor_duration">
                 <English>Transition (s)</English>
                 <German>Übergang (s)</German>
@@ -262,6 +270,22 @@
                 <English>Not loaded: format %1, this editor reads format %2.</English>
                 <German>Nicht geladen: Format %1, dieser Editor liest Format %2.</German>
             </Key>
+            <Key ID="STR_storm_editor_mapClick">
+                <English>Map</English>
+                <German>Karte</German>
+            </Key>
+            <Key ID="STR_storm_editor_mapClick_desc">
+                <English>Opens the map: a click on land moves you there.</English>
+                <German>Öffnet die Karte: Ein Klick auf Land bringt dich dorthin.</German>
+            </Key>
+            <Key ID="STR_storm_editor_mapClick_hint">
+                <English>Click on the map where you want to be.</English>
+                <German>Klicke auf der Karte, wo du hin willst.</German>
+            </Key>
+            <Key ID="STR_storm_editor_mapClick_water">
+                <English>Not in the water. Click on land.</English>
+                <German>Nicht ins Wasser. Klicke auf Land.</German>
+            </Key>
             <Key ID="STR_storm_editor_name">
                 <English>Name</English>
                 <German>Name</German>
@@ -277,6 +301,10 @@
             <Key ID="STR_storm_editor_none">
                 <English>(none: effect off)</English>
                 <German>(keins: Effekt aus)</German>
+            </Key>
+            <Key ID="STR_storm_editor_place">
+                <English>Time and place</English>
+                <German>Zeit und Ort</German>
             </Key>
             <Key ID="STR_storm_editor_remove">
                 <English>Remove</English>
@@ -309,6 +337,30 @@
             <Key ID="STR_storm_editor_serverOnly">
                 <English>Not the host: the base storm is started without the changes of the dialog.</English>
                 <German>Nicht der Host: Der Basis-Sturm startet ohne die Änderungen des Dialogs.</German>
+            </Key>
+            <Key ID="STR_storm_editor_spot_Altis_Airport">
+                <English>Airport</English>
+                <German>Flughafen</German>
+            </Key>
+            <Key ID="STR_storm_editor_spot_Altis_Kavala">
+                <English>Kavala</English>
+                <German>Kavala</German>
+            </Key>
+            <Key ID="STR_storm_editor_spot_Altis_Pyrgos">
+                <English>Pyrgos</English>
+                <German>Pyrgos</German>
+            </Key>
+            <Key ID="STR_storm_editor_spot_Altis_SaltFlats">
+                <English>Salt flats</English>
+                <German>Salzebene</German>
+            </Key>
+            <Key ID="STR_storm_editor_spots">
+                <English>Spot</English>
+                <German>Ort</German>
+            </Key>
+            <Key ID="STR_storm_editor_spots_desc">
+                <English>Places of this terrain from CfgStorm_Editor.</English>
+                <German>Orte dieser Karte aus CfgStorm_Editor.</German>
             </Key>
             <Key ID="STR_storm_editor_stackable">
                 <English>stackable: any number of presets</English>
@@ -350,6 +402,50 @@
                 <English>Ends the storm within the transition of the dialog.</English>
                 <German>Beendet den Sturm innerhalb des Übergangs aus dem Dialog.</German>
             </Key>
+            <Key ID="STR_storm_editor_teleport">
+                <English>Go</English>
+                <German>Hin</German>
+            </Key>
+            <Key ID="STR_storm_editor_teleport_desc">
+                <English>Moves you to the chosen spot.</English>
+                <German>Bringt dich zum gewählten Ort.</German>
+            </Key>
+            <Key ID="STR_storm_editor_time">
+                <English>Time</English>
+                <German>Uhrzeit</German>
+            </Key>
+            <Key ID="STR_storm_editor_time_Dawn">
+                <English>Dawn</English>
+                <German>Morgengrauen</German>
+            </Key>
+            <Key ID="STR_storm_editor_time_Evening">
+                <English>Evening</English>
+                <German>Abend</German>
+            </Key>
+            <Key ID="STR_storm_editor_time_Night">
+                <English>Night</English>
+                <German>Nacht</German>
+            </Key>
+            <Key ID="STR_storm_editor_time_Noon">
+                <English>Noon</English>
+                <German>Mittag</German>
+            </Key>
+            <Key ID="STR_storm_editor_time_desc">
+                <English>Time of day. Set with setDate: the weather and the storm stay as they are.</English>
+                <German>Tageszeit. Gesetzt mit setDate: Wetter und Sturm bleiben, wie sie sind.</German>
+            </Key>
+            <Key ID="STR_storm_editor_times">
+                <English>Quick pick</English>
+                <German>Schnellwahl</German>
+            </Key>
+            <Key ID="STR_storm_editor_times_choose">
+                <English>Choose a time</English>
+                <German>Uhrzeit wählen</German>
+            </Key>
+            <Key ID="STR_storm_editor_times_desc">
+                <English>Times of day from CfgStorm_Editor.</English>
+                <German>Tageszeiten aus CfgStorm_Editor.</German>
+            </Key>
             <Key ID="STR_storm_editor_title">
                 <English>STORM Editor</English>
                 <German>STORM-Editor</German>
@@ -361,6 +457,70 @@
             <Key ID="STR_storm_editor_warnings_none">
                 <English>No warnings for this storm.</English>
                 <German>Keine Warnungen für diesen Sturm.</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather">
+                <English>Weather before</English>
+                <German>Wetter davor</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather_Clear">
+                <English>Clear</English>
+                <German>Klar</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather_Cloudy">
+                <English>Cloudy</English>
+                <German>Bewölkt</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather_Foggy">
+                <English>Foggy</English>
+                <German>Neblig</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather_Rain">
+                <English>Rain</English>
+                <German>Regen</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather_apply">
+                <English>Set</English>
+                <German>Setzen</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather_apply_desc">
+                <English>Sets the weather of the chosen template at once.</English>
+                <German>Setzt das Wetter der gewählten Vorlage sofort.</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather_choose">
+                <English>Choose a template</English>
+                <German>Vorlage wählen</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather_desc">
+                <English>Weather before the storm, from the templates of CfgStorm_Editor.</English>
+                <German>Wetter vor dem Sturm, aus den Vorlagen von CfgStorm_Editor.</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather_now">
+                <English>Now: clouds %1 %5, rain %2 %5, fog %3 %5, wind %4 m/s</English>
+                <German>Jetzt: Wolken %1 %5, Regen %2 %5, Nebel %3 %5, Wind %4 m/s</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather_reset">
+                <English>Reset</English>
+                <German>Zurücksetzen</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather_reset_desc">
+                <English>Sets the kept weather again: the one at the start, or the one kept last.</English>
+                <German>Setzt das gemerkte Wetter wieder: das vom Start oder das zuletzt gemerkte.</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather_storm">
+                <English>Stop the storm first: while it runs, STORM sets the weather.</English>
+                <German>Erst den Sturm stoppen: Solange er läuft, setzt STORM das Wetter.</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather_take">
+                <English>Keep current</English>
+                <German>Aktuelles merken</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather_take_desc">
+                <English>Keeps the current weather for Reset.</English>
+                <German>Merkt sich das aktuelle Wetter für Zurücksetzen.</German>
+            </Key>
+            <Key ID="STR_storm_editor_weather_taken">
+                <English>Current weather kept.</English>
+                <German>Aktuelles Wetter gemerkt.</German>
             </Key>
             <Key ID="STR_storm_editor_wrongValue">
                 <English>%1: %2 doesn't fit and is ignored.</English>

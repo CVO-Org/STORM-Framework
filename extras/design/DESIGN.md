@@ -1010,7 +1010,7 @@ class CfgStorm_Editor {
         class Altis {                               // worldName
             class SaltFlats {
                 displayName = "$STR_storm_editor_spot_Altis_SaltFlats";
-                position[] = {X, Y, 0};             // ASL
+                position[] = {X, Y, 0};             // on the ground: height above it
                 direction = 0;
             };
         };
@@ -1102,7 +1102,7 @@ class CfgStorm_Presets {
 3. Addon, Altis scenario, action, dialog with the storm area. Done, without the weather before the storm: its templates are config of `CfgStorm_Editor`, so they come with step 6.
 4. Effects area. Done. Warnings still use the values of the presets, not the changed ones.
 5. Library, config export, import of editor text. Done. Not yet: "save as" (save under the name of the storm area does the same), and the export for the preset modules.
-6. Time and place, teleport points, map click, start position on a terrain without spots. Weather before the storm: templates, take the current weather, reset.
+6. Time and place, teleport points, map click, start position on a terrain without spots. Weather before the storm: templates, take the current weather, reset. Done, in a third tab "Time and place" together with the weather, because the storm area has no room left. Spot positions are on the ground (height above it), not ASL.
 7. Terrain change in the dialog.
 8. `storm_editor_fnc_exportPreset` for presets of a mission.
 

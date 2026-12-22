@@ -5,16 +5,18 @@
 * Starts the editor in its scenario: the action that opens the dialog, also after a respawn, and the settings of the dialog.
 *
 * Arguments:
-* None
+* 0: Start of the scenario: on a terrain without spots the player picks the start position on the map <BOOL> (default: false)
 *
 * Return Value:
 * None
 *
 * Example:
-* [] call storm_editor_fnc_init
+* [true] call storm_editor_fnc_init
 *
 * Public: No
 */
+
+params [ ["_scenario", false, [false]] ];
 
 if ( !hasInterface ) exitWith {};
 
@@ -31,7 +33,9 @@ if ( isNil { uiNamespace getVariable EDITOR_SETTINGS } ) then {
         ["values", createHashMap],
         ["active", createHashMap],
         ["tab", "effects"],
-        ["prefix", "custom_"]
+        ["prefix", "custom_"],
+        // weather before any storm, for "Reset". [overcast, rain, fogParams, wind]
+        ["weather", [overcast, rain, fogParams, wind select [0, 2]]]
     ]];
     private _settings = uiNamespace getVariable EDITOR_SETTINGS;
     _settings set ["effects", [_settings get "base"] call FUNC(baseEffects)];
@@ -40,4 +44,6 @@ if ( isNil { uiNamespace getVariable EDITOR_SETTINGS } ) then {
 [{ !isNull player }, {
     [player] call FUNC(addAction);
     player addEventHandler ["Respawn", { [_this select 0] call FUNC(addAction) }];
-}] call CBA_fnc_waitUntilAndExecute;
+    // a terrain without spots: the player picks where to start
+    if ( _this && { [] call FUNC(spots) isEqualTo [] } ) then { [false] call FUNC(mapClick) };
+}, _scenario] call CBA_fnc_waitUntilAndExecute;

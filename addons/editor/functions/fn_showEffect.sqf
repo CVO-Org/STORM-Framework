@@ -36,7 +36,7 @@ if !( _effect in _effects ) then {
 };
 if ( _effect isEqualTo "" ) exitWith {};
 // the library is shown. The effect is built again when its tab comes back
-if ( (_settings getOrDefault ["tab", "effects"]) isEqualTo "library" ) exitWith {};
+if ( (_settings getOrDefault ["tab", "effects"]) isNotEqualTo "effects" ) exitWith {};
 
 private _loading = isNil QGVAR(loading);
 if ( _loading ) then { GVAR(loading) = true };

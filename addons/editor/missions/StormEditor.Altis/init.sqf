@@ -1,1 +1,1 @@
-[] call storm_editor_fnc_init;
+[true] call storm_editor_fnc_init;

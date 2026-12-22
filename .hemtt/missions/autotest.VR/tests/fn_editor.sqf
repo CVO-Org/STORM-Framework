@@ -25,6 +25,8 @@
 #define IDC_EDITOR_LIB_LIST 58240
 #define IDC_EDITOR_LIB_TEXT 58252
 #define LIBRARY "autotest_editor_presets"
+#define IDC_EDITOR_DATE 58260
+#define IDC_EDITOR_TIME_TEXT 58262
 
 #define STORM "fogtest_Static"
 #define FOG "storm_fx_weather_fog_Static_70"
@@ -242,6 +244,67 @@ autotest_editor_rows = {
         [_display, "effects"] call storm_editor_fnc_showTab;
         hintSilent "";
     }],
+
+    ["Time, place and weather", {
+        params ["_ctx"];
+        disableSerialization;
+        private _display = findDisplay IDD_EDITOR;
+        private _date = date;
+        private _weather = [overcast, rain, fogParams, wind];
+        private _position = getPosATL player;
+        [_display, "place"] call storm_editor_fnc_showTab;
+        ["the area is shown", ctrlShown (_display displayCtrl IDC_EDITOR_DATE)] call autotest_fnc_check;
+
+        // config of all mods
+        private _editor = configFile >> "CfgStorm_Editor";
+        {
+            private _world = configName _x;
+            {
+                [format ["spot %1 %2", _world, configName _x], count getArray (_x >> "position") isEqualTo 3 && { getText (_x >> "displayName") isNotEqualTo "" }] call autotest_fnc_check;
+            } forEach ("true" configClasses _x);
+        } forEach ("true" configClasses (_editor >> "Spots"));
+        {
+            private _time = getNumber (_x >> "time");
+            [format ["time %1", configName _x], _time >= 0 && { _time < 24 }, _time] call autotest_fnc_check;
+        } forEach ("true" configClasses (_editor >> "Times"));
+        {
+            private _values = [getNumber (_x >> "overcast"), getNumber (_x >> "rain")] + getArray (_x >> "fog");
+            [format ["weather %1", configName _x], count getArray (_x >> "wind") isEqualTo 2 && { count _values isEqualTo 5 } && { _values findIf { _x < 0 || _x > 1 } isEqualTo -1 }, _values] call autotest_fnc_check;
+        } forEach ("true" configClasses (_editor >> "Weather"));
+        ["spots of Altis", count (["Altis"] call storm_editor_fnc_spots) > 0] call autotest_fnc_check;
+
+        // date and time through setDate
+        ["date", ["date", "2031-03-07"] call storm_editor_fnc_place] call autotest_fnc_check;
+        ["date is set", date select [0, 3], [2031, 3, 7]] call autotest_fnc_checkEqual;
+        ["a wrong date isn't", ["date", "2031-13-07"] call storm_editor_fnc_place, false] call autotest_fnc_checkEqual;
+        ["the field shows the date", ctrlText (_display displayCtrl IDC_EDITOR_DATE), "2031-03-07"] call autotest_fnc_checkEqual;
+        ["time", ["time", 18.5] call storm_editor_fnc_place] call autotest_fnc_check;
+        ["time is set", date select [3, 2], [18, 30]] call autotest_fnc_checkEqual;
+        ["the field shows the time", ctrlText (_display displayCtrl IDC_EDITOR_TIME_TEXT), "18:30"] call autotest_fnc_checkEqual;
+        ["quick pick", ["times", "Dawn"] call storm_editor_fnc_place] call autotest_fnc_check;
+        ["time of the quick pick", date select [3, 2], [5, 30]] call autotest_fnc_checkEqual;
+
+        // weather before the storm: only without a storm
+        ["no storm runs", [{ isNil "storm_core_state" }, 15] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["kept at the start", count ((uiNamespace getVariable "storm_editor_settings") get "weather"), 4] call autotest_fnc_checkEqual;
+        ["template", ["weatherApply", "Rain"] call storm_editor_fnc_place] call autotest_fnc_check;
+        ["clouds of the template", abs (overcast - 0.9) < 0.01, overcast] call autotest_fnc_check;
+        ["take current", ["weatherTake"] call storm_editor_fnc_place] call autotest_fnc_check;
+        ["weatherApply", "Clear"] call storm_editor_fnc_place;
+        ["reset", ["weatherReset"] call storm_editor_fnc_place] call autotest_fnc_check;
+        ["the kept weather is back", abs (overcast - 0.9) < 0.01, overcast] call autotest_fnc_check;
+        hintSilent "";
+
+        setDate _date;
+        _weather params ["_overcast", "_rain", "_fog", "_wind"];
+        0 setOvercast _overcast;
+        0 setRain _rain;
+        0 setFog _fog;
+        setWind [_wind select 0, _wind select 1, true];
+        forceWeatherChange;
+        player setPosATL _position;
+        [_display, "effects"] call storm_editor_fnc_showTab;
+    }, 40],
 
     ["Everything is as before", {
         (findDisplay IDD_EDITOR) closeDisplay 2;

@@ -33,6 +33,7 @@ class CfgPatches {
     };
 };
 
+#include "CfgEditor.hpp"
 #include "CfgFunctions.hpp"
 #include "CfgMissions.hpp"
 #include "RscEditor.hpp"

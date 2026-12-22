@@ -284,7 +284,7 @@ class GVAR(Dialog) {
             idc = IDC_EDITOR_TAB_EFFECTS;
             text = CSTRING(effects);
             tooltip = "";
-            x = QUOTE(EDITOR_X(30.3));
+            x = QUOTE(EDITOR_X(21.6));
             y = QUOTE(EDITOR_Y(0.1));
             w = QUOTE(EDITOR_W(8.5));
             onButtonClick = QUOTE([ARR_2(ctrlParent (_this select 0),'effects')] call FUNC(showTab));
@@ -292,8 +292,140 @@ class GVAR(Dialog) {
         class TabLibrary: TabEffects {
             idc = IDC_EDITOR_TAB_LIBRARY;
             text = CSTRING(library);
-            x = QUOTE(EDITOR_X(39));
+            x = QUOTE(EDITOR_X(30.3));
             onButtonClick = QUOTE([ARR_2(ctrlParent (_this select 0),'library')] call FUNC(showTab));
+        };
+        class TabPlace: TabEffects {
+            idc = IDC_EDITOR_TAB_PLACE;
+            text = CSTRING(place);
+            x = QUOTE(EDITOR_X(39));
+            onButtonClick = QUOTE([ARR_2(ctrlParent (_this select 0),'place')] call FUNC(showTab));
+        };
+
+        // --- Time, place and weather
+        class PlaceDateLabel: BaseLabel {
+            idc = IDC_EDITOR_PLACE_LABEL_DATE;
+            text = CSTRING(date);
+            tooltip = CSTRING(date_desc);
+            x = QUOTE(EDITOR_X(18.5));
+            y = QUOTE(EDITOR_Y(1.7));
+            w = QUOTE(EDITOR_W(5.5));
+        };
+        class PlaceDate: Name {
+            idc = IDC_EDITOR_DATE;
+            tooltip = CSTRING(date_desc);
+            x = QUOTE(EDITOR_X(24.2));
+            y = QUOTE(EDITOR_Y(1.7));
+            w = QUOTE(EDITOR_W(8));
+            onKillFocus = QUOTE([ARR_2('date',ctrlText (_this select 0))] call FUNC(place));
+        };
+        class PlaceTimeLabel: PlaceDateLabel {
+            idc = IDC_EDITOR_PLACE_LABEL_TIME;
+            text = CSTRING(time);
+            tooltip = CSTRING(time_desc);
+            y = QUOTE(EDITOR_Y(2.9));
+        };
+        class PlaceTime: Intensity {
+            idc = IDC_EDITOR_TIME;
+            tooltip = CSTRING(time_desc);
+            x = QUOTE(EDITOR_X(24.2));
+            y = QUOTE(EDITOR_Y(2.9));
+            w = QUOTE(EDITOR_W(17));
+            sliderRange[] = {0, 24};
+            sliderPosition = 12;
+            lineSize = 0.25;
+            sliderStep = 0.25;
+            onSliderPosChanged = QUOTE([ARR_2('time',(round ((_this select 1) * 4)) / 4)] call FUNC(place));
+        };
+        class PlaceTimeText: IntensityText {
+            idc = IDC_EDITOR_TIME_TEXT;
+            x = QUOTE(EDITOR_X(41.7));
+            y = QUOTE(EDITOR_Y(2.9));
+            w = QUOTE(EDITOR_W(5.8));
+        };
+        class PlaceTimesLabel: PlaceDateLabel {
+            idc = IDC_EDITOR_PLACE_LABEL_TIMES;
+            text = CSTRING(times);
+            tooltip = CSTRING(times_desc);
+            y = QUOTE(EDITOR_Y(4.1));
+        };
+        class PlaceTimes: Base {
+            idc = IDC_EDITOR_TIMES;
+            tooltip = CSTRING(times_desc);
+            x = QUOTE(EDITOR_X(24.2));
+            y = QUOTE(EDITOR_Y(4.1));
+            w = QUOTE(EDITOR_W(17));
+            onLBSelChanged = QUOTE([ARR_2('times',(_this select 0) lbData (_this select 1))] call FUNC(place));
+        };
+        class PlaceSpotsLabel: PlaceDateLabel {
+            idc = IDC_EDITOR_PLACE_LABEL_SPOTS;
+            text = CSTRING(spots);
+            tooltip = CSTRING(spots_desc);
+            y = QUOTE(EDITOR_Y(5.9));
+        };
+        class PlaceSpots: PlaceTimes {
+            idc = IDC_EDITOR_SPOTS;
+            tooltip = CSTRING(spots_desc);
+            y = QUOTE(EDITOR_Y(5.9));
+            w = QUOTE(EDITOR_W(12));
+            onLBSelChanged = "";
+        };
+        class PlaceTeleport: Start {
+            idc = IDC_EDITOR_TELEPORT;
+            text = CSTRING(teleport);
+            tooltip = CSTRING(teleport_desc);
+            x = QUOTE(EDITOR_X(36.5));
+            y = QUOTE(EDITOR_Y(5.9));
+            w = QUOTE(EDITOR_W(5.3));
+            onButtonClick = QUOTE([ARR_2('teleport','')] call FUNC(place));
+        };
+        class PlaceMapClick: PlaceTeleport {
+            idc = IDC_EDITOR_MAPCLICK;
+            text = CSTRING(mapClick);
+            tooltip = CSTRING(mapClick_desc);
+            x = QUOTE(EDITOR_X(42.2));
+            onButtonClick = QUOTE([true] call FUNC(mapClick));
+        };
+        class PlaceWeatherLabel: PlaceDateLabel {
+            idc = IDC_EDITOR_PLACE_LABEL_WEATHER;
+            text = CSTRING(weather);
+            tooltip = CSTRING(weather_desc);
+            y = QUOTE(EDITOR_Y(7.7));
+        };
+        class PlaceWeathers: PlaceSpots {
+            idc = IDC_EDITOR_WEATHERS;
+            tooltip = CSTRING(weather_desc);
+            y = QUOTE(EDITOR_Y(7.7));
+        };
+        class PlaceWeatherApply: PlaceTeleport {
+            idc = IDC_EDITOR_WEATHER_APPLY;
+            text = CSTRING(weather_apply);
+            tooltip = CSTRING(weather_apply_desc);
+            y = QUOTE(EDITOR_Y(7.7));
+            onButtonClick = QUOTE([ARR_2('weatherApply','')] call FUNC(place));
+        };
+        class PlaceWeatherTake: PlaceTeleport {
+            idc = IDC_EDITOR_WEATHER_TAKE;
+            text = CSTRING(weather_take);
+            tooltip = CSTRING(weather_take_desc);
+            x = QUOTE(EDITOR_X(24.2));
+            y = QUOTE(EDITOR_Y(8.9));
+            w = QUOTE(EDITOR_W(11.5));
+            onButtonClick = QUOTE([ARR_2('weatherTake','')] call FUNC(place));
+        };
+        class PlaceWeatherReset: PlaceWeatherTake {
+            idc = IDC_EDITOR_WEATHER_RESET;
+            text = CSTRING(weather_reset);
+            tooltip = CSTRING(weather_reset_desc);
+            x = QUOTE(EDITOR_X(36));
+            onButtonClick = QUOTE([ARR_2('weatherReset','')] call FUNC(place));
+        };
+        class PlaceWeatherText: Status {
+            idc = IDC_EDITOR_WEATHER_TEXT;
+            x = QUOTE(EDITOR_X(24.2));
+            y = QUOTE(EDITOR_Y(10.3));
+            w = QUOTE(EDITOR_W(23.3));
+            h = QUOTE(EDITOR_H(3));
         };
 
         // --- Library
