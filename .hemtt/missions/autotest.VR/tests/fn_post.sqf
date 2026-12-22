@@ -73,7 +73,7 @@ autotest_helper_fnc_checkValues = {
 
         private _names = "getText (_x >> 'effect') == 'post' && { getNumber (_x >> 'scope') == 2 }" configClasses (configFile >> "CfgStorm_EffectPresets");
         _names = _names apply { configName _x };
-        ["all presets", count _names, 20] call autotest_fnc_checkEqual;
+        ["all presets", count _names, 21] call autotest_fnc_checkEqual;
 
         {
             private _name = _x;
@@ -85,6 +85,8 @@ autotest_helper_fnc_checkValues = {
             [_name + ": all values exist", _missing, []] call autotest_fnc_checkEqual;
 
             private _minimum = [0, 0.5] select (_type == "ColorCorrections");
+            // only half as strong as the others, so it has to be nearly complete early
+            if ( _name == "storm_fx_post_CC_Mars_Storm_50" ) then { _minimum = 0.8 };
             [_name + ": minimum", _preset get "minimum", _minimum] call autotest_fnc_checkEqual;
         } forEach _names;
 

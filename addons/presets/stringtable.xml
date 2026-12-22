@@ -58,6 +58,10 @@
                 <English>Sandstorm</English>
                 <German>Sandsturm</German>
             </Key>
+            <Key ID="STR_storm_presets_Sandstorm_Drift">
+                <English>Sandstorm, drifting sand</English>
+                <German>Sandsturm, treibender Sand</German>
+            </Key>
             <Key ID="STR_storm_presets_Sandstorm_Light">
                 <English>Sandstorm, light</English>
                 <German>Sandsturm, hell</German>
