@@ -356,6 +356,11 @@
         private _back = [{ (wind vectorDistance _this) < 1 }, 3, _wind] call autotest_fnc_waitFor;
         ["wind back at the baseline within the end time", _back, format ["%1 after %2 s, baseline %3", wind, CBA_missionTime - _time, _wind]] call autotest_fnc_check;
         [{ isNil "storm_core_state" }, 3] call autotest_fnc_waitFor;
+
+        // after the storm the wind is unlocked, so the engine moves it on its own. A gust of the engine
+        // shows as a fixed amount on top of a locked wind, see WEATHER-ENGINE.md
+        setWind [_wind select 0, _wind select 1, true];
+        uiSleep 2;
         private _far = 0;
         _course = [];
         _time = CBA_missionTime;
@@ -364,7 +369,7 @@
             _course pushBack (round ((wind vectorDistance _wind) * 10) / 10);
             uiSleep 0.5;
         };
-        [format ["m/s from the baseline after the storm: %1", _course]] call autotest_fnc_log;
+        [format ["m/s from the baseline after the storm, wind locked: %1", _course]] call autotest_fnc_log;
         ["no gust left after the storm", _far < 1, _far] call autotest_fnc_check;
         ["the engine's gusts are back", abs (gusts - (_baseline get "gusts")) < 0.01, format ["%1, before %2", gusts, _baseline get "gusts"]] call autotest_fnc_check;
         ["no gust variable left", isNil "storm_fx_weather_gust"] call autotest_fnc_check;
@@ -405,8 +410,20 @@
         ["wind back at the baseline within the end time", _back, format ["%1 after %2 s, baseline %3", wind, CBA_missionTime - _time, _wind]] call autotest_fnc_check;
         [{ isNil "storm_core_state" }, 3] call autotest_fnc_waitFor;
 
-        private _far = 0;
+        // the wind is unlocked now, as before the storm: the engine moves it on its own. Only logged
         private _course = [];
+        _time = CBA_missionTime;
+        while { CBA_missionTime < _time + 20 } do {
+            _course pushBack (round ((wind vectorDistance _wind) * 100) / 100);
+            uiSleep 2;
+        };
+        [format ["m/s from the baseline after the storm, unlocked, every 2 s: %1", _course]] call autotest_fnc_log;
+
+        // a gust of the engine shows as a fixed amount on top of a locked wind, see WEATHER-ENGINE.md
+        setWind [_wind select 0, _wind select 1, true];
+        uiSleep 2;
+        private _far = 0;
+        _course = [];
         _time = CBA_missionTime;
         private _i = 0;
         while { CBA_missionTime < _time + 60 } do {
@@ -416,12 +433,12 @@
             _i = _i + 1;
             uiSleep 0.5;
         };
-        [format ["m/s from the baseline after the storm, every 2 s: %1", _course]] call autotest_fnc_log;
+        [format ["m/s from the baseline, wind locked at it, every 2 s: %1", _course]] call autotest_fnc_log;
         ["the wind stays at the baseline for 60 s", _far < 1, _far] call autotest_fnc_check;
         [] call autotest_helper_fnc_checkClean;
 
         ace_weather_disableWindSimulation = _aceBefore;
-    }, 150],
+    }, 180],
 
     // last: the engine's gusts may leave a gust that stays for minutes
     ["Setting Normal: the engine's gusts, as before", {
