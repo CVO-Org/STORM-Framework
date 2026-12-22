@@ -505,7 +505,7 @@ dedicated server:  wait = 60 * part + (1 - part) * duration / 2
 
 ### Gusts
 
-The engine adds its own gust on top of `setWind`. It draws one every 30 to 60 seconds or later, and its size seems to follow the wind of that moment: in a hurricane it was 9 to 10 m/s, and it stayed for at least a minute after the storm. A script can't end it or make the engine draw a new one (facts: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#wind-and-gusts)). So **a storm that sets the wind makes its own gusts** (decided by Zorn on 2026-12-22). The CBA setting "Gusts during a storm" (`storm_fx_weather_set_gusts`, server, global) chooses:
+The engine adds its own gust on top of `setWind`. It draws one every 30 to 60 seconds or later, and while the engine's gusts are above 0 a strong wind can draw a big one: after a hurricane of 30 m/s it was 6 to 12 m/s. Once drawn, it is a fixed amount on top of the wind and stays for minutes, also after `setGusts 0`, with and without "Manual Override". A script can't end it or make the engine draw a new one (facts: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#wind-and-gusts)). So **a storm that sets the wind makes its own gusts** (decided by Zorn on 2026-12-22). The CBA setting "Gusts during a storm" (`storm_fx_weather_set_gusts`, server, global) chooses:
 
 | Value | What |
 |---|---|
@@ -520,7 +520,8 @@ The server reads the setting whenever a storm starts or changes, so a change cou
 - **Strength:** the strongest gust is `gusts x 0.4 x wind speed` on top of the wind. A sandstorm with 10 m/s and gusts 1 has gusts of up to 4 m/s, a hurricane with 30 m/s up to 12 m/s.
 - **In presets:** `gusts` (0..1) is the strength. It moves with the intensity like the other values, from what was set last to `gusts x intensity`, so at the end of a storm the gusts fade out with the transition and nothing is left. `gustPause` (seconds, optional, default 12) is how often. A preset without `gusts`, or with 0 like `IceFog` and `ClearSky`, has no gusts.
 - A preset with `gusts` but without `wind` doesn't control the wind. There the engine's gusts are set as before, like with Normal.
-- Without "Manual Override" for the wind in the Eden intel settings, `setGusts` has no effect, and the engine's gusts follow overcast. That can't be changed by STORM.
+- `setGusts` works with and without "Manual Override" for the wind (measured on 2026-12-22), so Advanced works in every mission.
+- Tested: a hurricane of 30 m/s with our gusts reached 41 m/s, and the engine's gusts stayed 0. After the end, with the wind locked at the baseline, it stayed exactly there for 60 s, so no gust was left (`autotest.VR`, weather suite).
 
 ### Temperature
 
