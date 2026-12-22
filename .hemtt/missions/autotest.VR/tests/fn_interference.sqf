@@ -55,6 +55,12 @@ autotest_helper_fnc_interferencePanels = {
     _on
 };
 
+// openGPS false closes one of the two panels. It returns true even if none is open, so a loop until false never ends
+autotest_helper_fnc_interferenceCloseGPS = {
+    for "_i" from 1 to 2 do { openGPS false };
+    ["condition: the GPS is closed", [{ !visibleGPS }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
+};
+
 autotest_helper_fnc_interferenceClear = {
     params ["_name"];
     [_name + ": no failure", call autotest_helper_fnc_interferenceFailure, false] call autotest_fnc_checkEqual;
@@ -355,7 +361,7 @@ autotest_helper_fnc_interferenceClear = {
     }],
 
     ["Devices: what the mission has turned off stays off", {
-        while { openGPS false } do {};
+        call autotest_helper_fnc_interferenceCloseGPS;
         player enableInfoPanelComponent ["left", "MinimapDisplayComponent", false];
         private _before = [player] call autotest_helper_fnc_interferencePanels;
         isNil { [0.5] call storm_sfx_interference_fnc_startFailure };
@@ -400,7 +406,7 @@ autotest_helper_fnc_interferenceClear = {
         player moveInCargo _vehicle;
         ["condition: passenger", [{ (assignedVehicleRole player) param [0, ""] == "cargo" && { !isNull objectParent player } }, 3] call autotest_fnc_waitFor, assignedVehicleRole player] call autotest_fnc_check;
         uiSleep 0.5;
-        while { openGPS false } do {};
+        call autotest_helper_fnc_interferenceCloseGPS;
         ["condition: the passenger has the GPS open", openGPS true && { [{ visibleGPS }, 2] call autotest_fnc_waitFor }] call autotest_fnc_check;
         _open = [infoPanel "left", infoPanel "right"];
         isNil { [1] call storm_sfx_interference_fnc_startFailure };
@@ -426,7 +432,7 @@ autotest_helper_fnc_interferenceClear = {
 
         player action ["nvGogglesOff", player];
         ["no noise without night vision", [{ (call autotest_helper_fnc_interferenceDark) isEqualTo 0 }, 1.5] call autotest_fnc_waitFor] call autotest_fnc_check;
-        uiSleep 2;
+        ["it ends by itself", [{ !(call autotest_helper_fnc_interferenceFailure) }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["after the failure"] call autotest_helper_fnc_interferenceClear;
 
         player setUnitLoadout (_ctx get "loadout");

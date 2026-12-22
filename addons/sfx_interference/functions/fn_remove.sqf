@@ -17,7 +17,7 @@
 */
 
 [0] call FUNC(setCompass);
-[1] call FUNC(setRadio);
+[0] call FUNC(setRadio);
 
 [] call FUNC(endFailure);
 if ( !isNil QGVAR(tickHandle) ) then { [GVAR(tickHandle)] call CBA_fnc_removePerFrameHandler };
