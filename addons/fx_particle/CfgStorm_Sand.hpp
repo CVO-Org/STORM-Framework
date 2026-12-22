@@ -1,4 +1,5 @@
-    // Moving sand of Sandstorm_Drift. Included at the end of CfgStorm_EffectPresets.
+    // Moving sand, made for Sandstorm_Drift. Included at the end of CfgStorm_EffectPresets. Sandstorm_Drift has the own
+    // clouds of CfgStorm_Own.hpp instead of SandHaze and SandLow now; these two stay for missions
     // Live particles of all of them at full intensity: about 3,700 by day, 4,100 at night
 
     // even haze around the player: 500, at night 1,250

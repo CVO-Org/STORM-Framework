@@ -89,4 +89,5 @@ class CfgStorm_EffectPresets {
 
     #include "CfgStorm_More.hpp"
     #include "CfgStorm_Sand.hpp"
+    #include "CfgStorm_Own.hpp"
 };
