@@ -2,7 +2,8 @@
 
 /*
 * Author: Zorn
-* onRemove of the effect "blink": removes a slot. With the last one, everything else goes too, also a blink that is going on.
+* onRemove of the effect "blink": the storm no longer irritates the eyes. The timer goes on while the eyes are still
+* irritated or the background setting wants it, and ends by itself afterwards.
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -21,14 +22,4 @@ params ["_slot"];
 if ( isNil QGVAR(slots) ) exitWith {};
 
 GVAR(slots) deleteAt _slot;
-if ( count GVAR(slots) > 0 ) exitWith {};
-
-[] call FUNC(endBlink);
-[GVAR(tickHandle)] call CBA_fnc_removePerFrameHandler;
-ppEffectDestroy GVAR(blurHandle);
-
-GVAR(tickHandle) = nil;
-GVAR(blurHandle) = nil;
-GVAR(lastBlink)  = nil;
-GVAR(slots)      = nil;
-uiNamespace setVariable [QGVAR(display), nil];
+if ( count GVAR(slots) isEqualTo 0 ) then { GVAR(slots) = nil };

@@ -2,13 +2,29 @@
 <Project name="storm">
     <Package name="sfx_blink">
         <Container name="CBA_Settings">
+            <Key ID="STR_storm_sfx_blink_key_blink">
+                <English>Blink</English>
+                <German>Blinzeln</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blink_key_blink_desc">
+                <English>Blink on purpose. Eases eyes irritated by wind and storms a bit.</English>
+                <German>Absichtlich blinzeln. Lindert von Wind und Sturm gereizte Augen ein wenig.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blink_set_background">
+                <English>Irritated eyes in strong wind</English>
+                <German>Gereizte Augen bei starkem Wind</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blink_set_background_desc">
+                <English>Strong wind irritates the eyes of players without eye protection also without a storm. A storm that irritates more takes over while it lasts.</English>
+                <German>Starker Wind reizt die Augen von Spielern ohne Augenschutz auch ohne Sturm. Ein Sturm, der stärker reizt, übernimmt, solange er dauert.</German>
+            </Key>
             <Key ID="STR_storm_sfx_blink_set_strength">
                 <English>Blinking without eye protection</English>
                 <German>Blinzeln ohne Augenschutz</German>
             </Key>
             <Key ID="STR_storm_sfx_blink_set_strength_desc">
-                <English>In a storm, your view goes dark for a moment now and then if you are outside without goggles or a closed helmet. Lower it to make this weaker. 0 % turns it off. Also works while a storm is running.</English>
-                <German>Im Sturm wird die Sicht ab und zu kurz dunkel, wenn du ohne Schutzbrille oder geschlossenen Helm im Freien bist. Niedriger einstellen, um das abzuschwächen. 0 % schaltet es aus. Wirkt auch während eines laufenden Sturms.</German>
+                <English>Outside without goggles or a closed helmet, wind and storms irritate your eyes: the lids close a bit, and now and then you blink a few times. Lower it to make this weaker. 0 % turns it off. Also works while a storm is running.</English>
+                <German>Im Freien ohne Schutzbrille oder geschlossenen Helm reizen Wind und Sturm die Augen: die Lider gehen etwas zu, und ab und zu blinzelst du ein paar Mal. Niedriger einstellen, um das abzuschwächen. 0 % schaltet es aus. Wirkt auch während eines laufenden Sturms.</German>
             </Key>
         </Container>
         <Container name="CBA_Settings_Categories">

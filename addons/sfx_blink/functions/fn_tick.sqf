@@ -1,16 +1,14 @@
 #include "..\script_component.hpp"
 
-// every pause is up to 40 % shorter or longer, so that nobody can count along
-#define VARIATION 0.4
-
 /*
 * Author: Zorn
-* The timer, twice per second: starts a blink once the pause of a slot is over.
-* The pause is compared with the intensity of this moment, so it gets shorter while a storm builds up.
+* Client, twice per second: the eye irritation of the player. It rises while they are exposed, falls in cover, makes the
+* lids close a bit (squinting), and starts a series of blinks above SERIES_UPPER.
 *
 * Notes:
-* - Only checks the player when a blink is due. If they can't blink or are protected, a new pause begins.
-* - CBA_missionTime runs faster with accelerated time, so the shortest pause is checked in real time as well.
+* - Reset on death, respawn and a change of unit. Frozen while the player can't blink (Zeus, spectator, map, unconscious).
+* - The rate is scaled by the client setting, so 0 % never irritates the eyes.
+* - Ends itself once there is neither a storm nor the background setting, and the eyes have recovered.
 *
 * Arguments:
 * None
@@ -25,24 +23,45 @@
 */
 
 // A blink ends by itself. If it doesn't, a script error has stopped it
-if ( !isNil QGVAR(blink) ) exitWith {
-    if ( diag_tickTime > (GVAR(blink) get "start") + 2 * MAX_DURATION ) then { [] call FUNC(endBlink) };
+if ( !isNil QGVAR(blink) && { diag_tickTime > (GVAR(blink) get "start") + 2 * MAX_DURATION } ) then { [true] call FUNC(endBlink) };
+
+// the same for a series that waits for its next blink
+if ( GVAR(series) && { isNil QGVAR(blink) } && { diag_tickTime > GVAR(lastBlinkEnd) + MIN_PAUSE } ) then { [] call FUNC(endSeries) };
+
+// new unit, death or respawn: fresh eyes
+if ( player isNotEqualTo GVAR(unit) || { !alive player } ) then {
+    GVAR(irritation) = 0;
+    GVAR(dust) = 0;
+    GVAR(unit) = player;
+    if ( GVAR(series) ) then { [] call FUNC(endSeries) };
 };
 
-if ( diag_tickTime < GVAR(lastBlink) + MIN_PAUSE ) exitWith {};
+([] call FUNC(getSource)) params ["_rate", "_preset", "_intensity"];
+GVAR(preset) = _preset;
 
-{
-    private _intensity = _y get "intensity";
-    if ( _intensity <= 0 ) then { continue };
+private _canBlink = [] call FUNC(canBlink);
+if ( _canBlink ) then {
+    private _strength = SET(strength);
 
-    private _preset = _y get "preset";
-    private _pause = [_preset, _intensity, _y get "variation"] call FUNC(getPause);
-    if ( CBA_missionTime < (_y get "pauseStart") + _pause ) then { continue };
-
-    _y set ["pauseStart", CBA_missionTime];
-    _y set ["variation",  1 - VARIATION + random (2 * VARIATION)];
-
-    if ( SET(strength) > 0 && { [] call FUNC(canBlink) } && { [player] call EFUNC(core,isExposed) } ) exitWith {
-        [_preset get "duration", (_preset get "darkness") * SET(strength), (_preset get "blur") * SET(strength)] call FUNC(startBlink);
+    if ( _rate > 0 && { _strength > 0 } && { [player] call EFUNC(core,isExposed) } ) then {
+        if ( GVAR(series) ) then { _rate = _rate * SERIES_RATE };
+        GVAR(irritation) = (GVAR(irritation) + _rate * _strength * TICK) min IRRITATION_MAX;
+    } else {
+        GVAR(irritation) = (GVAR(irritation) - DECAY * TICK) max 0;
     };
-} forEach GVAR(slots);
+
+    [_preset, _intensity] call FUNC(addDust);
+
+    if ( !GVAR(series) && { _strength > 0 } && { isNil QGVAR(blink) } && { GVAR(irritation) >= SERIES_UPPER } && { diag_tickTime >= GVAR(lastSeries) + MIN_PAUSE } ) then {
+        [] call FUNC(startSeries);
+    };
+};
+
+// a blink draws the lids itself
+if ( isNil QGVAR(blink) ) then {
+    [[0, [] call FUNC(getSquint)] select _canBlink, SQUINT_ALPHA] call FUNC(showLids);
+};
+
+if ( isNil QGVAR(slots) && { !SET(background) } && { GVAR(irritation) <= 0 } && { !GVAR(series) } && { isNil QGVAR(blink) } ) then {
+    [] call FUNC(stopTick);
+};
