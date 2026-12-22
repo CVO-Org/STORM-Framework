@@ -647,6 +647,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `Embers` | 400 |
 | `HeatShimmer` | 160 |
 | `Leaves`, `Leaves_Dry`, `Twigs` | 700, 350, 60 |
+| `sfx_leaves`, all trees together | At most 40 drops per second on a client, about 600 to 800 |
 | `SnowHaze`, `SnowBands`, `SnowPuffs` of `GroundBlizzard` | About 1,900 by day, 2,100 at night |
 | `Dust_Cloud_Own` 1 to 4 together, STORM's own soft clouds | 500 |
 | `Sand_Band_Own` 1 to 4 together, STORM's own streaks, not used by a storm | About 730 |
@@ -737,9 +738,10 @@ Leaves and branches fall from trees near the players and sail away with the wind
 - **The server picks the trees,** every 2 seconds, so all players see the leaves on the same tree. The particles are local and not identical, which is fine. The list goes to every client as a JIP event and is only sent when it changes; the intensity in it moves in steps of 0.1.
 - **Around whom:** every player's unit and every unit a Zeus remote-controls. A Zeus who is only a camera counts as nobody. Not dead, hidden, headless clients, Zeus and spectator logics, ACE spectators.
 - **Groups:** players within `radius` of each other share their trees. A tree stays for a random time between `lifeMin` and `lifeMax`, then another one takes over, which reads like single gusts. A tree is also dropped when it is destroyed, when no player is within `radius`, or when the intensity goes down.
-- **Plants:** trees and bushes of the terrain (`nearestTerrainObjects`). Placed trees only through a module.
+- **Plants:** trees and bushes of the terrain (`nearestTerrainObjects`), not destroyed or hidden. Only a few random ones are looked at closely, so a forest costs no more than a field. Placed trees only through a module.
+- **Groups next to each other** never take trees from each other: the groups are formed the same way every time, and every tree belongs to the group whose first player is nearest.
 - **Kind of plant:** a class per model in `CfgStorm_Trees` (`kind`, and the crown box `center` and `size`), otherwise words in the model name (`pinus`, `fir` ... are needles; palms, cacti and dead trees drop nothing), otherwise leaves, a bush small leaves. Without a class, the crown is the upper part of the bounding box (50 to 95 % of the height, 60 % of the width). The classes for the models of the game come later from a config session in game, like the ACRE relays.
-- **Client:** a particle source in the crown of every listed tree within 400 m of the camera, one more for the branches. Gone at once when the tree is destroyed or leaves the list. The client setting `storm_sfx_leaves_set_strength` makes fewer leaves, 0 % none.
+- **Client:** a particle source in the crown of every listed tree within 400 m of the camera, one more for the branches. All of them together drop at most 40 leaves and branches per second; above that every interval is stretched by the same factor (see the particle limit). Gone at once when the tree is destroyed or leaves the list. The client setting `storm_sfx_leaves_set_strength` makes fewer leaves, 0 % none.
 
 ### Three ways to start it
 

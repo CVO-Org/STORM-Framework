@@ -34,7 +34,7 @@ if ( count _values isEqualTo 0 ) exitWith { [] };
 _size params ["_halfX", "_halfY", "_halfZ"];
 
 // a large crown drops more, a bush less
-private _crownFactor = ((_halfX * _halfY) / CROWN_REFERENCE) max 0.3 min 3;
+private _crownFactor = ((_halfX * _halfY) / CROWN_REFERENCE) max 0.3 min 2;
 
 private _sources = [];
 {
@@ -67,8 +67,10 @@ private _sources = [];
         getNumber (_config >> "bounceOnSurfaceVar")
     ];
 
-    private _interval = linearConversion [0, 1, _intensity, _max, _min, true];
-    _source setDropInterval (_interval / _crownFactor);
+    // storm_sfx_leaves_fnc_clientTick sets the real interval: it may stretch all of them to stay below MAX_DROPS
+    private _interval = linearConversion [0, 1, _intensity, _max, _min, true] / _crownFactor;
+    _source setVariable [QGVAR(interval), _interval];
+    _source setDropInterval _interval;
     _sources pushBack _source;
 } forEach [
     [_values getOrDefault [_kind, ""], _values get "intervalmin", _values get "intervalmax"],

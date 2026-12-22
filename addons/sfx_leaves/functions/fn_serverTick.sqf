@@ -7,7 +7,7 @@
 *
 * Notes:
 * - storm_sfx_leaves_active holds the trees chosen around the players, see storm_sfx_leaves_fnc_selectTrees.
-* - storm_sfx_leaves_fixed holds the trees of the modules: [tree, effect preset, intensity, time when it stops or -1].
+* - storm_sfx_leaves_fixed holds the trees of the modules: [tree, effect preset, intensity, time when it stops or -1, kind].
 * - storm_sfx_leaves_sent is the last list that was sent: [tree, effect preset, intensity, kind] for each.
 * - A tree that is chosen and has a module at once counts once, with the stronger intensity.
 *
@@ -43,11 +43,7 @@ if ( !isNil QGVAR(fixed) ) then {
     };
 
     {
-        _x params ["_tree", "_name", "_intensity"];
-
-        // a module asks for this tree, so a palm drops leaves too
-        private _kind = [_tree] call FUNC(getKind);
-        if ( _kind isEqualTo "none" ) then { _kind = "leaves" };
+        _x params ["_tree", "_name", "_intensity", "", "_kind"];
 
         private _index = _list findIf { (_x select 0) isEqualTo _tree };
         if ( _index < 0 ) then {

@@ -8,6 +8,7 @@
 * Notes:
 * - storm_sfx_leaves_sources holds the position of the tree as text -> [tree, effect preset, intensity, sources].
 * - Runs every second, so a change of the client setting needs no handler of its own.
+* - All sources together drop at most MAX_DROPS per second: above that, every interval is stretched by the same factor.
 *
 * Arguments:
 * None
@@ -35,12 +36,12 @@ if ( _strength > 0 && { !isNull _camera } ) then {
 
         private _current = GVAR(sources) getOrDefault [_key, []];
         if ( _current isNotEqualTo [] ) then {
-            if ( (_current select 1) isEqualTo _name && { (_current select 2) isEqualTo [_intensity, _strength] } ) then { continue };
+            if ( (_current select 1) isEqualTo _name && { (_current select 2) isEqualTo [_intensity, _strength, _kind] } ) then { continue };
             { deleteVehicle _x } forEach (_current select 3);
         };
 
         private _sources = [_tree, _name, _intensity * _strength, _kind] call FUNC(createSources);
-        GVAR(sources) set [_key, [_tree, _name, [_intensity, _strength], _sources]];
+        GVAR(sources) set [_key, [_tree, _name, [_intensity, _strength, _kind], _sources]];
     } forEach GETMGVAR(trees,[]);
 };
 
@@ -49,6 +50,13 @@ if ( _strength > 0 && { !isNull _camera } ) then {
     { deleteVehicle _x } forEach (_y select 3);
     GVAR(sources) deleteAt _x;
 } forEach +GVAR(sources);
+
+private _all = [];
+{ _all append (_y select 3) } forEach GVAR(sources);
+private _drops = 0;
+{ _drops = _drops + 1 / (_x getVariable [QGVAR(interval), 1]) } forEach _all;
+private _stretch = (_drops / MAX_DROPS) max 1;
+{ _x setDropInterval ((_x getVariable [QGVAR(interval), 1]) * _stretch) } forEach _all;
 
 if ( count GVAR(sources) > 0 || { GETMGVAR(trees,[]) isNotEqualTo [] } ) exitWith {};
 

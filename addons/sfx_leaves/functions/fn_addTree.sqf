@@ -34,9 +34,14 @@ if ( count ([_name] call FUNC(getValues)) isEqualTo 0 ) exitWith {};
 
 private _timeEnd = [-1, CBA_missionTime + _duration] select (_duration >= 0);
 
+// once here, not every tick: a bush of the terrain drops small leaves. A module asks for this plant, so a palm drops leaves too
+private _isBush = _tree in nearestTerrainObjects [getPosATL _tree, ["BUSH"], 3, false, true];
+private _kind = [_tree, _isBush] call FUNC(getKind);
+if ( _kind isEqualTo "none" ) then { _kind = ["leaves", "bush"] select _isBush };
+
 if ( isNil QGVAR(fixed) ) then { GVAR(fixed) = [] };
 GVAR(fixed) = GVAR(fixed) select { (_x select 0) isNotEqualTo _tree };
-GVAR(fixed) pushBack [_tree, _name, _intensity max 0 min 1, _timeEnd];
+GVAR(fixed) pushBack [_tree, _name, _intensity max 0 min 1, _timeEnd, _kind];
 
 INFO_3("Leaves on %1: preset '%2' for %3 s",_tree,_name,_duration);
 [] call FUNC(startLoop);

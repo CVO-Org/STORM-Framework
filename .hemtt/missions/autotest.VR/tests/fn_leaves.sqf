@@ -124,11 +124,12 @@ autotest_helper_fnc_checkNoLeaves = {
         _values set ["lifemax", 20];
 
         // 20 trees around the player, one right next to them
-        private _trees = [];
-        for "_i" from 0 to 19 do { _trees pushBack ([[(_i - 10) * 6, 30, 0]] call autotest_helper_fnc_leavesTree) };
+        // global: selectTrees has a private _trees of its own, which the finder would see
+        autotest_leavesStandIns = [];
+        for "_i" from 0 to 19 do { autotest_leavesStandIns pushBack ([[(_i - 10) * 6, 30, 0]] call autotest_helper_fnc_leavesTree) };
         private _close = [[2, 0, 0]] call autotest_helper_fnc_leavesTree;
-        autotest_leavesFind = { (_trees + [_close]) apply { [_x, "leaves"] } };
-        private _find = { call autotest_leavesFind };
+        autotest_leavesStandIns pushBack _close;
+        private _find = { autotest_leavesStandIns apply { [_x, "leaves"] } };
 
         private _picked = [[player], _values, 1, [], _find, 100] call storm_sfx_leaves_fnc_selectTrees;
         ["a lone player gets half of maxTrees", count _picked, 3] call autotest_fnc_checkEqual;
@@ -159,7 +160,24 @@ autotest_helper_fnc_checkNoLeaves = {
 
         ["the player is a target", player in (call storm_sfx_leaves_fnc_getTargets)] call autotest_fnc_check;
 
-        autotest_leavesFind = nil;
+        call autotest_helper_fnc_leavesDelete;
+
+        // two groups 130 m apart, both within radius 80 of the trees in between: neither takes the trees of the other
+        private _west = [[-65, 0, 0]] call autotest_helper_fnc_leavesUnit;
+        private _east = [[65, 0, 0]] call autotest_helper_fnc_leavesUnit;
+        autotest_leavesStandIns = [];
+        for "_i" from 0 to 39 do { autotest_leavesStandIns pushBack ([[-100 + _i * 5, 20, 0]] call autotest_helper_fnc_leavesTree) };
+        _values set ["lifemin", 1000];
+        _values set ["lifemax", 1000];
+        private _list = [[_west, _east], _values, 1, [], _find, 0] call storm_sfx_leaves_fnc_selectTrees;
+        ["two lone players, 3 trees each", count _list, 6] call autotest_fnc_checkEqual;
+        private _stable = true;
+        for "_t" from 1 to 10 do {
+            private _next = [[_west, _east], _values, 1, _list, _find, _t] call storm_sfx_leaves_fnc_selectTrees;
+            if ( _next isNotEqualTo _list ) then { _stable = false };
+        };
+        ["the trees stay put while their time runs", _stable] call autotest_fnc_check;
+        autotest_leavesStandIns = nil;
         call autotest_helper_fnc_leavesDelete;
     }],
 
@@ -205,6 +223,39 @@ autotest_helper_fnc_checkNoLeaves = {
         storm_sfx_leaves_set_strength = 1;
         [] call storm_sfx_leaves_fnc_clientTick;
         ["back at 100 %", count storm_sfx_leaves_sources, 1] call autotest_fnc_checkEqual;
+
+        // many trees in a storm: all of them together drop at most 40 per second
+        private _many = [];
+        for "_i" from 0 to 29 do { _many pushBack ([[(_i - 15) * 4, 40, 0]] call autotest_helper_fnc_leavesTree) };
+        [(_many + [_tree]) apply { [_x, "storm_sfx_leaves_Storm", 1, "leaves"] }] call storm_sfx_leaves_fnc_receiveTrees;
+        private _all = [];
+        { _all append (_y select 3) } forEach storm_sfx_leaves_sources;
+        private _wanted = 0;
+        { _wanted = _wanted + 1 / ((_x getVariable "storm_sfx_leaves_interval") max 0.001) } forEach _all;
+        [format ["31 trees in a storm want %1 drops per second", _wanted]] call autotest_fnc_log;
+        ["condition: they want more than the limit", _wanted > 40, _wanted] call autotest_fnc_check;
+
+        // count what all sources really drop: the same counting particle as autotest_helper_fnc_countParticles, on each
+        {
+            _x setParticleParams [
+                ["\A3\data_f\cl_basic", 1, 0, 1, 0], "", "Billboard",
+                1, 0.1,
+                [0, 0, 0], [0, 0, 0], 0, 1, 1, 0,
+                [0.01], [[1, 1, 1, 0.01]], [1],
+                0, 0,
+                "", "helpers\particle.sqf", ""
+            ];
+            _x setParticleRandom [0, [0, 0, 0], [0, 0, 0], 0, 0, [0, 0, 0, 0], 0, 0];
+        } forEach _all;
+        uiSleep 1.5;
+        autotest_particles = [];
+        private _start = time;
+        uiSleep 4;
+        private _total = count autotest_particles / (time - _start);
+        autotest_particles = nil;
+        [format ["all sources together drop %1 per second", _total]] call autotest_fnc_log;
+        ["all together at most about 40 per second", _total <= 48, _total] call autotest_fnc_check;
+        [[[_tree, "storm_sfx_leaves_Storm", 1, "none"]]] call storm_sfx_leaves_fnc_receiveTrees;
 
         deleteVehicle _tree;
         [] call storm_sfx_leaves_fnc_clientTick;
