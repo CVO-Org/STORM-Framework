@@ -17,7 +17,7 @@
 */
 
 private _terrains = ("isText (_x >> 'worldName') && { getText (_x >> 'description') isNotEqualTo '' }" configClasses (configFile >> "CfgWorlds"))
-    select { !(configName _x in ["DefaultWorld", "CAWorld"]) && { getNumber (_x >> "worldSize") > 0 || { (configName _x) == worldName } } }
+    select { !(configName _x in ["DefaultWorld", "CAWorld"]) && { getNumber (_x >> "mapSize") > 0 || { (configName _x) == worldName } } }
     apply { [configName _x, getText (_x >> "description")] };
 _terrains = _terrains apply { [_x select 1, _x select 0] };
 _terrains sort true;
