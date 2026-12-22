@@ -15,9 +15,10 @@
         lifeTime = 2;
         lifeTimeVar = 0.3;
 
-        // the band is in the middle of the picture, so the middle of the particle is the height of the band
+        // the band is in the middle of the picture, so the middle of the particle is the height of the band.
+        // A small area: in the first pictures 25 m around the source spread them too thin to be seen
         position[] = {0, 0.9, 0};
-        positionVar[] = {25, 0.4, 25};
+        positionVar[] = {12, 0.4, 12};
         moveVelocity[] = {0, 0, 0};
         moveVelocityVar[] = {0.5, 0.1, 0.5};
         circleRadius = 0;
@@ -36,8 +37,10 @@
 
         size[] = {3, 4.5, 5.5, 6};
         sizeVar = 0.5;
-        // the texture is grey 200, so the colour in the game is about 0.78 times this
-        color[] = {{0.62, 0.52, 0.4, 0}, {0.62, 0.52, 0.4, 0.3}, {0.62, 0.52, 0.4, 0.25}, {0.62, 0.52, 0.4, 0}};
+        // the texture is grey 200 with alpha up to 0.58, so the game shows about 0.78 times this colour and about
+        // half this alpha. With alpha 0.3 and the colour of the haze, the bands couldn't be seen at all. Darker than
+        // the ground and the haze, so they stand out
+        color[] = {{0.42, 0.33, 0.23, 0}, {0.42, 0.33, 0.23, 0.85}, {0.42, 0.33, 0.23, 0.7}, {0.42, 0.33, 0.23, 0}};
         colorVar[] = {0.03, 0.03, 0.03, 0.05};
         animationSpeed[] = {1};
     };
@@ -52,8 +55,8 @@
     };
 
 
-    // Soft cloud: a soft, uneven cloud of dust without painted light, as haze in the whole area. The same values
-    // as "Haze" in extras\design\PARTICLES.md, part 3. data\clouds_ca.paa has 4 x 4 clouds, one row per class
+    // Soft cloud: a soft, uneven cloud of dust without painted light, as haze around the player. Started from
+    // "Haze" in extras\design\PARTICLES.md, part 3, made much stronger after the first pictures. data\clouds_ca.paa has 4 x 4 clouds, one row per class
     class GVAR(Dust_Cloud_Own): GVAR(base) {
         particleShape = QPATHTOF(data\clouds.p3d);
         particleType = "Billboard";
@@ -66,7 +69,7 @@
         lifeTimeVar = 2;
 
         position[] = {0, 2.5, 0};
-        positionVar[] = {30, 2.5, 30};
+        positionVar[] = {15, 2, 15};
         moveVelocity[] = {0, 0, 0};
         moveVelocityVar[] = {0.5, 0.2, 0.5};
         circleRadius = 0;
@@ -84,8 +87,8 @@
 
         size[] = {4, 6, 8, 9};
         sizeVar = 1;
-        // the texture is grey 200, so the colour in the game is about 0.78 times this
-        color[] = {{0.6, 0.5, 0.38, 0}, {0.6, 0.5, 0.38, 0.1}, {0.6, 0.5, 0.38, 0.1}, {0.6, 0.5, 0.38, 0}};
+        // the texture is grey 200 with alpha up to 0.6. With alpha 0.1 the clouds couldn't be seen at all
+        color[] = {{0.45, 0.36, 0.26, 0}, {0.45, 0.36, 0.26, 0.75}, {0.45, 0.36, 0.26, 0.7}, {0.45, 0.36, 0.26, 0}};
         colorVar[] = {0.03, 0.03, 0.03, 0.02};
         animationSpeed[] = {1};
     };
