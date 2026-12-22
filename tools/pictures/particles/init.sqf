@@ -78,28 +78,36 @@ particleshots_fnc_next = {
         call particleshots_fnc_next;
     };
 
-    // --- own textures, one particle each, large and strong, in front of the player: are they drawn at all?
-    // In the first check the game made no particle with particleFSNtieth = 4. So: the square of the game, then our
-    // band model with every number of pictures per row from 1 to 16. All the same colour, size and alpha, they stay
-    // where they are. The position is {x, up, y}, like in CfgCloudlets
+    // --- own textures: are they drawn at all? One particle source each, 15 m in front of the player, as STORM uses
+    // them. From left to right: a white ball and the square of the game, our band model with 4 and 1 picture per row,
+    // our cloud model, and our class of the bands. All but the class the same: dark, alpha 1, 2 m, standing still
     if ( [["Own_Diag"]] call pictures_fnc_only isNotEqualTo [] ) then {
+        private _sources = [];
         {
             _x params ["_shape", "_side"];
-            private _particle = drop [_shape, "", "Billboard", 1, 60, [_side, 2, 15], [0, 0, 0], 0, 1.275, 1, 0,
-                [2], [[0.25, 0.2, 0.15, 1]], [1000], 0, 0, "", "", player];
-            ["check", "own diag", str _shape, str _particle] call pictures_fnc_log;
+            private _source = "#particlesource" createVehicleLocal [0, 0, 0];
+            _source setPosATL (player modelToWorld [_side, 15, 0.5]);
+            if ( _shape isEqualType "" ) then {
+                _source setParticleClass _shape;
+            } else {
+                _source setParticleParams [_shape, "", "Billboard", 1, 20, [0, 0, 0], [0, 0, 0], 0, 1.275, 1, 0,
+                    [2], [[0.25, 0.2, 0.15, 1]], [1000], 0, 0, "", "", _source];
+            };
+            // the class spreads its bands 25 m around the source, so it needs more of them
+            _source setDropInterval ([0.5, 0.02] select (_shape isEqualType ""));
+            _sources pushBack _source;
+            ["check", "own diag", str _shape, "source at " + str getPosATL _source, "player at " + str getPosATL player] call pictures_fnc_log;
         } forEach [
-            [["\A3\data_f\ParticleEffects\Universal\Universal", 16, 12, 8, 0], -7.7],
-            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 1, 0, 1, 0], -5.5],
-            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 2, 0, 1, 0], -3.3],
-            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 4, 0, 1, 0], -1.1],
-            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 8, 0, 1, 0], 1.1],
-            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 16, 0, 1, 0], 3.3],
-            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 4, 0, 2, 0], 5.5],
-            [["\A3\data_f\ParticleEffects\Universal\Universal", 4, 0, 1, 0], 7.7]
+            [["\A3\data_f\cl_basic", 1, 0, 1, 0], -6],
+            [["\A3\data_f\ParticleEffects\Universal\Universal", 16, 12, 8, 0], -3.6],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 4, 0, 1, 0], -1.2],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 1, 0, 1, 0], 1.2],
+            [["\zrn\storm\addons\fx_particle\data\clouds.p3d", 4, 0, 1, 0], 3.6],
+            ["storm_fx_particle_Sand_Band_Own", 6]
         ];
-        uiSleep 3;
+        uiSleep 5;
         ["foot_Own_Diag"] call pictures_fnc_shot;
+        { deleteVehicle _x } forEach _sources;
         call particleshots_fnc_next;
     };
 
