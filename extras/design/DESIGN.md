@@ -972,6 +972,17 @@ The editor builds on the [third source](#modules-for-effect-presets):
 - **Start** uses the chosen duration, to test transitions and cross-fades.
 - **Live** collects changes and, about 3 s after the last one, sends a request with the same intensity and a duration of 3 s. Without Live, **Apply** does the same once.
 - Map click uses the `MapSingleClick` mission event handler.
+- **Time and date use `setDate`, never `skipTime`.** Tested 2026-12-22 on Altis, sandstorm at 0.8, values logged right after each jump and up to 20 s later:
+
+  | Jump | Overcast | Fog | Gusts | Storm |
+  |---|---|---|---|---|
+  | `setDate`, same day 12:00 -> 18:00 | Unchanged (0.30) | Unchanged (0.72) | Unchanged | All 12 slots and 3 particle sources stay |
+  | `setDate`, other date (June -> December) | Unchanged | Unchanged | Unchanged | Same |
+  | `skipTime 10` | Jumps 0.30 -> 0.80 at once | Jumps 0.72 -> 0.83, STORM pulls it back (0.74 after 20 s) | Jumps 0.21 -> 0.56 and stays | Slots stay |
+
+  - `skipTime` lets the engine simulate the weather of the skipped hours, so the clouds reach their forecast at once. After the storm they are still at 0.80 and only return to the baseline at the engine's slow rate ([Overcast](#overcast)). The gusts stay at their new value.
+  - `setDate` changes neither weather nor storm, also without a storm. The editor can jump freely during a running storm.
+  - Not looked at: how the jump looks (light, fog colour at night), multiplayer.
 - Teleport points, weather templates and quick picks for the time are config, in one root class:
 
 ```cpp
@@ -1112,4 +1123,3 @@ Minimum scenarios for 0.6:
 ## Open points
 
 1. An option to keep the storm's weather at the end (#74). Not planned for 0.6; the previous weather is always restored.
-2. Preset editor: does `setDate` during a storm disturb the weather or the storm? Test it in game before the time controls are built.
