@@ -79,6 +79,7 @@ class CfgFunctions {
             class stormPresets {};
             class effectPresets {};
             class entries {};
+            class addedStorms {};
         };
     };
 };

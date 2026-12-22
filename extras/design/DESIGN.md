@@ -96,6 +96,7 @@ flowchart TD
 - A duration of 0 changes everything at once.
 - Intensity 0 ends the storm, like `storm_core_fnc_stop`.
 - A valid preset replaces the running storm even if none of its effects can be used. The running storm then fades out, with a log line.
+- Presets without config, on the server: `storm_core_fnc_addEffectPreset` for effect presets ([Modules for effect presets](#modules-for-effect-presets)), `storm_core_fnc_addStormPreset` for storms ([Changed values in the running storm](#changed-values-in-the-running-storm)). `storm_core_fnc_checkEntry` checks a single value against the definition of its entry.
 
 ## State
 
@@ -976,7 +977,7 @@ The editor builds on the [third source](#modules-for-effect-presets):
 
   The player never sees these names; the export uses the name they gave the storm. The old presets stay until the mission ends, which doesn't matter in singleplayer. `core` needs no change for this.
 - **Presets of a storm:** the fourth argument of `storm_core_fnc_request` replaces the effect presets of the base storm and adds effects that aren't in it.
-- **`coef` per effect:** there is no way yet to change it without config. `core` needs one, for example `storm_core_fnc_addStormPreset`, the counterpart of `addEffectPreset` for storm presets: name, storm to start from, and per effect presets and `coef`. Then the editor sends only `[name, duration, intensity]`.
+- **Storm presets without config:** `storm_core_fnc_addStormPreset` is the counterpart of `addEffectPreset` for storms: name, storm to start from, per effect the presets and/or `coef`, and a display name. Effects that aren't in the storm are added, an empty list takes one out. `coef` goes from 0 to 2. The same rules as for effect presets apply: only the server adds them, a name is used once, the preset can't change afterwards. `storm_core_fnc_loadClass` finds them after mission and mod config, `storm_core_fnc_listPresets` lists them, and the list (`storm_core_addedStorms`) is public for Zeus. Only the server reads storm presets, so the state doesn't carry them. The editor adds a storm preset per change, like the effect presets, and sends only `[name, duration, intensity]`.
 
 ### Dialog
 
@@ -1097,7 +1098,7 @@ class CfgStorm_Presets {
 ### Order of work
 
 1. Types and limits in `CfgStorm_Effects` for all effects, in one change. `storm_core_fnc_addEffectPreset` checks them instead of comparing with the mod's presets, the preset modules read them instead of `storm_modules_range`, `autotest` checks the mod's presets against them. Done.
-2. Storm presets without config in `core` (`coef` per effect).
+2. Storm presets without config in `core` (`coef` per effect). Done.
 3. Addon, Altis scenario, action, dialog with the storm area.
 4. Effects area.
 5. Library, config export, import of editor text.
