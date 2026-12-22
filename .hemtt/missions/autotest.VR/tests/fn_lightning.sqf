@@ -75,6 +75,10 @@ autotest_helper_fnc_checkNoLightning = {
     // 90 s of mission time after it starts. Mission time can fall behind real time right after the start of the game.
     // Not all sound objects: shortly after the start the game has others of its own in the world, km away
     ["no thunder left", [{ allMissionObjects "Helper_Base_F" isEqualTo [] }, 120] call autotest_fnc_waitFor] call autotest_fnc_check;
+    // a sound source without its helper: the thunder of a strike up to 1 km away plays at the strike
+    private _strikes = (missionNamespace getVariable ["autotest_strikes", []]) apply { _x select 0 };
+    private _left = allMissionObjects "#soundonvehicle" select { private _sound = _x; _strikes findIf { _sound distance _x < 50 } > -1 };
+    ["no sound left at the strikes", _left, []] call autotest_fnc_checkEqual;
     private _variables = allVariables missionNamespace select {
         (_x select [0, 20]) == "storm_sfx_lightning_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
@@ -216,20 +220,49 @@ autotest_helper_fnc_checkNoLightning = {
         ["all from the east", _headings select { abs (((_x - 90 + 540) mod 360) - 180) > 31 }, []] call autotest_fnc_checkEqual;
         ["spread over the area", selectMin _headings < 75 && { selectMax _headings > 105 }, [selectMin _headings, selectMax _headings]] call autotest_fnc_check;
 
-        // side 1: where the storm comes from, -1: it has passed over the players
+        // [side, scale] after transitions [from, to]. Side 1: where the storm comes from, -1: it has passed over the players.
+        // Scale: the intensity at which the strikes are closest
         private _fnc_side = {
             params ["_slot", "_steps"];
             { ([_slot, "storm_sfx_lightning_Approaching"] + _x) call storm_sfx_lightning_fnc_apply } forEach _steps;
-            private _side = (storm_sfx_lightning_slots get _slot) select 3;
+            private _data = storm_sfx_lightning_slots get _slot;
             storm_sfx_lightning_slots deleteAt _slot;
-            _side
+            [_data select 3, _data select 4]
         };
-        ["grows: comes from its side", ["autotest_a", [[0, 1]]] call _fnc_side, 1] call autotest_fnc_checkEqual;
-        ["falls after the peak: has passed", ["autotest_b", [[0, 1], [1, 0]]] call _fnc_side, -1] call autotest_fnc_checkEqual;
-        ["falls before the peak: moves back", ["autotest_c", [[0, 1], [0.4, 0]]] call _fnc_side, 1] call autotest_fnc_checkEqual;
-        ["a peak below 1 counts too", ["autotest_d", [[0, 0.3], [0.3, 0.3], [0.3, 0]]] call _fnc_side, -1] call autotest_fnc_checkEqual;
-        ["grows again: comes from its side", ["autotest_e", [[0, 1], [1, 0.5], [0.5, 1]]] call _fnc_side, 1] call autotest_fnc_checkEqual;
+        ["grows: comes from its side", ["autotest_a", [[0, 1]]] call _fnc_side, [1, 1]] call autotest_fnc_checkEqual;
+        ["falls after the peak: has passed", ["autotest_b", [[0, 1], [1, 0]]] call _fnc_side, [-1, 1]] call autotest_fnc_checkEqual;
+        ["falls before the peak: moves back", ["autotest_c", [[0, 1], [0.4, 0]]] call _fnc_side, [1, 1]] call autotest_fnc_checkEqual;
+        ["a peak below 1 counts too", ["autotest_d", [[0, 0.3], [0.3, 0.3], [0.3, 0]]] call _fnc_side, [-1, 0.3]] call autotest_fnc_checkEqual;
+        ["grows again: comes from its side", ["autotest_e", [[0, 1], [1, 0.5], [0.5, 1]]] call _fnc_side, [1, 1]] call autotest_fnc_checkEqual;
+        ["a lower target while growing: comes just as close", ["autotest_f", [[0, 1], [0.3, 0.5]]] call _fnc_side, [1, 0.5]] call autotest_fnc_checkEqual;
+        ["a weaker storm after a stronger one: has passed, stays further away", ["autotest_g", [[0, 1], [1, 0.3]]] call _fnc_side, [-1, 1]] call autotest_fnc_checkEqual;
+        ["held on the way: that is its peak", ["autotest_h", [[0, 1], [0.5, 0.5], [0.5, 0]]] call _fnc_side, [-1, 1]] call autotest_fnc_checkEqual;
+
+        // Approaching and Lethal_Rare of one storm come from the same side in calm weather
+        ["autotest_i", "storm_sfx_lightning_Approaching", 0, 1] call storm_sfx_lightning_fnc_apply;
+        ["autotest_j", "storm_sfx_lightning_Lethal_Rare", 0, 1] call storm_sfx_lightning_fnc_apply;
+        ["one calm direction for all slots", (storm_sfx_lightning_slots get "autotest_i") select 5, (storm_sfx_lightning_slots get "autotest_j") select 5] call autotest_fnc_checkEqual;
+        { storm_sfx_lightning_slots deleteAt _x } forEach ["autotest_i", "autotest_j"];
         if ( count storm_sfx_lightning_slots isEqualTo 0 ) then { storm_sfx_lightning_slots = nil };
+
+        // the direction: [values of the moment, side, calm direction, wind where it blows to]
+        private _east = +_start;
+        _east set ["directionmode", 2];
+        _east set ["direction", 200];
+        private _around = +_start;
+        _around set ["directionmode", 0];
+        {
+            _x params ["_what", "_arguments", "_expected"];
+            [_what, round (_arguments call storm_sfx_lightning_fnc_getHeading), _expected] call autotest_fnc_checkEqual;
+        } forEach [
+            ["with the wind: from where it comes", [_start, 1, 0, [-3, 0, 0]], 90],
+            ["with the wind, passed: the other side", [_start, -1, 0, [-3, 0, 0]], 270],
+            ["no wind: the calm direction", [_start, 1, 45, [0.5, 0, 0]], 45],
+            ["a fixed direction ignores the wind", [_east, 1, 0, [-3, 0, 0]], 200],
+            ["a fixed direction, passed", [_east, -1, 0, [-3, 0, 0]], 20],
+            ["all around: none", [_around, 1, 0, [-3, 0, 0]], -1],
+            ["360 degrees wide: none", [[_values, 1] call storm_sfx_lightning_fnc_getArea, 1, 0, [-3, 0, 0]], -1]
+        ];
     }],
 
     ["Who can be a target", {

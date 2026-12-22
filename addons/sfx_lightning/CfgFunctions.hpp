@@ -9,6 +9,7 @@ class CfgFunctions {
             class damageObject {};
             class flicker {};
             class getArea {};
+            class getHeading {};
             class getInterval {};
             class getPosition {};
             class getStrikePoint {};

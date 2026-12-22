@@ -123,15 +123,12 @@ player addAction [localize "STR_thunder_action_speed", { setAccTime ([4, 1] sele
         // the same as storm_sfx_lightning_fnc_update decides for the next strike
         if !( isNil "storm_core_state" ) then {
             {
-                _y params ["_values", "", "", "_side", "_top", "_calm"];
+                _y params ["_values", "", "", "_side", "_scale", "_calm"];
                 private _intensity = [storm_core_state, _x] call storm_core_fnc_getIntensity;
-                private _now = [_values, (_intensity / (_top max 0.01)) min 1] call storm_sfx_lightning_fnc_getArea;
-                private _mode = _now get "directionmode";
+                private _now = [_values, (_intensity / (_scale max 0.01)) min 1] call storm_sfx_lightning_fnc_getArea;
+                private _heading = [_now, _side, _calm] call storm_sfx_lightning_fnc_getHeading;
                 private _area = localize "STR_thunder_hud_around";
-                if ( _mode > 0 && { (_now get "spread") < 360 } ) then {
-                    private _heading = [_calm, windDir + 180] select (vectorMagnitude wind >= 1);
-                    if ( _mode isEqualTo 2 ) then { _heading = _now get "direction" };
-                    if ( _side < 0 ) then { _heading = _heading + 180 };
+                if ( _heading >= 0 ) then {
                     _area = format [localize "STR_thunder_hud_from", [_heading] call thunder_fnc_compass, round ((_now get "spread") / 2)];
                 };
                 _lines pushBack format [localize "STR_thunder_hud_slot", _x select [10], _intensity toFixed 2, _area,

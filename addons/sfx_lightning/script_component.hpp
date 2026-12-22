@@ -33,6 +33,9 @@
     ] \
 ]
 
+// m/s. Below, the strikes of directionMode 1 have no wind to follow and keep their last direction
+#define WIND_LEAST 1
+
 // metres up to which the near and the middle pool are used. Further away: the far pool
 #define THUNDER_NEAR 500
 #define THUNDER_MIDDLE 2000

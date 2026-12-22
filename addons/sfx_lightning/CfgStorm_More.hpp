@@ -25,7 +25,7 @@
         attraction = 0;
     };
 
-    // comes with the front of Approaching, so it can only hit somebody when the storm is above the players
+    // comes with the front of Approaching, so it only reaches the players when the storm is above them
     class GVAR(Lethal_Rare): GVAR(Lethal) {
         intervalMin = 120;
         intervalMax = 900;
