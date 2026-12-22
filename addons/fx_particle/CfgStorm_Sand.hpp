@@ -32,7 +32,7 @@
     // wider veils between them: 600
     class GVAR(SandLow): GVAR(SandBands) {
         cloudlet = QGVAR(SandLow);
-        cloudletNight = QGVAR(SandPuffs_Night);
+        cloudletNight = QGVAR(SandLow_Night);
         interval = 0.004;
         intervalNight = 0.02;
         windTime = 1.5;
