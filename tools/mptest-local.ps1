@@ -92,6 +92,7 @@ $world = $packed.BaseName.Split('.')[-1]
 # own name, so a mission somebody put there is never touched
 $missionName = "mptest_local_$PID.$world"
 $missionPbo = Join-Path $armaDir "MPMissions\$missionName.pbo"
+$consoleName = "mptest_local_$PID.log"
 
 [IO.File]::WriteAllText((Join-Path $run 'server.cfg'), @"
 hostname = "MP test on this PC";
@@ -105,6 +106,8 @@ persistent = 1;         // needed for -autoInit, and the mission keeps running w
 skipLobby = 1;          // no role selection: the first free slot
 disableVoN = 1;
 statisticsEnabled = 0;
+serverCommandPassword = "mptest";  // only this local server: lets the mission read the traffic with "#monitords"
+logFile = "$consoleName";  // the console of the server, with the lines of "#monitords"
 class Missions {
     class MPTest {
         template = "$missionName";
@@ -224,6 +227,10 @@ foreach ($entry in $started) {
     Copy-Item -LiteralPath $rpt.FullName -Destination $copy -Force
     $rpts += $copy
 }
+# the console log of the server, in its profile. The game adds its process id to the name: mptest_local_<runner>_<server>.log
+$console = Get-ChildItem -LiteralPath (Join-Path $run 'server') -Filter "mptest_local_$PID*.log" -ErrorAction SilentlyContinue | Select-Object -First 1
+if ($console) { Copy-Item -LiteralPath $console.FullName -Destination (Join-Path $run 'server_console.log') -Force }
+
 if (-not $rpts) { Write-Host "Verdict: FAILED - $problem" -ForegroundColor Red; exit 1 }
 
 & (Join-Path $PSScriptRoot 'mptest-report.ps1') $run

@@ -112,6 +112,8 @@ if ( "fog" in mptest_options ) then { call mptest_fnc_scenarioFog };
 if ( "particle" in mptest_options ) then { call mptest_fnc_scenarioParticle };
 if ( "skill" in mptest_options ) then { call mptest_fnc_scenarioSkill };
 if ( "modules" in mptest_options ) then { call mptest_fnc_scenarioModules };
+// measures only, see the file
+if ( "windnet" in mptest_options ) then { call mptest_fnc_scenarioWindNet };
 // the last one, it injures the players
 if ( "lightning" in mptest_options ) then { call mptest_fnc_scenarioLightning };
 

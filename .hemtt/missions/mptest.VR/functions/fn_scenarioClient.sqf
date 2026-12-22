@@ -6,7 +6,8 @@
 *
 * Arguments:
 * 0: Name of the answer variable <STRING>
-* 1: Action: "ready", "tasks", "storm", "weather", "fog", "particles", "skills", "module", "presets", "lightning", "request", "stop" <STRING>
+* 1: Action: "ready", "tasks", "storm", "weather", "fog", "particles", "skills", "module", "presets", "lightning", "request", "stop",
+*    "windsteps" <STRING>
 * 2: Arguments of the action <ARRAY>
 *
 * Return Value:
@@ -42,6 +43,39 @@ private _result = switch ( _action ) do {
     // the weather of this client, see mptest_fnc_weatherSnapshot
     case "weather": { call mptest_fnc_weatherSnapshot };
     case "fog":     { [fogParams] };
+
+    // how the wind moves here, frame by frame, for some seconds (mptest_fnc_scenarioWindNet):
+    // [frames, fps, changes, largest step m/s, mean step m/s, mean seconds between changes, longest seconds without a change]
+    case "windsteps": {
+        _arguments params [["_seconds", 10]];
+        private _end = diag_tickTime + _seconds;
+        private _last = wind;
+        private _lastTime = diag_tickTime;
+        private _frames = 0;
+        private _steps = [];
+        private _gaps = [];
+        while { diag_tickTime < _end } do {
+            private _frame = diag_frameNo;
+            waitUntil { diag_frameNo > _frame };
+            _frames = _frames + 1;
+            private _now = wind;
+            if ( _now isNotEqualTo _last ) then {
+                _steps pushBack (_now vectorDistance _last);
+                _gaps pushBack (diag_tickTime - _lastTime);
+                _last = _now;
+                _lastTime = diag_tickTime;
+            };
+        };
+        _gaps pushBack (diag_tickTime - _lastTime);
+        private _changes = count _steps;
+        [
+            _frames, round (_frames / _seconds), _changes,
+            if ( _changes > 0 ) then { (selectMax _steps) toFixed 3 } else { "0" },
+            if ( _changes > 0 ) then { ((_steps call BIS_fnc_arithmeticMean)) toFixed 3 } else { "0" },
+            (_seconds / ((_changes max 1))) toFixed 3,
+            (selectMax _gaps) toFixed 2
+        ]
+    };
 
     // [presets, sources, presets with the particles of the night, is it night, places that are too far away]
     case "particles": {
