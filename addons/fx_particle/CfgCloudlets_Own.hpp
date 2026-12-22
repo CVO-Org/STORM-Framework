@@ -2,8 +2,8 @@
     // Not tested in game yet. extras\textures has the scripts that made the texture and the model.
 
     // Sand band: a long, torn streak of sand that the wind carries over the ground, about knee high.
-    // data\sand_bands_ca.paa has 4 x 4 bands. The game can't give each particle a random picture, so each class
-    // takes the first picture of one row, and the preset uses four sources.
+    // data\sand_bands_ca.paa has 4 x 4 bands. For now each class takes the first picture of one row, and the preset
+    // uses four sources. Not tested yet: whether a class can take another picture of the row, or a random one.
     class GVAR(Sand_Band_Own): GVAR(base) {
         particleShape = QPATHTOF(data\sand_bands.p3d);
         particleType = "Billboard";
@@ -53,6 +53,20 @@
     };
     class GVAR(Sand_Band_Own_4): GVAR(Sand_Band_Own) {
         particleFSIndex = 3;
+    };
+    // only for the close-up picture in tools\pictures\particles: the band class with its shape and picture
+    // settings unchanged, but dark, not see-through and standing still, so one picture or the whole sheet is clear
+    class GVAR(Sand_Band_Own_Check): GVAR(Sand_Band_Own) {
+        lifeTime = 20;
+        lifeTimeVar = 0;
+        position[] = {0, 0, 0};
+        positionVar[] = {0, 0, 0};
+        moveVelocityVar[] = {0, 0, 0};
+        rubbing = 0;
+        size[] = {2};
+        sizeVar = 0;
+        color[] = {{0.25, 0.2, 0.15, 1}};
+        colorVar[] = {0, 0, 0, 0};
     };
 
 

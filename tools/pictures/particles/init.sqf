@@ -111,6 +111,37 @@ particleshots_fnc_next = {
         call particleshots_fnc_next;
     };
 
+    // --- own textures close up: does a band particle draw one picture of the 4 x 4 sheet, or the whole sheet?
+    // One source each, 6 m in front of the player. From left to right: our band class as STORM uses it (with the
+    // shape and picture settings of storm_fx_particle_Sand_Band_Own, but dark, alpha 1 and still), our band model
+    // with 4 pictures per row, and the same model with 1 picture per row, which must show the whole sheet.
+    // A source every 0.5 s: the first particle of a model the game hasn't loaded yet is not drawn
+    if ( [["Own_Close"]] call pictures_fnc_only isNotEqualTo [] ) then {
+        private _sources = [];
+        {
+            _x params ["_shape", "_side"];
+            private _source = "#particlesource" createVehicleLocal [0, 0, 0];
+            _source setPosATL (player modelToWorld [_side, 6, 1.2]);
+            if ( _shape isEqualType "" ) then {
+                _source setParticleClass _shape;
+            } else {
+                _source setParticleParams [_shape, "", "Billboard", 1, 20, [0, 0, 0], [0, 0, 0], 0, 1.275, 1, 0,
+                    [2], [[0.25, 0.2, 0.15, 1]], [1000], 0, 0, "", "", _source];
+            };
+            _source setDropInterval 0.5;
+            _sources pushBack _source;
+            ["check", "own close", str _shape, "source at " + str getPosATL _source, "player at " + str getPosATL player] call pictures_fnc_log;
+        } forEach [
+            ["storm_fx_particle_Sand_Band_Own_Check", -3],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 4, 0, 1, 0], 0],
+            [["\zrn\storm\addons\fx_particle\data\sand_bands.p3d", 1, 0, 1, 0], 3]
+        ];
+        uiSleep 6;
+        ["foot_Own_Close"] call pictures_fnc_shot;
+        { deleteVehicle _x } forEach _sources;
+        call particleshots_fnc_next;
+    };
+
     // --- on the move: [name, class, speed in m/s, height in m, metres before the runway]
     {
         _x params ["_name", "_class", "_speed", "_height", "_before"];
