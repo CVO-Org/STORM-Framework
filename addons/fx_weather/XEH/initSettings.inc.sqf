@@ -24,3 +24,13 @@ QSET(test) -> "ADDON_set_test"
     false                                    //    _needRestart - Setting will be marked as needing mission restart after being changed. (optional, default false) <BOOL>
 ] call CBA_fnc_addSetting;
 */
+
+// 1: the server decides for everyone. Read by the server when a storm starts or changes, see storm_fx_weather_fnc_weatherApply
+[
+    QSET(gusts),
+    "LIST",
+    SETLSTRING(gusts),
+    [LSTRING(set_cat_main)],
+    [["advanced", "normal"], [LSTRING(set_gusts_advanced), LSTRING(set_gusts_normal)], 0],
+    1
+] call CBA_fnc_addSetting;

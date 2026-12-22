@@ -57,6 +57,25 @@ private _fnc_weatherParams = {
     [_test, abs (_got - _speed) < 0.01, format ["%1 rain parameters | fall speed %2, expected %3", _name, _got, _speed]] call _fnc_check;
 };
 
+// the wind of a client against the one of the server, several times. The storm's own gusts come only from the server
+private _fnc_weatherWind = {
+    params ["_unit", "_test", "_name"];
+    private _course = [];
+    private _far = 0;
+    for "_i" from 1 to 8 do {
+        private _server = vectorMagnitude wind;
+        private _client = ([_unit, "weather"] call _fnc_ask) param [6, -1];
+        private _serverAfter = vectorMagnitude wind;
+        // the answer takes a moment, in which a gust can change the wind of the server
+        private _difference = (abs (_client - _server)) min (abs (_client - _serverAfter));
+        _far = _far max _difference;
+        _course pushBack format ["%1/%2", round (_client * 10) / 10, round (_server * 10) / 10];
+        uiSleep 1.5;
+    };
+    [_test, "INFO", format ["2P %1 wind, client/server in m/s | %2", _name, _course]] call mptest_fnc_log;
+    [_test, _far < 1.5, format ["%1 has the wind of the server, with its gusts | at most %2 m/s apart", _name, _far]] call _fnc_check;
+};
+
 // ACE's temperature: the shift on the server, and the same temperature on a client
 private _fnc_weatherTemperature = {
     params ["_unit", "_name", "_expected"];
@@ -102,7 +121,8 @@ uiSleep 8;
 private _storm = [_player1, "W01", "client 1 storm"] call _fnc_weather;
 ["W01", (_storm param [2, 0]) > 0.85, format ["client 1 heavy snow | rain %1", _storm param [2, 0]]] call _fnc_check;
 (_storm param [7, []]) params [["_gusts", -1], ["_waves", -1]];
-["W01", _gusts > 0.98 && { abs (_waves - 0.5) < 0.01 }, format ["client 1 gusts and waves | %1 and %2", _gusts, _waves]] call _fnc_check;
+["W01", _gusts < 0.01 && { abs (_waves - 0.5) < 0.01 }, format ["client 1: the engine's gusts are off, waves | %1 and %2", _gusts, _waves]] call _fnc_check;
+[_player1, "W01", "client 1"] call _fnc_weatherWind;
 ["W01", abs ((_storm param [3, 1]) - 0.25) < 0.05, format ["client 1 dry footsteps | humidity %1", _storm param [3, 1]]] call _fnc_check;
 ["W01", overcast > 0.97, format ["clouds of the server keep the duration | overcast %1", overcast]] call _fnc_check;
 ["W01", missionNamespace getVariable ["ace_weather_disableWindSimulation", false], format ["ACE's wind is paused | wind %1", wind]] call _fnc_check;
@@ -114,7 +134,8 @@ private _player6 = [6, "W02"] call _fnc_weatherJoin;
 if ( isNull _player6 ) exitWith {};
 [_player6, "W02", "late joiner", SPEED_STORM] call _fnc_weatherParams;
 (([_player6, "W02", "late joiner"] call _fnc_weather) param [7, []]) params [["_lateGusts", -1], ["_lateWaves", -1]];
-["W02", _lateGusts > 0.98 && { abs (_lateWaves - 0.5) < 0.01 }, format ["late joiner gusts and waves | %1 and %2", _lateGusts, _lateWaves]] call _fnc_check;
+["W02", _lateGusts < 0.01 && { abs (_lateWaves - 0.5) < 0.01 }, format ["late joiner: the engine's gusts are off, waves | %1 and %2", _lateGusts, _lateWaves]] call _fnc_check;
+[_player6, "W02", "late joiner"] call _fnc_weatherWind;
 
 [_player6, "late joiner", -15] call _fnc_weatherTemperature;
 

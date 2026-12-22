@@ -38,6 +38,40 @@ class CfgSounds {
         sound[] = {PATH_TO_ADDON_2(data,sandstorm.ogg), "db+20", 1, 250};
     };
 
+    // 8 to 16 seconds, for the preset Gusts. CC0 recordings by ZIP.Creates on freesound.org, see data\LICENSE.md
+    class GVAR(Gust1): GVAR(base) {
+        name = CSTRING(Gust1);
+        sound[] = {PATH_TO_ADDON_2(data,gust_1.ogg), "db+20", 1, 250};
+    };
+    class GVAR(Gust2): GVAR(base) {
+        name = CSTRING(Gust2);
+        sound[] = {PATH_TO_ADDON_2(data,gust_2.ogg), "db+20", 1, 250};
+    };
+    class GVAR(Gust3): GVAR(base) {
+        name = CSTRING(Gust3);
+        sound[] = {PATH_TO_ADDON_2(data,gust_3.ogg), "db+20", 1, 250};
+    };
+    class GVAR(Gust4): GVAR(base) {
+        name = CSTRING(Gust4);
+        sound[] = {PATH_TO_ADDON_2(data,gust_4.ogg), "db+20", 1, 250};
+    };
+    class GVAR(Gust5): GVAR(base) {
+        name = CSTRING(Gust5);
+        sound[] = {PATH_TO_ADDON_2(data,gust_5.ogg), "db+20", 1, 250};
+    };
+    class GVAR(Gust6): GVAR(base) {
+        name = CSTRING(Gust6);
+        sound[] = {PATH_TO_ADDON_2(data,gust_6.ogg), "db+20", 1, 250};
+    };
+    class GVAR(Gust7): GVAR(base) {
+        name = CSTRING(Gust7);
+        sound[] = {PATH_TO_ADDON_2(data,gust_7.ogg), "db+20", 1, 250};
+    };
+    class GVAR(Gust8): GVAR(base) {
+        name = CSTRING(Gust8);
+        sound[] = {PATH_TO_ADDON_2(data,gust_8.ogg), "db+20", 1, 250};
+    };
+
     // sections of the two long sounds for the ambience presets: 20 seconds, fading in and out for 5 seconds at each end
     class GVAR(AmbienceWind1): GVAR(base) {
         name = CSTRING(AmbienceWind1);

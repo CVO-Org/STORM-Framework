@@ -6,7 +6,8 @@
 *
 * Arguments:
 * 0: Name of the answer variable <STRING>
-* 1: Action: "ready", "tasks", "storm", "weather", "fog", "skills", "module", "presets", "lightning", "request", "stop" <STRING>
+* 1: Action: "ready", "tasks", "storm", "weather", "fog", "particles", "skills", "module", "presets", "lightning", "request", "stop",
+*    "windsteps" <STRING>
 * 2: Arguments of the action <ARRAY>
 *
 * Return Value:
@@ -43,6 +44,55 @@ private _result = switch ( _action ) do {
     case "weather": { call mptest_fnc_weatherSnapshot };
     case "fog":     { [fogParams] };
 
+    // how the wind moves here, frame by frame, for some seconds (mptest_fnc_scenarioWindNet):
+    // [frames, fps, changes, largest step m/s, mean step m/s, mean seconds between changes, longest seconds without a change]
+    case "windsteps": {
+        _arguments params [["_seconds", 10]];
+        private _end = diag_tickTime + _seconds;
+        private _last = wind;
+        private _lastTime = diag_tickTime;
+        private _frames = 0;
+        private _steps = [];
+        private _gaps = [];
+        while { diag_tickTime < _end } do {
+            private _frame = diag_frameNo;
+            waitUntil { diag_frameNo > _frame };
+            _frames = _frames + 1;
+            private _now = wind;
+            if ( _now isNotEqualTo _last ) then {
+                _steps pushBack (_now vectorDistance _last);
+                _gaps pushBack (diag_tickTime - _lastTime);
+                _last = _now;
+                _lastTime = diag_tickTime;
+            };
+        };
+        _gaps pushBack (diag_tickTime - _lastTime);
+        private _changes = count _steps;
+        [
+            _frames, round (_frames / _seconds), _changes,
+            if ( _changes > 0 ) then { (selectMax _steps) toFixed 3 } else { "0" },
+            if ( _changes > 0 ) then { ((_steps call BIS_fnc_arithmeticMean)) toFixed 3 } else { "0" },
+            (_seconds / ((_changes max 1))) toFixed 3,
+            (selectMax _gaps) toFixed 2
+        ]
+    };
+
+    // [presets, sources, presets with the particles of the night, is it night, places that are too far away]
+    case "particles": {
+        _arguments params [["_night", false]];
+        private _end = diag_tickTime + 45;
+        waitUntil { uiSleep 0.25; (sunOrMoon < 0.5) isEqualTo _night || { diag_tickTime > _end } };
+        // the effect looks at the time of day once per second
+        uiSleep 3;
+
+        private _entries = values (missionNamespace getVariable ["storm_fx_particle_sources", createHashMap]);
+        private _all = [];
+        { _all append (_x select 2) } forEach _entries;
+        // places that aren't free are far below the ground
+        private _far = { (_x select 1) isNotEqualTo [] && { ((_x select 1) select 2) > -500 } && { (_x select 1) distance2D player > 100 } } count _all;
+        [count _entries, { !isNull (_x select 0) } count _all, { _x param [3, false] } count _entries, sunOrMoon < 0.5, _far]
+    };
+
     // the AI units of the skill scenario
     case "skills": { _arguments call mptest_fnc_skillClient };
 
@@ -58,7 +108,7 @@ private _result = switch ( _action ) do {
             (["CfgStorm_EffectPresets", "mptest_moduleFog"] call storm_core_fnc_loadClass) getOrDefault ["value", -1],
             (["CfgStorm_EffectPresets", "mptest_moduleSkill"] call storm_core_fnc_loadClass) getOrDefault ["general", -1],
             fogParams select 0,
-            (missionNamespace getVariable ["storm_fx_ai_skill_factors", []]) param [0, -1]
+            (missionNamespace getVariable ["storm_sfx_skill_factors", []]) param [0, -1]
         ]
     };
 

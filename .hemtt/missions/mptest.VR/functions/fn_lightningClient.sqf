@@ -25,13 +25,13 @@ if ( _mode isEqualTo "start" ) then {
     mptest_lightningDamages = [];
     if ( isNil "mptest_lightningHandlers" ) then {
         mptest_lightningHandlers = [
-            ["storm_fx_lightning_show",   { mptest_lightningStrikes pushBack +_this }] call CBA_fnc_addEventHandler,
-            ["storm_fx_lightning_damage", { mptest_lightningDamages pushBack (_this select 0) }] call CBA_fnc_addEventHandler
+            ["storm_sfx_lightning_show",   { mptest_lightningStrikes pushBack +_this }] call CBA_fnc_addEventHandler,
+            ["storm_sfx_lightning_damage", { mptest_lightningDamages pushBack (_this select 0) }] call CBA_fnc_addEventHandler
         ];
     };
 };
 
-if ( _mode isEqualTo "strike" ) then { [_position, "storm_fx_lightning_Lethal"] call storm_fx_lightning_fnc_strike };
+if ( _mode isEqualTo "strike" ) then { [_position, "storm_sfx_lightning_Lethal"] call storm_sfx_lightning_fnc_strike };
 if ( _mode isEqualTo "move" ) then { player setPosASL _position };
 
 private _objects = allMissionObjects "Lightning1_F" + allMissionObjects "Lightning2_F" + allMissionObjects "#lightpoint";

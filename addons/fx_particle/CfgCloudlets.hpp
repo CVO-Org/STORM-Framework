@@ -5,8 +5,7 @@
 // setParticleClass can't calculate: one value like "0.5 * speedSize" makes the whole class useless for scripts.
 
 class CfgCloudlets {
-    // All vectors are {x, up, y}, not {x, y, up}. GVAR(Dust) with its children and GVAR(Branches) still have
-    // the old order, because the look of the sandstorms would change
+    // All vectors are {x, up, y}, not {x, y, up}
     class Default;
     class GVAR(base): Default {
         interval = 1; // always replaced by the interval of the effect preset
@@ -60,20 +59,26 @@ class CfgCloudlets {
     };
 
 
-    // Dust: large, nearly transparent clouds
+    // Dust: large, nearly transparent clouds. The torn patch of dust that the game uses for its own dust, the 13th picture
+    // in row 12. The round ball of cl_basic looked like an object
     class GVAR(Dust): GVAR(base) {
-        particleShape = "\A3\data_f\cl_basic";
+        particleShape = "\A3\data_f\ParticleEffects\Universal\Universal";
         particleType = "Billboard";
+        particleFSNtieth = 16;
+        particleFSIndex = 12;
+        particleFSFrameCount = 13;
+        particleFSLoop = 0;
 
         lifeTime = 30;
         lifeTimeVar = 10;
 
-        position[] = {-5, -5, -5};
-        positionVar[] = {10, 10, 15};
-        moveVelocity[] = {-5, -5, -5};
-        moveVelocityVar[] = {10, 10, 10};
+        // 2 to 6 m above the ground. Before, about two thirds started below it
+        position[] = {0, 2, 0};
+        positionVar[] = {10, 2, 10};
+        moveVelocity[] = {0, 0, 0};
+        moveVelocityVar[] = {5, 0.5, 5};
         circleRadius = 35;
-        circleVelocity[] = {-3, -3, 2};
+        circleVelocity[] = {0, 0, 0};
 
         angle = 1;
         angleVar = 360;
@@ -97,7 +102,8 @@ class CfgCloudlets {
             {0.65, 0.6,  0.5, 0}
         };
         colorVar[] = {0, 0, 0, 0.05};
-        animationSpeed[] = {0.08};
+        // only the last of the 13 pictures
+        animationSpeed[] = {1000};
     };
     class GVAR(Dust_35): GVAR(Dust) {
         circleRadius = 35;
@@ -133,20 +139,20 @@ class CfgCloudlets {
     };
 
 
-    // Branches: 3D twigs that tumble through the air
+    // Branches: 3D twigs that tumble through the air. Density and resistance of the falling leaves of the game: before,
+    // they were 1,000 times lighter than air and rose to about 1,400 m
     class GVAR(Branches): GVAR(base) {
         particleShape = "\A3\data_f\ParticleEffects\Hit_Leaves\Sticks_Green";
         particleType = "SpaceObject";
-        particleFSIndex = 1;
 
         lifeTime = 27;
 
-        position[] = {-10, -10, 0.5};
-        positionVar[] = {20, 20, 5};
-        moveVelocity[] = {-15, -15, 10};
-        moveVelocityVar[] = {30, 30, 10};
-        circleRadius = 75;
-        circleVelocity[] = {-2, -2, 1};
+        position[] = {0, 3, 0};
+        positionVar[] = {25, 3, 25};
+        moveVelocity[] = {0, 1, 0};
+        moveVelocityVar[] = {3, 2, 3};
+        circleRadius = 0;
+        circleVelocity[] = {0, 0, 0};
 
         angleVar = 100;
         rotationVelocity = 1;
@@ -154,13 +160,14 @@ class CfgCloudlets {
         randomDirectionPeriod = 13;
         randomDirectionIntensity = 7;
 
-        weight = 0.000001;
-        volume = 0.001;
-        rubbing = 0.1;
-        bounceOnSurfaceVar = 1;
+        weight = 1.5;
+        volume = 1;
+        rubbing = 0.2;
+        bounceOnSurface = 0.05;
+        bounceOnSurfaceVar = 0.05;
 
-        size[] = {0.2};
-        sizeVar = 3;
+        size[] = {1};
+        sizeVar = 0.3;
         color[] = {{0.68, 0.68, 0.68, 1}};
         colorVar[] = {0, 0, 0, 0.1};
         emissiveColor[] = {{0, 0, 0, 0}};
@@ -200,5 +207,6 @@ class CfgCloudlets {
     };
 
     #include "CfgCloudlets_More.hpp"
+    #include "CfgCloudlets_Sand.hpp"
     #include "CfgCloudlets_Own.hpp"
 };

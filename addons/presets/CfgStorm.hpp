@@ -23,9 +23,9 @@ class CfgStorm_Presets {
         class weather: weather   { presets[] = {QEGVAR(fx_weather,Sandstorm)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_90)}; };
         class particle: particle { presets[] = {QEGVAR(fx_particle,Branches), QEGVAR(fx_particle,Dust_35), QEGVAR(fx_particle,Dust_100)}; };
-        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts)}; };
+        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts), QEGVAR(fx_sound,Gusts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_Mars_Storm), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
-        class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 0.8; };
+        class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 0.8; };
     };
 
     class GVAR(Sandstorm_Light): GVAR(Sandstorm) {
@@ -47,9 +47,9 @@ class CfgStorm_Presets {
         class weather: weather   { presets[] = {QEGVAR(fx_weather,SnowStorm)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_90)}; };
         class particle: particle { presets[] = {QEGVAR(fx_particle,Snow)}; };
-        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts)}; };
+        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts), QEGVAR(fx_sound,Gusts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow), QEGVAR(fx_post,FG_Storm_10), QEGVAR(fx_post,DB_15)}; };
-        class ai_skill: ai_skill { presets[] = {QEGVAR(fx_ai_skill,reducedVisibility)}; coef = 0.8; };
+        class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 0.8; };
     };
 
     class GVAR(SnowStorm_lessFog): GVAR(SnowStorm) {

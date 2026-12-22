@@ -359,9 +359,9 @@ All **M** except Tanoa, read in game.
 
 | Fact | |
 |---|---|
-| `windStr` is always equal to overcast, `gusts` to 0.7 x `windStr` | **M**, singleplayer without manual override |
-| `60 setGusts 1` and `0 setGusts 0.3` had no effect, with or without a force | **M**, singleplayer without manual override |
-| With "Manual Override" for wind and waves in the Eden intel settings, `setGusts` works and `gusts` no longer follows overcast: 1 at overcast 0.7. `setWaves` was at 0.9993 after being set to 1 | **M**, singleplayer, three runs |
+| `windStr` is always equal to overcast, `gusts` to 0.7 x `windStr` | **M**, singleplayer without manual override, Stratis, no mods. **Not reproduced on 2026-12-22**: on VR with CBA, ACE and ZEN, `windStr` was 0.1 and `gusts` 0 at overcast 0.7, with and without the override, see below |
+| `60 setGusts 1` and `0 setGusts 0.3` had no effect, with or without a force | **M**, singleplayer without manual override, Stratis, no mods. **Not reproduced on 2026-12-22**: `setGusts` worked with and without the override, see below |
+| With "Manual Override" for wind and waves in the Eden intel settings, `setGusts` works and `gusts` no longer follows overcast: 1 at overcast 0.7. `setWaves` was at 0.9993 after being set to 1 | **M**, singleplayer, three runs. On 2026-12-22 `setGusts` worked the same way without the override, so the override isn't what makes it work |
 | `gusts` is local: after `setGusts` on a dedicated server, the clients stayed at 0 | **M** |
 | `setGusts` acts one or two frames later, so two calls in a row overwrite each other | **B** |
 | `setWind` doesn't change `windStr` | **Z** |
@@ -377,14 +377,40 @@ After `setWind [3, 4, true]` (5 m/s) in singleplayer, `wind` rose from 0 by abou
 - With gusts 0 from the start, `wind` was exactly the value that was set.
 - With gusts 1 and a wind of 5 m/s, `wind` was 1.0 to 1.9 m/s above it, also slightly from the side. The game draws a new gust after 30 to 60 seconds, sometimes later, and holds it until then.
 - **`setGusts` with 0 or 0.01 doesn't end a gust.** It stopped at 1.5 m/s for the whole 3.5 minutes with 0, also after `setWind` with 0 m/s, and at 1.7 m/s for 2 minutes with 0.01.
-- Going from 0 or 0.01 up to 1 draws a new one at once. With a wind of 0 m/s the gust was 0 then. Why, isn't known.
+- An earlier note here said that going from 0 or 0.01 up to 1 draws a new gust at once. **That is wrong**, see the next measurement.
+
+**A script can't remove a gust or make the engine draw a new one.** Measured on 2026-12-17 in singleplayer on VR, with "Manual Override" for the wind and ACE's wind simulation paused (**M**, test mission `autotest.VR`):
+
+- A gust drawn during a hurricane of 30 m/s was 9 to 10 m/s. It stayed for at least 60 s after the storm, so a wind of 5 m/s that was set became about 14 m/s.
+- None of these removed it: `setGusts 0`; `setGusts` from 0 to 1 and back to 0; a wind of 0 m/s for 0.4 s; all of it within one frame; waiting for a new gust with a wind of 5 m/s.
+- So the engine alone decides when a gust ends. Its size seems to come from the wind at the moment the engine draws it (**A**). On 2026-12-22 three gusts drawn at 30 m/s were 7.2, 11.8 and 6.1 m/s, so at least part of it is random (**M**).
+
+**With and without "Manual Override" it is the same.** Measured on 2026-12-22 in singleplayer on VR with CBA, ACE and ZEN, ACE's wind simulation paused, the same probe once with `windForced=1` and once with `windForced=0` in `autotest.VR` (**M**, one run each):
+
+| | Override on | Override off |
+|---|---|---|
+| At the start, overcast 0.7 | `windStr` 0.1, `gusts` 0 | `windStr` 0.1, `gusts` 0 |
+| `setGusts 0` and `setGusts 1` | `gusts` is 0 or 1 | `gusts` is 0 or 1 |
+| Gust drawn at 30 m/s with gusts 1 | +7.2 m/s | +11.8 m/s |
+| After `setGusts 0` and a wind of 5 m/s | `wind` 12.2, for at least 60 s | `wind` 16.7, for at least 60 s |
+| No wind for 0.4 s | Down to 2.2 for a moment, then back | Down to 6.9 for a moment, then back |
+| One frame of everything, a new gust at 5 m/s | No change | No change |
+| A new wind of 30 m/s with gusts 1 | Draws a new size | Draws a new size (11.8 -> 6.1) |
+| The same gust at a wind of 5, 10, 20 and 30 m/s | 7.27 to 7.29 | 1.51 |
+
+- `setGusts` works with and without the override.
+- Once drawn, a gust is a fixed amount added to the wind. It doesn't grow or shrink with the wind that is set.
+- `setGusts 0`, no wind for 0.4 s, all of it within one frame and waiting at 5 m/s don't remove it. Only a new strong wind with gusts above 0 draws a new size.
+- `windStr` stayed at the intel value 0.1 in both runs. So either the override flag doesn't matter in an Eden preview with these mods, or the old rows from Stratis don't hold here. The two weren't separated.
+
+That is why STORM switches the engine's gusts off during a storm with wind and makes its own, see "Gusts" in [DESIGN.md](DESIGN.md#gusts). A gust that the engine drew before the storm stays, but at the small wind from before the storm.
 
 During storms, `wind` was 0.7 to 5.4 m/s above the value that was set, about 70 measurements. The part was the same for a weak and a strong storm: 8 m/s became 10.23 and 18 m/s became 20.23. Two things follow from that:
 
 - A storm without wind, like `IceFog`, isn't calm if it starts after a storm with gusts.
 - After a storm, a gust can stay in a mission without gusts. This hasn't been looked at with ACE's wind simulation, which sets the wind again every second.
 
-Steps of one second are visible in the vegetation, so a smooth change should be set every frame. **O**
+Steps of one second are visible in the vegetation, so a smooth change should be set every frame. **O** On a client of a dedicated server, the wind arrives about 3 times per second anyway, also when the server sets it every frame. See [Traffic of `setWind`](#traffic-of-setwind).
 
 ### ACE wind simulation
 
@@ -492,6 +518,43 @@ The test used the storm's value (0.9) instead of `overcast`, which is nearly the
 
 ![A late joiner before and after the local repair](weather-engine/late-joiner.jpg)
 
+### Traffic of `setWind`
+
+STORM's own gusts call `setWind` on the server every frame for the whole storm. Does that cost network traffic? All **M**, 2026-12-22, one round of the multiplayer test (`tools\mptest-local.ps1 -Options windnet,only`, part `fn_scenarioWindNet.sqf`):
+
+- Dedicated server (`arma3_x64.exe -server`) and one client with Steam, on one PC, VR, CBA and ACE. Arma 3 2.22.
+- Four cases of 40 s each, in turns, three times. The storm: wind 10 m/s, gusts 1, gust pause 12 s.
+- Traffic: the server's own numbers from `#monitords 1` (one line per second in the server's console log, in whole Kbps), averaged over the 40 s.
+- The client recorded its `wind` every frame for 12 s after each window.
+- The server ran at about 338 FPS for the first five windows, then at about 64 FPS for the rest, and the client at about 335 and later 32. The cause is unknown, nothing in the test changed. So each case was measured at both frame rates, and cases are compared at the same rate (table below the first one).
+
+| Case | `setWind` calls per s | Server out, Kbps: mean (3 runs) | Client: seconds between two changes of `wind` | Client: mean / largest step |
+|---|---|---|---|---|
+| No storm (ACE's wind simulation runs) | 0 | 2.65 (2.55 to 2.71) | 1.0 to 1.3 | 0.9 to 1.6 / up to 2.5 m/s |
+| Storm, "Advanced", every frame (as in the mod) | 338, later 64 | 2.91 (2.79 to 3.10) | 0.29 to 0.34 | 0.13 to 0.17 / up to 0.26 m/s |
+| Storm, "Advanced", at most 10 per s (test only) | 10 | 2.70 (2.61 to 2.85) | 0.43 to 0.48 | 0.13 to 0.23 / up to 0.34 m/s |
+| Storm, "Normal": every frame, but the value doesn't change | 338, later 64 | 2.10 (2.00 to 2.23) | 0 or 1 change in 12 s | the one change: 0.9 and 3.0 m/s, probably a gust of the engine (**A**) |
+
+The same numbers by frame rate of the server, Kbps out. At 64 FPS every case was lower, also the one without any `setWind`, so the drop didn't come from the calls. Compare within a row:
+
+| Server FPS | No storm | Every frame | At most 10 per s | "Normal" |
+|---|---|---|---|---|
+| about 338 (before the drop, clean) | 2.70, 2.71 | 3.10 | 2.85 | 2.23 |
+| about 64 | 2.55 | 2.79, 2.85 | 2.61, 2.65 | 2.07, 2.00 |
+
+What follows:
+
+- **The engine doesn't send every call.** With 338 calls per second, the client's `wind` changed only about 3 times per second. With 64 calls per second it was the same. The traffic didn't grow with the number of calls either: 3.10 Kbps at 338 calls per second, 2.79 and 2.85 at 64.
+- **The traffic follows the changes, not the calls.** A wind that doesn't change cost nothing extra, even when set every frame ("Normal" was the lowest of all, lower than ACE's wind simulation, which changes the wind about once per second). The gusts cost about 0.3 to 0.4 Kbps (40 to 50 bytes per second) for one client, compared to no storm at the same frame rate. That is close to the resolution of `#monitords` (whole Kbps per second).
+- **10 calls per second save about 0.2 Kbps per client** (about 25 bytes per second), at both frame rates: 2.85 instead of 3.10, and 2.61 and 2.65 instead of 2.79 and 2.85. That is about half of what the gusts cost. The client then got fewer and slightly larger steps (0.45 s instead of 0.3 s, up to 0.34 m/s). Whether that is visible in the vegetation hasn't been looked at.
+- ACE's own wind simulation makes larger steps than the gusts (up to 2.5 m/s, about once per second).
+- The `NG` and `G` numbers of `#monitords` stayed at 0 all the time, so the number of messages couldn't be read.
+
+What one client doesn't tell:
+
+- The wind is the same for everyone, so the server probably sends the same updates to every client. Then the extra traffic grows with the number of players: about 0.4 Kbps each, 24 Kbps for 60 players. **A**, only one client was measured.
+- A real network, packet loss, a full server with many objects and players, and a server that has to share its bandwidth limit with other traffic were not tested. The server's frame time with many scripts wasn't measured either: the frame rate was the same with and without the gusts, within 1 %.
+
 ## The way back
 
 - Without a force, singleplayer needs at least 60 min. **M**
@@ -534,6 +597,7 @@ Known from the old beta and the issues, not tested again (**O**):
 | `nextWeatherChange`: at least 90 min for the next random change | 19 and 24 min on a dedicated server |
 | `nextWeatherChange`, Zorn's note: `setOvercast` doesn't change it | True in singleplayer. On a dedicated server it is set to the duration |
 | `setWind`: sets the current wind vector | `wind` gets there over many seconds, and ends up to about a third stronger |
+| `setGusts`: changes the gusts | It changes how strong the next gust will be, not the one that blows now. That one stays until the engine draws a new one |
 
 ## Practical rules
 
@@ -548,7 +612,8 @@ Known from the old beta and the issues, not tested again (**O**):
 7. Set the fog again before its timer runs out, and limit a base that follows the players at sea level.
 8. Switch rain parameters while it doesn't rain, and set `humidity` for snow.
 9. Pause ACE's wind simulation for the whole storm, and bring the wind back before it resumes.
-10. Always use the same id for ACE's temperature shift, and mind [the bug](#bug-in-aces-temperature-shift) in 3.21.3 and 3.21.4.
+10. Set the engine's gusts to 0 before a strong wind, and make gusts with `setWind` instead. A gust of the engine from a strong wind stays for minutes.
+11. Always use the same id for ACE's temperature shift, and mind [the bug](#bug-in-aces-temperature-shift) in 3.21.3 and 3.21.4.
 
 **Avoid**
 
@@ -572,8 +637,10 @@ Known from the old beta and the issues, not tested again (**O**):
 - Small time skips with snow, with fog, on the way back, in singleplayer, or on more than one client. No test is planned, because STORM doesn't use them.
 - How much a time skip really disturbs other scripts and mods.
 - A real network, more than two clients, weaker PCs. The stall may well be longer there.
+- The traffic of `setWind` with more than one client, and whether steps of 0.45 s instead of 0.3 s are visible in the vegetation.
 - Other terrains, other cloud quality settings, night.
 - Everything marked **C**, and ACE's temperature shift on a dedicated server without our way around the bug.
 - Whether another value makes fog on Livonia as dense as elsewhere.
-- What `setGusts`, `setWaves` and `setLightnings` look like with "Manual Override". Only the values were read.
+- What `setWaves` and `setLightnings` look like with "Manual Override". Only the values were read. For `setGusts` see "Wind and gusts".
+- Why `windStr` didn't follow overcast on VR with mods on 2026-12-22, unlike on Stratis without mods.
 - Other mods that change the weather.

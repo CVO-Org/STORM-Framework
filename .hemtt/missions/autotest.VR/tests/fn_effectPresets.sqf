@@ -24,7 +24,7 @@
 
 #define ROOT "CfgStorm_EffectPresets"
 #define FOG "storm_fx_weather_fog_Static_30"
-#define SKILL "storm_fx_ai_skill_reducedVisibility"
+#define SKILL "storm_sfx_skill_reducedVisibility"
 
 // effect presets in the running storm, sorted
 autotest_presets_used = {
@@ -192,9 +192,9 @@ autotest_presets_entries = {
         ["values are in the state", call autotest_presets_sent, ["autotest_fog", "autotest_skill"]] call autotest_fnc_checkEqual;
 
         ["fog of the module", [{ abs ((fogParams select 0) - 0.35) < 0.02 }, 10] call autotest_fnc_waitFor, fogParams] call autotest_fnc_check;
-        private _fnc_general = { ((missionNamespace getVariable ["storm_fx_ai_skill_factors", []]) param [0, -1]) };
+        private _fnc_general = { ((missionNamespace getVariable ["storm_sfx_skill_factors", []]) param [0, -1]) };
         ["skill of the module", [{ abs ((call (_this select 0)) - 0.5) < 0.01 }, 5, [_fnc_general]] call autotest_fnc_waitFor, call _fnc_general] call autotest_fnc_check;
-        ["skill of the preset it starts from", abs ((storm_fx_ai_skill_factors param [1, -1]) - 0.3) < 0.01, storm_fx_ai_skill_factors] call autotest_fnc_check;
+        ["skill of the preset it starts from", abs ((storm_sfx_skill_factors param [1, -1]) - 0.3) < 0.01, storm_sfx_skill_factors] call autotest_fnc_check;
 
         { deleteVehicle _x } forEach _logics;
     }],
@@ -272,7 +272,7 @@ autotest_presets_entries = {
     ["Everything is as before", {
         params ["_ctx"];
         [0] call storm_core_fnc_stop;
-        ["effects have ended", [{ isNil "storm_core_state" && { isNil "storm_fx_ai_skill_handle" } }, 20] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["effects have ended", [{ isNil "storm_core_state" && { isNil "storm_sfx_skill_handle" } }, 20] call autotest_fnc_waitFor] call autotest_fnc_check;
 
         // they stay until the mission ends, a Zeus may use them again. Here the next suites need a clean mission
         ["the presets are still there", isNil "storm_core_addedPresets", false] call autotest_fnc_checkEqual;

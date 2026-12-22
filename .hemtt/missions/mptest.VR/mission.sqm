@@ -428,7 +428,7 @@ class Mission
 						class data
 						{
 							singleType="STRING";
-							value="storm_fx_ai_skill_reducedVisibility";
+							value="storm_sfx_skill_reducedVisibility";
 						};
 					};
 				};
