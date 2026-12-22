@@ -32,7 +32,7 @@ private _combo = _display displayCtrl IDC_EDITOR_BASE;
     _combo lbSetData [_index, _class];
     _combo lbSetTooltip [_index, _class];
     if ( _class == (_settings getOrDefault ["base", ""]) ) then { _combo lbSetCurSel _index };
-} forEach (["CfgStorm_Presets"] call EFUNC(core,listPresets));
+} forEach ((["CfgStorm_Presets"] call EFUNC(core,listPresets)) select { !((_x select 0) regexMatch "storm_editor_.*/i") });
 // the storm of the settings may be gone, for example after a mod was unloaded
 if ( lbCurSel _combo isEqualTo -1 && { lbSize _combo > 0 } ) then {
     _combo lbSetCurSel 0;

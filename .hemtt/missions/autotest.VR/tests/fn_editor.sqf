@@ -125,7 +125,9 @@ autotest_editor_rows = {
         ["coef of the fog", (_preset get "fog") get "coef", 0.5] call autotest_fnc_checkEqual;
 
         // back to the value of the preset, and the fog off
-        [_density, nil] call storm_editor_fnc_setValue;
+        // through the button of the row, as a player does it
+        ctrlActivate ((_density getVariable "storm_editor_row") select 5);
+        ["the row still exists", ctrlShown _density] call autotest_fnc_check;
         ["no changes left", toLowerANSI FOG in (_settings get "values"), false] call autotest_fnc_checkEqual;
         ["preset", ""] call storm_editor_fnc_changePresets;
         _storm = [] call storm_editor_fnc_buildStorm;

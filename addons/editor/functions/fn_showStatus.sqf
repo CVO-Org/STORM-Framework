@@ -43,9 +43,18 @@ private _settings = uiNamespace getVariable [EDITOR_SETTINGS, createHashMap];
 private _intensity = _settings getOrDefault ["intensity", 0.75];
 (_display displayCtrl IDC_EDITOR_INTENSITY_TEXT) ctrlSetText format ["%1 %2", round (_intensity * 100), "%"];
 
-// the presets of the dialog, but those of the base storm with their values: a change of values or coef isn't in the warnings
-private _presets = [];
-{ _presets append (_y get "presets") } forEach (_settings getOrDefault ["effects", createHashMap]);
-private _warnings = [_settings getOrDefault ["base", ""], _settings getOrDefault ["duration", 60], _intensity, overcast, _presets] call EFUNC(core,getWarnings);
+// the effects of the dialog with their presets and coef, as storm_core_fnc_getWarnings does for a storm. An effect without presets
+// is switched off and has no warnings. Changed values aren't in the warnings, the presets of the mod are asked
+private _warnings = [];
+{
+    private _target = (_intensity * (_y get "coef")) max 0 min 1;
+    if ( _target isEqualTo 0 ) then { continue };
+    {
+        private _resolved = [_x] call EFUNC(core,resolveEffectPreset);
+        if ( _resolved isEqualTo [] ) then { continue };
+        private _texts = [_resolved select 0, "getwarnings", [_resolved select 2, _target, _settings getOrDefault ["duration", 60], overcast]] call EFUNC(core,callEffect);
+        if ( !isNil "_texts" ) then { { _warnings pushBackUnique _x } forEach _texts };
+    } forEach (_y get "presets");
+} forEach (_settings getOrDefault ["effects", createHashMap]);
 private _text = if ( _warnings isEqualTo [] ) then { LLSTRING(warnings_none) } else { _warnings joinString "<br/>" };
 (_display displayCtrl IDC_EDITOR_WARNINGS) ctrlSetStructuredText parseText _text;
