@@ -163,6 +163,8 @@ autotest_helper_fnc_checkNoDebris = {
                 private _box = 0 boundingBoxReal _object;
                 [format ["size of %1: %2", _x select 0, (_box select 1) vectorDiff (_box select 0)]] call autotest_fnc_log;
                 ["the model can be created", !isNull _object, _x select 0] call autotest_fnc_check;
+                // it stays solid without collision, and could lift a unit
+                ["no roadway LOD", allLODs _object select { "roadway" in toLowerANSI (_x select 1) }, []] call autotest_fnc_checkEqual;
                 deleteVehicle _object;
             } forEach (([_x] call storm_sfx_debris_fnc_getValues) get "objects");
         } forEach ["storm_sfx_debris_Rocks", "storm_sfx_debris_Debris"];
@@ -464,6 +466,18 @@ autotest_helper_fnc_checkNoDebris = {
             [format ["%1 is protected", typeOf _x], [_x] call autotest_helper_fnc_debrisState, _before select _forEachIndex] call autotest_fnc_checkEqual;
         } forEach [_inside, _car];
 
+        // another object of the effect above the head is no roof
+        private _outside = [[0, 30, 0]] call autotest_helper_fnc_debrisUnit;
+        uiSleep 1;
+        private _model = ((["storm_sfx_debris_Rocks"] call storm_sfx_debris_fnc_getValues) get "objects") select 0 select 0;
+        private _rock = createSimpleObject [_model, (eyePos _outside) vectorAdd [0, 0, 4], true];
+        _rock setVariable ["storm_sfx_debris_isDebris", true];
+        private _stateBefore = [_outside] call autotest_helper_fnc_debrisState;
+        ["storm_sfx_debris_damage", [_outside, 0.8], _outside] call CBA_fnc_targetEvent;
+        uiSleep 1;
+        ["a rock above a unit doesn't protect it", ([_outside] call autotest_helper_fnc_debrisState) isNotEqualTo _stateBefore, _stateBefore] call autotest_fnc_check;
+        deleteVehicle _rock;
+
         call autotest_helper_fnc_debrisDelete;
         [20] call autotest_helper_fnc_checkNoDebris;
     }, 60],
@@ -496,6 +510,41 @@ autotest_helper_fnc_checkNoDebris = {
         [0] call storm_core_fnc_stop;
         uiSleep 20;
         ["they harm nobody any more", autotest_debrisDamages, []] call autotest_fnc_checkEqual;
+
+        // a flight of two seconds to a unit: with its storm, after its end, and when the same storm has started again
+        private _unit = [[0, 0, 0]] call autotest_helper_fnc_debrisUnit;
+        _unit allowDamage false;
+        private _values = ["storm_sfx_debris_Rocks_Dangerous"] call storm_sfx_debris_fnc_getValues;
+        private _fnc_launch = {
+            params ["_height"];
+            autotest_debrisDamages = [];
+            private _site = AGLToASL SITE;
+            private _flight = createHashMapFromArray [
+                ["start", _site vectorAdd [0, 0, _height + 40]], ["velocity", [0, 0, -20]], ["gravity", 0], ["time", 2],
+                ["impact", _site vectorAdd [0, 0, _height]], ["rest", _site], ["restnormal", [0, 0, 1]], ["water", false]
+            ];
+            [_flight, _values, "autotest_slot"] call storm_sfx_debris_fnc_launch;
+        };
+        ["autotest_slot", "storm_sfx_debris_Rocks_Dangerous"] call storm_sfx_debris_fnc_apply;
+        [0] call _fnc_launch;
+        uiSleep 3;
+        ["a running storm harms", count autotest_debrisDamages, 1] call autotest_fnc_checkEqual;
+
+        // from a wall 20 m up, it needs two more seconds
+        [20] call _fnc_launch;
+        uiSleep 3;
+        ["below a wall: not yet at the impact", count autotest_debrisDamages, 0] call autotest_fnc_checkEqual;
+        uiSleep 2;
+        ["below a wall: when it reaches the ground", count autotest_debrisDamages, 1] call autotest_fnc_checkEqual;
+
+        [0] call _fnc_launch;
+        uiSleep 0.5;
+        ["autotest_slot"] call storm_sfx_debris_fnc_remove;
+        ["autotest_slot", "storm_sfx_debris_Rocks_Dangerous"] call storm_sfx_debris_fnc_apply;
+        uiSleep 3;
+        ["not after a restart of the storm", autotest_debrisDamages, []] call autotest_fnc_checkEqual;
+        ["autotest_slot"] call storm_sfx_debris_fnc_remove;
+        call autotest_helper_fnc_debrisDelete;
         player allowDamage true;
         call autotest_helper_fnc_checkNoDebris;
     }, 90],

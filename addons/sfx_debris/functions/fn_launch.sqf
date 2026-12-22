@@ -38,5 +38,8 @@ _flight set ["lifetime", _values get "lifetime"];
 [QGVAR(show), [_flight]] call CBA_fnc_globalEvent;
 
 if ( (_values get "damage") > 0 || { (_values get "damagevehicle") > 0 } ) then {
-    [FUNC(impact), [_flight, _values, _slot], _flight get "time"] call CBA_fnc_waitAndExecute;
+    // below a wall it is still falling down for a moment, see storm_sfx_debris_fnc_animateObject
+    private _fall = ((_flight get "impact" select 2) - (_flight get "rest" select 2)) max 0;
+    private _storm = GETMGVAR(slots,createHashMap) getOrDefault [_slot, []] param [2, -1];
+    [FUNC(impact), [_flight, _values, _slot, _storm], (_flight get "time") + sqrt (2 * _fall / 9.81)] call CBA_fnc_waitAndExecute;
 };

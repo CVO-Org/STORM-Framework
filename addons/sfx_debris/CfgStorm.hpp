@@ -1,4 +1,5 @@
 // Models and sounds are all from the base game: a3\rocks_f, a3\structures_f and a3\sounds_f
+// No model with a roadway LOD: setPhysicsCollisionFlag doesn't turn it off, so it could lift a unit. The autotest checks this
 #define ROCK(var1) QUOTE(a3\rocks_f\var1.p3d)
 #define THING(var1) QUOTE(a3\structures_f\var1.p3d)
 #define HIT_SOUND(var1) QUOTE(a3\sounds_f\weapons\hits\var1.wss)
@@ -7,7 +8,6 @@
 #define SOUNDS_WOOD {HIT_SOUND(wood_2), HIT_SOUND(wood_3), HIT_SOUND(wood_6), HIT_SOUND(wood_8)}
 #define SOUNDS_METAL {HIT_SOUND(metal_plate_1), HIT_SOUND(metal_plate_3), HIT_SOUND(metal_plate_5)}
 #define SOUNDS_PLASTIC {HIT_SOUND(plastic_4), HIT_SOUND(plastic_5), HIT_SOUND(plastic_6)}
-#define SOUNDS_TYRE {HIT_SOUND(tyre_2), HIT_SOUND(tyre_4)}
 
 class CfgStorm_Effects {
     // objects that fall from the sky or fly with the wind. The server decides time and place, so everyone sees the same impact.
@@ -70,10 +70,10 @@ class CfgStorm_EffectPresets {
         scope = 2;
 
         objects[] = {
-            {ROCK(Small_Stone_01_F), SOUNDS_ROCK},
-            {ROCK(Small_Stone_02_F), SOUNDS_ROCK},
             {ROCK(Stone_small_F), SOUNDS_ROCK},
-            {ROCK(StoneSharp_small), SOUNDS_ROCK}
+            {ROCK(Stone_medium_F), SOUNDS_ROCK},
+            {ROCK(StoneSharp_small), SOUNDS_ROCK},
+            {ROCK(StoneSharp_medium), SOUNDS_ROCK}
         };
 
         intervalMin = 6;
@@ -99,13 +99,13 @@ class CfgStorm_EffectPresets {
         scope = 2;
 
         objects[] = {
-            {THING(Civ\Constructions\Pallet_F), SOUNDS_WOOD},
-            {THING(Civ\Market\CratesWooden_F), SOUNDS_WOOD},
+            {THING(Civ\Constructions\Pallet_vertical_F), SOUNDS_WOOD},
+            {THING(Civ\Market\CratesShabby_F), SOUNDS_WOOD},
             {THING(Furniture\ChairWood_F), SOUNDS_WOOD},
             {THING(Furniture\ChairPlastic_F), SOUNDS_PLASTIC},
-            {THING(Items\Vessels\CanisterPlastic_F), SOUNDS_PLASTIC},
-            {THING(Items\Vessels\Bucket_F), SOUNDS_METAL},
-            {THING(Civ\Garbage\Tyre_F), SOUNDS_TYRE}
+            {THING(Civ\Market\Basket_F), SOUNDS_PLASTIC},
+            {THING(Items\Vessels\CanisterFuel_F), SOUNDS_METAL},
+            {THING(Items\Vessels\Bucket_F), SOUNDS_METAL}
         };
 
         distanceMax = 120;

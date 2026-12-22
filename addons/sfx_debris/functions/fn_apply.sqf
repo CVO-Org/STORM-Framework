@@ -5,7 +5,7 @@
 * onApply of the effect "debris": stores the values of the slot. The objects come from storm_sfx_debris_fnc_update.
 *
 * Notes:
-* - storm_sfx_debris_slots holds slot ID -> [values of the effect preset, CBA_missionTime of the last update].
+* - storm_sfx_debris_slots holds slot ID -> [values of the effect preset, CBA_missionTime of the last update, CBA_missionTime of the start].
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -28,5 +28,5 @@ if ( count _values isEqualTo 0 ) exitWith {};
 if ( isNil QGVAR(slots) ) then { GVAR(slots) = createHashMap };
 
 // the time goes on for a slot that is already there
-private _lastUpdate = (GVAR(slots) getOrDefault [_slot, [nil, CBA_missionTime]]) select 1;
-GVAR(slots) set [_slot, [_values, _lastUpdate]];
+(GVAR(slots) getOrDefault [_slot, [nil, CBA_missionTime, CBA_missionTime]]) params ["", "_lastUpdate", "_start"];
+GVAR(slots) set [_slot, [_values, _lastUpdate, _start]];
