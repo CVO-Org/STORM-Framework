@@ -1,0 +1,54 @@
+#include "..\script_component.hpp"
+
+/*
+* Author: Zorn
+* A setting of the dialog has changed. Keeps it, updates the dialog, and with Live sends the change after a short pause.
+*
+* Notes:
+* - Live only acts while a storm of the editor runs. It waits LIVE_DELAY seconds after the last change, so dragging a slider sends
+*   one request, not one per step.
+*
+* Arguments:
+* 0: Setting: "base", "name", "intensity", "duration" or "live" <STRING>
+* 1: Value, as the control gives it <ANY>
+*
+* Return Value:
+* None
+*
+* Example:
+* ["intensity", 0.5] call storm_editor_fnc_changed
+*
+* Public: No
+*/
+
+params ["_key", "_value"];
+
+// filling the dialog also raises these events
+if ( !isNil QGVAR(loading) ) exitWith {};
+
+private _display = findDisplay IDD_EDITOR;
+private _settings = uiNamespace getVariable [EDITOR_SETTINGS, createHashMap];
+
+switch ( _key ) do {
+    case "duration": {
+        // seconds, as for storm_core_fnc_request. Anything else shows the last value again
+        private _text = trim _value;
+        private _seconds = parseNumber _text;
+        if ( _text regexMatch "[0-9]+(\.[0-9]*)?" && { finite _seconds } ) then {
+            _settings set ["duration", _seconds];
+        };
+        (_display displayCtrl IDC_EDITOR_DURATION) ctrlSetText str (_settings get "duration");
+    };
+    case "name": { _settings set ["name", trim _value] };
+    default { _settings set [_key, _value] };
+};
+
+[_display, true] call FUNC(showStatus);
+
+if ( _key in ["base", "intensity"] && { _settings getOrDefault ["live", false] } && { !isNil QGVAR(running) } ) then {
+    GVAR(liveToken) = diag_tickTime;
+    [{
+        params ["_token"];
+        if ( _token isEqualTo GVAR(liveToken) && { !isNil QGVAR(running) } ) then { ["live"] call FUNC(request) };
+    }, [GVAR(liveToken)], LIVE_DELAY] call CBA_fnc_waitAndExecute;
+};

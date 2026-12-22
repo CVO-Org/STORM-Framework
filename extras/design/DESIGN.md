@@ -1099,10 +1099,10 @@ class CfgStorm_Presets {
 
 1. Types and limits in `CfgStorm_Effects` for all effects, in one change. `storm_core_fnc_addEffectPreset` checks them instead of comparing with the mod's presets, the preset modules read them instead of `storm_modules_range`, `autotest` checks the mod's presets against them. Done.
 2. Storm presets without config in `core` (`coef` per effect). Done.
-3. Addon, Altis scenario, action, dialog with the storm area.
+3. Addon, Altis scenario, action, dialog with the storm area. Done, without the weather before the storm: its templates are config of `CfgStorm_Editor`, so they come with step 6.
 4. Effects area.
 5. Library, config export, import of editor text.
-6. Time and place, teleport points, map click, start position on a terrain without spots.
+6. Time and place, teleport points, map click, start position on a terrain without spots. Weather before the storm: templates, take the current weather, reset.
 7. Terrain change in the dialog.
 8. `storm_editor_fnc_exportPreset` for presets of a mission.
 

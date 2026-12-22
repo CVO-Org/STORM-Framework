@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="editor">
+        <Container name="Editor">
+            <Key ID="STR_storm_editor_action">
+                <English>STORM Editor</English>
+                <German>STORM-Editor</German>
+            </Key>
+            <Key ID="STR_storm_editor_apply">
+                <English>Apply</English>
+                <German>Übernehmen</German>
+            </Key>
+            <Key ID="STR_storm_editor_apply_desc">
+                <English>Sends the storm once with a short transition, like Live.</English>
+                <German>Sendet den Sturm einmal mit kurzem Übergang, wie Live.</German>
+            </Key>
+            <Key ID="STR_storm_editor_base">
+                <English>Base storm</English>
+                <German>Basis-Sturm</German>
+            </Key>
+            <Key ID="STR_storm_editor_base_desc">
+                <English>The storm to start from. Every usable storm of the loaded mods.</English>
+                <German>Der Sturm, von dem aus gebaut wird. Jeder nutzbare Sturm der geladenen Mods.</German>
+            </Key>
+            <Key ID="STR_storm_editor_close">
+                <English>Close</English>
+                <German>Schließen</German>
+            </Key>
+            <Key ID="STR_storm_editor_close_desc">
+                <English>Closes the editor. A storm keeps running.</English>
+                <German>Schließt den Editor. Ein Sturm läuft weiter.</German>
+            </Key>
+            <Key ID="STR_storm_editor_duration">
+                <English>Transition (s)</English>
+                <German>Übergang (s)</German>
+            </Key>
+            <Key ID="STR_storm_editor_duration_desc">
+                <English>Seconds for Start and Stop, to test transitions and cross-fades. 0 changes everything at once.</English>
+                <German>Sekunden für Start und Stop, um Übergänge und Überblendungen zu testen. 0 ändert alles sofort.</German>
+            </Key>
+            <Key ID="STR_storm_editor_intensity">
+                <English>Intensity</English>
+                <German>Intensität</German>
+            </Key>
+            <Key ID="STR_storm_editor_intensity_desc">
+                <English>Strength of the storm, 0 to 100 %.</English>
+                <German>Stärke des Sturms, 0 bis 100 %.</German>
+            </Key>
+            <Key ID="STR_storm_editor_live">
+                <English>Live: show changes after about 3 s</English>
+                <German>Live: Änderungen nach etwa 3 s zeigen</German>
+            </Key>
+            <Key ID="STR_storm_editor_live_desc">
+                <English>While a storm of the editor runs, each change is sent about 3 seconds after the last one, with a short transition.</English>
+                <German>Während ein Sturm des Editors läuft, wird jede Änderung etwa 3 Sekunden nach der letzten mit kurzem Übergang gesendet.</German>
+            </Key>
+            <Key ID="STR_storm_editor_name">
+                <English>Name</English>
+                <German>Name</German>
+            </Key>
+            <Key ID="STR_storm_editor_name_desc">
+                <English>Class name of the storm in the export: letters, numbers and _.</English>
+                <German>Klassenname des Sturms im Export: Buchstaben, Zahlen und _.</German>
+            </Key>
+            <Key ID="STR_storm_editor_scenario">
+                <English>STORM Editor</English>
+                <German>STORM-Editor</German>
+            </Key>
+            <Key ID="STR_storm_editor_scenario_desc">
+                <English>Build a storm, see it in the game at once, and copy it into your mission.</English>
+                <German>Einen Sturm bauen, ihn sofort im Spiel sehen und in die eigene Mission übernehmen.</German>
+            </Key>
+            <Key ID="STR_storm_editor_start">
+                <English>Start</English>
+                <German>Start</German>
+            </Key>
+            <Key ID="STR_storm_editor_start_desc">
+                <English>Starts the storm with the transition of the dialog.</English>
+                <German>Startet den Sturm mit dem Übergang aus dem Dialog.</German>
+            </Key>
+            <Key ID="STR_storm_editor_status">
+                <English>Status</English>
+                <German>Status</German>
+            </Key>
+            <Key ID="STR_storm_editor_status_holds">
+                <English>holds its intensity</English>
+                <German>hält seine Intensität</German>
+            </Key>
+            <Key ID="STR_storm_editor_status_none">
+                <English>No storm. The weather is that of the scenario.</English>
+                <German>Kein Sturm. Das Wetter ist das des Szenarios.</German>
+            </Key>
+            <Key ID="STR_storm_editor_status_running">
+                <English>Running: %1&lt;br/&gt;%2 effect slots, %3</English>
+                <German>Läuft: %1&lt;br/&gt;%2 Effekt-Slots, %3</German>
+            </Key>
+            <Key ID="STR_storm_editor_status_transition">
+                <English>transition: %1 s left</English>
+                <German>Übergang: noch %1 s</German>
+            </Key>
+            <Key ID="STR_storm_editor_stop">
+                <English>Stop</English>
+                <German>Stop</German>
+            </Key>
+            <Key ID="STR_storm_editor_stop_desc">
+                <English>Ends the storm within the transition of the dialog.</English>
+                <German>Beendet den Sturm innerhalb des Übergangs aus dem Dialog.</German>
+            </Key>
+            <Key ID="STR_storm_editor_title">
+                <English>STORM Editor</English>
+                <German>STORM-Editor</German>
+            </Key>
+            <Key ID="STR_storm_editor_warnings_none">
+                <English>No warnings for this storm.</English>
+                <German>Keine Warnungen für diesen Sturm.</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>
