@@ -16,6 +16,13 @@ class weathertest_fx_Gusts {
     gusts = 1;
     gustPause = 3;
 };
+class weathertest_fx_Hurricane {
+    scope = 2;
+    effect = "weather";
+    wind = 30;
+    gusts = 1;
+    gustPause = 3;
+};
 class weathertest_fx_OnlyWind {
     scope = 2;
     effect = "weather";
