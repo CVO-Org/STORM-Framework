@@ -39,10 +39,10 @@
         lifeTime = 8;
         lifeTimeVar = 2;
 
-        position[] = {-15, -15, -1};
-        positionVar[] = {30, 30, 8};
-        moveVelocity[] = {0, 0, 0.3};
-        moveVelocityVar[] = {1, 1, 0.5};
+        position[] = {0, 2, 0};
+        positionVar[] = {30, 4, 30};
+        moveVelocity[] = {0, 0.3, 0};
+        moveVelocityVar[] = {1, 0.5, 1};
         circleRadius = 10;
         circleVelocity[] = {0, 0, 0};
 
@@ -70,15 +70,16 @@
     // Hail: small, fast and heavy, they jump on the ground
     class GVAR(Hail): GVAR(Snow) {
         lifeTime = 3;
-        moveVelocity[] = {0, 0, -12};
-        moveVelocityVar[] = {1, 1, 3};
+        moveVelocity[] = {0, -12, 0};
+        moveVelocityVar[] = {1, 3, 1};
         circleVelocity[] = {0, 0, 0};
 
         weight = 30;
         volume = 1;
         rubbing = 0.05;
-        bounceOnSurface = 0.3;
-        bounceOnSurfaceVar = 0.1;
+        // share of the speed that is left after the impact. At about 20 m/s, 0.1 is a jump of 20 cm, 0.3 almost 2 m
+        bounceOnSurface = 0.07;
+        bounceOnSurfaceVar = 0.03;
 
         size[] = {0.04};
         sizeVar = 0.03;
@@ -94,9 +95,9 @@
         lifeTime = 8;
         lifeTimeVar = 2;
 
-        position[] = {-30, -30, 0.5};
-        positionVar[] = {60, 60, 1};
-        moveVelocity[] = {0, 0, 0.2};
+        position[] = {0, 0.8, 0};
+        positionVar[] = {60, 0.5, 60};
+        moveVelocity[] = {0, 0.2, 0};
         moveVelocityVar[] = {0.1, 0.1, 0.1};
         circleRadius = 10;
         circleVelocity[] = {0, 0, 0};
@@ -114,4 +115,52 @@
         color[] = {{0.3, 0.3, 0.3, 0}, {0.3, 0.3, 0.3, 0.1}, {0.3, 0.3, 0.3, 0.1}, {0.3, 0.3, 0.3, 0}};
         animationSpeed[] = {1};
         destroyOnWaterSurface = 1;
+    };
+
+
+    // Leaves and twigs of Gale, close to the ground. The weight of the falling leaves of the game, so they don't fly away.
+    // Vectors are {x, up, y}
+    class GVAR(Leaves): GVAR(base) {
+        particleShape = "\A3\Plants_F\_Leafs\leaf_damage_small_green.p3d";
+        particleType = "SpaceObject";
+
+        lifeTime = 7;
+        lifeTimeVar = 2;
+
+        position[] = {0, 2, 0};
+        positionVar[] = {22, 2.5, 22};
+        moveVelocity[] = {0, 1, 0};
+        moveVelocityVar[] = {3, 1.5, 3};
+        circleRadius = 0;
+        circleVelocity[] = {0, 0, 0};
+
+        angleVar = 360;
+        rotationVelocity = 1;
+        rotationVelocityVar = 2;
+        randomDirectionPeriod = 0.6;
+        randomDirectionPeriodVar = 0.3;
+        randomDirectionIntensity = 0.6;
+        randomDirectionIntensityVar = 0.3;
+
+        weight = 1.45;
+        volume = 1;
+        rubbing = 0.5;
+        bounceOnSurface = 0.2;
+
+        size[] = {1.2};
+        sizeVar = 0.5;
+        color[] = {{1, 1, 1, 1}};
+        animationSpeed[] = {1};
+    };
+    class GVAR(Leaves_Dry): GVAR(Leaves) {
+        particleShape = "\A3\data_f\cl_leaf_dry.p3d";
+        size[] = {0.12};
+        sizeVar = 0.05;
+    };
+    class GVAR(Twigs): GVAR(Leaves) {
+        particleShape = "\A3\data_f\ParticleEffects\Hit_Leaves\Sticks_Green.p3d";
+        weight = 1.6;
+        rubbing = 0.3;
+        size[] = {1};
+        sizeVar = 0.4;
     };

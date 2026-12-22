@@ -6,7 +6,7 @@
 *
 * Arguments:
 * 0: Name of the answer variable <STRING>
-* 1: Action: "ready", "tasks", "storm", "weather", "fog", "skills", "module", "presets", "lightning", "request", "stop" <STRING>
+* 1: Action: "ready", "tasks", "storm", "weather", "fog", "particles", "skills", "module", "presets", "lightning", "request", "stop" <STRING>
 * 2: Arguments of the action <ARRAY>
 *
 * Return Value:
@@ -42,6 +42,22 @@ private _result = switch ( _action ) do {
     // the weather of this client, see mptest_fnc_weatherSnapshot
     case "weather": { call mptest_fnc_weatherSnapshot };
     case "fog":     { [fogParams] };
+
+    // [presets, sources, presets with the particles of the night, is it night, places that are too far away]
+    case "particles": {
+        _arguments params [["_night", false]];
+        private _end = diag_tickTime + 45;
+        waitUntil { uiSleep 0.25; (sunOrMoon < 0.5) isEqualTo _night || { diag_tickTime > _end } };
+        // the effect looks at the time of day once per second
+        uiSleep 3;
+
+        private _entries = values (missionNamespace getVariable ["storm_fx_particle_sources", createHashMap]);
+        private _all = [];
+        { _all append (_x select 2) } forEach _entries;
+        // places that aren't free are far below the ground
+        private _far = { (_x select 1) isNotEqualTo [] && { ((_x select 1) select 2) > -500 } && { (_x select 1) distance2D player > 100 } } count _all;
+        [count _entries, { !isNull (_x select 0) } count _all, { _x param [3, false] } count _entries, sunOrMoon < 0.5, _far]
+    };
 
     // the AI units of the skill scenario
     case "skills": { _arguments call mptest_fnc_skillClient };

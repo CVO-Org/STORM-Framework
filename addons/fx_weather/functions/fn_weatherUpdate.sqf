@@ -37,9 +37,8 @@ private _step = _remaining min 1;
         continue
     };
 
-    // holds on its own
-    if ( _x isEqualTo "temperature" ) then { continue };
-    if ( _x isEqualTo "wind" && { !isNil QGVAR(windHandle) } ) then { continue };
+    // holds on its own. The wind is set every frame in storm_fx_weather_fnc_windLoop
+    if ( _x in ["temperature", "wind"] ) then { continue };
 
     [_x, [_x, CBA_missionTime + _step] call FUNC(getValue), _step] call FUNC(setValue);
 } forEach _target;

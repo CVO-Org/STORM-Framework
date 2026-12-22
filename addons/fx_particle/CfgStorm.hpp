@@ -16,6 +16,9 @@ class CfgStorm_EffectPresets {
         cloudlet = "";
         // seconds between two particles at intensity 1. Half the intensity gives half the particles
         interval = 0.01;
+        // the same at night, both optional. Lamps light up particles but not the fog, so dust has to be darker and fainter then
+        cloudletNight = "";
+        intervalNight = 0;
 
         // The source flies ahead, so that the particles are there when the player arrives
         // seconds ahead of the player
@@ -24,8 +27,19 @@ class CfgStorm_EffectPresets {
         leadTimeAir = 9;
         // seconds upwind of the player
         windTime = 2;
-        // metres above the player
+        // metres above the player. With a holdTime: above the ground
         height = 2;
+
+        // Sand or snow in bands and groups: a source stays at one place, then it jumps to the next one.
+        // Seconds at one place, 0: always at the player
+        holdTime = 0;
+        // how many places at the same time. They share the interval, so the number of particles stays the same
+        sources = 1;
+        // 0: it stands still, and the wind draws the particles out into a band. 1: it flies with the wind, for a dense group
+        followWind = 0;
+        // metres around the player in which the places are, and how much higher than height they can be
+        placeRadius = 25;
+        placeHeight = 0;
     };
 
 
@@ -74,4 +88,5 @@ class CfgStorm_EffectPresets {
     };
 
     #include "CfgStorm_More.hpp"
+    #include "CfgStorm_Sand.hpp"
 };

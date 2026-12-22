@@ -29,6 +29,7 @@ if ( !isNil QGVAR(windHandle) ) then {
     [GVAR(windHandle)] call CBA_fnc_removePerFrameHandler;
     GVAR(windHandle) = nil;
 };
+GVAR(gust) = nil;
 
 {
     private _value = GVAR(baseline) get _x;

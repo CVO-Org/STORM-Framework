@@ -4,6 +4,8 @@ class weathertest_Sand     { scope = 2; class weather { presets[] = {"storm_fx_w
 class weathertest_Snow     { scope = 2; class weather { presets[] = {"storm_fx_weather_SnowStorm"}; }; };
 class weathertest_Rain     { scope = 2; class weather { presets[] = {"weathertest_fx_Rain"}; }; };
 class weathertest_OnlyWind { scope = 2; class weather { presets[] = {"weathertest_fx_OnlyWind"}; }; };
+class weathertest_Gusts    { scope = 2; class weather { presets[] = {"weathertest_fx_Gusts"}; }; };
+class weathertest_Hurricane { scope = 2; class weather { presets[] = {"weathertest_fx_Hurricane"}; }; };
 class weathertest_HalfSnow { scope = 2; class weather { presets[] = {"storm_fx_weather_SnowStorm"}; coef = 0.5; }; };
 class weathertest_Cold     { scope = 2; class weather { presets[] = {"weathertest_fx_Cold"}; }; };
 class weathertest_Warm     { scope = 2; class weather { presets[] = {"weathertest_fx_Warm"}; }; };

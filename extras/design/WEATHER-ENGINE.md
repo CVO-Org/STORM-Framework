@@ -359,9 +359,9 @@ All **M** except Tanoa, read in game.
 
 | Fact | |
 |---|---|
-| `windStr` is always equal to overcast, `gusts` to 0.7 x `windStr` | **M**, singleplayer without manual override |
-| `60 setGusts 1` and `0 setGusts 0.3` had no effect, with or without a force | **M**, singleplayer without manual override |
-| With "Manual Override" for wind and waves in the Eden intel settings, `setGusts` works and `gusts` no longer follows overcast: 1 at overcast 0.7. `setWaves` was at 0.9993 after being set to 1 | **M**, singleplayer, three runs |
+| `windStr` is always equal to overcast, `gusts` to 0.7 x `windStr` | **M**, singleplayer without manual override, Stratis, no mods. **Not reproduced on 2026-12-22**: on VR with CBA, ACE and ZEN, `windStr` was 0.1 and `gusts` 0 at overcast 0.7, with and without the override, see below |
+| `60 setGusts 1` and `0 setGusts 0.3` had no effect, with or without a force | **M**, singleplayer without manual override, Stratis, no mods. **Not reproduced on 2026-12-22**: `setGusts` worked with and without the override, see below |
+| With "Manual Override" for wind and waves in the Eden intel settings, `setGusts` works and `gusts` no longer follows overcast: 1 at overcast 0.7. `setWaves` was at 0.9993 after being set to 1 | **M**, singleplayer, three runs. On 2026-12-22 `setGusts` worked the same way without the override, so the override isn't what makes it work |
 | `gusts` is local: after `setGusts` on a dedicated server, the clients stayed at 0 | **M** |
 | `setGusts` acts one or two frames later, so two calls in a row overwrite each other | **B** |
 | `setWind` doesn't change `windStr` | **Z** |
@@ -377,7 +377,33 @@ After `setWind [3, 4, true]` (5 m/s) in singleplayer, `wind` rose from 0 by abou
 - With gusts 0 from the start, `wind` was exactly the value that was set.
 - With gusts 1 and a wind of 5 m/s, `wind` was 1.0 to 1.9 m/s above it, also slightly from the side. The game draws a new gust after 30 to 60 seconds, sometimes later, and holds it until then.
 - **`setGusts` with 0 or 0.01 doesn't end a gust.** It stopped at 1.5 m/s for the whole 3.5 minutes with 0, also after `setWind` with 0 m/s, and at 1.7 m/s for 2 minutes with 0.01.
-- Going from 0 or 0.01 up to 1 draws a new one at once. With a wind of 0 m/s the gust was 0 then. Why, isn't known.
+- An earlier note here said that going from 0 or 0.01 up to 1 draws a new gust at once. **That is wrong**, see the next measurement.
+
+**A script can't remove a gust or make the engine draw a new one.** Measured on 2026-12-17 in singleplayer on VR, with "Manual Override" for the wind and ACE's wind simulation paused (**M**, test mission `autotest.VR`):
+
+- A gust drawn during a hurricane of 30 m/s was 9 to 10 m/s. It stayed for at least 60 s after the storm, so a wind of 5 m/s that was set became about 14 m/s.
+- None of these removed it: `setGusts 0`; `setGusts` from 0 to 1 and back to 0; a wind of 0 m/s for 0.4 s; all of it within one frame; waiting for a new gust with a wind of 5 m/s.
+- So the engine alone decides when a gust ends. Its size seems to come from the wind at the moment the engine draws it (**A**). On 2026-12-22 three gusts drawn at 30 m/s were 7.2, 11.8 and 6.1 m/s, so at least part of it is random (**M**).
+
+**With and without "Manual Override" it is the same.** Measured on 2026-12-22 in singleplayer on VR with CBA, ACE and ZEN, ACE's wind simulation paused, the same probe once with `windForced=1` and once with `windForced=0` in `autotest.VR` (**M**, one run each):
+
+| | Override on | Override off |
+|---|---|---|
+| At the start, overcast 0.7 | `windStr` 0.1, `gusts` 0 | `windStr` 0.1, `gusts` 0 |
+| `setGusts 0` and `setGusts 1` | `gusts` is 0 or 1 | `gusts` is 0 or 1 |
+| Gust drawn at 30 m/s with gusts 1 | +7.2 m/s | +11.8 m/s |
+| After `setGusts 0` and a wind of 5 m/s | `wind` 12.2, for at least 60 s | `wind` 16.7, for at least 60 s |
+| No wind for 0.4 s | Down to 2.2 for a moment, then back | Down to 6.9 for a moment, then back |
+| One frame of everything, a new gust at 5 m/s | No change | No change |
+| A new wind of 30 m/s with gusts 1 | Draws a new size | Draws a new size (11.8 -> 6.1) |
+| The same gust at a wind of 5, 10, 20 and 30 m/s | 7.27 to 7.29 | 1.51 |
+
+- `setGusts` works with and without the override.
+- Once drawn, a gust is a fixed amount added to the wind. It doesn't grow or shrink with the wind that is set.
+- `setGusts 0`, no wind for 0.4 s, all of it within one frame and waiting at 5 m/s don't remove it. Only a new strong wind with gusts above 0 draws a new size.
+- `windStr` stayed at the intel value 0.1 in both runs. So either the override flag doesn't matter in an Eden preview with these mods, or the old rows from Stratis don't hold here. The two weren't separated.
+
+That is why STORM switches the engine's gusts off during a storm with wind and makes its own, see "Gusts" in [DESIGN.md](DESIGN.md#gusts). A gust that the engine drew before the storm stays, but at the small wind from before the storm.
 
 During storms, `wind` was 0.7 to 5.4 m/s above the value that was set, about 70 measurements. The part was the same for a weak and a strong storm: 8 m/s became 10.23 and 18 m/s became 20.23. Two things follow from that:
 
@@ -534,6 +560,7 @@ Known from the old beta and the issues, not tested again (**O**):
 | `nextWeatherChange`: at least 90 min for the next random change | 19 and 24 min on a dedicated server |
 | `nextWeatherChange`, Zorn's note: `setOvercast` doesn't change it | True in singleplayer. On a dedicated server it is set to the duration |
 | `setWind`: sets the current wind vector | `wind` gets there over many seconds, and ends up to about a third stronger |
+| `setGusts`: changes the gusts | It changes how strong the next gust will be, not the one that blows now. That one stays until the engine draws a new one |
 
 ## Practical rules
 
@@ -548,7 +575,8 @@ Known from the old beta and the issues, not tested again (**O**):
 7. Set the fog again before its timer runs out, and limit a base that follows the players at sea level.
 8. Switch rain parameters while it doesn't rain, and set `humidity` for snow.
 9. Pause ACE's wind simulation for the whole storm, and bring the wind back before it resumes.
-10. Always use the same id for ACE's temperature shift, and mind [the bug](#bug-in-aces-temperature-shift) in 3.21.3 and 3.21.4.
+10. Set the engine's gusts to 0 before a strong wind, and make gusts with `setWind` instead. A gust of the engine from a strong wind stays for minutes.
+11. Always use the same id for ACE's temperature shift, and mind [the bug](#bug-in-aces-temperature-shift) in 3.21.3 and 3.21.4.
 
 **Avoid**
 
@@ -575,5 +603,6 @@ Known from the old beta and the issues, not tested again (**O**):
 - Other terrains, other cloud quality settings, night.
 - Everything marked **C**, and ACE's temperature shift on a dedicated server without our way around the bug.
 - Whether another value makes fog on Livonia as dense as elsewhere.
-- What `setGusts`, `setWaves` and `setLightnings` look like with "Manual Override". Only the values were read.
+- What `setWaves` and `setLightnings` look like with "Manual Override". Only the values were read. For `setGusts` see "Wind and gusts".
+- Why `windStr` didn't follow overcast on VR with mods on 2026-12-22, unlike on Stratis without mods.
 - Other mods that change the weather.
