@@ -526,7 +526,7 @@ STORM's own gusts call `setWind` on the server every frame for the whole storm. 
 - Four cases of 40 s each, in turns, three times. The storm: wind 10 m/s, gusts 1, gust pause 12 s.
 - Traffic: the server's own numbers from `#monitords 1` (one line per second in the server's console log, in whole Kbps), averaged over the 40 s.
 - The client recorded its `wind` every frame for 12 s after each window.
-- The server ran at about 338 FPS for the first five windows, then at about 64 FPS for the rest, and the client at about 335 and later 32. The cause is unknown, nothing in the test changed. So each case was measured at both frame rates.
+- The server ran at about 338 FPS for the first five windows, then at about 64 FPS for the rest, and the client at about 335 and later 32. The cause is unknown, nothing in the test changed. So each case was measured at both frame rates, and cases are compared at the same rate (table below the first one).
 
 | Case | `setWind` calls per s | Server out, Kbps: mean (3 runs) | Client: seconds between two changes of `wind` | Client: mean / largest step |
 |---|---|---|---|---|
@@ -535,17 +535,24 @@ STORM's own gusts call `setWind` on the server every frame for the whole storm. 
 | Storm, "Advanced", at most 10 per s (test only) | 10 | 2.70 (2.61 to 2.85) | 0.43 to 0.48 | 0.13 to 0.23 / up to 0.34 m/s |
 | Storm, "Normal": every frame, but the value doesn't change | 338, later 64 | 2.10 (2.00 to 2.23) | 0 or 1 change in 12 s | the one change: 0.9 and 3.0 m/s, probably a gust of the engine (**A**) |
 
+The same numbers by frame rate of the server, Kbps out. At 64 FPS every case was lower, also the one without any `setWind`, so the drop didn't come from the calls. Compare within a row:
+
+| Server FPS | No storm | Every frame | At most 10 per s | "Normal" |
+|---|---|---|---|---|
+| about 338 (before the drop, clean) | 2.70, 2.71 | 3.10 | 2.85 | 2.23 |
+| about 64 | 2.55 | 2.79, 2.85 | 2.61, 2.65 | 2.07, 2.00 |
+
 What follows:
 
 - **The engine doesn't send every call.** With 338 calls per second, the client's `wind` changed only about 3 times per second. With 64 calls per second it was the same. The traffic didn't grow with the number of calls either: 3.10 Kbps at 338 calls per second, 2.79 and 2.85 at 64.
-- **The traffic follows the changes, not the calls.** A wind that doesn't change cost nothing extra, even when set every frame ("Normal" was the lowest of all, lower than ACE's wind simulation, which changes the wind about once per second). The gusts cost about 0.25 Kbps (about 30 bytes per second) for one client, compared to no storm. That is close to the noise: the ranges of the runs don't overlap, but they are only 0.08 Kbps apart.
+- **The traffic follows the changes, not the calls.** A wind that doesn't change cost nothing extra, even when set every frame ("Normal" was the lowest of all, lower than ACE's wind simulation, which changes the wind about once per second). The gusts cost about 0.3 to 0.4 Kbps (40 to 50 bytes per second) for one client, compared to no storm at the same frame rate. That is close to the resolution of `#monitords` (whole Kbps per second).
 - **10 calls per second save nothing measurable.** The traffic was between that of "every frame" and no storm. The client then got fewer and slightly larger steps (0.45 s instead of 0.3 s, up to 0.34 m/s). Whether that is visible in the vegetation hasn't been looked at.
 - ACE's own wind simulation makes larger steps than the gusts (up to 2.5 m/s, about once per second).
 - The `NG` and `G` numbers of `#monitords` stayed at 0 all the time, so the number of messages couldn't be read.
 
 What one client doesn't tell:
 
-- The wind is the same for everyone, so the server probably sends the same updates to every client. Then the extra traffic grows with the number of players: about 0.25 Kbps each, 15 Kbps for 60 players. **A**, only one client was measured.
+- The wind is the same for everyone, so the server probably sends the same updates to every client. Then the extra traffic grows with the number of players: about 0.4 Kbps each, 24 Kbps for 60 players. **A**, only one client was measured.
 - A real network, packet loss, a full server with many objects and players, and a server that has to share its bandwidth limit with other traffic were not tested. The server's frame time with many scripts wasn't measured either: the frame rate was the same with and without the gusts, within 1 %.
 
 ## The way back
