@@ -178,8 +178,20 @@ No talk or article was found that explains the storms of Red Dead Redemption 2, 
 | **Fog that catches light** | Unreal calculates fog in small boxes, with light from lamps. Particles can add fog in one place. **L**, [Volumetric fog](https://dev.epicgames.com/documentation/en-us/unreal-engine/volumetric-fog-in-unreal-engine) | **No.** Imitate it with many small, very thin particles |
 | **Particles in low resolution** | Large soft particles are drawn smaller and scaled up, because covered pixels are what costs. **L**, GPU Gems 3 | Not in our hands. The game may do it (**G**) |
 | **Cards and sheets** | Large flat meshes with a moving texture, for example for far banks of dust | **Imitate** with a few large `mrak` billboards far away. A moving texture on a model was not looked into |
+| **Fog cards** | Large flat planes with a soft fog texture between the camera and the background. Depth fade softens them where they cut the ground. **L**, [Dresssrosa Studios, YouTube](https://www.youtube.com/watch?v=-m2QmiOR2o8), only the title and the chapters were read | **Imitate** with far billboards, see below. Real flat cards need an own model and show a thin line from the side |
+| **Pre-warming** | The effect starts at full density, as if it had run for a while | **Imitate:** drop faster for one life time after a source starts |
+| **Swirls instead of a rigid curtain** | The wind field has eddies (curl noise), so particles don't all move the same way | **Imitate** with the random push (`randomDirectionPeriod`, `...Intensity`) and with groups of puffs that fly together |
 | **Collision on the graphics card** | Snow cards in God of War Ragnarök hit the changed ground. **L**, [80.lv](https://80.lv/articles/santa-monica-s-senior-programmer-on-how-god-of-war-ragnar-k-s-snow-system-was-made) | **Imitate:** check the way with a script before the particle starts |
 | **One gust for everything** | In Uncharted 4, one wave of wind moves all plants together. **L**, [Naughty Dog, SIGGRAPH 2016](https://www.advances.realtimerendering.com/other/2016/naughty_dog/NaughtyDog_TechArt_Final.pdf) | **Yes:** dust, sound and wind of STORM could use the same gust |
+
+### Far banks instead of fog cards
+
+Fog cards work well for a camera that doesn't move. In Arma the player walks around, so:
+
+- **Billboards, not cards.** A billboard always faces the camera and never shows its thin edge. A flat `SpaceObject` card would need an own model and shows as a line from the side (**G**).
+- **Far away, not near.** The game can't fade a particle near the camera, so a card or a large particle that the player walks through pops (**F**, **W**).
+- **Values to start from (G):** 20 to 40 particles with `mrak1` to `mrak4`, 80 to 150 m away, 30 to 60 m large, alpha 0.15 to 0.25. They don't move and live long: `weight = 1.275`, `volume = 1`, `rubbing = 0`, `ignoreWind = 1`, `lifeTime = 30`. The game softens them where they touch the ground (**M**).
+- The fog of a storm hides this distance already, so it is item 11 in the list below, with a small effect.
 
 ### The common idea
 
@@ -278,6 +290,7 @@ if ( lineIntersectsSurfaces [_start, _start vectorAdd [0, 0, 20], objNull, objNu
 | 9 | Amount by `particlesQuality` | Medium, only Low and Normal | Small |
 | 10 | Own textures | Medium to large | Large |
 | 11 | Far banks with `mrak` pictures, 80 to 150 m away | Small in fog | Small |
+| 12 | Pre-warming: for one life time after a source starts, drop 3 times as fast. A late joiner or a new source then sees a full storm at once | Medium, at the start and for late joiners | Small, in `fnc_update` |
 
 ### Values to start from
 
