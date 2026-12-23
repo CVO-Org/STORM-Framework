@@ -151,8 +151,8 @@
                 <German>Anziehung (m)</German>
             </Key>
             <Key ID="STR_storm_modules_value_Attraction_desc">
-                <English>0 to 200. The tallest object within this many metres draws the strike: a mast, a building or a tree. 0 for none.</English>
-                <German>0 bis 200. Das höchste Objekt in diesem Umkreis zieht den Blitz an: ein Mast, ein Gebäude oder ein Baum. 0 für keines.</German>
+                <English>0 to 500. The tallest object within this many metres draws the strike: a mast, a building or a tree. 0 for none.</English>
+                <German>0 bis 500. Das höchste Objekt in diesem Umkreis zieht den Blitz an: ein Mast, ein Gebäude oder ein Baum. 0 für keines.</German>
             </Key>
             <Key ID="STR_storm_modules_value_Commanding">
                 <English>Commanding</English>
@@ -179,20 +179,20 @@
                 <German>Schadensradius (m)</German>
             </Key>
             <Key ID="STR_storm_modules_value_DamageRadius_desc">
-                <English>0 to 100. Metres from the strike at which the damage has gone down to 0.</English>
-                <German>0 bis 100. Entfernung vom Einschlag, bei der der Schaden auf 0 gesunken ist.</German>
+                <English>0 to 200. Metres from the strike at which the damage has gone down to 0.</English>
+                <German>0 bis 200. Entfernung vom Einschlag, bei der der Schaden auf 0 gesunken ist.</German>
             </Key>
             <Key ID="STR_storm_modules_value_DamageVehicle">
                 <English>Damage to vehicles</English>
                 <German>Schaden an Fahrzeugen</German>
             </Key>
             <Key ID="STR_storm_modules_value_DamageVehicle_desc">
-                <English>0 to 5. The same for vehicles. 1 or more destroys them, below that they are never destroyed.</English>
-                <German>0 bis 5. Dasselbe für Fahrzeuge. Ab 1 werden sie zerstört, darunter nie.</German>
+                <English>0 to 10. The same for vehicles. 1 or more destroys them, below that they are never destroyed.</English>
+                <German>0 bis 10. Dasselbe für Fahrzeuge. Ab 1 werden sie zerstört, darunter nie.</German>
             </Key>
             <Key ID="STR_storm_modules_value_Damage_desc">
-                <English>0 to 5. Damage for units right at the strike, going down to 0 at the damage radius. 1 or more kills. 0 is harmless.</English>
-                <German>0 bis 5. Schaden für Einheiten direkt am Einschlag, nimmt bis zum Schadensradius auf 0 ab. Ab 1 tödlich. 0 ist harmlos.</German>
+                <English>0 to 10. Damage for units right at the strike, going down to 0 at the damage radius. 1 or more kills. 0 is harmless.</English>
+                <German>0 bis 10. Schaden für Einheiten direkt am Einschlag, nimmt bis zum Schadensradius auf 0 ab. Ab 1 tödlich. 0 ist harmlos.</German>
             </Key>
             <Key ID="STR_storm_modules_value_Decay">
                 <English>Decay</English>

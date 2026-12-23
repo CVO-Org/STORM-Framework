@@ -150,10 +150,10 @@
 
         class Attributes: AttributesBase {
             PRESET_START(Preset_Lightning,StartFrom_Lightning);
-            PRESET_VALUE(Preset_Lightning,DistanceMin,distanceMin,0,10000);
-            PRESET_VALUE(Preset_Lightning,DistanceMax,distanceMax,0,10000);
-            PRESET_VALUE(Preset_Lightning,DistanceMinStart,distanceMinStart,-1,10000);
-            PRESET_VALUE(Preset_Lightning,DistanceMaxStart,distanceMaxStart,-1,10000);
+            PRESET_VALUE(Preset_Lightning,DistanceMin,distanceMin);
+            PRESET_VALUE(Preset_Lightning,DistanceMax,distanceMax);
+            PRESET_VALUE(Preset_Lightning,DistanceMinStart,distanceMinStart);
+            PRESET_VALUE(Preset_Lightning,DistanceMaxStart,distanceMaxStart);
             class DirectionMode: Combo {
                 property = QGVAR(Preset_Lightning_DirectionMode);
                 displayName = CSTRING(value_DirectionMode);
@@ -161,7 +161,6 @@
                 typeName = "STRING";
                 defaultValue = "''";
                 GVAR(entry) = "directionMode";
-                GVAR(range)[] = {0, 2};
                 class Values {
                     class Keep {
                         name = CSTRING(keep);
@@ -181,15 +180,15 @@
                     };
                 };
             };
-            PRESET_VALUE(Preset_Lightning,Direction,direction,0,360);
-            PRESET_VALUE(Preset_Lightning,Spread,spread,0,360);
-            PRESET_VALUE(Preset_Lightning,SpreadStart,spreadStart,-1,360);
-            PRESET_VALUE(Preset_Lightning,IntervalMin,intervalMin,1,3600);
-            PRESET_VALUE(Preset_Lightning,IntervalMax,intervalMax,1,3600);
-            PRESET_VALUE(Preset_Lightning,Attraction,attraction,0,200);
-            PRESET_VALUE(Preset_Lightning,Damage,damage,0,5);
-            PRESET_VALUE(Preset_Lightning,DamageVehicle,damageVehicle,0,5);
-            PRESET_VALUE(Preset_Lightning,DamageRadius,damageRadius,0,100);
+            PRESET_VALUE(Preset_Lightning,Direction,direction);
+            PRESET_VALUE(Preset_Lightning,Spread,spread);
+            PRESET_VALUE(Preset_Lightning,SpreadStart,spreadStart);
+            PRESET_VALUE(Preset_Lightning,IntervalMin,intervalMin);
+            PRESET_VALUE(Preset_Lightning,IntervalMax,intervalMax);
+            PRESET_VALUE(Preset_Lightning,Attraction,attraction);
+            PRESET_VALUE(Preset_Lightning,Damage,damage);
+            PRESET_VALUE(Preset_Lightning,DamageVehicle,damageVehicle);
+            PRESET_VALUE(Preset_Lightning,DamageRadius,damageRadius);
             class ModuleDescription: ModuleDescription {};
         };
 
