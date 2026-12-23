@@ -1,3 +1,5 @@
+#include "\zrn\storm\addons\core\script_entries.hpp"
+
 class CfgStorm_Effects {
     // lightning strikes near the players. The server decides time and place, so everyone sees the same strike.
     // No slot: a storm can have frequent harmless strikes and a few lethal ones
@@ -6,6 +8,17 @@ class CfgStorm_Effects {
         onApply  = QFUNC(apply);
         onUpdate = QFUNC(update);
         onRemove = QFUNC(remove);
+
+        class entries {
+            ENTRY_NUMBER(intervalMin,1,3600,1,"s");
+            ENTRY_NUMBER(intervalMax,1,3600,1,"s");
+            ENTRY_NUMBER(distanceMin,0,5000,10,"m");
+            ENTRY_NUMBER(distanceMax,0,5000,10,"m");
+            ENTRY_NUMBER(attraction,0,500,5,"m");
+            ENTRY_NUMBER(damage,0,10,0.1,"");
+            ENTRY_NUMBER(damageVehicle,0,10,0.05,"");
+            ENTRY_NUMBER(damageRadius,0,200,1,"m");
+        };
     };
 };
 
