@@ -13,6 +13,14 @@ class CfgStorm_Effects {
             ENTRY_NUMBER(compassAngle,0,180,1,"°");
             ENTRY_NUMBER(compassPauseMin,0.1,60,0.1,"s");
             ENTRY_NUMBER(compassPauseMax,0.1,60,0.1,"s");
+            ENTRY_NUMBER(radioLoss,0,0.95,0.05,"");
+            ENTRY_NUMBER(radioFading,0,1,0.05,"");
+            ENTRY_BOOL(panels);
+            ENTRY_NUMBER(vision,0,1,0.05,"");
+            ENTRY_NUMBER(failurePauseMin,3,600,1,"s");
+            ENTRY_NUMBER(failurePauseMax,3,600,1,"s");
+            ENTRY_NUMBER(failureTimeMin,0.2,5,0.1,"s");
+            ENTRY_NUMBER(failureTimeMax,0.2,5,0.1,"s");
         };
     };
 };
