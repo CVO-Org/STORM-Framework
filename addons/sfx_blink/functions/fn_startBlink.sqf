@@ -5,40 +5,46 @@
 
 /*
 * Author: Zorn
-* Starts a blink: the picture gets dark and blurred, and clear again. Runs every frame until it is over.
+* Client: starts one blink. A handler moves the lids every frame until it ends.
 *
 * Notes:
-* - The dark part is a layer of its own that the game removes after 1.5 seconds, whatever happens to the script.
-* - Only works while a storm has the effect "blink", which creates the blur.
+* - storm_sfx_blink_blink holds the values of the running blink, nil without one.
 *
 * Arguments:
-* 0: Seconds <NUMBER>
-* 1: How dark, 0 to 1 <NUMBER>
-* 2: Blur <NUMBER>
+* 0: Seconds, limited to 0.1..1 <NUMBER>
+* 1: How far the lids close, 0..1 <NUMBER>
+* 2: How far they are closed at the start, 0..1 <NUMBER>
+* 3: How far they stay closed at the end, 0..1. More than 0 for the first blink of a double blink <NUMBER>
+* 4: Darkness of the lids, 0..1 <NUMBER>
+* 5: Strength of the blur, 0 for none <NUMBER>
+* 6: Series the blink belongs to, -1 for a blink on the key <NUMBER> (default: -1)
+* 7: First blink of a double blink <BOOL> (default: false)
 *
 * Return Value:
 * None
 *
 * Example:
-* [0.35, 0.9, 2] call storm_sfx_blink_fnc_startBlink
+* [0.3, 1, 0, 0, 0.9, 1] call storm_sfx_blink_fnc_startBlink
 *
 * Public: No
 */
 
-params ["_duration", "_darkness", "_blur"];
+params ["_duration", "_depth", "_from", "_until", "_darkness", "_blur", ["_series", -1], ["_double", false]];
 
 if ( !isNil QGVAR(blink) ) exitWith {};
-
-// not on the map. The game divides the duration of the layer by the third value, so it has to be 1
-QGVAR(layer) cutRsc [QGVAR(Blink), "PLAIN", 1, false];
 
 GVAR(blink) = createHashMapFromArray [
     ["start",    diag_tickTime],
     ["unit",     player],
 
     ["duration", (_duration max MIN_DURATION) min MAX_DURATION],
+    ["depth",    _depth],
+    ["from",     _from],
+    ["until",    _until],
     ["darkness", _darkness],
     ["blur",     _blur],
+    ["series",   _series],
+    ["double",   _double],
 
     ["handle",   [FUNC(blinkFrame)] call CBA_fnc_addPerFrameHandler]
 ];

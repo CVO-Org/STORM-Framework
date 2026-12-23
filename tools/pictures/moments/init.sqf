@@ -124,7 +124,8 @@ moments_fnc_blink = {
     private _keep = [0.15, 0.375, 0.7] apply { round (_x * _duration * 1000) };
     ["check", _name, "can blink " + str ([] call storm_sfx_blink_fnc_canBlink), "vision mode " + str currentVisionMode player] call pictures_fnc_log;
     ["blink-" + _name, _keep, {
-        _this call storm_sfx_blink_fnc_startBlink;
+        params ["_duration", "_darkness", "_blur"];
+        [_duration, 1, 0, 0, _darkness, _blur] call storm_sfx_blink_fnc_startBlink;
     }, [_duration, _darkness, _blur]] call moments_fnc_burst;
 };
 
