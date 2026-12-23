@@ -43,6 +43,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `fx_post` | Post-processing |
 | `sfx_skill` | AI sub-skills |
 | `sfx_lightning` | Lightning strikes near the players |
+| `sfx_debris` | Falling rocks and flying debris near the players |
 | `sfx_blink` | Blinking of players without eye protection |
 | `sfx_interference` | Disturbed devices, only the compass so far |
 | `presets` | The storm presets that ship with the mod |
@@ -85,6 +86,9 @@ flowchart TD
 
 // a single lightning strike at a position ASL, with or without a storm. Harmless without the second argument
 [getPosASL myTower, "storm_sfx_lightning_Lethal"] call storm_sfx_lightning_fnc_strike;
+
+// a single object that comes down at a position ASL. Harmless without the second argument
+[getPosASL myCar, "storm_sfx_debris_Rocks_Dangerous"] call storm_sfx_debris_fnc_drop;
 ```
 
 - All can be called on any machine. `request` and `stop` raise a server event; the server validates and decides.
@@ -133,10 +137,11 @@ The state therefore has one entry per active effect preset, called a slot. Its I
 | `fog` | `fog` | One | Same |
 | `ai_skill` | `ai_skill` | One | Same |
 | `lightning` | `lightning_<preset>` | Any number | Strikes of the old one get rarer, those of the new one more frequent |
+| `debris` | `debris_<preset>` | Any number | Objects of the old one get rarer, those of the new one more frequent |
 | `blink` | `blink` | One | The new preset goes on with the running pause |
 | `interference` | `interference` | One | The compass changes to the new values |
 
-- **Stackable:** particles, sounds and lightning strikes. Any number of presets can be active together.
+- **Stackable:** particles, sounds, lightning strikes and debris. Any number of presets can be active together.
 - **Exclusive:** weather, fog and AI skill. They change values that exist only once, so two presets would overwrite each other's wind, for example. Post-processing is exclusive per type and layer.
 
 If a storm preset lists two presets for the same exclusive slot, the first one is used and the other is skipped with a log line.
@@ -185,6 +190,10 @@ Stopping a storm is the same operation with an empty new preset. This fixes the 
 | `storm_sfx_lightning_strike` | `CBA_fnc_serverEvent` | A single strike, requested on any machine |
 | `storm_sfx_lightning_show` | `CBA_fnc_globalEvent` | A strike as every player sees it. Not for late joiners, they see the next one |
 | `storm_sfx_lightning_damage` | `CBA_fnc_targetEvent` | Damage for one unit or vehicle, to the machine where it is local |
+| `storm_sfx_debris_drop` | `CBA_fnc_serverEvent` | A single object, requested on any machine |
+| `storm_sfx_debris_show` | `CBA_fnc_globalEvent` | A flight as every player sees it. Not for late joiners, they see the next one |
+| `storm_sfx_debris_clear` | `CBA_fnc_globalEvent` | A slot has ended, its objects disappear |
+| `storm_sfx_debris_damage` | `CBA_fnc_targetEvent` | Damage for one unit or vehicle, to the machine where it is local |
 | `storm_fx_weather_askRainParams`, `storm_fx_weather_answerRainParams` | `CBA_fnc_targetEvent`, then `CBA_fnc_serverEvent` | A dedicated server asks one client for the rain parameters of the mission |
 
 - The fixed JIP ID means each update overwrites the previous one. A late joiner gets only the latest state.
@@ -339,6 +348,7 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 | `WildfireSmoke` | `WildfireSmoke` | `Static_70` | `Smoke_50`, `Smoke_100`, `Embers` | `CC_01`, `FG_Basic` | `Sand` | | 1 |
 
 - "AI" is the `coef` of `ai_skill`. It follows the fog, because the AI should be as helpless as the sight is bad: 1 from 0.7 on, 0.8 at 0.5, 0.5 at 0.3, 0.2 with clear sight. Final values: #139.
+- `Hurricane` also has loose debris (`storm_sfx_debris_Debris`), `AshRain` glowing rocks (`storm_sfx_debris_Rocks`). Both are [harmless](#debris).
 - Rain looks like the rain of the terrain. On a winter terrain the rain storms bring snow.
 - Storms with "Unchanged" weather keep the wind and the clouds of the mission, so they start at once.
 
@@ -719,6 +729,50 @@ The names are `storm_sfx_lightning_NonLethal` and `storm_sfx_lightning_Lethal`. 
 - **Vehicles** get damage to all parts, at most 85 % each, so they don't explode. Damage of 1 or more destroys them. The crew is safe as long as the vehicle isn't destroyed.
 - **Never harmed:** units inside a building, everything invulnerable, buildings, mines and explosives. There are no craters and no fire.
 - **At the end of the storm** there are no new strikes. The thunder of the last one is still heard.
+
+## Debris
+
+Objects that fall from the sky or fly with the wind and hit the ground near the players (#135). Effect `debris` in `sfx_debris`, built like the [lightning strikes](#lightning-strikes): the server decides, every client draws.
+
+| Entry of a preset | Meaning | `Rocks` | `Debris` |
+|---|---|---|---|
+| `objects` | List of `{model, {sounds}}`, one is chosen for each object | 4 rocks | Pallet, crates, chairs, basket, canister, bucket |
+| `intervalMin`, `intervalMax` | Average seconds between two showers at intensity 1 and near 0, for every group of players. At least 1 | 6, 60 | 8, 60 |
+| `number` | Most objects in a shower at intensity 1. Near 0 it is one | 3 | 2 |
+| `distanceMin`, `distanceMax` | Metres from a player | 20, 200 | 15, 120 |
+| `direction` | `"ABOVE"`: from the sky, up to 25° from the vertical. `"WIND"`: with the wind, in a flat arc | `ABOVE` | `WIND` |
+| `height`, `speed` | Metres above the ground at the start, m/s | 150, 45 | 8, 20 |
+| `flightDistance` | Metres from the start to the impact, only for `"WIND"` | | 60 |
+| `spin` | Most degrees per second | 180 | 360 |
+| `size` | Smallest and largest length of the longest side in metres, `{0, 0}` for the size of the model | 0.3 to 0.9 | `{0, 0}` |
+| `trail`, `dust` | `CfgCloudlets` classes for the flight, and for a moment at the impact | Fire and smoke, dust and sparks | None, dust |
+| `glow` | Brightness of an orange light, 0 for none | 0.4 | 0 |
+| `lifeTime` | Seconds on the ground | 12 | 12 |
+| `damage`, `damageVehicle`, `damageRadius` | As for the strikes | 0 | 0 |
+
+The names start with `storm_sfx_debris_`. `Rocks_Dangerous` and `Debris_Dangerous` do damage (1.5 and 0.7 for units, 0.4 and 0.15 for vehicles, within 3 m) and have no `distanceMin`. No storm of the mod uses them. All values are first estimates.
+
+- **Time and groups** work as for the strikes. The number of showers is proportional to the intensity.
+- **Flight:** a start, a velocity and a gravity. The server follows this way in lines until something stops it, and sends the flight with the impact in one event. Every client calculates the same way from it, so all see the impact at the same place.
+- **What stops an object:** the ground, roofs, walls, trunks and the sea. At a wall it falls down. Crowns of trees, units and vehicles don't stop it.
+- **`distanceMin`** counts for every player and for the whole way, so a harmless object never flies through a player.
+- **On the client** an object is a local simple object without collision, so it can't push a player or stop a car. A roadway LOD would stay solid, so only models without one are used. A trail burns until half of `lifeTime`, then the object sinks into the ground. One per-frame handler moves all objects and ends with the last one.
+- **End of the storm:** all objects of the slot disappear at once, also those in the air. Those can't harm anything any more.
+- **Models and sounds** are all from the base game (`a3\rocks_f`, `a3\structures_f`, `a3\sounds_f\weapons\hits`).
+
+### Damage
+
+- Only with a preset that has damage, and only as much as the CBA setting "Damage from debris" (`storm_sfx_debris_set_damage`, server, global) allows. 0 % makes every preset harmless.
+- The server finds units and vehicles at the moment of the impact, and sends each one its damage, so it counts once. With ACE medical a unit gets one wound like from a blow (`punch`).
+- **Roofs protect** units and vehicles: everything that would stop an object does. Crowns of trees and other debris don't. That is why `storm_core_fnc_isOutside` isn't used here.
+- Below a wall, the damage comes when the object reaches the ground.
+- **Never harmed:** Zeus players, spectators, headless clients and hidden units, everything invulnerable, the crew of a vehicle that isn't destroyed, buildings, mines and explosives.
+
+### Limit
+
+At most 40 objects at once on a client. For a new one, the oldest disappears. Objects that come down further than 1,500 m from the camera aren't created at all. At intensity 1, `Rocks` has about 8 live objects per group of players and `Debris` about 4.
+
+Measured in the suite `debris`, rocks with both trails and a light, script time per frame: 0.25 ms for 10 objects, 0.48 ms for 20 and 0.87 ms for 40. The game stayed at 100 FPS each time, which seems to be its cap there, so the frame rate shows no difference.
 
 ## Blinking
 
