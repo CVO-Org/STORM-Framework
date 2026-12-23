@@ -5,6 +5,7 @@ class CfgFunctions {
             file = PATH_TO_FUNC;
 
             class addEffectPreset {};
+            class addStormPreset {};
             class callEffect {};
             class checkEntry {};
             class canRunEffect {};

@@ -7,3 +7,21 @@
     true,
     0
 ] call CBA_fnc_addSetting;
+
+[
+    QSET(radio),
+    "CHECKBOX",
+    SETLSTRING(radio),
+    [LSTRING(set_cat_main)],
+    true,
+    0
+] call CBA_fnc_addSetting;
+
+[
+    QSET(devices),
+    "CHECKBOX",
+    SETLSTRING(devices),
+    [LSTRING(set_cat_main)],
+    true,
+    0
+] call CBA_fnc_addSetting;

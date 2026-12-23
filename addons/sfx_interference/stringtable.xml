@@ -10,6 +10,22 @@
                 <English>In some storms the needle of the compass swings around. Turn it off to keep a normal compass. Also works while a storm is running.</English>
                 <German>In manchen Stürmen schlägt die Nadel des Kompasses aus. Ausschalten, um einen normalen Kompass zu behalten. Wirkt auch während eines laufenden Sturms.</German>
             </Key>
+            <Key ID="STR_storm_sfx_interference_set_devices">
+                <English>Storms disturb electronic devices</English>
+                <German>Stürme stören elektronische Geräte</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_set_devices_desc">
+                <English>In some storms GPS, sensors, night vision, thermal sights and the picture of drones fail for short moments, with noise and crackling. Also works while a storm is running.</English>
+                <German>In manchen Stürmen fallen GPS, Sensoren, Nachtsicht, Wärmebild und das Bild von Drohnen für kurze Momente aus, mit Rauschen und Knistern. Wirkt auch während eines laufenden Sturms.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_set_radio">
+                <English>Storms disturb radios</English>
+                <German>Stürme stören Funkgeräte</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_set_radio_desc">
+                <English>In some storms your radios receive a weaker signal, so voices are distorted. Only with ACRE2 or TFAR. Also works while a storm is running.</English>
+                <German>In manchen Stürmen empfangen deine Funkgeräte ein schwächeres Signal, Stimmen sind verzerrt. Nur mit ACRE2 oder TFAR. Wirkt auch während eines laufenden Sturms.</German>
+            </Key>
         </Container>
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_storm_sfx_interference_set_cat_main">
@@ -40,6 +56,70 @@
             <Key ID="STR_storm_sfx_interference_entry_compassPauseMin_desc">
                 <English>Shortest time until the needle swings to another direction.</English>
                 <German>Kürzeste Zeit, bis die Nadel in eine andere Richtung ausschlägt.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_failurePauseMax">
+                <English>Failure pause, longest</English>
+                <German>Ausfallpause, längste</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_failurePauseMax_desc">
+                <English>Average seconds from one failure of the devices to the next near intensity 0.</English>
+                <German>Mittlere Sekunden von einem Ausfall der Geräte zum nächsten nahe Intensität 0.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_failurePauseMin">
+                <English>Failure pause, shortest</English>
+                <German>Ausfallpause, kürzeste</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_failurePauseMin_desc">
+                <English>Average seconds from one failure of the devices to the next at intensity 1.</English>
+                <German>Mittlere Sekunden von einem Ausfall der Geräte zum nächsten bei Intensität 1.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_failureTimeMax">
+                <English>Failure duration, longest</English>
+                <German>Ausfalldauer, längste</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_failureTimeMax_desc">
+                <English>Longest time a failure of the devices takes. Only reached at intensity 1.</English>
+                <German>Längste Dauer eines Ausfalls der Geräte. Wird nur bei Intensität 1 erreicht.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_failureTimeMin">
+                <English>Failure duration, shortest</English>
+                <German>Ausfalldauer, kürzeste</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_failureTimeMin_desc">
+                <English>Shortest time a failure of the devices takes.</English>
+                <German>Kürzeste Dauer eines Ausfalls der Geräte.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_panels">
+                <English>GPS and panels fail</English>
+                <German>GPS und Anzeigen fallen aus</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_panels_desc">
+                <English>GPS, sensors and camera pictures in the panels fail for short moments.</English>
+                <German>GPS, Sensoren und Kamerabilder in den Anzeigen fallen für kurze Momente aus.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_radioFading">
+                <English>Radio fading</English>
+                <German>Schwankender Funk</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_radioFading_desc">
+                <English>How much of the radio loss comes and goes. 0 is a steady signal, 1 a normal signal in between.</English>
+                <German>Wie viel des Funkverlusts kommt und geht. 0 ist ein gleichmäßiges Signal, 1 zwischendurch ein normales.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_radioLoss">
+                <English>Radio loss</English>
+                <German>Funkverlust</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_radioLoss_desc">
+                <English>How much weaker radios of ACRE2 and TFAR receive at intensity 1. 0 is a normal radio.</English>
+                <German>Wie viel schwächer Funkgeräte von ACRE2 und TFAR bei Intensität 1 empfangen. 0 ist ein normales Funkgerät.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_vision">
+                <English>Picture noise</English>
+                <German>Bildrauschen</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_vision_desc">
+                <English>How strong the noise over night vision, thermal sights and drone pictures is during a failure. 0 is none.</English>
+                <German>Wie stark das Rauschen über Nachtsicht, Wärmebild und Drohnenbildern bei einem Ausfall ist. 0 ist keines.</German>
             </Key>
         </Container>
     </Package>

@@ -1,0 +1,76 @@
+#include "..\script_component.hpp"
+
+// metres from the camera to the impact. Further away there is nothing to see
+#define VISIBLE_DISTANCE 1500
+
+// most objects at once on a client, the oldest one makes room. See "Debris" in DESIGN.md
+#define OBJECT_LIMIT 40
+
+/*
+* Author: Zorn
+* Client: shows an object from its flight to its end. Everything is local, and none of it can harm anything.
+*
+* Notes:
+* - storm_sfx_debris_objects holds one HashMap for each object. It only exists while there are objects, like the per-frame handler.
+*
+* Arguments:
+* 0: Flight, is not changed <HASHMAP>
+*
+* Return Value:
+* None
+*
+* Example:
+* [_flight] call storm_sfx_debris_fnc_show
+*
+* Public: No
+*/
+
+if ( !hasInterface ) exitWith {};
+
+params ["_flight"];
+
+// the camera, so it is also right for Zeus and spectators
+if ( (AGLToASL positionCameraToWorld [0, 0, 0]) vectorDistance (_flight get "impact") > VISIBLE_DISTANCE ) exitWith {};
+
+private _start = _flight get "start";
+private _object = createSimpleObject [_flight get "model", _start, true];
+if ( isNull _object ) exitWith { WARNING_1("Debris: the model '%1' can't be created",_flight get "model") };
+
+_object setVariable [QGVAR(isDebris), true];
+// only for the eyes: it must not push a player or stop a car
+_object setPhysicsCollisionFlag false;
+
+(0 boundingBoxReal _object) params ["_corner", "_opposite"];
+private _size = _flight get "size";
+private _longest = selectMax (_opposite vectorDiff _corner);
+private _scale = if ( _size > 0 && { _longest > 0 } ) then { _size / _longest } else { 1 };
+
+private _light = objNull;
+if ( (_flight get "glow") > 0 ) then {
+    _light = "#lightpoint" createVehicleLocal [0, 0, 0];
+    _light setLightColor [1, 0.4, 0.1];
+    _light setLightAmbient [1, 0.4, 0.1];
+    _light setLightBrightness (_flight get "glow");
+};
+
+private _entry = createHashMapFromArray [
+    ["object", _object],
+    ["flight", _flight],
+    ["phase", PHASE_FLIGHT],
+    ["start", CBA_missionTime],
+    ["scale", _scale],
+    ["corner", _corner],
+    ["opposite", _opposite],
+    ["light", _light],
+    ["sources", [_flight get "trail", _start] call FUNC(createSources)],
+    ["bursts", []]
+];
+
+if ( isNil QGVAR(objects) ) then {
+    GVAR(objects) = [];
+    [FUNC(animate), 0] call CBA_fnc_addPerFrameHandler;
+};
+if ( count GVAR(objects) >= OBJECT_LIMIT ) then { [GVAR(objects) deleteAt 0] call FUNC(deleteObject) };
+GVAR(objects) pushBack _entry;
+
+[_entry] call FUNC(animateObject);

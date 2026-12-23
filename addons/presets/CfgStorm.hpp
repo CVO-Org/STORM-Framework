@@ -36,6 +36,7 @@ class CfgStorm_Presets {
     class GVAR(Duststorm_Green): GVAR(Sandstorm) {
         displayName = CSTRING(Duststorm_Green);
         class post: post         { presets[] = {QEGVAR(fx_post,CC_Alias), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
+        class leaves             { presets[] = {QEGVAR(sfx_leaves,Storm)}; coef = 0.5; };
     };
 
 
