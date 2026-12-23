@@ -208,6 +208,7 @@ class CfgStorm_Effects {
         onRemove = "storm_fx_particle_fnc_remove";  // target 0 reached: delete everything
         slot = "";                                  // optional default for all presets, e.g. "fog" for an exclusive effect
         getWarnings = "";                           // optional, see "Warnings before a transition"
+        class entries {};                           // type and limits of every entry of its presets, see "Types and limits of the values"
     };
 };
 
@@ -856,8 +857,8 @@ Eden modules that make an own effect preset without editing `description.ext` (#
 - **Use:** choose the preset in a storm module, as Zeus, or in the fourth argument of `storm_core_fnc_request`.
 - **Third source:** `storm_core_fnc_addEffectPreset` adds the preset on the server, `storm_core_fnc_loadClass` finds it after mission and mod config. Scripts can use the function too.
 - **Names** follow the rules of class names. A name that a preset in the config or another module already has is rejected, so a module never replaces anything. A preset can't change afterwards.
-- **Checks:** each attribute of a module class has the entry of the preset (`storm_modules_entry`) and its limits (`storm_modules_range`). A value that isn't a number or is outside the limits is ignored with a log line, and the preset it starts from counts. In the editor a message shows the same. A comma works as decimal point.
-- **Types:** `storm_core_fnc_addEffectPreset` compares each value with the mod's presets of the same effect and the one it starts from. A value of another type is ignored with a log line, `""` only fits where a preset uses it for "not set". `effect`, `slot`, `scope`, `classname` and `displayname` can't be changed. Limits are only checked by the modules.
+- **Checks:** each attribute of a module class names the entry of the preset (`storm_modules_entry`). Type and limits come from the effect ([Types and limits of the values](#types-and-limits-of-the-values)). A value that isn't a number or doesn't fit is ignored with a log line, and the preset it starts from counts. In the editor a message shows the same. A comma works as decimal point.
+- **Types:** `storm_core_fnc_addEffectPreset` checks each value against the definition of its entry. A value that doesn't fit is ignored with a log line. `effect`, `slot`, `scope` and entries with `fixed = 1` can't be changed.
 - **Network:** the server puts the values into the [state](#state), so late joiners get them with the storm. A storm without such presets sends the same as before. The list itself (`storm_core_addedPresets`) is a public variable, sent once per preset at mission start, because a Zeus on a client needs it for the dialog.
 - **Order:** the game runs modules in no fixed order. A storm module therefore adds the presets of all preset modules itself before its request.
 - Preset modules don't need a trigger, and the presets stay until the mission ends. Zeus can use them but not make them.
@@ -910,61 +911,75 @@ Target: the next release (decided by Zorn, 2026-12-22, as far as time allows).
 
 ### Types and limits of the values
 
-Today each attribute of a preset module carries the limits of its value (`storm_modules_range`), and `storm_core_fnc_addEffectPreset` only compares the type with the mod's presets. The editor needs type and limits for every effect, so both move to the effect, one class per entry of its presets:
+Every effect defines type and limits of the entries of its presets, one class per entry, in `CfgStorm_Effects >> <effect> >> entries`. Macros for it are in `addons\core\script_entries.hpp`:
 
 ```cpp
+#include "\zrn\storm\addons\core\script_entries.hpp"
+
 class CfgStorm_Effects {
     class weather {
         // runOn, onApply, ... as above
         class entries {
-            class overcast {
-                type = "number";
-                min = 0;
-                max = 1;
-                step = 0.01;
-                allowEmpty = 1;                     // "" leaves the weather as it is
-                displayName = "$STR_storm_fx_weather_param_overcast";
-                tooltip = "$STR_storm_fx_weather_param_overcast_desc";
-                unit = "";
-            };
+            ENTRY_NUMBER_EMPTY(overcast,0,1,0.01,"");   // "" leaves the weather as it is
+            ENTRY_NUMBER_EMPTY(wind,0,60,0.5,"m/s");
+            ENTRY_FIXED(RainParticles,"class");
         };
     };
     class fog {
         class entries {
-            class dynamic {
-                type = "bool";
-            };
+            ENTRY_BOOL(dynamic);
         };
     };
-    class post {
+    class sound {
         class entries {
-            class blending_rgba {
-                type = "array";
-                count = 4;                          // number of elements
-                min = -1;                           // min and max apply to each element
-                max = 1;
+            // "WIND", "RAND" or degrees
+            class direction {
+                type = "enum";
+                values[] = {"WIND", "RAND"};
+                min = 0;
+                max = 360;
+                step = 1;
+                unit = "°";
+                ENTRY_TEXTS(direction);
             };
         };
     };
 };
 ```
 
+`ENTRY_NUMBER(overcast,0,1,0.01,"")` stands for:
+
+```cpp
+class overcast {
+    type = "number";
+    min = 0;
+    max = 1;
+    step = 0.01;
+    unit = "";
+    displayName = "$STR_storm_fx_weather_entry_overcast";
+    tooltip = "$STR_storm_fx_weather_entry_overcast_desc";
+};
+```
+
 The container is called `entries`, not `parameters`, because post-processing presets already have an entry `parameters[]`.
 
-| `type` | Value | Further entries |
-|---|---|---|
-| `number` | A number | `min`, `max`, `step`, `unit` |
-| `string` | Text | `allowEmpty` |
-| `enum` | One text of a fixed list | `values[]` |
-| `bool` | 0 or 1 | |
-| `array` | A list of numbers | `count`, `min`, `max` for each element |
-| `color` | `[r, g, b]` or `[r, g, b, a]`, each 0..1 | `alpha` (1: with alpha) |
+| `type` | Value | Further entries | Macro |
+|---|---|---|---|
+| `number` | A number | `min`, `max`, `step`, `unit` | `ENTRY_NUMBER`, `ENTRY_NUMBER_EMPTY` |
+| `string` | Text, not empty | | |
+| `enum` | One text of `values[]`, not case-sensitive. With `min` and `max` also a number in these limits | `values[]`, `min`, `max`, `step`, `unit` | |
+| `bool` | 0 or 1 | | `ENTRY_BOOL` |
+| `array` | A list | `count`, `elementType`: `"number"` (default, each from `min` to `max`), `"string"` or `"any"` | `ENTRY_ARRAY` (numbers) |
+| `color` | `[r, g, b]` or `[r, g, b, a]`, each 0..1 | `alpha` (1: with alpha) | `ENTRY_COLOR` |
+| `class` | A sub class, like `RainParticles` | only with `fixed = 1` | `ENTRY_FIXED(NAME,"class")` |
 
-`allowEmpty = 1` also allows `""` for the other types, where a preset uses it for "not set".
+For all types:
+- `allowEmpty = 1` also allows `""`, where a preset uses it for "not set".
+- `fixed = 1`: the entry can't be changed, neither in modules, the editor nor `storm_core_fnc_addEffectPreset`. Its type is still checked in the `autotest`. Used for `cloudlet`, the sounds of a sound preset and `type`, `parameters` and `neutral` of post-processing.
+- `displayName` and `tooltip` are needed for every entry that can be changed. The macros take them from the stringtable of the addon: `STR_storm_<addon>_entry_<entry>` and `..._desc`. The preset modules keep their own texts, with unit and limits, because a text field in Eden shows neither.
 
-- `color` shows sliders for each channel and a preview, like the colour setting of CBA settings. It is only for real colours. The colour arrays of `ppEffectAdjust`, such as `colorization_rgba`, have values outside 0..1 and stay `array`.
-
-- The class name is the entry of the effect preset. An entry without a class can't be changed, neither in the editor nor through `storm_core_fnc_addEffectPreset`. That covers `cloudlet`, and replaces the fixed list `effect`, `slot`, `scope`, `classname` and `displayname`.
+- The class name is the entry of the effect preset. An entry without a class can't be changed. Only `effect`, `slot` and `scope` have none: they say what a preset is and where it belongs.
+- `color` shows sliders for each channel and a preview, like the colour setting of CBA settings. It is only for real colours. The colour arrays of `ppEffectAdjust`, such as `colorization_rgba`, have values outside 0..1 and stay `array`. No effect uses `color` yet.
 - The value shown at the start, and the one that "reset" returns to, is the value of the preset the editor starts from. There is no separate default.
 - Particles: their look is in `CfgCloudlets`, which can't change while the game runs. The editor offers STORM's own values ([Particles](#particles)). Changing the look would need `setParticleParams` and is not planned.
 
@@ -972,13 +987,14 @@ Where the definitions are used:
 
 | Where | What |
 |---|---|
-| `storm_core_fnc_addEffectPreset` | Checks type and limits on the server, for modules, the editor and scripts alike. A value that doesn't fit is ignored with a log line, as today; the preset it starts from counts |
-| Preset modules | `PRESET_VALUE` only names the entry and reads type and limits from here. The message in the editor stays |
+| `storm_core_fnc_checkEntry` | Checks one value against its definition and returns the reason if it doesn't fit |
+| `storm_core_fnc_addEffectPreset` | Checks each value with `checkEntry`, for modules, the editor and scripts alike, and that the preset it starts from has the entry. A value that doesn't fit is ignored with a log line; the preset it starts from counts |
+| Preset modules | `PRESET_VALUE` only names the entry, type and limits come from here. The message in the editor names the limits |
 | Editor | Slider range and step, choice lists, checks on import |
-| `autotest` | Every preset of the mod fits the definitions of its effect. Finds typing errors in the configs |
+| `autotest` (suite `entries`) | Every definition is complete, and every preset of the mods has a definition for each entry and fits it |
 
 - Presets from config are not checked while the game runs. A mission maker who writes a value outside the limits into `description.ext` gets what they wrote; the limits protect input in modules, editor and scripts.
-- Every effect has to define all entries of its presets. There is no fallback to the old checks: the comparison with the mod's presets in `storm_core_fnc_addEffectPreset` and `storm_modules_range` are removed in the same change. An entry of a mod preset without a definition fails the `autotest`.
+- Every effect has to define all entries of its presets. There is no fallback to the old checks. An entry of a mod preset without a definition fails the `autotest`. A new effect addon, or a new entry, adds its definitions and texts in the same change.
 
 ### Changed values in the running storm
 
@@ -1113,7 +1129,7 @@ class CfgStorm_Presets {
 
 ### Order of work
 
-1. Types and limits in `CfgStorm_Effects` for all effects, in one change. `storm_core_fnc_addEffectPreset` checks them instead of comparing with the mod's presets, the preset modules read them instead of `storm_modules_range`, `autotest` checks the mod's presets against them.
+1. Types and limits in `CfgStorm_Effects` for all effects, in one change. `storm_core_fnc_addEffectPreset` checks them instead of comparing with the mod's presets, the preset modules read them instead of `storm_modules_range`, `autotest` checks the mod's presets against them. Done.
 2. Storm presets without config in `core` (`coef` per effect).
 3. Addon, Altis scenario, action, dialog with the storm area.
 4. Effects area.
