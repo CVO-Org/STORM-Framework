@@ -19,7 +19,6 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 
 ### Not in 0.6
 - The other special effects, for example leaves (#40). They follow in 0.7.
-- A template for extension mods.
 - Compatibility with the old beta. Function names, class names and config paths change without shims.
 
 ## Principles
@@ -355,7 +354,7 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 
 ## Presets in missions
 
-Example to copy: `extras/examples/description.ext`.
+Example to copy: `extras/examples/description.ext`. For an own mod with storms, copy the project in `extras/extension-template`.
 
 A mission can define its own storms **and** its own effect presets in `description.ext`, with the same classes as the mod. Both can be mixed freely: a mission storm can use effect presets from the mod, from the mission, or both.
 

@@ -1,0 +1,4 @@
+* text=auto
+*.bat text eol=crlf
+*.ogg binary
+*.paa binary
