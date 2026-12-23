@@ -45,7 +45,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `sfx_lightning` | Lightning strikes near the players |
 | `sfx_debris` | Falling rocks and flying debris near the players |
 | `sfx_blink` | Blinking of players without eye protection |
-| `sfx_interference` | Disturbed devices, only the compass so far |
+| `sfx_interference` | Disturbed compass, radios and electronic devices |
 | `presets` | The storm presets that ship with the mod |
 | `modules` | Storm module for Zeus and Eden |
 | `editor` | Preset editor scenario (planned, see [Preset editor](#planned-preset-editor-141)) |
@@ -835,17 +835,67 @@ Effects can ask `[unit] call storm_core_fnc_isExposed`: the unit is outside and 
 
 ## Interference
 
-First version of #137: in an electric storm the needle of the compass swings around, also on the map. Effect `interference`, presets `storm_sfx_interference_Light` and `storm_sfx_interference_Heavy`.
+Some storms disturb the compass, radios and electronic devices (#137). Effect `interference`, presets `storm_sfx_interference_Light` and `storm_sfx_interference_Heavy`. `IonStorm` uses `Heavy`, `NuclearFallout` (0.5) and `Thunderstorm` (0.3) use a weak `Light`.
 
-| Entry of a preset | Meaning |
-|---|---|
-| `compassAngle` | Largest swing to both sides at intensity 1, in degrees. 180 is every direction |
-| `compassPauseMin`, `compassPauseMax` | Seconds until the needle swings to another direction |
+| Entry of a preset | Meaning | `Light` | `Heavy` |
+|---|---|---|---|
+| `compassAngle` | Largest swing of the needle to both sides at intensity 1, in degrees. 180 is every direction | 25 | 180 |
+| `compassPauseMin`, `compassPauseMax` | Seconds until the needle swings to another direction | 2, 6 | 0.5, 2 |
+| `radioLoss` | How much weaker radios receive at intensity 1, at most 0.95 | 0.5 | 0.95 |
+| `radioFading` | How much of that comes and goes. 0 is a steady signal | 0.7 | 0.4 |
+| `panels` | 1: GPS, sensors and camera pictures in the panels fail | 1 | 1 |
+| `vision` | Noise over night vision, thermal sights and the picture of a drone, 0 to 1 | 0.7 | 1 |
+| `failurePauseMin`, `failurePauseMax` | Seconds between two failures at intensity 1 and near 0. Every pause is up to 50 % shorter or longer, at least 3 seconds | 40, 180 | 12, 90 |
+| `failureTimeMin`, `failureTimeMax` | Seconds a failure takes, 0.2 to 5. The longest ones only come at intensity 1 | 0.3, 1 | 0.5, 3 |
 
-- It uses `setCompassOscillation`, which is local to each player. The angle follows the intensity, the pauses stay the same. During a transition the command is sent at most once per two of the longest pauses, so that it can't keep the needle still.
-- **Setting:** every player can turn it off. Server and mission can force a value.
+Missing values come from `storm_sfx_interference_base`, which disturbs nothing. Everything runs on the client of the player and only changes local values. Three settings turn off compass, radio and devices separately, also during a storm. Server and mission can force them.
+
+### Compass
+
+- It uses `setCompassOscillation`, which is local to each player, also on the map. The angle follows the intensity, the pauses stay the same. During a transition the command is sent at most once per two of the longest pauses, so that it can't keep the needle still.
 - The game can't return the current values. A compass that the mission has changed itself is a normal one after the storm.
-- Radio, GPS and night vision follow later.
+
+### Radio
+
+Without ACRE2 or TFAR nothing happens. Neither is in `requiredAddons`, the code looks for them while it runs.
+
+The storm only makes the received signal weaker. ACRE2 and TFAR distort the voice themselves, as they do with every weak signal. Who would have contact without the storm keeps a weak one, at least 5 % of the signal. Who is out of range anyway stays out of range. A very weak signal is better than none (Zorn, 2026-12-22). ACRE2 does exactly that, TFAR only in part.
+
+| Mod | How | Back to normal |
+|---|---|---|
+| ACRE2 | `acre_api_fnc_setCustomSignalFunc` with a function that calls the calculation of ACRE2 and lowers the quality it returns. The strength in dBm stays, because the squelch makes a radio silent below it. So nobody loses a contact, at any distance | The function from before is set again. If another mod or the mission has one, ours calls it. If somebody sets one during the storm, it stays |
+| TFAR | `tf_receivingDistanceMultiplicator` on the unit of the player. TFAR multiplies every distance with it, and distorts by distance | The value from before is set again, also after a respawn or a change of unit |
+
+- **Fading:** the signal rises and falls all the time, mostly a little, now and then fully for a second or two. Three waves of different length (`getRadioFade`) make it look random.
+- **Limit of TFAR:** there is only the distance, and beyond the range of a radio TFAR is silent. From a loss of 50 % on every distance counts twice, more isn't used. Players close to each other hear little of the storm, and those beyond half of the range can still lose contact. TFAR also sends the value to TeamSpeak only every 2 seconds while nobody changes a radio.
+- **Wishes for the mods**, to do it cleanly: TFAR needs a value for the loss of signal on the unit that adds to the distortion and leaves the range alone. ACRE2 needs a public `getCustomSignalFunc` and a public way to call its own calculation. Today the function from before is read from `acre_sys_signal_customSignalFunc`, and the calculation is `acre_sys_signal_fnc_getSignalCore`.
+- ACRE2 gets a plain wrapper, never the function from `CfgFunctions`: that one is final and would lock the variable of ACRE2 until the end of the mission. A guard stops endless calls if another mod wraps ours.
+- Only receiving gets worse, because every client calculates what it receives. The storm is the same for everyone.
+- The radio of the game itself (chat, voice of the engine) isn't disturbed.
+
+### Devices
+
+Devices fail together for a moment, at irregular intervals. A storm never begins with a failure.
+
+| Device | In a failure | How |
+|---|---|---|
+| GPS, sensors, camera pictures and drone feed in the panels | Closed, and open again afterwards | `enableInfoPanelComponent` for the seat of the player. Only what was on is turned on again |
+| Night vision goggles, night vision and thermal sights of vehicles and weapons | Dark, with noise | A layer over the picture, only while `currentVisionMode` isn't 0 |
+| Drone, while the player controls it | Dark, with noise | The same layer. The connection stays |
+
+- **Crackling** comes with a failure that the player notices. Without night vision, drone or open panel nothing is seen or heard.
+- **Source of picture and sound:** both are from the base game. The noise is the calculated texture that `RscNoise` uses, the crackling is `A3\Dubbing_Radio_F\Sfx\radionoise1.ogg` to `radionoise3.ogg`. No files of our own.
+- **The picture always gets clear again.** The noise is a layer (`cutRsc`) that the game removes after 6 seconds, also after a script error.
+- **Not for** Zeus, spectators, the arsenal, the map, the dead and unconscious.
+
+Not used on purpose:
+
+| Command | Why not |
+|---|---|
+| `disableNVGEquipment`, `disableTIEquipment` | They work for the whole vehicle on every machine. Two players of one crew would store the disturbed state of each other as the normal one, and a player who disconnects during a failure would leave the sight broken. AI gunners would lose it, too |
+| `connectTerminalToUAV objNull` | It throws the player out of the drone. Terminal and seat can't be given back reliably |
+| `disableUAVConnectability` | Belongs to the terminal item and has no clean state from before |
+| Taking off night vision goggles | It takes an item from the player |
 
 ## Storm module
 

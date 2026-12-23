@@ -100,6 +100,7 @@
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow_Bleak)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 0.5; };
         class lightning          { presets[] = {QEGVAR(sfx_lightning,NonLethal), QEGVAR(sfx_lightning,Lethal_Rare)}; coef = 1; };
+        class interference       { presets[] = {QEGVAR(sfx_interference,Light)}; coef = 0.3; };
     };
 
     class GVAR(Gale): GVAR(base) {
