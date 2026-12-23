@@ -14,6 +14,7 @@
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_storm_fx_sound_set_cat_main">
                 <English>storm - FX Sound</English>
+                <German>storm - FX Sound</German>
             </Key>
         </Container>
         <Container name="CfgSounds">

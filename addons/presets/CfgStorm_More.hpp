@@ -100,6 +100,7 @@
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow_Bleak)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 0.5; };
         class lightning          { presets[] = {QEGVAR(sfx_lightning,NonLethal), QEGVAR(sfx_lightning,Lethal_Rare)}; coef = 1; };
+        class interference       { presets[] = {QEGVAR(sfx_interference,Light)}; coef = 0.3; };
         class leaves             { presets[] = {QEGVAR(sfx_leaves,Storm)}; coef = 1; };
     };
 
@@ -159,6 +160,7 @@
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow_Bleak), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
         class lightning          { presets[] = {QEGVAR(sfx_lightning,NonLethal)}; coef = 0.3; };
+        class debris             { presets[] = {QEGVAR(sfx_debris,Debris)}; coef = 1; };
         class leaves             { presets[] = {QEGVAR(sfx_leaves,Storm)}; coef = 1; };
     };
 
@@ -175,6 +177,7 @@
         class post: post         { presets[] = {QEGVAR(fx_post,CC_Ash), QEGVAR(fx_post,FG_Storm)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
         class blink              { presets[] = {QEGVAR(sfx_blink,Sand)}; coef = 1; };
+        class debris             { presets[] = {QEGVAR(sfx_debris,Rocks)}; coef = 1; };
     };
 
     class GVAR(NuclearFallout): GVAR(base) {

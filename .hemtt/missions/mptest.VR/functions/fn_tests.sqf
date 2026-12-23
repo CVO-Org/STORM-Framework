@@ -90,5 +90,9 @@ private _fnc_test = {
 
     // lightning: only with the option "lightning" (fn_scenarioLightning.sqf)
     ["L01", STORMS, "wait", [], [["task", false]]] call _fnc_test,
-    ["L02", STORMS, "wait", [], [["task", false]]] call _fnc_test
+    ["L02", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+
+    // debris: only with the option "debris" (fn_scenarioDebris.sqf)
+    ["D01", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["D02", STORMS, "wait", [], [["task", false]]] call _fnc_test
 ]
