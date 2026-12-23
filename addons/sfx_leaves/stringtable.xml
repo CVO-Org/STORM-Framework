@@ -28,6 +28,96 @@
                 <English>storm - SFX Leaves</English>
             </Key>
         </Container>
+        <Container name="Entries">
+            <Key ID="STR_storm_sfx_leaves_entry_branchesIntervalMax">
+                <English>Branches when weak</English>
+                <German>Äste bei geringer Stärke</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_branchesIntervalMax_desc">
+                <English>Seconds between two branches of a tree near intensity 0.</English>
+                <German>Sekunden zwischen zwei Ästen eines Baums nahe Intensität 0.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_branchesIntervalMin">
+                <English>Branches at full strength</English>
+                <German>Äste bei voller Stärke</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_branchesIntervalMin_desc">
+                <English>Seconds between two branches of a tree at intensity 1.</English>
+                <German>Sekunden zwischen zwei Ästen eines Baums bei Intensität 1.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_distanceMin">
+                <English>Distance at least</English>
+                <German>Mindestabstand</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_distanceMin_desc">
+                <English>No tree with leaves is closer to a player than this.</English>
+                <German>Kein Baum mit Blättern ist näher an einem Spieler.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_intervalMax">
+                <English>Leaves when weak</English>
+                <German>Blätter bei geringer Stärke</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_intervalMax_desc">
+                <English>Seconds between two leaves of a tree near intensity 0. A large crown drops more.</English>
+                <German>Sekunden zwischen zwei Blättern eines Baums nahe Intensität 0. Eine große Krone wirft mehr ab.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_intervalMin">
+                <English>Leaves at full strength</English>
+                <German>Blätter bei voller Stärke</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_intervalMin_desc">
+                <English>Seconds between two leaves of a tree at intensity 1. A large crown drops more.</English>
+                <German>Sekunden zwischen zwei Blättern eines Baums bei Intensität 1. Eine große Krone wirft mehr ab.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_lifeMax">
+                <English>Time per tree at most</English>
+                <German>Zeit pro Baum höchstens</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_lifeMax_desc">
+                <English>Seconds a tree drops leaves at most, before another one takes over.</English>
+                <German>Höchstens so viele Sekunden wirft ein Baum Blätter ab, bevor ein anderer übernimmt.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_lifeMin">
+                <English>Time per tree at least</English>
+                <German>Zeit pro Baum mindestens</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_lifeMin_desc">
+                <English>Seconds a tree drops leaves at least, before another one takes over.</English>
+                <German>Mindestens so viele Sekunden wirft ein Baum Blätter ab, bevor ein anderer übernimmt.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_maxTrees">
+                <English>Trees</English>
+                <German>Bäume</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_maxTrees_desc">
+                <English>Trees with falling leaves around a group of players at intensity 1. A lone player gets half of them, a group of 4 or more all.</English>
+                <German>Bäume mit fallenden Blättern um eine Spielergruppe bei Intensität 1. Ein einzelner Spieler bekommt die Hälfte, eine Gruppe ab 4 alle.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_radius">
+                <English>Radius</English>
+                <German>Umkreis</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_radius_desc">
+                <English>Trees are chosen within this distance of a player.</English>
+                <German>Bäume werden in diesem Abstand um einen Spieler gewählt.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_windMax">
+                <English>Wind for full strength</English>
+                <German>Wind für volle Stärke</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_windMax_desc">
+                <English>Only for the background setting without a storm: wind speed at which the leaves fall at full strength.</English>
+                <German>Nur für die Hintergrund-Einstellung ohne Sturm: Windgeschwindigkeit, bei der die Blätter mit voller Stärke fallen.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_windMin">
+                <English>Wind for no leaves</English>
+                <German>Wind ohne Blätter</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_entry_windMin_desc">
+                <English>Only for the background setting without a storm: up to this wind speed no leaves fall.</English>
+                <German>Nur für die Hintergrund-Einstellung ohne Sturm: bis zu dieser Windgeschwindigkeit fallen keine Blätter.</German>
+            </Key>
+        </Container>
         <Container name="Modules">
             <Key ID="STR_storm_sfx_leaves_module_Tree">
                 <English>Falling leaves on a tree</English>

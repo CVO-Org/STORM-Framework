@@ -1,3 +1,5 @@
+#include "\zrn\storm\addons\core\script_entries.hpp"
+
 class CfgStorm_Effects {
     // Leaves and branches fall from trees near the players. The server picks the trees, so all players see the same tree.
     // The particles themselves are local on every client
@@ -7,6 +9,30 @@ class CfgStorm_Effects {
         onUpdate = QFUNC(update);
         onRemove = QFUNC(remove);
         slot = "leaves";
+
+        class entries {
+            ENTRY_NUMBER(maxTrees,0,50,1,"");
+            ENTRY_NUMBER(radius,10,500,5,"m");
+            ENTRY_NUMBER(distanceMin,0,100,1,"m");
+            ENTRY_NUMBER(lifeMin,1,600,1,"s");
+            ENTRY_NUMBER(lifeMax,1,600,1,"s");
+            ENTRY_NUMBER(windMin,0,60,0.5,"m/s");
+            ENTRY_NUMBER(windMax,0,60,0.5,"m/s");
+            ENTRY_NUMBER(intervalMin,0.01,60,0.01,"s");
+            ENTRY_NUMBER(intervalMax,0.01,60,0.01,"s");
+            ENTRY_NUMBER(branchesIntervalMin,0.1,600,0.1,"s");
+            ENTRY_NUMBER(branchesIntervalMax,0.1,600,0.1,"s");
+
+            // CfgCloudlets can't change while the game runs, and a mission can't add classes there. "" drops nothing
+            class leaves {
+                type = "string";
+                allowEmpty = 1;
+                fixed = 1;
+            };
+            class needles: leaves {};
+            class bush: leaves {};
+            class branches: leaves {};
+        };
     };
 };
 
