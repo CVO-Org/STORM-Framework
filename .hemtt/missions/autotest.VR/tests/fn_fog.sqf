@@ -64,6 +64,76 @@ autotest_fog_sample = {
         ];
     }],
 
+    ["Terrains with thin fog", {
+        ["factor of VR", [] call storm_fx_weather_fnc_getFogFactor, 1] call autotest_fnc_checkEqual;
+        // the config of Livonia comes with the game, but not without its data
+        if ( isClass (configFile >> "CfgWorlds" >> "Enoch") ) then {
+            private _factor = ["Enoch"] call storm_fx_weather_fnc_getFogFactor;
+            ["factor of Livonia", abs (_factor - 10) < 0.01, _factor] call autotest_fnc_check;
+        };
+        ["terrain without values", ["NoSuchTerrain"] call storm_fx_weather_fnc_getFogFactor, 1] call autotest_fnc_checkEqual;
+
+        // the density that was measured in pictures, see WEATHER-ENGINE.md
+        private _fnc_density = {
+            params ["_fog", "_altitude"];
+            _fog params ["_value", "_decay", "_base"];
+            (exp (4 * _value) - 1) * exp (_decay * (_base - _altitude))
+        };
+        {
+            _x params ["_name", "_fog", "_expected"];
+            private _got = [_fog, 10, 100] call storm_fx_weather_fnc_correctFog;
+            private _ratio = ([_got, 100] call _fnc_density) / ([_fog, 100] call _fnc_density);
+            [_name + ": ten times as dense", abs (_ratio - 10) < 0.05, _ratio] call autotest_fnc_check;
+            [_name, _got, _expected, 0.005] call autotest_fog_same;
+        } forEach [
+            ["thin, the value is enough",      [0.3, 0, 0],        [0.797, 0, 100]],
+            ["low decay, the value is enough", [0.3, 0.004, 0],    [0.702, 0.004, 100]],
+            ["dynamic, the value is enough",   [0.4, 0.0157, 280], [0.926, 0.0157, 280]],
+            ["static, base above the players", [0.7, 0, 0],        [1, 0.0078, 235.7]],
+            ["dynamic, base higher",           [0.7, 0.0157, 280], [1, 0.0157, 347.3]]
+        ];
+
+        // while a static fog gets denser, its base must not jump when the value reaches 1
+        {
+            private _decay = _x;
+            private _last = -1;
+            private _step = 0;
+            for "_value" from 0.4 to 0.6 step 0.001 do {
+                private _base = ([[_value, _decay, 0], 10, 300] call storm_fx_weather_fnc_correctFog) select 2;
+                if ( _last >= 0 ) then { _step = _step max abs (_base - _last) };
+                _last = _base;
+            };
+            [format ["the base doesn't jump, decay %1", _decay], _step < 1, format ["biggest step %1 m", _step]] call autotest_fnc_check;
+        } forEach [0, 0.0005];
+
+        ["no fog stays no fog", [[0, 0.02, 20], 10, 100] call storm_fx_weather_fnc_correctFog, [0, 0.02, 20]] call autotest_fnc_checkEqual;
+        ["there and back", [[BEFORE, 0.1] call storm_fx_weather_fnc_correctFog, 10, 100] call storm_fx_weather_fnc_correctFog, BEFORE, 0.001] call autotest_fog_same;
+    }],
+
+    ["A storm on a terrain with thin fog", {
+        0 setFog BEFORE;
+        uiSleep 2;
+        ["fogtest_Static", 10, 1] call storm_core_fnc_request;
+        uiSleep 0.5;
+        // as if this were Livonia
+        storm_fx_weather_fog set ["factor", 10];
+        storm_fx_weather_fog set ["start", [fogParams, 0.1] call storm_fx_weather_fnc_correctFog];
+        uiSleep 25;
+        private _ground = [] call storm_fx_weather_fnc_getPlayerAltitude;
+        ["denser than value 1", fogParams, [1, 0.0078, _ground + 135.7]] call autotest_fog_same;
+
+        // the way back is corrected too: halfway it is about 0.35 on a normal terrain, and up to 0.87 here. Not exact, because the
+        // fog moves in even pieces of several seconds
+        [20] call storm_core_fnc_stop;
+        uiSleep 10;
+        ["factor during the way back", storm_fx_weather_fog get "factor", 10] call autotest_fnc_checkEqual;
+        private _half = fogParams;
+        ["halfway back it is still corrected", (_half select 0) > 0.5, _half] call autotest_fnc_check;
+        uiSleep 11;
+        [6] call autotest_helper_fnc_checkClean;
+        ["the fog of the mission isn't changed", fogParams, BEFORE] call autotest_fog_same;
+    }, 80],
+
     ["Presets", {
         private _static = ["CfgStorm_EffectPresets", "storm_fx_weather_fog_Static_70"] call storm_core_fnc_getPreset;
         ["static", [_static get "value", _static get "decay", _static get "dynamic"], [0.7, 0, 0]] call autotest_fnc_checkEqual;
