@@ -9,11 +9,12 @@ class CfgStorm_Effects {
         slot = "blink";
 
         class entries {
-            ENTRY_NUMBER(pauseMin,3,600,1,"s");
-            ENTRY_NUMBER(pauseMax,3,600,1,"s");
-            ENTRY_NUMBER(duration,0.1,1,0.05,"s");
+            ENTRY_NUMBER(irritation,0,100,0.1,"/s");
             ENTRY_NUMBER(darkness,0,1,0.05,"");
             ENTRY_NUMBER(blur,0,10,0.1,"");
+            ENTRY_NUMBER(gogglesDust,0,100,0.1,"/s");
+            ENTRY_NUMBER(windMin,0,60,0.5,"m/s");
+            ENTRY_NUMBER(windMax,0,60,0.5,"m/s");
         };
     };
 };

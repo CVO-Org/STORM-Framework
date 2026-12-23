@@ -38,40 +38,48 @@
                 <German>Unschärfe</German>
             </Key>
             <Key ID="STR_storm_sfx_blink_entry_blur_desc">
-                <English>Strength of the blur, 0 for none.</English>
-                <German>Stärke der Unschärfe, 0 für keine.</German>
+                <English>Strength of the blur of a blink, 0 for none.</English>
+                <German>Stärke der Unschärfe eines Blinzelns, 0 für keine.</German>
             </Key>
             <Key ID="STR_storm_sfx_blink_entry_darkness">
                 <English>Darkness</English>
                 <German>Dunkelheit</German>
             </Key>
             <Key ID="STR_storm_sfx_blink_entry_darkness_desc">
-                <English>How dark it gets: 0 not at all, 1 black.</English>
-                <German>Wie dunkel es wird: 0 gar nicht, 1 schwarz.</German>
+                <English>How dark a blink gets: 0 not at all, 1 black.</English>
+                <German>Wie dunkel ein Blinzeln wird: 0 gar nicht, 1 schwarz.</German>
             </Key>
-            <Key ID="STR_storm_sfx_blink_entry_duration">
-                <English>Duration</English>
-                <German>Dauer</German>
+            <Key ID="STR_storm_sfx_blink_entry_gogglesDust">
+                <English>Dust on goggles</English>
+                <German>Staub auf der Brille</German>
             </Key>
-            <Key ID="STR_storm_sfx_blink_entry_duration_desc">
-                <English>How long a blink takes.</English>
-                <German>Wie lange ein Blinzeln dauert.</German>
+            <Key ID="STR_storm_sfx_blink_entry_gogglesDust_desc">
+                <English>With visible ACE goggles: points per second at intensity 1. Every 100 points ACE puts the next stage of dust on the lens. 0 for none.</English>
+                <German>Mit sichtbarer ACE-Brille: Punkte pro Sekunde bei Intensität 1. Alle 100 Punkte legt ACE die nächste Stufe Staub auf das Glas. 0 für keinen.</German>
             </Key>
-            <Key ID="STR_storm_sfx_blink_entry_pauseMax">
-                <English>Pause when weak</English>
-                <German>Pause bei geringer Stärke</German>
+            <Key ID="STR_storm_sfx_blink_entry_irritation">
+                <English>Eye irritation</English>
+                <German>Augenreizung</German>
             </Key>
-            <Key ID="STR_storm_sfx_blink_entry_pauseMax_desc">
-                <English>Time from one blink to the next near intensity 0.</English>
-                <German>Zeit von einem Blinzeln zum nächsten nahe Intensität 0.</German>
+            <Key ID="STR_storm_sfx_blink_entry_irritation_desc">
+                <English>Points per second at intensity 1 while the player is outside without eye protection, on a scale to 100. From 70 on the player blinks until it is below 40.</English>
+                <German>Punkte pro Sekunde bei Intensität 1, solange der Spieler ohne Augenschutz im Freien ist, auf einer Skala bis 100. Ab 70 blinzelt der Spieler, bis der Wert unter 40 fällt.</German>
             </Key>
-            <Key ID="STR_storm_sfx_blink_entry_pauseMin">
-                <English>Pause at full strength</English>
-                <German>Pause bei voller Stärke</German>
+            <Key ID="STR_storm_sfx_blink_entry_windMax">
+                <English>Wind for full irritation</English>
+                <German>Wind für volle Reizung</German>
             </Key>
-            <Key ID="STR_storm_sfx_blink_entry_pauseMin_desc">
-                <English>Time from one blink to the next at intensity 1. Every pause is up to 40 % shorter or longer, never less than 3 seconds.</English>
-                <German>Zeit von einem Blinzeln zum nächsten bei Intensität 1. Jede Pause ist bis zu 40 % kürzer oder länger, nie unter 3 Sekunden.</German>
+            <Key ID="STR_storm_sfx_blink_entry_windMax_desc">
+                <English>Only for the background setting without a storm: wind speed at which the eyes get irritated as fast as the preset says.</English>
+                <German>Nur für die Hintergrund-Einstellung ohne Sturm: Windgeschwindigkeit, bei der die Augen so schnell gereizt werden, wie das Preset angibt.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blink_entry_windMin">
+                <English>Wind for no irritation</English>
+                <German>Wind ohne Reizung</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blink_entry_windMin_desc">
+                <English>Only for the background setting without a storm: up to this wind speed the eyes don't get irritated.</English>
+                <German>Nur für die Hintergrund-Einstellung ohne Sturm: bis zu dieser Windgeschwindigkeit werden die Augen nicht gereizt.</German>
             </Key>
         </Container>
     </Package>
