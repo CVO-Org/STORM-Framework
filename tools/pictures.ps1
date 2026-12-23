@@ -10,6 +10,7 @@
     post        every post-processing preset, and a measurement that finds jumps in a transition
     fog         the fog presets at low and high altitude
     moments     lightning and blinking, a fast series of every one, because they last less than a second
+    visibility  how far one can see in different fogs, measured with plates at known distances, to compare terrains
     ai          no pictures, but a measurement: how well does the AI see and hit a player in a storm?
 
     The missions are in tools\pictures\<series>. The script copies one to .hemtt\missions\pictures.<world>, starts it with
@@ -26,6 +27,7 @@
       storms_*.jpg      several storms side by side, the same view in every row
       compare_*.jpg     pictures of an earlier run and of this one side by side, with -Compare
       burst_*.jpg       the fast series of the series moments
+      visibility.csv    the brightness of every plate in every picture of the series visibility
       ai.csv            every result of the series ai, the README has a table
       README.txt        what was made, what to look at, problems, and the values of every picture
       changes.patch     local changes of the addons
@@ -55,6 +57,8 @@
     .\tools\pictures.ps1 ai -Preset clear,Dynamic40_100 -Repeats 3
     .\tools\pictures.ps1 particles -Preset Dust_35,Sandstorm
     .\tools\pictures.ps1 fog -Terrain altis,livonia,lythium
+    .\tools\pictures.ps1 visibility -Terrain altis,livonia
+    .\tools\pictures.ps1 visibility -Terrain altis,livonia -Places -Preset Static_70_100,Dynamic_40_100
     .\tools\pictures.ps1 post
 
     Show what a run would do, and how long it takes, without starting anything:
@@ -64,7 +68,7 @@
     .\tools\pictures.ps1 storms -MonitorTest
 #>
 param(
-    # storms, particles, post, fog, moments or ai
+    # storms, particles, post, fog, visibility, moments or ai
     [Parameter(Position = 0)]
     [string] $Series = 'storms',
 
@@ -81,6 +85,8 @@ param(
     [string[]] $Terrain = @('altis'),
     # the other series: only these presets, for example Dust_35. Default: all
     [string[]] $Preset = @(),
+    # visibility: at four places of the terrain (runway, low, middle, high), not only over the runway
+    [switch] $Places,
     # ai: how often every test is repeated, with 4 soldiers per distance each time
     [int] $Repeats = 2,
 
@@ -138,7 +144,7 @@ function Select-Known([string[]] $list, [string[]] $known, [string] $what) {
 }
 
 # ---------------------------------------------------------------- what to do
-$Series = @(Select-Known @($Series) @('storms', 'particles', 'post', 'fog', 'moments', 'ai') 'series')[0]
+$Series = @(Select-Known @($Series) @('storms', 'particles', 'post', 'fog', 'visibility', 'moments', 'ai') 'series')[0]
 $Terrain = @(Select-Known $Terrain @('altis', 'stratis', 'livonia', 'lythium') 'terrain')
 $View = @(Select-Known $View @('foot', 'car', 'inside', 'air') 'view')
 $Time = @(Select-Known $Time @('day', 'dusk', 'night') 'time')
@@ -179,6 +185,7 @@ function New-Round([string] $world, [int[]] $intensities, [double] $clouds) {
         # lightning about 23 strikes, blink 2 storms
         'moments' { $(if (-not $Preset -or $Preset -contains 'lightning') { 440 } else { 20 }) + $(if (-not $Preset -or $Preset -contains 'blink') { 190 } else { 0 }) }
         'ai' { 20 + $(if ($Preset) { $Preset.Count } else { 15 }) * (20 + $Repeats * 80) }
+        'visibility' { 20 + $(if ($Places) { 4 } else { 1 }) * $(if ($Preset) { 20 + 8 * $Preset.Count } else { 180 }) }
         'fog' { if ($Preset) { 60 + 25 * $Preset.Count } else { 180 } }
     }
     [pscustomobject]@{ Terrain = $world; Intensities = $intensities; Overcast = $clouds; Seconds = [int] $seconds }
@@ -568,6 +575,8 @@ $problems = New-Object Collections.Generic.List[string]
 $values = New-Object Collections.Generic.List[string]
 $measured = New-Object Collections.Generic.List[object]
 $results = New-Object Collections.Generic.List[object]
+$plates = New-Object Collections.Generic.List[object]
+$brightness = New-Object Collections.Generic.List[object]
 $pictures = [ordered]@{}        # name -> mean colour
 $hashes = @{}
 $timeUp = $false
@@ -613,8 +622,8 @@ function Start-Round($round, [bool] $quick) {
         [IO.File]::WriteAllText($sqm, $text)
         $list = { param($items) '[' + (@($items | ForEach-Object { "`"$_`"" }) -join ',') + ']' }
         $intensityList = @($round.Intensities | ForEach-Object { ($_ / 100).ToString($invariant) }) -join ','
-        $run = '[["storms",{0}],["intensities",[{1}]],["views",{2}],["times",{3}],["presets",{4}],["monitorTest",{5}],["repeats",{6}]]' -f `
-            (& $list $Storm), $intensityList, (& $list $View), (& $list $Time), (& $list $Preset), ([string][bool] $MonitorTest).ToLowerInvariant(), $Repeats
+        $run = '[["storms",{0}],["intensities",[{1}]],["views",{2}],["times",{3}],["presets",{4}],["monitorTest",{5}],["repeats",{6}],["places",{7}]]' -f `
+            (& $list $Storm), $intensityList, (& $list $View), (& $list $Time), (& $list $Preset), ([string][bool] $MonitorTest).ToLowerInvariant(), $Repeats, ([string][bool] $Places).ToLowerInvariant()
         [IO.File]::WriteAllText((Join-Path $copy 'run.sqf'), $run)
 
         # --- start. hemtt may only return when the game has quit, or never: it runs on the side and gets no input
@@ -644,6 +653,7 @@ function Start-Round($round, [bool] $quick) {
 
         # --- pictures
         $script:position = 0
+        $script:plates.Clear()
         $script:rest = ''
         $rpt = $null
         $measuring = $false
@@ -685,6 +695,14 @@ function Start-Round($round, [bool] $quick) {
                             Noticed = [double]::Parse($part[4], $invariant); KnowsAbout = [double]::Parse($part[5], $invariant)
                             FirstShot = [double]::Parse($part[6], $invariant); Shots = [int] $part[7]; Hits = [int] $part[8]
                             SpotDistance = [double]::Parse($part[9], $invariant); AimingAccuracy = [double]::Parse($part[10], $invariant)
+                        })
+                    }
+                    'place' { $script:plates.Clear() }
+                    'plate' {
+                        $part = $line.Text.Split('|')
+                        $script:plates.Add([pscustomobject]@{
+                            Distance = [int] $part[0]; Colour = $part[1]
+                            X = [double]::Parse($part[2], $invariant); Y = [double]::Parse($part[3], $invariant)
                         })
                     }
                     'burst' {
@@ -731,6 +749,20 @@ function Start-Round($round, [bool] $quick) {
                         foreach ($new in @(Read-MissionLine $rpt.FullName)) { $pending.Enqueue($new) }
                         if ($pending | Where-Object { $_.Kind -eq 'next' -and $_.Text -eq $shot }) {
                             Add-Problem "$name was taken too late and may show the next picture"
+                        }
+                        if ($bitmap) {
+                            foreach ($plate in $plates) {
+                                # the middle of the plate, 3 x 3 points
+                                $sum = 0, 0, 0
+                                foreach ($dx in -1..1) { foreach ($dy in -1..1) {
+                                    $pixel = $bitmap.GetPixel([int]($plate.X * $bitmap.Width) + $dx, [int]($plate.Y * $bitmap.Height) + $dy)
+                                    $sum[0] += $pixel.R; $sum[1] += $pixel.G; $sum[2] += $pixel.B
+                                } }
+                                $script:brightness.Add([pscustomobject][ordered]@{
+                                    Terrain = $round.Terrain; Picture = $shot; Distance = $plate.Distance; Colour = $plate.Colour
+                                    Red = ($sum[0] / 9).ToString('0.00', $invariant); Green = ($sum[1] / 9).ToString('0.00', $invariant); Blue = ($sum[2] / 9).ToString('0.00', $invariant)
+                                })
+                            }
                         }
                         if (-not (Save-Picture $name $bitmap)) { $script:missing[$name] = $shot }
                         $count++
@@ -828,6 +860,7 @@ if ($MonitorTest -and $pictures.Count) {
 
 # ---------------------------------------------------------------- result
 if ($measured.Count) { $measured | Export-Csv (Join-Path $out 'series.csv') -NoTypeInformation -Encoding UTF8 }
+if ($brightness.Count) { $brightness | Export-Csv (Join-Path $out 'visibility.csv') -NoTypeInformation -Encoding UTF8 }
 if ($results.Count) { $results | Export-Csv (Join-Path $out 'ai.csv') -NoTypeInformation -Encoding UTF8 }
 try { New-Overview $out } catch { Add-Problem "no overview: $($_.Exception.Message)" }
 Remove-Item (Join-Path $out 'no_input.txt') -ErrorAction SilentlyContinue
@@ -868,6 +901,11 @@ $look = if ($MonitorTest) {
         '- The table: with a full storm, the soldiers should practically not notice or hit the player. Compare with clear.',
         '- ..._000 is only the weather with the normal skills. The number is the strength of the effect "ai_skill" in percent.',
         '- The soldiers stand still, look at the player and hear nothing. A player who shoots or moves is noticed earlier.'
+    }
+    'visibility' {
+        '- Up to which plate can you still see a difference between black and grey? visibility.csv has the brightness of each.',
+        '- Static_... and Dynamic_... are the presets of the mod with the intensity in percent. The other names are fogs of the engine without the mod: density, decay and base above the camera.',
+        '- The same storm on several terrains: are the same plates visible?'
     }
     'fog' {
         '- Static_90 is the fog of the storms, and an estimate. Is it too thin or too thick? Compare it with Static_70 and Dynamic_40.',

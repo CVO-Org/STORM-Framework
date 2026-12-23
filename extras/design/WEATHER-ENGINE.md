@@ -287,15 +287,38 @@ ACE has its own humidity value, which has nothing to do with this one. It is 100
 | `decay` | -1 to 1 | How fast the fog gets thinner with altitude. 0 = the same everywhere. Negative = the fog is above the base, like a ceiling |
 | `base` | -5000 to 5000 m | Altitude above sea level where `value` applies |
 
-All **B**. With a positive decay, the fog **below** the base is denser than `value`. The Biki gives a decay of 0.0049333 for half the density every 500 m. Calculated from that:
+All **B**. With a positive decay, the fog **below** the base is denser than `value`. How dense it is at an altitude, measured in pictures from Livonia and Altis on 2026-12-23 (**M**):
 
-| Decay | Density halves every |
-|---|---|
-| 0.005 | 490 m |
-| 0.013 (old beta) | 190 m |
-| 0.0157 (what clients got from it in multiplayer) | 160 m |
-| 0.05 | 49 m |
-| 0.1 | 25 m |
+```
+density = fogBeta0Max * (e^(4 * value) - 1) / (e^4 - 1) * e^(decay * (base - altitude))
+```
+
+- `fogBeta0Max` is a value of the terrain, see [Terrain and altitude](#terrain-and-altitude).
+- It fits 21 fogs with an average error of 2 %. The fit gave 4.02 instead of 4, and 1.00 for the decay.
+- It is a formula that fits the pictures, not one from the code of the game.
+- Between Altis and Livonia the fit gave a factor of 13.7, not the 10 of `fogBeta0Max`. Light and exposure are different there, so this number is less certain. STORM uses 10.
+- `value` isn't even: from 0.5 to 1 the fog gets 8 times as dense.
+
+| Decay | Density halves every | Ten times as dense per |
+|---|---|---|
+| 0.0079 | 88 m | 291 m |
+| 0.0157 (what clients got from 0.013 in multiplayer) | 44 m | 147 m |
+| 0.0236 | 29 m | 98 m |
+| 0.05 | 14 m | 46 m |
+
+The Biki gives a decay of 0.0049333 for half the density every 500 m (**B**). That is 3.5 times too slow in our pictures.
+
+**How it was measured:** `tools\pictures.ps1 visibility` puts black and grey plates 10 to 1300 m from a camera and reads their brightness from the pictures. Distance at which the black plate had a brightness of 63 of 255 on Livonia:
+
+| Fog | Measured | Formula |
+|---|---|---|
+| 0.3, no decay | 546 m | 548 m |
+| 0.5, no decay | 251 m | 255 m |
+| 0.7, no decay | 115 m | 116 m |
+| 1, no decay | 35 m | 35 m |
+| 0.4, decay 0.0157, at the base | 382 m | 375 m |
+| Same, 150 m below the base | 45 m | 45 m |
+| 0.5, decay 0.0079, 300 m below the base | 27 m | 28 m |
 
 ### Behaviour
 
@@ -338,16 +361,63 @@ On the server the fog continued without a jump. Clients jumped a little, from 0.
 ### Terrain and altitude
 
 - The same parameters look different on different terrains. On Livonia, fog is **much thinner**: with fog 0.7 the trees at the edge of a field were still clear, while on Altis they were nearly gone (#63). **M**, pictures from 2026-12-16
-- The reason is most likely `fogBeta0Max` in `CfgWorlds`. It says how dense fog 1 really is (**B**), and on Livonia it is ten times lower:
+- The reason is `fogBeta0Max` in `CfgWorlds`. It says how dense fog 1 really is (**B**), and on Livonia it is ten times lower:
 
 | Terrain | `fogBeta0Min` | `fogBeta0Max` | `fogHeight` |
 |---|---|---|---|
 | Altis | 0 | 0.05 | 0 |
+| Stratis, Malden, VR | 0 | 0.05 | 0 |
 | Lythium | 0 | 0.05 | 0 |
-| Tanoa (**B**) | 0 | 0.05 | 2000 |
+| Tanoa | 0 | 0.05 | 2000 |
 | Livonia | 0 | **0.005** | 2000 |
 
-All **M** except Tanoa, read in game.
+All **M**, read in game.
+
+Livonia is not the only one. The configs of 122 terrains (game and Workshop, read on 2026-12-23) have only two values: 95 have 0.05 and 27 have 0.005. **B**
+
+- 0.005 for example: Livonia, Chernarus 2020 (CUP), Virolahti, Rosche, Sumava, Yulakia, Vereskovo, Korsac and Lybor (also winter), Hue, Mehland, Fjord, Arctic-Expanse.
+- The terrains of Western Sahara, Global Mobilization, S.O.G. Prairie Fire, Spearhead 1944 and CSLA are not in this list, their files are encrypted. The value can only be read in game.
+- A mod can change the value. Fluffys Enhanced Lighting 2.0 sets 0.05 for Livonia. STORM reads the value in game, so it then corrects nothing.
+
+The other values from the configs of both terrains (`map_altis.pbo` and `map_enoch.pbo`, read on 2026-12-23):
+
+| Value | Altis | Livonia | What it does |
+|---|---|---|---|
+| `fogBeta0Max` | 0.05 | 0.005 | Density of fog 1. The big difference |
+| `fogColor` in the brightest daylight | {0.3, 0.44, 0.74}, 15 | {0.105, 0.145, 0.2}, 11.5 | Brightness of the fog. It is darker and greyer on Livonia, so it may cover things less at the same density (**A**) |
+| `hazeBaseBeta0` | 0.00008 | 0.00012 | Haze in clear weather. Tiny against a storm |
+| `hazeDensityDecay` | 0.00036 | 0.0006 | How fast the haze gets thinner with altitude |
+| `startFogBase`, `forecastFogBase` | 0 | 250 | Only for the fog of the terrain at the start. `setFog` replaces it |
+| `startFogDecay`, `forecastFogDecay` | 0.014 | 0.018 | Same |
+| `fogBeta0Min`, `startFog`, `forecastFog`, `hazeDistCoef`, `hazeFogCoef`, `skyColorInfluencesFogColor` | 0, 0, 0, 0.1, 0.98, 0 | Same | |
+
+- **A denser fog is possible on every terrain.** A higher value is the first way, up to 1. After that only a base further above the players helps, and that needs a decay. With 0.4, decay 0.0157 and a base 300 m above the camera, Livonia showed nothing beyond 60 m, and with 500 m nothing at all. **M**
+- What this can't do: with a decay the fog is thinner far above the players, so aircraft on Livonia see more than on Altis.
+- STORM does this, see "Fog" in [DESIGN.md](DESIGN.md#fog). Distance at which the contrast between a black and a grey plate falls to 10 % of what it is in clear air at 10 m. **M**, one picture each, the camera 30 m above the players:
+
+| Preset | Altis | Livonia without the correction | Livonia with it |
+|---|---|---|---|
+| `Static_30` | 405 m | More than 1300 m | 674 m |
+| `Static_50` | 155 m | More than 1300 m | 321 m |
+| `Static_70` | 63 m | 973 m | 117 m |
+| `Static_90` | 27 m | 419 m | 44 m |
+| `Dynamic_20` | 124 m | 1299 m | 130 m |
+| `Dynamic_40` | 23 m | 423 m | 30 m |
+
+![The same fog on Altis, and on Livonia before and with the correction](fog_altis_livonia.jpg)
+
+- The same at four places of each terrain (runway, low, middle, high: Altis 9 to 220 m, Livonia 12 to 319 m above sea level). **M**, `tools\pictures.ps1 visibility -Places`:
+
+| Preset | Altis | Livonia without the correction | Livonia with it |
+|---|---|---|---|
+| `Static_30` | 234 to 468 m | Not measured | 429 to 663 m |
+| `Static_70` | 53 to 68 m | 584 to 991 m | 100 to 124 m |
+| `Dynamic_20` | 71 to 125 m | Not measured | 100 to 129 m |
+| `Dynamic_40` | 18 to 23 m | 281 to 438 m | 28 to 33 m |
+
+- So the correction works the same everywhere on Livonia, also at high altitude.
+- STORM uses a decay of 0.0078 for the static presets. The samples in [Fog in multiplayer](#fog-in-multiplayer) don't show if the game rounds the decay up or to the nearest step. 0.0079 is a bit more than 1/127, so clients could get 0.0157 from it.
+- With the static presets, one still sees 1.6 to 2.1 times as far as on Altis over the runway, and 1.3 to 1.9 times at the other places. A part of it is the decay: from `Static_50` on, the fog is about 20 % thinner at the camera than at the players. The rest is unknown. Light and exposure are different on the two terrains, so small differences don't say much (**A**).
 
 - Other values of the terrain: `fogHeight`, `hazeFogCoef`, `horizonFogColorationStart`, `skyColorInfluencesFogColor`, and the start and forecast values for fog, base and decay. **B**
 - The old beta has a function that writes these values for all loaded terrains to the RPT (`addons/based/functions/fn_getCfgWorld_fog_data.sqf`, tag `v0.5.0.8.beta`). **O**
@@ -640,7 +710,6 @@ Known from the old beta and the issues, not tested again (**O**):
 - The traffic of `setWind` with more than one client, and whether steps of 0.45 s instead of 0.3 s are visible in the vegetation.
 - Other terrains, other cloud quality settings, night.
 - Everything marked **C**, and ACE's temperature shift on a dedicated server without our way around the bug.
-- Whether another value makes fog on Livonia as dense as elsewhere.
 - What `setWaves` and `setLightnings` look like with "Manual Override". Only the values were read. For `setGusts` see "Wind and gusts".
 - Why `windStr` didn't follow overcast on VR with mods on 2026-12-22, unlike on Stratis without mods.
 - Other mods that change the weather.

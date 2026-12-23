@@ -96,6 +96,15 @@ class CfgVehicles {
                 typeName = "STRING";
                 defaultValue = "''";
             };
+            // replaces all lightning of the storm: near, lethal and distant strikes
+            class Lightning: Default {
+                property = QGVAR(Storm_Lightning);
+                displayName = CSTRING(effect_Lightning);
+                tooltip = CSTRING(effect_Lightning_desc);
+                control = QGVAR(Effect_Lightning);
+                typeName = "STRING";
+                defaultValue = "''";
+            };
             class ModuleDescription: ModuleDescription {};
         };
 

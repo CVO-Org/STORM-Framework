@@ -39,7 +39,6 @@ fogshots_fnc_spot = {
 
 [] spawn {
     call pictures_fnc_ready;
-    player enableSimulation false;
     player hideObject true; // it stands where the camera is
 
     // fixed light and weather, so pictures of different runs compare. forceWeatherChange is fine here, it is no storm
@@ -82,6 +81,9 @@ fogshots_fnc_spot = {
 
     // the fog follows the player, so it stands where the camera is
     player setPosASL (_low call _fnc_ground);
+    // not before: the player starts in the sea on some terrains, and would be out of breath in all pictures
+    uiSleep 1;
+    player enableSimulation false;
     ["low", _low call _fnc_ground, _low getDir _center, _storms] call fogshots_fnc_spot;
 
     private _air = _low call _fnc_ground;

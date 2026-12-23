@@ -1,12 +1,9 @@
 #include "..\script_component.hpp"
 
-// seconds between two checks of the timer
-#define TICK 0.5
-
 /*
 * Author: Zorn
-* onApply of the effect "blink": stores the preset of a slot and starts the timer with the first slot.
-* Another preset in the same slot goes on with the pause that is already running.
+* onApply of the effect "blink": stores the preset of a slot and starts the timer. The storm drives the eye irritation
+* through the slot, the timer decides when the player blinks.
 *
 * Notes:
 * - storm_sfx_blink_slots holds slot ID -> HashMap with the values of the slot. Normally there is only the slot "blink".
@@ -27,22 +24,11 @@
 
 params ["_slot", "_name", "_intensity"];
 
-if ( isNil QGVAR(slots) ) then {
-    GVAR(slots)      = createHashMap;
-    GVAR(lastBlink)  = diag_tickTime;
-    GVAR(blurHandle) = [] call FUNC(createBlur);
-    GVAR(tickHandle) = [FUNC(tick), TICK] call CBA_fnc_addPerFrameHandler;
-};
+if ( isNil QGVAR(slots) ) then { GVAR(slots) = createHashMap };
 
-// a preset in a mission may leave out values: start with a copy of the base class, then overwrite it
-private _preset = +(["CfgStorm_EffectPresets", QGVAR(base)] call EFUNC(core,loadClass));
-_preset merge [["CfgStorm_EffectPresets", _name] call EFUNC(core,getPreset), true];
+GVAR(slots) set [_slot, createHashMapFromArray [
+    ["preset",    [_name] call FUNC(getValues)],
+    ["intensity", _intensity]
+]];
 
-// a storm never begins with a blink, not even for a late joiner
-private _data = GVAR(slots) getOrDefault [_slot, createHashMapFromArray [
-    ["pauseStart", CBA_missionTime],
-    ["variation",  1]
-], true];
-
-_data set ["preset",    _preset];
-_data set ["intensity", _intensity];
+[] call FUNC(startTick);

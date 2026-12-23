@@ -30,7 +30,7 @@ class GVAR(RscStorm): RscDisplayAttributes {
                     x = 0;
                     y = 0;
                     w = QUOTE(ZEUS_W(26));
-                    h = QUOTE(ZEUS_H(7.6));
+                    h = QUOTE(ZEUS_H(8.7));
 
                     class controls {
                         class ActionLabel: RscText {
@@ -133,6 +133,16 @@ class GVAR(RscStorm): RscDisplayAttributes {
                         class AiSkill: Preset {
                             idc = IDC_STORM_AI_SKILL;
                             y = QUOTE(ZEUS_H(6.6));
+                        };
+
+                        class LightningLabel: ActionLabel {
+                            text = CSTRING(effect_Lightning);
+                            tooltip = CSTRING(effect_Lightning_desc);
+                            y = QUOTE(ZEUS_H(7.7));
+                        };
+                        class Lightning: Preset {
+                            idc = IDC_STORM_LIGHTNING;
+                            y = QUOTE(ZEUS_H(7.7));
                         };
                     };
                 };

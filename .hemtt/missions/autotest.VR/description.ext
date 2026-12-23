@@ -74,10 +74,15 @@ class CfgFunctions {
             class ai_skill {};
             class modules {};
             class lightning {};
+            class debris {};
+            class leaves {};
             class blink {};
             class interference {};
             class stormPresets {};
             class effectPresets {};
+            class entries {};
+            class addedStorms {};
+            class editor {};
         };
     };
 };

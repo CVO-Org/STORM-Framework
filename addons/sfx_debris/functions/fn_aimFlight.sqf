@@ -1,0 +1,69 @@
+#include "..\script_component.hpp"
+
+// "ABOVE": most degrees from the vertical
+#define TILT 25
+
+// "WIND": the wind carries things, so they fall slower than normal (m/s^2)
+#define GRAVITY_WIND 4
+// most degrees from the direction of the wind
+#define SPREAD 15
+// m/s below which the wind has no direction
+#define WIND_CALM 0.5
+// metres above the ground where the search for the surface starts
+#define SKY 200
+
+/*
+* Author: Zorn
+* Calculates where a flight has to start, and how fast, to come down at a position. Something can still be in the way, see
+* storm_sfx_debris_fnc_traceFlight.
+*
+* Arguments:
+* 0: Values of the effect preset <HASHMAP>
+* 1: Position ASL <ARRAY>
+*
+* Return Value:
+* Flight with "start", "velocity" and "gravity" <HASHMAP>
+*
+* Example:
+* [_values, getPosASL player] call storm_sfx_debris_fnc_aimFlight
+*
+* Public: No
+*/
+
+params ["_values", "_target"];
+
+private _speed = ((_values get "speed") max 1) * (0.85 + random 0.3);
+private _height = (_values get "height") * (0.8 + random 0.4);
+
+if ( (_values get "direction") != "WIND" ) exitWith {
+    private _direction = random 360;
+    private _offset = _height * tan random TILT;
+    private _start = _target vectorAdd [_offset * sin _direction, _offset * cos _direction, _height];
+    createHashMapFromArray [
+        ["start", _start],
+        ["velocity", (_start vectorFromTo _target) vectorMultiply _speed],
+        ["gravity", 0]
+    ]
+};
+
+wind params ["_windX", "_windY"];
+private _direction = if ( vectorMagnitude [_windX, _windY, 0] < WIND_CALM ) then { random 360 } else { _windX atan2 _windY };
+_direction = _direction - SPREAD + random (2 * SPREAD);
+
+private _distance = ((_values get "flightdistance") max 1) * (0.7 + random 0.6);
+private _start = _target vectorAdd [-_distance * sin _direction, -_distance * cos _direction, 0];
+
+// above everything that stands there, so nothing starts inside a house
+_start params ["_startX", "_startY"];
+private _ground = (getTerrainHeightASL _start) max 0;
+private _surface = ([[_startX, _startY, _ground + SKY], [_startX, _startY, _ground - 1]] call FUNC(traceLine)) param [0, [0, 0, _ground]];
+_start set [2, ((_target select 2) max (_surface select 2)) + _height];
+
+private _time = _distance / _speed;
+private _climb = GRAVITY_WIND * _time / 2 - ((_start select 2) - (_target select 2)) / _time;
+
+createHashMapFromArray [
+    ["start", _start],
+    ["velocity", [_speed * sin _direction, _speed * cos _direction, _climb]],
+    ["gravity", GRAVITY_WIND]
+]
