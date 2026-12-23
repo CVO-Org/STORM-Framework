@@ -19,8 +19,9 @@
 * Notes:
 * - Not storm_core_fnc_isOutside: for it, an object of this effect above the unit would be a roof, and so would a tree.
 *   What stops an object protects from it, so both use storm_sfx_debris_fnc_traceLine.
-* - With ACE medical a unit gets a wound like from a collision. From damage 1 on it is at the head, which is fatal as far as the
-*   settings of ACE allow it.
+* - With ACE medical a unit gets a wound like from a blow ("punch"), always exactly one. "collision" splits the damage into two wounds
+*   by chance, and two small ones aren't fatal. From damage 1 on it is at the head, which is fatal as far as the settings of ACE
+*   allow it.
 *
 * Arguments:
 * 0: Unit or vehicle <OBJECT>
@@ -52,7 +53,7 @@ if ( _isUnit ) exitWith {
 
     if !( _object getVariable ["ace_medical_allowDamage", true] ) exitWith {};
     private _bodyPart = if ( _damage >= 1 ) then { "Head" } else { selectRandom ["Body", "LeftArm", "RightArm", "LeftLeg", "RightLeg"] };
-    [_object, _damage * ACE_FACTOR, _bodyPart, "collision", objNull, [], false] call ace_medical_fnc_addDamageToUnit;
+    [_object, _damage * ACE_FACTOR, _bodyPart, "punch", objNull, [], false] call ace_medical_fnc_addDamageToUnit;
 };
 
 if ( _damage >= 1 ) exitWith { _object setDamage 1 };

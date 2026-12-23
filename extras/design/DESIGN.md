@@ -761,7 +761,7 @@ The names start with `storm_sfx_debris_`. `Rocks_Dangerous` and `Debris_Dangerou
 ### Damage
 
 - Only with a preset that has damage, and only as much as the CBA setting "Damage from debris" (`storm_sfx_debris_set_damage`, server, global) allows. 0 % makes every preset harmless.
-- The server finds units and vehicles at the moment of the impact, and sends each one its damage, so it counts once. With ACE medical a unit gets a wound like from a collision.
+- The server finds units and vehicles at the moment of the impact, and sends each one its damage, so it counts once. With ACE medical a unit gets one wound like from a blow (`punch`).
 - **Roofs protect** units and vehicles: everything that would stop an object does. Crowns of trees and other debris don't. That is why `storm_core_fnc_isOutside` isn't used here.
 - Below a wall, the damage comes when the object reaches the ground.
 - **Never harmed:** Zeus players, spectators, headless clients and hidden units, everything invulnerable, the crew of a vehicle that isn't destroyed, buildings, mines and explosives.
@@ -769,6 +769,8 @@ The names start with `storm_sfx_debris_`. `Rocks_Dangerous` and `Debris_Dangerou
 ### Limit
 
 At most 40 objects at once on a client. For a new one, the oldest disappears. Objects that come down further than 1,500 m from the camera aren't created at all. At intensity 1, `Rocks` has about 8 live objects per group of players and `Debris` about 4.
+
+Measured in the suite `debris`, rocks with both trails and a light, script time per frame: 0.25 ms for 10 objects, 0.48 ms for 20 and 0.87 ms for 40. The game stayed at 100 FPS each time, which seems to be its cap there, so the frame rate shows no difference.
 
 ## Blinking
 

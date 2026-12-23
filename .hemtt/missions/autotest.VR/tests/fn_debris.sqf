@@ -323,7 +323,7 @@ autotest_helper_fnc_checkNoDebris = {
     }],
 
     ["What an object shows", {
-        call autotest_helper_fnc_checkNoDebris;
+        [] call autotest_helper_fnc_checkNoDebris;
         call autotest_helper_fnc_debrisRecord;
 
         private _position = (getPosASL player) vectorAdd [0, 60, 0];
@@ -334,7 +334,7 @@ autotest_helper_fnc_checkNoDebris = {
         private _flight = autotest_flights param [0, createHashMap];
         private _object = (call autotest_helper_fnc_debrisWorld) param [0, objNull];
         ["it is in the world", !isNull _object] call autotest_fnc_check;
-        ["nobody can collide with it", getPhysicsCollisionFlag _object, false] call autotest_fnc_checkEqual;
+        ["nobody can collide with it", getPhysicsCollisionFlag _object, [false]] call autotest_fnc_checkEqual;
         ["with two trails", count allMissionObjects "#particlesource", 2] call autotest_fnc_checkEqual;
         ["and a light", count allMissionObjects "#lightpoint", 1] call autotest_fnc_checkEqual;
 
@@ -496,7 +496,7 @@ autotest_helper_fnc_checkNoDebris = {
         [0] call storm_core_fnc_stop;
         [] call autotest_helper_fnc_checkClean;
         // at once, not only after their time
-        call autotest_helper_fnc_checkNoDebris;
+        [] call autotest_helper_fnc_checkNoDebris;
         private _count = count autotest_flights;
         uiSleep 4;
         ["no object after the storm", count autotest_flights, _count] call autotest_fnc_checkEqual;
@@ -546,7 +546,7 @@ autotest_helper_fnc_checkNoDebris = {
         ["autotest_slot"] call storm_sfx_debris_fnc_remove;
         call autotest_helper_fnc_debrisDelete;
         player allowDamage true;
-        call autotest_helper_fnc_checkNoDebris;
+        [] call autotest_helper_fnc_checkNoDebris;
     }, 90],
 
     ["Two presets and another storm", {
@@ -564,7 +564,7 @@ autotest_helper_fnc_checkNoDebris = {
 
         [0] call storm_core_fnc_stop;
         [] call autotest_helper_fnc_checkClean;
-        call autotest_helper_fnc_checkNoDebris;
+        [] call autotest_helper_fnc_checkNoDebris;
     }, 60],
 
     ["How many at once", {
@@ -607,7 +607,7 @@ autotest_helper_fnc_checkNoDebris = {
         ["the oldest one is gone", isNull _first] call autotest_fnc_check;
 
         [""] call storm_sfx_debris_fnc_clear;
-        call autotest_helper_fnc_checkNoDebris;
+        [] call autotest_helper_fnc_checkNoDebris;
 
         ["storm_sfx_debris_show",   autotest_debrisHandlers select 0] call CBA_fnc_removeEventHandler;
         ["storm_sfx_debris_damage", autotest_debrisHandlers select 1] call CBA_fnc_removeEventHandler;
