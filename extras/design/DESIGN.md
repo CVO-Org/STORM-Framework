@@ -743,7 +743,7 @@ Objects that fall from the sky or fly with the wind and hit the ground near the 
 | `height`, `speed` | Metres above the ground at the start, m/s | 150, 45 | 8, 20 |
 | `flightDistance` | Metres from the start to the impact, only for `"WIND"` | | 60 |
 | `spin` | Most degrees per second | 180 | 360 |
-| `size` | Smallest and largest length of the longest side in metres, `{}` for the size of the model | 0.3 to 0.9 | `{}` |
+| `size` | Smallest and largest length of the longest side in metres, `{0, 0}` for the size of the model | 0.3 to 0.9 | `{0, 0}` |
 | `trail`, `dust` | `CfgCloudlets` classes for the flight, and for a moment at the impact | Fire and smoke, dust and sparks | None, dust |
 | `glow` | Brightness of an orange light, 0 for none | 0.4 | 0 |
 | `lifeTime` | Seconds on the ground | 12 | 12 |

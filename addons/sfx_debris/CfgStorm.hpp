@@ -1,3 +1,5 @@
+#include "\zrn\storm\addons\core\script_entries.hpp"
+
 // Models and sounds are all from the base game: a3\rocks_f, a3\structures_f and a3\sounds_f
 // No model with a roadway LOD: setPhysicsCollisionFlag doesn't turn it off, so it could lift a unit. The autotest checks this
 #define ROCK(var1) QUOTE(a3\rocks_f\var1.p3d)
@@ -17,6 +19,43 @@ class CfgStorm_Effects {
         onApply  = QFUNC(apply);
         onUpdate = QFUNC(update);
         onRemove = QFUNC(remove);
+
+        class entries {
+            // models with their sounds, a list of lists
+            class objects {
+                type = "array";
+                elementType = "any";
+                fixed = 1;
+            };
+            // CfgCloudlets classes
+            class trail {
+                type = "array";
+                elementType = "string";
+                fixed = 1;
+            };
+            class dust: trail {};
+
+            ENTRY_NUMBER(intervalMin,1,3600,1,"s");
+            ENTRY_NUMBER(intervalMax,1,3600,1,"s");
+            ENTRY_NUMBER(number,1,20,1,"");
+            ENTRY_NUMBER(distanceMin,0,1500,5,"m");
+            ENTRY_NUMBER(distanceMax,0,1500,5,"m");
+            class direction {
+                type = "enum";
+                values[] = {"ABOVE", "WIND"};
+                ENTRY_TEXTS(direction);
+            };
+            ENTRY_NUMBER(height,1,500,1,"m");
+            ENTRY_NUMBER(flightDistance,1,500,5,"m");
+            ENTRY_NUMBER(speed,1,200,1,"m/s");
+            ENTRY_NUMBER(spin,0,1080,10,"°/s");
+            ENTRY_ARRAY(size,2,0,5,0.05);
+            ENTRY_NUMBER(glow,0,2,0.05,"");
+            ENTRY_NUMBER(lifeTime,1,120,1,"s");
+            ENTRY_NUMBER(damage,0,10,0.1,"");
+            ENTRY_NUMBER(damageVehicle,0,10,0.05,"");
+            ENTRY_NUMBER(damageRadius,0,50,0.5,"m");
+        };
     };
 };
 
@@ -47,8 +86,8 @@ class CfgStorm_EffectPresets {
         speed = 45;                 // m/s
         spin = 180;                 // most degrees per second
 
-        // metres of the longest side, smallest and largest. {} for the size of the model
-        size[] = {};
+        // metres of the longest side, smallest and largest. {0, 0} for the size of the model
+        size[] = {0, 0};
 
         // CfgCloudlets classes: during the flight, and for a moment at the impact
         trail[] = {};

@@ -16,5 +16,135 @@
                 <English>storm - SFX Debris</English>
             </Key>
         </Container>
+        <Container name="Entries">
+            <Key ID="STR_storm_sfx_debris_entry_damage">
+                <English>Damage to units</English>
+                <German>Schaden an Einheiten</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_damageRadius">
+                <English>Damage radius</English>
+                <German>Schadensradius</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_damageRadius_desc">
+                <English>Distance at which the damage has gone down to 0.</English>
+                <German>Abstand, bei dem der Schaden auf 0 gesunken ist.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_damageVehicle">
+                <English>Damage to vehicles</English>
+                <German>Schaden an Fahrzeugen</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_damageVehicle_desc">
+                <English>Right at the impact, down to 0 at the damage radius. 1 or more destroys a vehicle.</English>
+                <German>Direkt am Einschlag, bis zum Schadensradius auf 0 abnehmend. Ab 1 wird ein Fahrzeug zerstört.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_damage_desc">
+                <English>Right at the impact, down to 0 at the damage radius. 1 or more kills.</English>
+                <German>Direkt am Einschlag, bis zum Schadensradius auf 0 abnehmend. Ab 1 tödlich.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_direction">
+                <English>Direction</English>
+                <German>Richtung</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_direction_desc">
+                <English>ABOVE: the objects fall from the sky. WIND: they fly with the wind in a flat arc.</English>
+                <German>ABOVE: Die Objekte fallen vom Himmel. WIND: Sie fliegen in flachem Bogen mit dem Wind.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_distanceMax">
+                <English>Farthest distance</English>
+                <German>Größter Abstand</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_distanceMax_desc">
+                <English>Objects come down at most this far from a player.</English>
+                <German>Objekte kommen höchstens so weit von einem Spieler entfernt herunter.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_distanceMin">
+                <English>Closest distance</English>
+                <German>Geringster Abstand</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_distanceMin_desc">
+                <English>No object comes closer than this to any player, also not on its way.</English>
+                <German>Kein Objekt kommt einem Spieler näher als dieser Abstand, auch nicht unterwegs.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_flightDistance">
+                <English>Flight distance</English>
+                <German>Flugstrecke</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_flightDistance_desc">
+                <English>Distance from the start to the impact. Only for objects that fly with the wind.</English>
+                <German>Strecke vom Start bis zum Einschlag. Nur für Objekte, die mit dem Wind fliegen.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_glow">
+                <English>Glow</English>
+                <German>Glühen</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_glow_desc">
+                <English>Brightness of an orange light on the object. 0 for none.</English>
+                <German>Helligkeit eines orangen Lichts am Objekt. 0 für keins.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_height">
+                <English>Start height</English>
+                <German>Starthöhe</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_height_desc">
+                <English>Height above the ground at which an object appears.</English>
+                <German>Höhe über dem Boden, in der ein Objekt erscheint.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_intervalMax">
+                <English>Pause when weak</English>
+                <German>Pause bei geringer Stärke</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_intervalMax_desc">
+                <English>Average time between two showers near intensity 0. In between, the number of showers follows the intensity.</English>
+                <German>Mittlere Zeit zwischen zwei Schauern nahe Intensität 0. Dazwischen folgt die Zahl der Schauer der Intensität.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_intervalMin">
+                <English>Pause at full strength</English>
+                <German>Pause bei voller Stärke</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_intervalMin_desc">
+                <English>Average time between two showers at intensity 1, for every group of players.</English>
+                <German>Mittlere Zeit zwischen zwei Schauern bei Intensität 1, für jede Spielergruppe.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_lifeTime">
+                <English>Time on the ground</English>
+                <German>Zeit am Boden</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_lifeTime_desc">
+                <English>An object disappears after this time on the ground.</English>
+                <German>Ein Objekt verschwindet nach dieser Zeit am Boden.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_number">
+                <English>Objects per shower</English>
+                <German>Objekte pro Schauer</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_number_desc">
+                <English>Most objects in one shower at intensity 1. Near intensity 0 it is always one.</English>
+                <German>Höchste Zahl der Objekte in einem Schauer bei Intensität 1. Nahe Intensität 0 ist es immer eins.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_size">
+                <English>Size</English>
+                <German>Größe</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_size_desc">
+                <English>Smallest and largest length of the longest side in metres. 0 and 0 for the size of the model.</English>
+                <German>Kleinste und größte Länge der längsten Seite in Metern. 0 und 0 für die Größe des Modells.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_speed">
+                <English>Speed</English>
+                <German>Geschwindigkeit</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_speed_desc">
+                <English>Speed of an object at the start.</English>
+                <German>Geschwindigkeit eines Objekts am Start.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_spin">
+                <English>Spin</English>
+                <German>Drehung</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_spin_desc">
+                <English>How fast an object turns at most during its flight.</English>
+                <German>Wie schnell sich ein Objekt im Flug höchstens dreht.</German>
+            </Key>
+        </Container>
     </Package>
 </Project>
