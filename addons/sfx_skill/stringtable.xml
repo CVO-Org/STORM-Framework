@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="sfx_skill">
+        <Container name="Entries">
+            <Key ID="STR_storm_sfx_skill_entry_aimingAccuracy">
+                <English>Aiming accuracy</English>
+                <German>Zielgenauigkeit</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_aimingAccuracy_desc">
+                <English>Factor for the skill of the unit. 1 changes nothing.</English>
+                <German>Faktor für die Fähigkeit der Einheit. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_aimingShake">
+                <English>Aiming steadiness</English>
+                <German>Ruhe beim Zielen</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_aimingShake_desc">
+                <English>Factor for the skill of the unit. 1 changes nothing.</English>
+                <German>Faktor für die Fähigkeit der Einheit. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_aimingSpeed">
+                <English>Aiming speed</English>
+                <German>Zielgeschwindigkeit</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_aimingSpeed_desc">
+                <English>Factor for the skill of the unit. 1 changes nothing.</English>
+                <German>Faktor für die Fähigkeit der Einheit. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_commanding">
+                <English>Commanding</English>
+                <German>Führung</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_commanding_desc">
+                <English>Factor for the skill of the unit. 1 changes nothing.</English>
+                <German>Faktor für die Fähigkeit der Einheit. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_courage">
+                <English>Courage</English>
+                <German>Mut</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_courage_desc">
+                <English>Factor for the skill of the unit. 1 changes nothing.</English>
+                <German>Faktor für die Fähigkeit der Einheit. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_general">
+                <English>General</English>
+                <German>Allgemein</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_general_desc">
+                <English>Factor for the skill of the unit. 1 changes nothing.</English>
+                <German>Faktor für die Fähigkeit der Einheit. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_reloadSpeed">
+                <English>Reload speed</English>
+                <German>Nachladetempo</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_reloadSpeed_desc">
+                <English>Factor for the skill of the unit. 1 changes nothing.</English>
+                <German>Faktor für die Fähigkeit der Einheit. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_spotDistance">
+                <English>Spotting distance</English>
+                <German>Erkennungsdistanz</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_spotDistance_desc">
+                <English>Factor for the skill of the unit. 1 changes nothing.</English>
+                <German>Faktor für die Fähigkeit der Einheit. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_spotTime">
+                <English>Spotting time</English>
+                <German>Erkennungszeit</German>
+            </Key>
+            <Key ID="STR_storm_sfx_skill_entry_spotTime_desc">
+                <English>Factor for the skill of the unit. 1 changes nothing.</English>
+                <German>Faktor für die Fähigkeit der Einheit. 1 ändert nichts.</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>

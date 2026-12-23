@@ -115,8 +115,8 @@
                 <German>Basishöhe (m)</German>
             </Key>
             <Key ID="STR_storm_modules_value_Altitude_desc">
-                <English>-1000 to 10000, above sea level. With a decay of 0 it makes no difference.</English>
-                <German>-1000 bis 10000, über dem Meeresspiegel. Bei Abnahme 0 ohne Wirkung.</German>
+                <English>-500 to 5000, above sea level. With a decay of 0 it makes no difference.</English>
+                <German>-500 bis 5000, über dem Meeresspiegel. Bei Abnahme 0 ohne Wirkung.</German>
             </Key>
             <Key ID="STR_storm_modules_value_Commanding">
                 <English>Commanding</English>
@@ -227,8 +227,8 @@
                 <German>Temperaturänderung (°C)</German>
             </Key>
             <Key ID="STR_storm_modules_value_Temperature_desc">
-                <English>-100 to 100, on top of the temperature of ACE. -15 is 15 degrees colder.</English>
-                <German>-100 bis 100, zusätzlich zur Temperatur von ACE. -15 ist 15 Grad kälter.</German>
+                <English>-40 to 40, on top of the temperature of ACE. -15 is 15 degrees colder.</English>
+                <German>-40 bis 40, zusätzlich zur Temperatur von ACE. -15 ist 15 Grad kälter.</German>
             </Key>
             <Key ID="STR_storm_modules_value_Waves">
                 <English>Waves</English>
@@ -243,8 +243,8 @@
                 <German>Wind (m/s)</German>
             </Key>
             <Key ID="STR_storm_modules_value_Wind_desc">
-                <English>0 to 100. The direction stays as it is.</English>
-                <German>0 bis 100. Die Richtung bleibt, wie sie ist.</German>
+                <English>0 to 60. The direction stays as it is.</English>
+                <German>0 bis 60. Die Richtung bleibt, wie sie ist.</German>
             </Key>
             <Key ID="STR_storm_modules_yes">
                 <English>Yes</English>

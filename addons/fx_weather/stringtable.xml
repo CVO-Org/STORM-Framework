@@ -24,6 +24,104 @@
                 <English>storm - FX Weather</English>
             </Key>
         </Container>
+        <Container name="Entries">
+            <Key ID="STR_storm_fx_weather_entry_base">
+                <English>Fog base altitude</English>
+                <German>Basishöhe des Nebels</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_base_desc">
+                <English>Above sea level. With a decay of 0 it makes no difference.</English>
+                <German>Über dem Meeresspiegel. Bei Abnahme 0 ohne Wirkung.</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_decay">
+                <English>Fog decay</English>
+                <German>Abnahme mit der Höhe</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_decay_desc">
+                <English>How fast the fog gets thinner with altitude. 0 is the same everywhere, 0.0157 halves it about every 160 m.</English>
+                <German>Wie schnell der Nebel mit der Höhe dünner wird. 0 ist überall gleich, 0.0157 halbiert ihn etwa alle 160 m.</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_dynamic">
+                <English>Fog follows the players</English>
+                <German>Nebel folgt den Spielern</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_dynamic_desc">
+                <English>The base altitude counts from the ground where most players are, and follows them.</English>
+                <German>Die Basishöhe zählt ab dem Boden, auf dem die meisten Spieler sind, und folgt ihnen.</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_gustPause">
+                <English>Pause between gusts</English>
+                <German>Pause zwischen Böen</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_gustPause_desc">
+                <English>Average time between two of the storm's own gusts. Empty is 12 seconds.</English>
+                <German>Mittlere Zeit zwischen zwei eigenen Böen des Sturms. Leer sind es 12 Sekunden.</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_gusts">
+                <English>Gusts</English>
+                <German>Böen</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_gusts_desc">
+                <English>With wind, the storm makes its own gusts: at 1 up to 40 % more wind.</English>
+                <German>Mit Wind macht der Sturm eigene Böen: bei 1 bis zu 40 % mehr Wind.</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_lightnings">
+                <English>Lightning</English>
+                <German>Blitze</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_lightnings_desc">
+                <English>Only visible with Manual Override in the weather settings of the mission, and never with snow.</English>
+                <German>Nur sichtbar, wenn der Wert in den Wettereinstellungen der Mission manuell festgelegt ist, und nie bei Schnee.</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_overcast">
+                <English>Overcast</English>
+                <German>Bewölkung</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_overcast_desc">
+                <English>Rain and snow need clouds, about 0.5 or more.</English>
+                <German>Regen und Schnee brauchen Wolken, etwa 0.5 oder mehr.</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_rain">
+                <English>Rain or snow</English>
+                <German>Regen oder Schnee</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_rain_desc">
+                <English>Also the amount of snow. 0 keeps it dry. The preset decides if it rains or snows.</English>
+                <German>Auch die Menge an Schnee. 0 bleibt trocken. Das Preset bestimmt, ob es regnet oder schneit.</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_temperature">
+                <English>Temperature change</English>
+                <German>Temperaturänderung</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_temperature_desc">
+                <English>On top of the temperature of ACE. -15 is 15 degrees colder.</English>
+                <German>Zusätzlich zur Temperatur von ACE. -15 ist 15 Grad kälter.</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_value">
+                <English>Fog density</English>
+                <German>Nebeldichte</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_value_desc">
+                <English>From about 0.5 the fog also hides the sky.</English>
+                <German>Ab etwa 0.5 verdeckt der Nebel auch den Himmel.</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_waves">
+                <English>Waves</English>
+                <German>Wellen</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_waves_desc">
+                <English>Only visible with Manual Override in the weather settings of the mission.</English>
+                <German>Nur sichtbar, wenn der Wert in den Wettereinstellungen der Mission manuell festgelegt ist.</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_wind">
+                <English>Wind</English>
+                <German>Wind</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_wind_desc">
+                <English>Speed, the direction stays as it is. 10 is a fresh breeze, 20 a gale, 32 a hurricane.</English>
+                <German>Geschwindigkeit, die Richtung bleibt, wie sie ist. 10 ist eine frische Brise, 20 ein Sturm, 32 ein Orkan.</German>
+            </Key>
+        </Container>
         <Container name="Warnings">
             <Key ID="STR_storm_fx_weather_warning_late">
                 <English>Clouds change slowly: rain or snow can start up to %1 minutes late.</English>

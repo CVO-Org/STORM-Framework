@@ -1,3 +1,5 @@
+#include "\zrn\storm\addons\core\script_entries.hpp"
+
 class CfgStorm_Effects {
     // storms that disturb the compass, radios and electronic devices
     class interference {
@@ -6,6 +8,12 @@ class CfgStorm_Effects {
         onUpdate = QFUNC(update);
         onRemove = QFUNC(remove);
         slot = "interference";
+
+        class entries {
+            ENTRY_NUMBER(compassAngle,0,180,1,"°");
+            ENTRY_NUMBER(compassPauseMin,0.1,60,0.1,"s");
+            ENTRY_NUMBER(compassPauseMax,0.1,60,0.1,"s");
+        };
     };
 };
 
