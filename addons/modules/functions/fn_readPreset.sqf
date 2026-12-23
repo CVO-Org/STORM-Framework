@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * Reads the effect preset of a preset module and checks the values. What can't be used is left out, with a text that says why.
-* The entries and their limits are in the attributes of the module class.
+* The attributes of the module class name the entries. Their types and limits are in CfgStorm_Effects >> <effect> >> entries.
 *
 * Arguments:
 * 0: Module <OBJECT>
@@ -23,6 +23,7 @@
 params ["_logic"];
 
 private _config = configOf _logic;
+private _effect = getText (_config >> QGVAR(effect));
 private _values = createHashMap;
 private _problems = [];
 
@@ -41,9 +42,9 @@ private _problems = [];
     };
 
     _number = parseNumber _number;
-    getArray (_x >> QGVAR(range)) params ["_min", "_max"];
-    if ( !finite _number || { _number < _min } || { _number > _max } ) then {
-        _problems pushBack format [LLSTRING(problem_range), getText (_x >> "displayName"), _text, _min, _max];
+    if ( ([_effect, _entry, _number] call EFUNC(core,checkEntry)) isNotEqualTo "" ) then {
+        private _definition = ((["CfgStorm_Effects", _effect] call EFUNC(core,loadClass)) getOrDefault ["entries", createHashMap]) getOrDefault [toLowerANSI _entry, createHashMap];
+        _problems pushBack format [LLSTRING(problem_range), getText (_x >> "displayName"), _text, _definition getOrDefault ["min", 0], _definition getOrDefault ["max", 1]];
         continue
     };
 

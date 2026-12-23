@@ -20,6 +20,7 @@ GVAR(revision) = 0;
 if ( isServer ) then {
     // the editor makes its own list, see storm_modules_fnc_addPresets. A mission starts without it
     GVAR(addedPresets) = nil;
+    GVAR(addedStorms) = nil;
 
     [QGVAR(request), FUNC(handleRequest)] call CBA_fnc_addEventHandler;
     [QGVAR(stop),    FUNC(handleStop)]    call CBA_fnc_addEventHandler;

@@ -25,5 +25,95 @@
                 <German>storm - FX Particle</German>
             </Key>
         </Container>
+        <Container name="Entries">
+            <Key ID="STR_storm_fx_particle_entry_followWind">
+                <English>Follow the wind</English>
+                <German>Mit dem Wind</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_followWind_desc">
+                <English>0: the source stands still and the wind draws out a band. 1: it flies with the wind, for a dense group.</English>
+                <German>0: Die Quelle steht still und der Wind zieht ein Band. 1: Sie fliegt mit dem Wind, für eine dichte Gruppe.</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_height">
+                <English>Height</English>
+                <German>Höhe</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_height_desc">
+                <English>Above the player. With a hold time: above the ground.</English>
+                <German>Über dem Spieler. Mit Haltezeit: über dem Boden.</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_holdTime">
+                <English>Hold time</English>
+                <German>Haltezeit</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_holdTime_desc">
+                <English>Time a source stays at one place before it jumps to the next. 0: always at the player.</English>
+                <German>Zeit, die eine Quelle an einem Ort bleibt, bevor sie zum nächsten springt. 0: immer beim Spieler.</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_interval">
+                <English>Interval</English>
+                <German>Intervall</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_intervalNight">
+                <English>Interval at night</English>
+                <German>Intervall nachts</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_intervalNight_desc">
+                <English>The same at night. 0 uses the interval of the day.</English>
+                <German>Das Gleiche nachts. 0 nimmt das Intervall des Tages.</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_interval_desc">
+                <English>Time between two particles at intensity 1. Half the intensity gives half the particles.</English>
+                <German>Zeit zwischen zwei Partikeln bei Intensität 1. Halbe Intensität ergibt halb so viele Partikel.</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_leadTime">
+                <English>Lead time</English>
+                <German>Vorlaufzeit</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_leadTimeAir">
+                <English>Lead time in aircraft</English>
+                <German>Vorlaufzeit in Luftfahrzeugen</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_leadTimeAir_desc">
+                <English>The same in aircraft.</English>
+                <German>Das Gleiche in Luftfahrzeugen.</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_leadTime_desc">
+                <English>The source flies ahead, so that the particles are there when the player arrives.</English>
+                <German>Die Quelle fliegt voraus, damit die Partikel da sind, wenn der Spieler ankommt.</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_placeHeight">
+                <English>Place height</English>
+                <German>Höhe der Orte</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_placeHeight_desc">
+                <English>How much higher than the height the places can be.</English>
+                <German>Wie viel höher als die Höhe die Orte liegen können.</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_placeRadius">
+                <English>Place radius</English>
+                <German>Radius der Orte</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_placeRadius_desc">
+                <English>Distance around the player in which the places are.</English>
+                <German>Umkreis um den Spieler, in dem die Orte liegen.</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_sources">
+                <English>Places</English>
+                <German>Orte</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_sources_desc">
+                <English>How many places at the same time. They share the interval.</English>
+                <German>Wie viele Orte gleichzeitig. Sie teilen sich das Intervall.</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_windTime">
+                <English>Upwind time</English>
+                <German>Zeit im Wind</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_windTime_desc">
+                <English>How far upwind of the player the source is, in seconds of wind.</English>
+                <German>Wie weit die Quelle gegen den Wind vor dem Spieler liegt, in Sekunden Wind.</German>
+            </Key>
+        </Container>
     </Package>
 </Project>
