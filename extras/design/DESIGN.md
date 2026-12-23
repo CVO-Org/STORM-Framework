@@ -295,7 +295,7 @@ class CfgStorm_Presets {
         displayName = "$STR_storm_presets_SnowStorm";
         class weather: weather   { presets[] = {"storm_fx_weather_SnowStorm"}; };
         class particle: particle { presets[] = {"storm_fx_particle_Snow"}; };
-        class ai_skill: ai_skill { presets[] = {"storm_sfx_skill_reducedVisibility"}; coef = 0.8; };
+        class ai_skill: ai_skill { presets[] = {"storm_sfx_skill_reducedVisibility"}; coef = 1; };
     };
 };
 ```
@@ -313,13 +313,13 @@ All in the addon `presets`, taken over from the old beta. Their looks are not tu
 | `Sandstorm_Light` | Same | Same | Same | `CC_01`, `FG_Storm`, `DB_20` | |
 | `Duststorm_Green` | Same | Same | Same | `CC_Alias`, `FG_Storm`, `DB_20` | |
 | `SnowStorm` | `SnowStorm` | `Dynamic_40` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
-| `SnowStorm_lessFog` | Same | `Dynamic_20` | Same | Same | `coef` of `ai_skill` 0.5 |
+| `SnowStorm_lessFog` | Same | `Dynamic_20` | Same | Same | |
 | `SnowStorm_Bleak` | Same | `Dynamic_40` | Same | `CC_ColdSnow_Bleak`, `FG_Storm_10`, `DB_20` | |
 | `SnowStorm_Calm` | `SnowStorm_Calm` | `Dynamic_40` | Same | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `coef` of `sound` 0.3 |
 | `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Dynamic_40` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
 
 - The fog is the dynamic one, with nearly the values of the old beta, see [Fog](#fog).
-- All use the sounds `WindLong` and `WindBursts`, and `reducedVisibility` for the AI with `coef` 0.8.
+- All use the sounds `WindLong` and `WindBursts`, and `reducedVisibility` for the AI with `coef` 1, because their fog is the densest one.
 - A sandstorm has about 6,500 live particles, a snowstorm 6,000 (see [Particle limit](#particle-limit)).
 - The autotest suite `stormPresets` starts every one of them with all effects.
 
@@ -348,7 +348,7 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 | `IonStorm` | `Sandstorm` | `Static_50` | | `CC_Frosted_Blue_Purple`, `FG_Storm_02` | | `NonLethal_Frequent`, `Lethal`, `Distant` | 0.8 |
 | `WildfireSmoke` | `WildfireSmoke` | `Static_70` | `Smoke_50`, `Smoke_100`, `Embers` | `CC_01`, `FG_Basic` | `Sand` | | 1 |
 
-- "AI" is the `coef` of `ai_skill`. It follows the fog, because the AI should be as helpless as the sight is bad: 1 from 0.7 on, 0.8 at 0.5, 0.5 at 0.3, 0.2 with clear sight. Final values: #139.
+- "AI" is the `coef` of `ai_skill`. It follows the fog, because the AI should be as helpless as the sight is bad: 1 with a dynamic fog and from 0.7 on, 0.8 at 0.5, 0.5 at 0.3, 0.2 with clear sight. Measured, see [How well the AI sees and hits](#how-well-the-ai-sees-and-hits).
 - `Hurricane` also has loose debris (`storm_sfx_debris_Debris`), `AshRain` glowing rocks (`storm_sfx_debris_Rocks`). Both are [harmless](#debris).
 - Rain looks like the rain of the terrain. On a winter terrain the rain storms bring snow.
 - Storms with "Unchanged" weather keep the wind and the clouds of the mission, so they start at once.
@@ -698,6 +698,31 @@ The vectors of a class in `CfgCloudlets` are `{x, up, y}`, not `{x, y, up}`. In 
 | A player takes over an AI unit, or leaves one | It gets its original skills back, or is handled like a new unit |
 | A unit dies during the storm | Its body loses the variable after the storm |
 | A new storm starts while units are still being restored | Units that aren't restored yet keep their stored skills, the others are new units again |
+
+### How well the AI sees and hits
+
+Measured on 2026-12-23 on Altis with `tools\pictures.ps1 ai` (#139). 8 soldiers with skill 0.7 per distance, looking at a player who stands still in the open for 40 s. They don't know about the player before. "Hits" is the share of their shots.
+
+| Fog | `coef` | Noticed up to | Hits at 10 m | 25 m | 50 m | 100 m |
+|---|---|---|---|---|---|---|
+| None | No effect | 100 m | 64 to 66 % | 44 to 50 % | 34 to 36 % | 27 % |
+| `Static_30` | No effect | 100 m | 61 % | 47 % | 34 % | 25 % |
+| `Static_30` | 0.5 | 100 m | 21 % | 13 % | 24 % | 14 % |
+| `Static_50` | No effect | 100 m | 66 % | 47 % | 33 % | 24 % |
+| `Static_50` | 0.8 | 50 m | 17 % | 8 % | 18 % | |
+| `Static_70` | No effect | 50 m | 65 % | 45 % | 34 % | |
+| `Static_70` | 1 | 50 m | 18 % | 8 % | 9 % | |
+| `Dynamic_20` | No effect | 50 m | 61 % | 47 % | 36 % | |
+| `Dynamic_20` | 1 | 50 m | 17 % | 8 % | 13 % | |
+| `Dynamic_40` | No effect | 25 m | 57 % | 50 % | | |
+| `Dynamic_40` | 0.8 | 25 m | 18 % | 7 % | | |
+| `Dynamic_40` | 1 | 25 m | 19 % | 12 % | | |
+
+- **How far the AI sees comes mostly from the fog.** The engine takes it into account by itself. The skills only changed it with `Static_50`, from 100 m to 50 m.
+- **How often it hits comes from the skills.** Fog alone changes nothing.
+- The skills delay noticing by about a second.
+- Soldiers who already know where the player is also shoot at distances where they wouldn't notice them: at 50 m in `Dynamic_40`, at 100 m in `Static_70`.
+- Nobody noticed the player at 200 m, also in clear weather. So this distance says nothing about fog.
 
 ## Lightning strikes
 
