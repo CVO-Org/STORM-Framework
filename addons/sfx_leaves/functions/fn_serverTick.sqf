@@ -70,4 +70,5 @@ GVAR(sent) = nil;
 if ( !isNil QGVAR(loopHandle) && { isNil QGVAR(fixed) } && { isNil QGVAR(slots) } && { GETMGVAR(set_background,"") isEqualTo "" } ) then {
     [GVAR(loopHandle)] call CBA_fnc_removePerFrameHandler;
     GVAR(loopHandle) = nil;
+    GVAR(kinds) = nil;
 };

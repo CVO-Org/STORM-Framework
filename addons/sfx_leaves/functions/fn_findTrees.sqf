@@ -12,7 +12,7 @@
 * Arguments:
 * 0: Position <ARRAY>
 * 1: Radius in metres <NUMBER>
-* 2: How many at most <NUMBER>
+* 2: How many at most <NUMBER> (default: 10)
 *
 * Return Value:
 * [plant, kind] for each, see storm_sfx_leaves_fnc_getKind <ARRAY>
@@ -23,7 +23,7 @@
 * Public: No
 */
 
-params ["_position", "_radius", "_count"];
+params ["_position", "_radius", ["_count", 10]];
 
 private _trees  = nearestTerrainObjects [_position, ["TREE", "SMALL TREE"], _radius, false, true];
 private _bushes = nearestTerrainObjects [_position, ["BUSH"], _radius, false, true];

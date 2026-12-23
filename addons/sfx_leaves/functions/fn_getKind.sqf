@@ -6,7 +6,8 @@
 * the model, otherwise "leaves" for a tree and "bush" for a bush.
 *
 * Notes:
-* - The answer is kept per model in storm_sfx_leaves_kinds, a terrain has thousands of plants but few models.
+* - The answer is kept per model in storm_sfx_leaves_kinds, a terrain has thousands of plants but few models. It goes
+*   when the loop of the server ends.
 *
 * Arguments:
 * 0: Plant <OBJECT>

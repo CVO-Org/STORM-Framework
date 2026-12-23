@@ -47,8 +47,9 @@ autotest_helper_fnc_checkNoLeaves = {
     };
     _variables = _variables apply { toLowerANSI _x };
     _variables sort true;
-    // the kinds are a cache per model, the settings always exist
-    ["only settings and the cache are left", _variables - ["storm_sfx_leaves_kinds"], ["storm_sfx_leaves_set_background", "storm_sfx_leaves_set_strength"]] call autotest_fnc_checkEqual;
+    // the settings always exist
+    ["only the settings are left", _variables, ["storm_sfx_leaves_set_background", "storm_sfx_leaves_set_strength"]] call autotest_fnc_checkEqual;
+    ["no particle source left", [{ allMissionObjects "#particlesource" isEqualTo [] }, 2] call autotest_fnc_waitFor, allMissionObjects "#particlesource"] call autotest_fnc_check;
 };
 
 [
@@ -97,21 +98,21 @@ autotest_helper_fnc_checkNoLeaves = {
             [format ["wind %1 m/s", _speed], [_breeze, _speed] call storm_sfx_leaves_fnc_getWindIntensity, _expected] call autotest_fnc_checkEqual;
         } forEach [ [0, 0], [4, 0], [8, 0.5], [12, 1], [30, 1] ];
 
-        ["nothing wants leaves", [] call storm_sfx_leaves_fnc_getSource, []] call autotest_fnc_checkEqual;
+        ["nothing wants leaves", [0] call storm_sfx_leaves_fnc_getSource, []] call autotest_fnc_checkEqual;
 
         private _storm = ["storm_sfx_leaves_Storm"] call storm_sfx_leaves_fnc_getValues;
         storm_sfx_leaves_slots = createHashMapFromArray [["leaves", ["storm_sfx_leaves_Storm", _storm, 0.5]]];
-        ["the storm alone", ([] call storm_sfx_leaves_fnc_getSource) select 0, "storm_sfx_leaves_Storm"] call autotest_fnc_checkEqual;
+        ["the storm alone", ([0] call storm_sfx_leaves_fnc_getSource) select 0, "storm_sfx_leaves_Storm"] call autotest_fnc_checkEqual;
 
         // the background with full wind: 6 trees against 12 * 0.5 = 6, the storm keeps it
         private _wind = wind;
         setWind [12, 0, true];
         storm_sfx_leaves_set_background = "storm_sfx_leaves_Breeze";
-        ["a tie keeps the first one", ([] call storm_sfx_leaves_fnc_getSource) select 0, "storm_sfx_leaves_Storm"] call autotest_fnc_checkEqual;
+        ["a tie keeps the first one", ([12] call storm_sfx_leaves_fnc_getSource) select 0, "storm_sfx_leaves_Storm"] call autotest_fnc_checkEqual;
         (storm_sfx_leaves_slots get "leaves") set [2, 0.25];
-        ["the background is stronger than a weak storm", ([] call storm_sfx_leaves_fnc_getSource) select 0, "storm_sfx_leaves_Breeze"] call autotest_fnc_checkEqual;
+        ["the background is stronger than a weak storm", ([12] call storm_sfx_leaves_fnc_getSource) select 0, "storm_sfx_leaves_Breeze"] call autotest_fnc_checkEqual;
         setWind [0, 0, true];
-        ["without wind the storm wins again", ([] call storm_sfx_leaves_fnc_getSource) select 0, "storm_sfx_leaves_Storm"] call autotest_fnc_checkEqual;
+        ["without wind the storm wins again", ([0] call storm_sfx_leaves_fnc_getSource) select 0, "storm_sfx_leaves_Storm"] call autotest_fnc_checkEqual;
 
         storm_sfx_leaves_set_background = "";
         storm_sfx_leaves_slots = nil;
@@ -156,6 +157,7 @@ autotest_helper_fnc_checkNoLeaves = {
 
         private _gone = _picked select 0 select 0;
         deleteVehicle _gone;
+        [{ isNull _gone }, 2] call autotest_fnc_waitFor;
         ["a deleted tree is dropped", count ([[player], _values, 1, _picked, { [] }, 110] call storm_sfx_leaves_fnc_selectTrees), 2] call autotest_fnc_checkEqual;
 
         ["the player is a target", player in (call storm_sfx_leaves_fnc_getTargets)] call autotest_fnc_check;
@@ -195,6 +197,8 @@ autotest_helper_fnc_checkNoLeaves = {
         ["the crown is at the plant", _center distance (getPosASL _tree) < 5, _center] call autotest_fnc_check;
         ["the crown has a size", _size isEqualTypeArray [0, 0, 0], _size] call autotest_fnc_check;
 
+        // the cache of the kinds goes with the loop of the server, which doesn't run here
+        storm_sfx_leaves_kinds = nil;
         call autotest_helper_fnc_leavesDelete;
     }],
 
@@ -207,12 +211,12 @@ autotest_helper_fnc_checkNoLeaves = {
         ["only the tree near the camera has a source", count storm_sfx_leaves_sources, 1] call autotest_fnc_checkEqual;
         private _sources = (values storm_sfx_leaves_sources) select 0 select 3;
         ["Breeze: one source for the leaves", count _sources, 1] call autotest_fnc_checkEqual;
-        ["the source is in the crown", (_sources select 0) distance _tree < 5] call autotest_fnc_check;
+        ["the source is in the crown", (_sources select 0 select 0) distance _tree < 5] call autotest_fnc_check;
 
         [[[_tree, "storm_sfx_leaves_Storm", 1, "leaves"]]] call storm_sfx_leaves_fnc_receiveTrees;
         private _stormSources = (values storm_sfx_leaves_sources) select 0 select 3;
         ["Storm: leaves and branches", count _stormSources, 2] call autotest_fnc_checkEqual;
-        ["the old source is gone", isNull (_sources select 0)] call autotest_fnc_check;
+        ["the old source is gone", [{ isNull (_sources select 0 select 0) }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
 
         [[[_tree, "storm_sfx_leaves_Storm", 1, "none"]]] call storm_sfx_leaves_fnc_receiveTrees;
         ["a kind without leaves only drops branches", count ((values storm_sfx_leaves_sources) select 0 select 3), 1] call autotest_fnc_checkEqual;
@@ -231,7 +235,7 @@ autotest_helper_fnc_checkNoLeaves = {
         private _all = [];
         { _all append (_y select 3) } forEach storm_sfx_leaves_sources;
         private _wanted = 0;
-        { _wanted = _wanted + 1 / ((_x getVariable "storm_sfx_leaves_interval") max 0.001) } forEach _all;
+        { _wanted = _wanted + 1 / (_x select 1) } forEach _all;
         [format ["31 trees in a storm want %1 drops per second", _wanted]] call autotest_fnc_log;
         ["condition: they want more than the limit", _wanted > 40, _wanted] call autotest_fnc_check;
 
@@ -246,7 +250,7 @@ autotest_helper_fnc_checkNoLeaves = {
                 "", "helpers\particle.sqf", ""
             ];
             _x setParticleRandom [0, [0, 0, 0], [0, 0, 0], 0, 0, [0, 0, 0, 0], 0, 0];
-        } forEach _all;
+        } forEach (_all apply { _x select 0 });
         uiSleep 1.5;
         autotest_particles = [];
         private _start = time;
@@ -258,9 +262,10 @@ autotest_helper_fnc_checkNoLeaves = {
         [[[_tree, "storm_sfx_leaves_Storm", 1, "none"]]] call storm_sfx_leaves_fnc_receiveTrees;
 
         deleteVehicle _tree;
+        [{ isNull _tree }, 2] call autotest_fnc_waitFor;
         [] call storm_sfx_leaves_fnc_clientTick;
         ["a tree that is gone loses its source", count storm_sfx_leaves_sources, 0] call autotest_fnc_checkEqual;
-        ["no source is left in the world", _stormSources findIf { !isNull _x } < 0] call autotest_fnc_check;
+        ["no source is left in the world", [{ _stormSources findIf { !isNull (_x select 0) } < 0 }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
 
         [[]] call storm_sfx_leaves_fnc_receiveTrees;
         ["an empty list ends the client loop", isNil "storm_sfx_leaves_clientHandle"] call autotest_fnc_check;

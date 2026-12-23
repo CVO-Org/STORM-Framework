@@ -6,7 +6,7 @@
 * and the background setting through the wind. The strongest counts, nothing is added up: the one with the most trees.
 *
 * Arguments:
-* None
+* 0: Wind speed in m/s <NUMBER> (default: speed of the current wind)
 *
 * Return Value:
 * [effect preset, values, intensity], empty if nothing wants leaves <ARRAY>
@@ -17,13 +17,15 @@
 * Public: No
 */
 
+params [ ["_speed", vectorMagnitude wind] ];
+
 private _sources = values GETMGVAR(slots,createHashMap);
 
 private _background = GETMGVAR(set_background,"");
 if ( _background isNotEqualTo "" ) then {
     private _values = [_background] call FUNC(getValues);
     if ( count _values > 0 ) then {
-        private _intensity = [_values] call FUNC(getWindIntensity);
+        private _intensity = [_values, _speed] call FUNC(getWindIntensity);
         _sources pushBack [_background, _values, _intensity];
     };
 };

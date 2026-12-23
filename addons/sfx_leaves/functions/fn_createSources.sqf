@@ -15,7 +15,7 @@
 * 3: Kind of plant, the entry of the preset with the cloudlet <STRING>
 *
 * Return Value:
-* Particle sources, empty if there is nothing to drop <ARRAY>
+* [particle source, interval without the limit] for each, empty if there is nothing to drop <ARRAY>
 *
 * Example:
 * [cursorObject, "storm_sfx_leaves_Breeze", 1, "leaves"] call storm_sfx_leaves_fnc_createSources
@@ -67,11 +67,11 @@ private _sources = [];
         getNumber (_config >> "bounceOnSurfaceVar")
     ];
 
-    // storm_sfx_leaves_fnc_clientTick sets the real interval: it may stretch all of them to stay below MAX_DROPS
+    // storm_sfx_leaves_fnc_clientTick sets the real interval: it may stretch all of them to stay below MAX_DROPS.
+    // A particle source has no variables of its own, so the interval goes into the list
     private _interval = linearConversion [0, 1, _intensity, _max, _min, true] / _crownFactor;
-    _source setVariable [QGVAR(interval), _interval];
     _source setDropInterval _interval;
-    _sources pushBack _source;
+    _sources pushBack [_source, _interval];
 } forEach [
     [_values getOrDefault [_kind, ""], _values get "intervalmin", _values get "intervalmax"],
     [_values get "branches", _values get "branchesintervalmin", _values get "branchesintervalmax"]
