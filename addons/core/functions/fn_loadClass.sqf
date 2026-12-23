@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * Loads an effect, effect preset or storm preset including inherited values: from the mission first, then from the mods, then
-* from the effect presets that were added by storm_core_fnc_addEffectPreset.
+* from the presets that were added by storm_core_fnc_addEffectPreset or storm_core_fnc_addStormPreset.
 * Every read of these classes goes through here, so further sources can be added in one place.
 * Doesn't check the scope and doesn't log. Use storm_core_fnc_getPreset for presets that come from a user.
 *
@@ -43,8 +43,12 @@ if ( _root == "CfgStorm_Effects" ) then { _sources = [configFile] };
 private _index = _sources findIf { isClass (_x >> _root >> _name) };
 if ( _index isEqualTo -1 ) exitWith {
     // the name is never one from a config, so the order of the sources doesn't matter. Not cached: a late joiner gets them later
-    if ( _root != "CfgStorm_EffectPresets" || { isNil QGVAR(addedPresets) } ) exitWith { createHashMap };
-    GVAR(addedPresets) getOrDefault [toLowerANSI _name, createHashMap]
+    private _added = switch ( _root ) do {
+        case "CfgStorm_EffectPresets": { missionNamespace getVariable [QGVAR(addedPresets), createHashMap] };
+        case "CfgStorm_Presets": { missionNamespace getVariable [QGVAR(addedStorms), createHashMap] };
+        default { createHashMap };
+    };
+    _added getOrDefault [toLowerANSI _name, createHashMap]
 };
 
 private _class = (_sources select _index) >> _root >> _name;

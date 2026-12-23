@@ -1,0 +1,8 @@
+// Scenario of the preset editor. All logic is in the addon, see storm_editor_fnc_init
+author = "Zorn";
+onLoadName = "$STR_storm_editor_scenario";
+onLoadMission = "$STR_storm_editor_scenario_desc";
+briefing = 0;
+debriefing = 0;
+respawn = 0;
+disabledAI = 1;

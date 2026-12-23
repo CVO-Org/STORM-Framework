@@ -1,0 +1,357 @@
+/*
+* Author: Zorn
+* The preset editor (#141): its action, the dialog with the storm area, Start, Live and Stop, the effects area and the storm presets it
+* builds, the library with config export and import. The scenario itself isn't started here. The library uses a test variable in
+* the profile, never the real one.
+*
+* Arguments:
+* None
+*
+* Return Value:
+* Tests <ARRAY>
+*
+* Example:
+* [["editor"]] spawn autotest_fnc_runAll;
+*
+* Public: No
+*/
+
+// see addons\editor\script_component.hpp
+#define IDD_EDITOR 58200
+#define IDC_EDITOR_BASE 58201
+#define IDC_EDITOR_INTENSITY_TEXT 58204
+#define IDC_EDITOR_EFFECTS 58220
+#define IDC_EDITOR_VALUES 58229
+#define IDC_EDITOR_LIB_LIST 58240
+#define IDC_EDITOR_LIB_TEXT 58252
+#define LIBRARY "autotest_editor_presets"
+#define IDC_EDITOR_DATE 58260
+#define IDC_EDITOR_TIME_TEXT 58262
+
+#define STORM "fogtest_Static"
+#define FOG "storm_fx_weather_fog_Static_70"
+
+// rows of values in the effects area: [entry, control that holds the value]
+autotest_editor_rows = {
+    private _box = (findDisplay IDD_EDITOR) displayCtrl IDC_EDITOR_VALUES;
+    (allControls findDisplay IDD_EDITOR) select { ctrlParentControlsGroup _x isEqualTo _box && { !isNil { _x getVariable "storm_editor_row" } } }
+        apply { [(_x getVariable "storm_editor_row") select 1, _x] }
+};
+
+[
+    ["Action and settings", {
+        uiNamespace setVariable ["storm_editor_settings", nil];
+        private _before = count actionIDs player;
+        [] call storm_editor_fnc_init;
+        ["action is added", [{ count actionIDs player > (_this select 0) }, 5, [_before]] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        private _settings = uiNamespace getVariable ["storm_editor_settings", createHashMap];
+        ["settings", ["name", "intensity", "duration", "live"] apply { _settings get _x }, ["myStorm", 0.75, 60, true]] call autotest_fnc_checkEqual;
+        ["a base storm is chosen", (_settings get "base") isNotEqualTo ""] call autotest_fnc_check;
+        _settings set ["base", STORM];
+        // the effects of that storm, as choosing it in the dialog does
+        _settings set ["effects", [STORM] call storm_editor_fnc_baseEffects];
+        _settings set ["duration", 0];
+    }],
+
+    ["Dialog", {
+        disableSerialization;
+        ["it opens", [] call storm_editor_fnc_open] call autotest_fnc_check;
+        ["only once", [] call storm_editor_fnc_open, false] call autotest_fnc_checkEqual;
+        private _display = findDisplay IDD_EDITOR;
+        ["it is there", !isNull _display] call autotest_fnc_check;
+
+        private _combo = _display displayCtrl IDC_EDITOR_BASE;
+        ["base storm of the settings", _combo lbData lbCurSel _combo, STORM] call autotest_fnc_checkEqual;
+        ["storms of the mod are listed", lbSize _combo > 5, lbSize _combo] call autotest_fnc_check;
+        ["intensity as percent", ctrlText (_display displayCtrl IDC_EDITOR_INTENSITY_TEXT), "75 %"] call autotest_fnc_checkEqual;
+
+        // the dialog doesn't send anything while it is filled
+        uiSleep 0.5;
+        ["no storm yet", isNil "storm_core_state"] call autotest_fnc_check;
+
+        ["duration", "abc"] call storm_editor_fnc_changed;
+        ["wrong duration is ignored", (uiNamespace getVariable "storm_editor_settings") get "duration", 0] call autotest_fnc_checkEqual;
+        ["duration", " 30 "] call storm_editor_fnc_changed;
+        ["duration in seconds", (uiNamespace getVariable "storm_editor_settings") get "duration", 30] call autotest_fnc_checkEqual;
+        ["duration", "0"] call storm_editor_fnc_changed;
+
+        ["intensity", 0.5] call storm_editor_fnc_changed;
+        uiSleep 4;
+        ["Live waits for a storm of the editor", isNil "storm_core_state"] call autotest_fnc_check;
+    }],
+
+    ["Start, Live and Stop", {
+        ["start is sent", ["start"] call storm_editor_fnc_request] call autotest_fnc_check;
+        ["storm runs", [{ !isNil "storm_core_state" }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["its preset", storm_core_state get "preset", STORM] call autotest_fnc_checkEqual;
+        ["status follows the storm", !isNil "storm_editor_statusHandle"] call autotest_fnc_check;
+
+        // three quick changes: one request after the last one
+        private _revision = storm_core_revision;
+        { ["intensity", _x] call storm_editor_fnc_changed; uiSleep 0.5 } forEach [0.6, 0.7, 0.8];
+        uiSleep 1;
+        ["nothing while changing", storm_core_revision, _revision] call autotest_fnc_checkEqual;
+        ["Live sends once", [{ storm_core_revision > (_this select 0) }, 6, [_revision]] call autotest_fnc_waitFor] call autotest_fnc_check;
+        uiSleep 4;
+        ["only once", storm_core_revision, _revision + 1] call autotest_fnc_checkEqual;
+        ["with a short transition", round ((storm_core_state get "timeEnd") - (storm_core_state get "timeStart")), 3] call autotest_fnc_checkEqual;
+
+        ["stop is sent", ["stop"] call storm_editor_fnc_request] call autotest_fnc_check;
+        ["storm has ended", [{ isNil "storm_core_state" }, 20] call autotest_fnc_waitFor] call autotest_fnc_check;
+        _revision = storm_core_revision;
+        ["intensity", 0.4] call storm_editor_fnc_changed;
+        uiSleep 4;
+        ["no Live after Stop", storm_core_revision, _revision] call autotest_fnc_checkEqual;
+    }],
+
+    ["Effects area", {
+        disableSerialization;
+        ["base", STORM] call storm_editor_fnc_changed;
+        private _settings = uiNamespace getVariable "storm_editor_settings";
+        ["effects of the base storm", ((_settings get "effects") get "fog") get "presets", [FOG]] call autotest_fnc_checkEqual;
+        ["every loaded effect is listed", lbSize ((findDisplay IDD_EDITOR) displayCtrl IDC_EDITOR_EFFECTS), count ("true" configClasses (configFile >> "CfgStorm_Effects"))] call autotest_fnc_checkEqual;
+        ["no change: the base storm", [] call storm_editor_fnc_buildStorm, STORM] call autotest_fnc_checkEqual;
+
+        ["effect", "fog"] call storm_editor_fnc_changed;
+        private _rows = call autotest_editor_rows;
+        ["a row per value of the fog", _rows apply { _x select 0 }, ["value", "decay", "base", "dynamic"]] call autotest_fnc_checkEqual;
+
+        private _density = (_rows select { (_x select 0) isEqualTo "value" }) select 0 select 1;
+        ["a value that fits is kept", [_density, 0.4] call storm_editor_fnc_setValue] call autotest_fnc_check;
+        ["one outside the limits isn't", [_density, 5] call storm_editor_fnc_setValue, false] call autotest_fnc_checkEqual;
+        ["changes of the preset", (_settings get "values") get toLowerANSI FOG, createHashMapFromArray [["value", 0.4]]] call autotest_fnc_checkEqual;
+        hintSilent "";
+
+        ["coef", 0.5] call storm_editor_fnc_changePresets;
+        private _storm = [] call storm_editor_fnc_buildStorm;
+        ["a storm preset of the editor", "storm_editor_" in _storm, _storm] call autotest_fnc_check;
+        private _preset = ["CfgStorm_Presets", _storm] call storm_core_fnc_getPreset;
+        ["named as in the dialog", _preset get "displayname", "myStorm"] call autotest_fnc_checkEqual;
+        private _fog = (_preset get "fog") get "presets";
+        ["fog with the changed value", (["CfgStorm_EffectPresets", _fog select 0] call storm_core_fnc_getPreset) get "value", 0.4] call autotest_fnc_checkEqual;
+        ["coef of the fog", (_preset get "fog") get "coef", 0.5] call autotest_fnc_checkEqual;
+
+        // back to the value of the preset, and the fog off
+        // through the code of the button of the row. ctrlActivate doesn't raise its ButtonClick event
+        [(_density getVariable "storm_editor_row") select 5] call storm_editor_fnc_resetRow;
+        ["the row still exists", ctrlShown _density] call autotest_fnc_check;
+        ["no changes left", toLowerANSI FOG in (_settings get "values"), false] call autotest_fnc_checkEqual;
+        ["preset", ""] call storm_editor_fnc_changePresets;
+        _storm = [] call storm_editor_fnc_buildStorm;
+        ["fog off", ((["CfgStorm_Presets", _storm] call storm_core_fnc_getPreset) get "fog") get "presets", []] call autotest_fnc_checkEqual;
+        ["no rows without a preset", count call autotest_editor_rows, 0] call autotest_fnc_checkEqual;
+
+        // a stackable effect
+        ["effect", "particle"] call storm_editor_fnc_changed;
+        ["add", "storm_fx_particle_Snow_25"] call storm_editor_fnc_changePresets;
+        ["added to the storm", ((_settings get "effects") get "particle") get "presets", ["storm_fx_particle_Snow_25"]] call autotest_fnc_checkEqual;
+        ["its values are shown", count call autotest_editor_rows > 5] call autotest_fnc_check;
+        ["remove", ""] call storm_editor_fnc_changePresets;
+        ["removed", ((_settings get "effects") get "particle") get "presets", []] call autotest_fnc_checkEqual;
+
+        ["base", STORM] call storm_editor_fnc_changed;
+        ["a new base storm drops the changes", [] call storm_editor_fnc_buildStorm, STORM] call autotest_fnc_checkEqual;
+    }],
+
+    ["Library, export and import", {
+        disableSerialization;
+        storm_editor_libraryVariable = LIBRARY;
+        profileNamespace setVariable [LIBRARY, nil];
+        private _display = findDisplay IDD_EDITOR;
+        [_display, "library"] call storm_editor_fnc_showTab;
+        ["the library is shown", ctrlShown (_display displayCtrl IDC_EDITOR_LIB_LIST)] call autotest_fnc_check;
+        ["the effects aren't", ctrlShown (_display displayCtrl IDC_EDITOR_EFFECTS), false] call autotest_fnc_checkEqual;
+
+        // a known change: fog thinner and weaker
+        ["base", STORM] call storm_editor_fnc_changed;
+        private _settings = uiNamespace getVariable "storm_editor_settings";
+        (_settings get "values") set [toLowerANSI FOG, createHashMapFromArray [["value", 0.4]]];
+        ((_settings get "effects") get "fog") set ["coef", 0.5];
+
+        ["save", ["save"] call storm_editor_fnc_library] call autotest_fnc_check;
+        private _library = profileNamespace getVariable [LIBRARY, []];
+        ["one entry", count _library, 1] call autotest_fnc_checkEqual;
+        private _entry = _library select 0;
+        ["entry", _entry select [0, 5], [1, "myStorm", STORM, [["fog", [FOG], 0.5]], [[FOG, [["value", 0.4]]]]]] call autotest_fnc_checkEqual;
+        ["save again replaces it", ["save"] call storm_editor_fnc_library && { count (profileNamespace getVariable [LIBRARY, []]) isEqualTo 1 }] call autotest_fnc_check;
+
+        private _config = [[_entry], "custom_"] call storm_editor_fnc_exportConfig;
+        {
+            [format ["config text: %1", _x], _x in _config, _config] call autotest_fnc_check;
+        } forEach [
+            "import storm_fx_weather_fog_Static_70 from CfgStorm_EffectPresets;",
+            "class custom_myStorm_fx_weather_fog_Static_70: storm_fx_weather_fog_Static_70 {",
+            "value = 0.4;",
+            "import fogtest_Static from CfgStorm_Presets;",
+            "class custom_myStorm: fogtest_Static {",
+            "displayName = ""myStorm"";",
+            "presets[] = {""custom_myStorm_fx_weather_fog_Static_70""}; coef = 0.5;"
+        ];
+        private _twice = ([[_entry, _entry], "custom_"] call storm_editor_fnc_exportConfig) splitString toString [10];
+        ["two storms import each class once", count (_twice select { "import fogtest_Static" in _x }), 1] call autotest_fnc_checkEqual;
+        private _classes = (_twice select { "class custom_" in _x }) apply { toLowerANSI ((_x splitString " :") select 1) };
+        ["every class once", count _classes, count (_classes arrayIntersect _classes)] call autotest_fnc_checkEqual;
+
+        // editor text survives export and import unchanged
+        ["exportText"] call storm_editor_fnc_library;
+        private _text = ctrlText (_display displayCtrl IDC_EDITOR_LIB_TEXT);
+        ["editor text reads back", parseSimpleArray _text, _entry] call autotest_fnc_checkEqual;
+        ["import", ["import"] call storm_editor_fnc_library] call autotest_fnc_check;
+        _library = profileNamespace getVariable [LIBRARY, []];
+        ["imported under a free name", _library apply { _x select 1 }, ["myStorm", "myStorm_2"]] call autotest_fnc_checkEqual;
+        ["same content", (_library select 1) select [2, 3], _entry select [2, 3]] call autotest_fnc_checkEqual;
+
+        // what doesn't fit
+        private _wrong = +_entry;
+        _wrong set [0, 99];
+        ["another format version", ([_wrong, true] call storm_editor_fnc_fromEntry) select 0, false] call autotest_fnc_checkEqual;
+        _wrong = +_entry;
+        _wrong set [4, [[FOG, [["value", 7], ["decay", 0.01]]], ["autotest_unknown", [["value", 1]]]]];
+        ([_wrong, true] call storm_editor_fnc_fromEntry) params ["_fits", "_messages"];
+        ["values that don't fit are left out", [_fits, count _messages], [true, 2]] call autotest_fnc_checkEqual;
+
+        // pasted text is only stored as far as it fits: no config from it, no wrong types in the library
+        _wrong = +_entry;
+        _wrong set [3, [["fog"" }; class evil { x = 1", [FOG], 0.5], ["fog", [FOG], 0.5]]];
+        _wrong set [4, [[FOG, [["value", 7], ["blurriness", 1], ["decay", 0.01]]]]];
+        _wrong set [5, [1, 2]];
+        (_display displayCtrl IDC_EDITOR_LIB_TEXT) ctrlSetText str _wrong;
+        ["import with wrong parts", ["import"] call storm_editor_fnc_library] call autotest_fnc_check;
+        private _stored = (profileNamespace getVariable [LIBRARY, []]) select -1;
+        ["only what fits is stored", _stored select [3, 3], [[["fog", [FOG], 0.5]], [[FOG, [["decay", 0.01]]]], ""]] call autotest_fnc_checkEqual;
+        ["its config text has no foreign class", "evil" in ([[_stored]] call storm_editor_fnc_exportConfig), false] call autotest_fnc_checkEqual;
+        // deleteAt takes no negative index
+        private _kept = profileNamespace getVariable [LIBRARY, []];
+        _kept deleteAt (count _kept - 1);
+        profileNamespace setVariable [LIBRARY, _kept];
+        {
+            (_display displayCtrl IDC_EDITOR_LIB_TEXT) ctrlSetText _x;
+            [format ["broken text isn't imported: %1", _x], ["import"] call storm_editor_fnc_library, false] call autotest_fnc_checkEqual;
+        } forEach ["[1, ""x""", "nothing", "[1, 2, 3]", "[[1, 5, 7, 8, 9, 10]]"];
+        ["the library is unchanged", count (profileNamespace getVariable [LIBRARY, []]), 2] call autotest_fnc_checkEqual;
+
+        // load into the dialog
+        ["base", "storm_presets_Sandstorm"] call storm_editor_fnc_changed;
+        (_display displayCtrl IDC_EDITOR_LIB_LIST) lbSetCurSel 0;
+        ["load", ["load"] call storm_editor_fnc_library] call autotest_fnc_check;
+        ["base storm is back", _settings get "base", STORM] call autotest_fnc_checkEqual;
+        ["values are back", (_settings get "values") get toLowerANSI FOG, createHashMapFromArray [["value", 0.4]]] call autotest_fnc_checkEqual;
+        ["coef is back", ((_settings get "effects") get "fog") get "coef", 0.5] call autotest_fnc_checkEqual;
+        ["the built storm has them", (((["CfgStorm_Presets", [] call storm_editor_fnc_buildStorm] call storm_core_fnc_getPreset) get "fog") get "coef"), 0.5] call autotest_fnc_checkEqual;
+
+        (_display displayCtrl IDC_EDITOR_LIB_LIST) lbSetCurSel 1;
+        ["duplicate"] call storm_editor_fnc_library;
+        _settings set ["name", "autotestRenamed"];
+        ["rename", ["rename"] call storm_editor_fnc_library] call autotest_fnc_check;
+        ["names", (profileNamespace getVariable [LIBRARY, []]) apply { _x select 1 }, ["myStorm", "myStorm_2", "autotestRenamed"]] call autotest_fnc_checkEqual;
+
+        [_display, "effects"] call storm_editor_fnc_showTab;
+        hintSilent "";
+    }],
+
+    ["Time, place and weather", {
+        params ["_ctx"];
+        disableSerialization;
+        private _display = findDisplay IDD_EDITOR;
+        private _date = date;
+        private _weather = [overcast, rain, fogParams, wind];
+        private _position = getPosATL player;
+        [_display, "place"] call storm_editor_fnc_showTab;
+        ["the area is shown", ctrlShown (_display displayCtrl IDC_EDITOR_DATE)] call autotest_fnc_check;
+
+        // config of all mods
+        private _editor = configFile >> "CfgStorm_Editor";
+        {
+            private _world = configName _x;
+            {
+                [format ["spot %1 %2", _world, configName _x], count getArray (_x >> "position") isEqualTo 3 && { getText (_x >> "displayName") isNotEqualTo "" }] call autotest_fnc_check;
+            } forEach ("true" configClasses _x);
+        } forEach ("true" configClasses (_editor >> "Spots"));
+        {
+            private _time = getNumber (_x >> "time");
+            [format ["time %1", configName _x], _time >= 0 && { _time < 24 }, _time] call autotest_fnc_check;
+        } forEach ("true" configClasses (_editor >> "Times"));
+        {
+            private _values = [getNumber (_x >> "overcast"), getNumber (_x >> "rain")] + getArray (_x >> "fog");
+            [format ["weather %1", configName _x], count getArray (_x >> "wind") isEqualTo 2 && { count _values isEqualTo 5 } && { _values findIf { _x < 0 || _x > 1 } isEqualTo -1 }, _values] call autotest_fnc_check;
+        } forEach ("true" configClasses (_editor >> "Weather"));
+        ["spots of Altis", count (["Altis"] call storm_editor_fnc_spots) > 0] call autotest_fnc_check;
+
+        // date and time through setDate
+        ["date", ["date", "2031-03-07"] call storm_editor_fnc_place] call autotest_fnc_check;
+        ["date is set", date select [0, 3], [2031, 3, 7]] call autotest_fnc_checkEqual;
+        ["a wrong date isn't", ["date", "2031-13-07"] call storm_editor_fnc_place, false] call autotest_fnc_checkEqual;
+        ["the field shows the date", ctrlText (_display displayCtrl IDC_EDITOR_DATE), "2031-03-07"] call autotest_fnc_checkEqual;
+        ["time", ["time", 18.5] call storm_editor_fnc_place] call autotest_fnc_check;
+        ["time is set", date select [3, 2], [18, 30]] call autotest_fnc_checkEqual;
+        ["the field shows the time", ctrlText (_display displayCtrl IDC_EDITOR_TIME_TEXT), "18:30"] call autotest_fnc_checkEqual;
+        ["quick pick", ["times", "Dawn"] call storm_editor_fnc_place] call autotest_fnc_check;
+        ["time of the quick pick", date select [3, 2], [5, 30]] call autotest_fnc_checkEqual;
+
+        // weather before the storm: only without a storm
+        ["no storm runs", [{ isNil "storm_core_state" }, 15] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["kept at the start", count ((uiNamespace getVariable "storm_editor_settings") get "weather"), 4] call autotest_fnc_checkEqual;
+        ["template", ["weatherApply", "Rain"] call storm_editor_fnc_place] call autotest_fnc_check;
+        ["clouds of the template", abs (overcast - 0.9) < 0.01, overcast] call autotest_fnc_check;
+        ["take current", ["weatherTake"] call storm_editor_fnc_place] call autotest_fnc_check;
+        ["weatherApply", "Clear"] call storm_editor_fnc_place;
+        ["reset", ["weatherReset"] call storm_editor_fnc_place] call autotest_fnc_check;
+        ["the kept weather is back", abs (overcast - 0.9) < 0.01, overcast] call autotest_fnc_check;
+        hintSilent "";
+
+        // terrain change: only the checks, loading would end the autotest
+        private _terrains = ([] call storm_editor_fnc_terrains) apply { toLowerANSI (_x select 0) };
+        ["terrains include Altis and this one", "altis" in _terrains && { toLowerANSI worldName in _terrains }, _terrains] call autotest_fnc_check;
+        ["no change to this terrain", [worldName, false] call storm_editor_fnc_changeTerrain, false] call autotest_fnc_checkEqual;
+        ["no change to an unknown one", ["autotest_noTerrain", false] call storm_editor_fnc_changeTerrain, false] call autotest_fnc_checkEqual;
+
+        setDate _date;
+        _weather params ["_overcast", "_rain", "_fog", "_wind"];
+        0 setOvercast _overcast;
+        0 setRain _rain;
+        0 setFog _fog;
+        setWind [_wind select 0, _wind select 1, true];
+        forceWeatherChange;
+        player setPosATL _position;
+        [_display, "effects"] call storm_editor_fnc_showTab;
+    }, 40],
+
+    ["Export of a storm of a mission", {
+        // a storm of the mission without a storm of a mod as parent
+        private _text = ["fogtest_Static", false] call storm_editor_fnc_exportPreset;
+        private _entry = parseSimpleArray _text;
+        ["editor text", count _entry, 6] call autotest_fnc_checkEqual;
+        ["starts from a storm of a mod", isClass (configFile >> "CfgStorm_Presets" >> (_entry select 2)), _entry select 2] call autotest_fnc_check;
+        ([_entry, true] call storm_editor_fnc_fromEntry) params ["_fits", "_messages"];
+        ["the editor can load it", [_fits, _messages], [true, []]] call autotest_fnc_checkEqual;
+
+        // a storm added by script, with a changed preset
+        private _modStorm = configName (("getNumber (_x >> 'scope') isEqualTo 2" configClasses (configFile >> "CfgStorm_Presets")) select 0);
+        ["autotest_export_fog", FOG, createHashMapFromArray [["value", 0.4]]] call storm_core_fnc_addEffectPreset;
+        ["autotest_export", _modStorm, createHashMapFromArray [["fog", createHashMapFromArray [["presets", ["autotest_export_fog"]], ["coef", 0.5]]]]] call storm_core_fnc_addStormPreset;
+        _entry = parseSimpleArray (["autotest_export", false] call storm_editor_fnc_exportPreset);
+        ["base storm it was added from", _entry select 2, _modStorm] call autotest_fnc_checkEqual;
+        ["fog with the preset of the mod", (_entry select 3) select { (_x select 0) == "fog" }, [["fog", [FOG], 0.5]]] call autotest_fnc_checkEqual;
+        ["and the changed value", _entry select 4, [[FOG, [["value", 0.4]]]]] call autotest_fnc_checkEqual;
+        ["unknown storm", ["autotest_noStorm", false] call storm_editor_fnc_exportPreset, ""] call autotest_fnc_checkEqual;
+
+        storm_core_addedPresets deleteAt "autotest_export_fog";
+        storm_core_addedStorms deleteAt "autotest_export";
+    }],
+
+    ["Everything is as before", {
+        (findDisplay IDD_EDITOR) closeDisplay 2;
+        ["dialog is closed", [{ isNull findDisplay IDD_EDITOR }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["status stops", isNil "storm_editor_statusHandle"] call autotest_fnc_check;
+        { if ( (player actionParams _x) select 0 regexMatch ".*STORM.*" ) then { player removeAction _x } } forEach actionIDs player;
+        uiNamespace setVariable ["storm_editor_settings", nil];
+        storm_editor_running = nil;
+        storm_core_addedPresets = nil;
+        storm_core_addedStorms = nil;
+        autotest_editor_rows = nil;
+        profileNamespace setVariable [LIBRARY, nil];
+        storm_editor_libraryVariable = nil;
+        [5] call autotest_helper_fnc_checkClean;
+    }]
+]
