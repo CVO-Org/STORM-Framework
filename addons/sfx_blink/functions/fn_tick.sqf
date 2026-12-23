@@ -41,8 +41,9 @@ GVAR(preset) = _preset;
 
 private _canBlink = [] call FUNC(canBlink);
 
-// frozen in Zeus or as a spectator, but nothing irritates the eyes any more: they recover, so the timer can end
-if ( !_canBlink && { _rate <= 0 } ) then { GVAR(irritation) = (GVAR(irritation) - DECAY * TICK) max 0 };
+// nothing irritates the eyes any more: they recover fast, also in Zeus or as a spectator, so the timer can end
+private _decay = [DECAY, DECAY_CALM] select (_rate <= 0);
+if ( !_canBlink && { _rate <= 0 } ) then { GVAR(irritation) = (GVAR(irritation) - _decay * TICK) max 0 };
 
 if ( _canBlink ) then {
     private _strength = SET(strength);
@@ -51,7 +52,7 @@ if ( _canBlink ) then {
         if ( GVAR(series) ) then { _rate = _rate * SERIES_RATE };
         GVAR(irritation) = (GVAR(irritation) + _rate * _strength * TICK) min IRRITATION_MAX;
     } else {
-        GVAR(irritation) = (GVAR(irritation) - DECAY * TICK) max 0;
+        GVAR(irritation) = (GVAR(irritation) - _decay * TICK) max 0;
     };
 
     [] call FUNC(addDust);

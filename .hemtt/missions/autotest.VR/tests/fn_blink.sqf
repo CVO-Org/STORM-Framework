@@ -457,7 +457,8 @@ autotest_helper_fnc_logRoof = {
         storm_sfx_blink_irritation = 50;
         ["the key blinks", [] call storm_sfx_blink_fnc_keyBlink] call autotest_fnc_check;
         ["a blink runs", call autotest_helper_fnc_blinks] call autotest_fnc_check;
-        ["it eases the eyes", storm_sfx_blink_irritation <= 40 && { storm_sfx_blink_irritation >= 25 }, storm_sfx_blink_irritation] call autotest_fnc_check;
+        // the storm Quiet doesn't irritate: the eyes also recover by up to 5 points per run of the timer
+        ["it eases the eyes", storm_sfx_blink_irritation <= 40 && { storm_sfx_blink_irritation >= 15 }, storm_sfx_blink_irritation] call autotest_fnc_check;
         ["not during a blink", [] call storm_sfx_blink_fnc_keyBlink, false] call autotest_fnc_checkEqual;
         ["the blink ends", [{ !(call autotest_helper_fnc_blinks) }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["not again within a second", [] call storm_sfx_blink_fnc_keyBlink, false] call autotest_fnc_checkEqual;
@@ -534,7 +535,9 @@ autotest_helper_fnc_logRoof = {
             [_x + " ends a blink", "storm_sfx_blink_fnc_endBlink" in _entry, _entry] call autotest_fnc_check;
         } forEach ["RscDisplayInterrupt", "RscDisplayMPInterrupt"];
 
-        // squinting is gone at once, too, and frozen meanwhile
+        // squinting is gone at once, too, and frozen meanwhile while something irritates the eyes
+        private _quiet = (storm_sfx_blink_slots get "blink") get "preset";
+        _quiet set ["irritation", 0.01];
         storm_sfx_blink_irritation = 60;
         uiSleep 0.6;
         ["condition: squinting", call autotest_helper_fnc_lidHeight > 0] call autotest_fnc_check;
@@ -544,6 +547,9 @@ autotest_helper_fnc_logRoof = {
         private _frozen = storm_sfx_blink_irritation;
         uiSleep 1.1;
         ["the irritation is frozen", storm_sfx_blink_irritation, _frozen] call autotest_fnc_checkEqual;
+        _quiet set ["irritation", 0];
+        uiSleep 1.1;
+        ["once nothing irritates them, the eyes recover on the map too", storm_sfx_blink_irritation < _frozen - 5, [_frozen, storm_sfx_blink_irritation]] call autotest_fnc_check;
         openMap false;
         call autotest_helper_fnc_freshEyes;
     }, 90],
@@ -590,10 +596,13 @@ autotest_helper_fnc_logRoof = {
     ["Irritated eyes after the storm and in strong wind", {
         ["blink_Fast", 0, 1] call storm_core_fnc_request;
         [{ !isNil "storm_sfx_blink_irritation" }, 5] call autotest_fnc_waitFor;
+        // badly irritated eyes (below a series): the storm presets suite gives every storm 25 s to clean up
+        storm_sfx_blink_irritation = 50;
         [0] call storm_core_fnc_stop;
         uiSleep 1;
-        storm_sfx_blink_irritation = 1.5;
         ["the eyes recover after the storm", [storm_sfx_blink_fnc_tick] call autotest_helper_fnc_blinkHandlers, 1] call autotest_fnc_checkEqual;
+        private _start = diag_tickTime;
+        ["within 15 s nothing is left of them", [{ isNil "storm_sfx_blink_irritation" }, 15] call autotest_fnc_waitFor, diag_tickTime - _start] call autotest_fnc_check;
         call autotest_helper_fnc_checkNoBlinking;
 
         private _wind = wind;

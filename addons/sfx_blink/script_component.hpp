@@ -25,6 +25,8 @@
 #define SERIES_LOWER 40
 // points per second the eyes recover without wind, in cover or with eye protection
 #define DECAY 1
+// points per second once nothing irritates the eyes any more (no storm, no wind): after a storm they are clear within seconds
+#define DECAY_CALM 10
 // during a series the eyes get irritated half as fast, so that a dense storm doesn't keep the player blinking forever
 #define SERIES_RATE 0.5
 // points one blink takes away, random in between. A blink on the key takes away more

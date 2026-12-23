@@ -736,8 +736,8 @@ Wind and storms irritate the eyes of players who are outside without eye protect
 A value from 0 to 100, kept locally on every client for its own player. Nothing goes over the network.
 
 - **Rises** while the player is exposed (`storm_core_fnc_isExposed`): the rate of the preset times the intensity of the slot, or, with the background setting, times the wind between `windMin` and `windMax`. With both, the stronger rate counts, nothing is added up. There is only one timer for both layers.
-- **Falls** by 1 point per second in a building, a closed vehicle, with eye protection, without wind, and after the storm. The timer runs until the eyes have recovered, then ends by itself.
-- **Reset** on death, respawn and a change of unit. **Frozen** while the player can't blink (Zeus, spectator, map, unconscious), as long as something still irritates the eyes; otherwise they recover there too.
+- **Falls** by 1 point per second in a building, a closed vehicle or with eye protection while the storm or the wind goes on, and by 10 points per second once nothing irritates the eyes any more (after the storm, wind below `windMin`). The timer runs until the eyes have recovered, then ends by itself.
+- **Reset** on death, respawn and a change of unit. **Frozen** while the player can't blink (Zeus, spectator, map, unconscious), as long as something still irritates the eyes; otherwise they recover there too, at 10 points per second.
 - **Squinting:** from 20 on the lids close a bit, smoothly with the value, at most a third of the screen at 100.
 - **Series:** from 70 on the player blinks. Every blink takes 5 to 20 points off, the series ends below 40. During a series the eyes get irritated half as fast, so that a dense storm doesn't keep the player blinking forever. A bit of steady blinking can stay in a dense storm: it is a clear sign for "goggles on or get inside".
 - **Every blink** is rolled on its own: 0.15 to 0.5 seconds; mostly fully closed, one in five only a flutter (40 to 70 %).
