@@ -23,7 +23,7 @@
 params ["_name"];
 
 if ( count (["CfgStorm_Presets", _name] call storm_core_fnc_getPreset) isEqualTo 0 ) exitWith {
-    diag_log text format ["[ FAIL     ] preset %1 can't be used, see the warning above", _name];
+    diag_log text format ["[ AUTOTEST ] [ FAIL     ] preset %1 can't be used, see the warning above", _name];
     "failed"
 };
 

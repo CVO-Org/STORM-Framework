@@ -19,7 +19,10 @@ params [["_last", false]];
 [0] call storm_core_fnc_stop;
 private _end = diag_tickTime + 10;
 waitUntil { uiSleep 0.2; isNil "storm_core_state" || { diag_tickTime > _end } };
-if !( isNil "storm_core_state" ) then { diag_log text "[ FAIL     ] the storm didn't end within 10 s" };
+if !( isNil "storm_core_state" ) then {
+    feedback_selftestFails = feedback_selftestFails + 1;
+    diag_log text "[ AUTOTEST ] [ FAIL     ] the storm didn't end within 10 s";
+};
 
 if ( _last ) exitWith {};
 

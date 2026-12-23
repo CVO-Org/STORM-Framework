@@ -21,7 +21,7 @@
 
 params ["_name"];
 
-private _utc = systemTimeUTC;
+private _utc = systemTimeUTC apply { [str _x, "0" + str _x] select (_x < 10) };
 private _data = +feedback_dialogData;
 { _data set _x } forEach [
     ["round", feedback_round],
@@ -44,7 +44,8 @@ if ( feedback_selftest ) exitWith {
     // the JSON must come back as it went in
     private _back = fromJSON _json;
     private _same = (_back get "notes") isEqualTo (_data get "notes") && { (_back get "overall") isEqualTo (_data get "overall") };
-    diag_log text format ["[ %1 ] JSON round trip of %2, %3 characters", ["FAIL    ", "PASS    "] select _same, _name, count _json];
+    if !( _same ) then { feedback_selftestFails = feedback_selftestFails + 1 };
+    diag_log text format ["[ AUTOTEST ] [ %1 ] JSON round trip of %2, %3 characters", ["FAIL    ", "PASS    "] select _same, _name, count _json];
 };
 
 private _ratings = profileNamespace getVariable ["storm_feedback_ratings", createHashMap];

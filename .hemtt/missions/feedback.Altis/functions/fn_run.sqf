@@ -59,7 +59,9 @@ if ( feedback_selftest ) then { _presets resize (2 min count _presets) };
     "world " + worldName, "version " + getText (configFile >> "CfgPatches" >> "storm_main" >> "versionStr"),
     "selftest " + str feedback_selftest
 ] call feedback_fnc_log;
-if ( feedback_selftest ) then { diag_log text format ["[ INIT     ] feedback self test: %1 presets", count _presets] };
+// self test lines carry "[ AUTOTEST ]", the only lines tools\autotest.ps1 reads; checks that fail count up feedback_selftestFails
+feedback_selftestFails = 0;
+if ( feedback_selftest ) then { diag_log text format ["[ AUTOTEST ] [ INIT     ] feedback self test: %1 presets", count _presets] };
 
 private _saved = 0;
 private _failed = 0;
@@ -95,8 +97,9 @@ feedback_status set ["preset", ""];
 hint parseText format [localize "STR_feedback_done", _saved];
 
 if ( feedback_selftest ) then {
-    private _ok = _saved isEqualTo count _presets && { _failed isEqualTo 0 };
-    diag_log text format ["[ DONE     ] %1 / %2 successful - failed: %3 - skipped: 0", _saved, count _presets, (count _presets) - _saved];
+    private _bad = ((count _presets) - _saved + feedback_selftestFails) min (count _presets);
+    private _ok = _bad isEqualTo 0;
+    diag_log text format ["[ AUTOTEST ] [ DONE     ] %1 / %2 successful - failed: %3 - skipped: 0", (count _presets) - _bad, count _presets, _bad];
     uiNamespace setVariable ["feedback_selftestDone", true];
     endMission (["LOSER", "END1"] select _ok);
     uiSleep 10;
