@@ -52,7 +52,7 @@
     .\tools\pictures.ps1 storms -Storm Sandstorm,Sandstorm_fog70 -View foot,inside      see tools\pictures\storms\variants.hpp
     .\tools\pictures.ps1 storms -Compare .hemttout\pictures\2026-12-17_120000_storms    before and after
     .\tools\pictures.ps1 moments -Preset lightning
-    .\tools\pictures.ps1 ai -Preset clear,Fog90_100 -Repeats 3
+    .\tools\pictures.ps1 ai -Preset clear,Dynamic40_100 -Repeats 3
     .\tools\pictures.ps1 particles -Preset Dust_35,Sandstorm
     .\tools\pictures.ps1 fog -Terrain altis,livonia,lythium
     .\tools\pictures.ps1 post
@@ -178,7 +178,7 @@ function New-Round([string] $world, [int[]] $intensities, [double] $clouds) {
         'post' { if ($Preset) { 40 + 9 * $Preset.Count } else { 360 } }
         # lightning about 23 strikes, blink 2 storms
         'moments' { $(if (-not $Preset -or $Preset -contains 'lightning') { 440 } else { 20 }) + $(if (-not $Preset -or $Preset -contains 'blink') { 190 } else { 0 }) }
-        'ai' { 20 + $(if ($Preset) { $Preset.Count } else { 7 }) * (20 + $Repeats * 80) }
+        'ai' { 20 + $(if ($Preset) { $Preset.Count } else { 15 }) * (20 + $Repeats * 80) }
         'fog' { if ($Preset) { 60 + 25 * $Preset.Count } else { 180 } }
     }
     [pscustomobject]@{ Terrain = $world; Intensities = $intensities; Overcast = $clouds; Seconds = [int] $seconds }
@@ -878,7 +878,7 @@ $look = if ($MonitorTest) {
 } }
 
 $table = @(if ($results.Count) {
-    '{0,-10} {1,-6} {2,5} {3,4} {4,9} {5,10} {6,7} {7,11} {8,7} {9,7} {10,6}' -f 'condition', 'test', 'm', 'n', 'noticed %', 'after s', 'shot %', 'first shot', 'shots', 'hits', 'hit %'
+    '{0,-13} {1,-6} {2,5} {3,4} {4,9} {5,10} {6,7} {7,11} {8,7} {9,7} {10,6}' -f 'condition', 'test', 'm', 'n', 'noticed %', 'after s', 'shot %', 'first shot', 'shots', 'hits', 'hit %'
     $results | Group-Object Condition, Test, Distance | ForEach-Object {
         $group = $_.Group
         $noticed = @($group | Where-Object { $_.Noticed -ge 0 })
@@ -887,7 +887,7 @@ $table = @(if ($results.Count) {
         $hits = ($group | Measure-Object Hits -Sum).Sum
         $mean = { param($list, $field) if ($list) { [Math]::Round(($list | Measure-Object $field -Average).Average, 1) } else { '-' } }
         # shots and hits are per soldier
-        '{0,-10} {1,-6} {2,5} {3,4} {4,9} {5,10} {6,7} {7,11} {8,7} {9,7} {10,6}' -f $group[0].Condition, $group[0].Test, $group[0].Distance, $group.Count,
+        '{0,-13} {1,-6} {2,5} {3,4} {4,9} {5,10} {6,7} {7,11} {8,7} {9,7} {10,6}' -f $group[0].Condition, $group[0].Test, $group[0].Distance, $group.Count,
             [int](100 * $noticed.Count / $group.Count), (& $mean $noticed 'Noticed'), [int](100 * $shooting.Count / $group.Count), (& $mean $shooting 'FirstShot'),
             [Math]::Round($shots / $group.Count, 1), [Math]::Round($hits / $group.Count, 1), $(if ($shots) { [int](100 * $hits / $shots) } else { '-' })
     }
