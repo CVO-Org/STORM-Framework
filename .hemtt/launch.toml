@@ -40,6 +40,13 @@ mission = "test.VR"
 extends = "default"
 mission = "thunder.Stratis"
 
+# Rate every storm preset: plays them one after the other at 20-100 %, a dialog after each one. The preview starts by itself.
+#   hemtt launch feedback
+# Table of the ratings from the RPT:  .\tools\feedback-report.ps1
+[feedback]
+extends = "default"
+mission = "feedback.Altis"
+
 # Multiplayer test mission in the editor. Chain it last, after a modset:
 #   hemtt launch default mptest
 # Unattended, with a dedicated server and two clients on this PC (STORM needs CBA and ACE):

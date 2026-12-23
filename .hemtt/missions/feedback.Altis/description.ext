@@ -1,0 +1,71 @@
+// Feedback mission:  hemtt launch feedback
+// Plays every storm preset of CfgStorm_Presets one after the other, each at 20, 40, 60, 80 and 100 % intensity. After each
+// storm a dialog asks for a rating. Every rating goes to the RPT; .\tools\feedback-report.ps1 makes a table of them.
+// Presets of new effects and storms take part by themselves: the mission reads them from the config.
+// Nothing of this mission ships in the mod.
+
+author = "Zorn";
+onLoadName = "STORM: preset feedback";
+
+enableDebugConsole = 1;
+
+// no debriefing: it waits for someone to press continue
+debriefing = 0;
+respawn = "NONE";
+
+class Params {
+    class feedback_stepSeconds {
+        title = $STR_feedback_param_step;
+        values[] = {10, 15, 18, 24, 30};
+        texts[] = {"10 s", "15 s", "18 s", "24 s", "30 s"};
+        default = 18;
+    };
+    class feedback_hour {
+        title = $STR_feedback_param_hour;
+        values[] = {7, 10, 14, 19, 23};
+        texts[] = {"07:00", "10:00", "14:00", "19:00", "23:00"};
+        default = 10;
+    };
+    class feedback_clouds {
+        title = $STR_feedback_param_clouds;
+        values[] = {0, 1};
+        texts[] = {$STR_feedback_param_clouds_mission, $STR_feedback_param_clouds_storm};
+        default = 1;
+    };
+    class feedback_skipRated {
+        title = $STR_feedback_param_skipRated;
+        values[] = {0, 1};
+        texts[] = {$STR_feedback_no, $STR_feedback_yes};
+        default = 0;
+    };
+};
+
+class CfgFunctions {
+    class feedback {
+        class main {
+            file = "functions";
+            class actions {};
+            class clouds {};
+            class dialog {};
+            class dialogResult {};
+            class effects {};
+            class hud {};
+            class log {};
+            class pause {};
+            class playPreset {};
+            class run {};
+            class save {};
+            class setView {};
+            class spots {};
+        };
+    };
+};
+
+// The rating dialog. Its controls are made in functions\fn_dialog.sqf, so the list of effects can follow the preset
+class feedback_dialog {
+    idd = 77100;
+    movingEnable = 0;
+    enableSimulation = 1;
+    onLoad = "uiNamespace setVariable ['feedback_display', _this select 0]";
+    class controls {};
+};

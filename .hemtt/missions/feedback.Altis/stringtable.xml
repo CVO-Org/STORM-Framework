@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="Feedback mission">
+    <Package name="feedback">
+        <Key ID="STR_feedback_param_step">
+            <English>Seconds per step (5 steps per storm)</English>
+            <German>Sekunden pro Stufe (5 Stufen pro Sturm)</German>
+        </Key>
+        <Key ID="STR_feedback_param_hour">
+            <English>Time of day</English>
+            <German>Tageszeit</German>
+        </Key>
+        <Key ID="STR_feedback_param_clouds">
+            <English>Clouds</English>
+            <German>Wolken</German>
+        </Key>
+        <Key ID="STR_feedback_param_clouds_mission">
+            <English>Those of the mission (clouds take up to an hour to change)</English>
+            <German>Die der Mission (Wolken brauchen bis zu einer Stunde)</German>
+        </Key>
+        <Key ID="STR_feedback_param_clouds_storm">
+            <English>Those of the storm at 100 %, at once</English>
+            <German>Die des Sturms bei 100 %, sofort</German>
+        </Key>
+        <Key ID="STR_feedback_param_skipRated">
+            <English>Leave out storms that already have a rating in this profile</English>
+            <German>Stürme weglassen, die in diesem Profil schon bewertet sind</German>
+        </Key>
+        <Key ID="STR_feedback_yes">
+            <English>Yes</English>
+            <German>Ja</German>
+        </Key>
+        <Key ID="STR_feedback_no">
+            <English>No</English>
+            <German>Nein</German>
+        </Key>
+
+        <Key ID="STR_feedback_view_field">
+            <English>Field (vehicles at 25, 50, 100, 200, 400 m)</English>
+            <German>Feld (Fahrzeuge in 25, 50, 100, 200, 400 m)</German>
+        </Key>
+        <Key ID="STR_feedback_view_car">
+            <English>In the car</English>
+            <German>Im Auto</German>
+        </Key>
+        <Key ID="STR_feedback_view_town">
+            <English>Town</English>
+            <German>Ort</German>
+        </Key>
+        <Key ID="STR_feedback_view_forest">
+            <English>Forest</English>
+            <German>Wald</German>
+        </Key>
+        <Key ID="STR_feedback_view_hill">
+            <English>Hill</English>
+            <German>Hügel</German>
+        </Key>
+
+        <Key ID="STR_feedback_action_view">
+            <English>&lt;t color='#9fd3ff'&gt;Next place&lt;/t&gt;</English>
+            <German>&lt;t color='#9fd3ff'&gt;Nächster Ort&lt;/t&gt;</German>
+        </Key>
+        <Key ID="STR_feedback_action_hold">
+            <English>Hold this step</English>
+            <German>Diese Stufe halten</German>
+        </Key>
+        <Key ID="STR_feedback_action_continue">
+            <English>Continue</English>
+            <German>Weiter</German>
+        </Key>
+        <Key ID="STR_feedback_action_rate">
+            <English>Rate now</English>
+            <German>Jetzt bewerten</German>
+        </Key>
+        <Key ID="STR_feedback_action_repeat">
+            <English>Play this storm again</English>
+            <German>Diesen Sturm neu starten</German>
+        </Key>
+        <Key ID="STR_feedback_action_skip">
+            <English>Skip this storm</English>
+            <German>Diesen Sturm überspringen</German>
+        </Key>
+        <Key ID="STR_feedback_action_quit">
+            <English>&lt;t color='#ff8080'&gt;End the round&lt;/t&gt;</English>
+            <German>&lt;t color='#ff8080'&gt;Runde beenden&lt;/t&gt;</German>
+        </Key>
+
+        <Key ID="STR_feedback_hud_storm">
+            <English>Storm %1/%2: &lt;t color='#ffb000'&gt;%3&lt;/t&gt;  |  %4 %  |  %5 s left  |  %6%7</English>
+            <German>Sturm %1/%2: &lt;t color='#ffb000'&gt;%3&lt;/t&gt;  |  %4 %  |  noch %5 s  |  %6%7</German>
+        </Key>
+        <Key ID="STR_feedback_hud_held">
+            <English>HELD</English>
+            <German>GEHALTEN</German>
+        </Key>
+        <Key ID="STR_feedback_hud_rating">
+            <English>Rating: %1</English>
+            <German>Bewertung: %1</German>
+        </Key>
+        <Key ID="STR_feedback_hud_pause">
+            <English>Next storm in %1 s</English>
+            <German>Nächster Sturm in %1 s</German>
+        </Key>
+        <Key ID="STR_feedback_hud_over">
+            <English>Round over</English>
+            <German>Runde beendet</German>
+        </Key>
+        <Key ID="STR_feedback_done">
+            <English>&lt;t size='1.2'&gt;Round over&lt;/t&gt;&lt;br/&gt;%1 ratings in the RPT.&lt;br/&gt;Table: .\tools\feedback-report.ps1</English>
+            <German>&lt;t size='1.2'&gt;Runde beendet&lt;/t&gt;&lt;br/&gt;%1 Bewertungen im RPT.&lt;br/&gt;Tabelle: .\tools\feedback-report.ps1</German>
+        </Key>
+
+        <Key ID="STR_feedback_dialog_title">
+            <English>&lt;t size='1.3' color='#ffb000'&gt;%1&lt;/t&gt;  &lt;t size='0.8' color='#aaaaaa'&gt;%2, reached %3 %, storm %4 of %5&lt;/t&gt;</English>
+            <German>&lt;t size='1.3' color='#ffb000'&gt;%1&lt;/t&gt;  &lt;t size='0.8' color='#aaaaaa'&gt;%2, erreicht %3 %, Sturm %4 von %5&lt;/t&gt;</German>
+        </Key>
+        <Key ID="STR_feedback_dialog_overall">
+            <English>Overall (0 bad, 5 perfect)</English>
+            <German>Gesamt (0 schlecht, 5 perfekt)</German>
+        </Key>
+        <Key ID="STR_feedback_dialog_tooMuch">
+            <English>Too much from step</English>
+            <German>Zu viel ab Stufe</German>
+        </Key>
+        <Key ID="STR_feedback_never">
+            <English>never</English>
+            <German>nie</German>
+        </Key>
+        <Key ID="STR_feedback_dialog_effect">
+            <English>Effect</English>
+            <German>Effekt</German>
+        </Key>
+        <Key ID="STR_feedback_dialog_rating">
+            <English>Rating</English>
+            <German>Note</German>
+        </Key>
+        <Key ID="STR_feedback_dialog_impression">
+            <English>Impression</English>
+            <German>Eindruck</German>
+        </Key>
+        <Key ID="STR_feedback_dialog_note">
+            <English>Note</English>
+            <German>Notiz</German>
+        </Key>
+        <Key ID="STR_feedback_dialog_notes">
+            <English>Anything else</English>
+            <German>Sonstiges</German>
+        </Key>
+        <Key ID="STR_feedback_weak">
+            <English>too weak</English>
+            <German>zu schwach</German>
+        </Key>
+        <Key ID="STR_feedback_fits">
+            <English>fits</English>
+            <German>passt</German>
+        </Key>
+        <Key ID="STR_feedback_strong">
+            <English>too strong</English>
+            <German>zu stark</German>
+        </Key>
+        <Key ID="STR_feedback_button_save">
+            <English>Save and next storm</English>
+            <German>Speichern, nächster Sturm</German>
+        </Key>
+        <Key ID="STR_feedback_button_repeat">
+            <English>Play again</English>
+            <German>Nochmal abspielen</German>
+        </Key>
+        <Key ID="STR_feedback_button_skip">
+            <English>Skip</English>
+            <German>Überspringen</German>
+        </Key>
+        <Key ID="STR_feedback_button_quit">
+            <English>End the round</English>
+            <German>Runde beenden</German>
+        </Key>
+
+        <!-- effect types: STR_feedback_effect_<class in CfgStorm_Effects>. Without a key the dialog shows the class name -->
+        <Key ID="STR_feedback_effect_weather">
+            <English>Weather (wind, clouds, rain)</English>
+            <German>Wetter (Wind, Wolken, Regen)</German>
+        </Key>
+        <Key ID="STR_feedback_effect_fog">
+            <English>Fog</English>
+            <German>Nebel</German>
+        </Key>
+        <Key ID="STR_feedback_effect_particle">
+            <English>Particles</English>
+            <German>Partikel</German>
+        </Key>
+        <Key ID="STR_feedback_effect_sound">
+            <English>Sound</English>
+            <German>Sound</German>
+        </Key>
+        <Key ID="STR_feedback_effect_post">
+            <English>Colours, grain, blur</English>
+            <German>Farben, Körnung, Unschärfe</German>
+        </Key>
+        <Key ID="STR_feedback_effect_ai_skill">
+            <English>AI</English>
+            <German>KI</German>
+        </Key>
+        <Key ID="STR_feedback_effect_blink">
+            <English>Blinking</English>
+            <German>Blinzeln</German>
+        </Key>
+        <Key ID="STR_feedback_effect_lightning">
+            <English>Lightning</English>
+            <German>Blitze</German>
+        </Key>
+        <Key ID="STR_feedback_effect_interference">
+            <English>Interference (compass)</English>
+            <German>Störungen (Kompass)</German>
+        </Key>
+    </Package>
+</Project>
