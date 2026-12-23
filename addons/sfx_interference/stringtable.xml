@@ -16,5 +16,31 @@
                 <English>storm - SFX Interference</English>
             </Key>
         </Container>
+        <Container name="Entries">
+            <Key ID="STR_storm_sfx_interference_entry_compassAngle">
+                <English>Compass swing</English>
+                <German>Ausschlag des Kompasses</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_compassAngle_desc">
+                <English>How far the needle swings to both sides at intensity 1. 180 is every direction, 0 leaves it alone.</English>
+                <German>Wie weit die Nadel bei Intensität 1 nach beiden Seiten ausschlägt. 180 ist jede Richtung, 0 lässt sie in Ruhe.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_compassPauseMax">
+                <English>Compass pause, longest</English>
+                <German>Kompasspause, längste</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_compassPauseMax_desc">
+                <English>Longest time until the needle swings to another direction.</English>
+                <German>Längste Zeit, bis die Nadel in eine andere Richtung ausschlägt.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_compassPauseMin">
+                <English>Compass pause, shortest</English>
+                <German>Kompasspause, kürzeste</German>
+            </Key>
+            <Key ID="STR_storm_sfx_interference_entry_compassPauseMin_desc">
+                <English>Shortest time until the needle swings to another direction.</English>
+                <German>Kürzeste Zeit, bis die Nadel in eine andere Richtung ausschlägt.</German>
+            </Key>
+        </Container>
     </Package>
 </Project>

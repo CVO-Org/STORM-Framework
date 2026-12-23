@@ -78,6 +78,7 @@ class CfgFunctions {
             class interference {};
             class stormPresets {};
             class effectPresets {};
+            class entries {};
         };
     };
 };

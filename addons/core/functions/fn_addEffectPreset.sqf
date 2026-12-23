@@ -8,13 +8,11 @@
 * Notes:
 * - A preset can't be changed or replaced afterwards, because a storm may already use it.
 * - The list of these presets is public, so a Zeus on another machine can choose them.
-* - A change is ignored with a log line if the preset to start from has no such entry, or if the value has another type than in the
-*   mod's presets of this effect:
-*   - weather: numbers, "" leaves the weather as it is
-*   - fog and ai_skill: numbers
-*   - others: number, string or array as in their CfgStorm.hpp. The content of an array isn't checked
-* - "effect", "slot", "scope", "classname" and "displayname" can't be changed. The name is also the display name.
-* - Limits like 0..1 aren't checked here. The Eden modules check them.
+* - Each value is checked against the definition of its entry in CfgStorm_Effects >> <effect> >> entries: type and limits, see
+*   storm_core_fnc_checkEntry. A value that doesn't fit is ignored with a log line, the preset to start from counts.
+* - Entries without a definition can't be changed, like "effect", "slot" and "scope", and neither can entries with fixed = 1.
+* - An entry that the preset to start from doesn't have is ignored too: a blur value does nothing on a colour correction.
+*   The name is also the display name.
 *
 * Arguments:
 * 0: Name, like a class name: letters, numbers and _ <STRING>
@@ -29,9 +27,6 @@
 *
 * Public: Yes
 */
-
-// they decide what the preset is and where it belongs
-#define FIXED_ENTRIES ["effect", "slot", "scope", "classname", "displayname"]
 
 params [ ["_name", "", [""]], ["_base", "", [""]], ["_changes", createHashMap, [createHashMap]] ];
 
@@ -56,41 +51,20 @@ if ( count _baseValues isEqualTo 0 ) exitWith {
     false
 };
 
-// the presets of the same effect in the mods, with base classes, and the one to start from: they show which types an entry can have
 private _effect = _baseValues getOrDefault ["effect", ""];
-private _examples = configProperties [configFile >> "CfgStorm_EffectPresets", "isClass _x", false] select { getText (_x >> "effect") == _effect };
-_examples = _examples apply { ["CfgStorm_EffectPresets", configName _x] call FUNC(loadClass) };
-_examples pushBack _baseValues;
 
 private _values = +_baseValues;
 {
-    private _key = toLowerANSI _x;
-
-    if ( _key in FIXED_ENTRIES ) then {
-        WARNING_2("Effect preset '%1': '%2' is ignored because it can't be changed",_name,_x);
+    private _problem = switch ( true ) do {
+        case ( !(_x isEqualType "") ): { "the name of an entry is a text" };
+        case ( !(toLowerANSI _x in _baseValues) ): { format ["'%1' has no such entry", _base] };
+        default { [_effect, _x, _y] call FUNC(checkEntry) };
+    };
+    if ( _problem isNotEqualTo "" ) then {
+        WARNING_3("Effect preset '%1': '%2' is ignored because %3",_name,_x,_problem);
         continue
     };
-
-    // a typo would otherwise do nothing without anybody noticing
-    if !( _key in _baseValues ) then {
-        WARNING_3("Effect preset '%1': '%2' is ignored because '%3' has no such entry",_name,_x,_base);
-        continue
-    };
-    if ( !(_y isEqualTypeAny [0, "", []]) || { _y isEqualType 0 && { !finite _y } } ) then {
-        WARNING_3("Effect preset '%1': '%2' is ignored because the value can't be used - %3",_name,_x,_y);
-        continue
-    };
-
-    // "" often means "not set", so it says nothing about the type and is only allowed where it is used
-    private _value = _y;
-    private _known = _examples select { _key in _x } apply { _x get _key };
-    private _set = _known select { _x isNotEqualTo "" };
-    private _fits = if ( _value isEqualTo "" ) then { "" in _known } else { _set isEqualTo [] || { _set findIf { _x isEqualType _value } isNotEqualTo -1 } };
-    if ( !_fits ) then {
-        WARNING_3("Effect preset '%1': '%2' is ignored because the value has the wrong type - %3",_name,_x,_value);
-        continue
-    };
-    _values set [_key, _value];
+    _values set [toLowerANSI _x, _y];
 } forEach _changes;
 
 _values set ["classname", _name];

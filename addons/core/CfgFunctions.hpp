@@ -6,6 +6,7 @@ class CfgFunctions {
 
             class addEffectPreset {};
             class callEffect {};
+            class checkEntry {};
             class canRunEffect {};
             class getFollowObject {};
             class getIntensity {};

@@ -1,9 +1,35 @@
+#include "\zrn\storm\addons\core\script_entries.hpp"
+
 class CfgStorm_Effects {
     class particle {
         runOn = "client";
         onApply = QFUNC(apply);
         onUpdate = QFUNC(update);
         onRemove = QFUNC(remove);
+
+        class entries {
+            // CfgCloudlets can't change while the game runs, and a mission can't add classes there
+            class cloudlet {
+                type = "string";
+                fixed = 1;
+            };
+            class cloudletNight {
+                type = "string";
+                allowEmpty = 1;
+                fixed = 1;
+            };
+            ENTRY_NUMBER(interval,0.0001,1,0.0001,"s");
+            ENTRY_NUMBER(intervalNight,0,1,0.0001,"s");
+            ENTRY_NUMBER(leadTime,0,20,0.1,"s");
+            ENTRY_NUMBER(leadTimeAir,0,30,0.1,"s");
+            ENTRY_NUMBER(windTime,0,10,0.1,"s");
+            ENTRY_NUMBER(height,-5,50,0.1,"m");
+            ENTRY_NUMBER(holdTime,0,10,0.05,"s");
+            ENTRY_NUMBER(sources,1,16,1,"");
+            ENTRY_NUMBER(followWind,0,1,0.05,"");
+            ENTRY_NUMBER(placeRadius,0,200,1,"m");
+            ENTRY_NUMBER(placeHeight,0,50,0.5,"m");
+        };
     };
 };
 

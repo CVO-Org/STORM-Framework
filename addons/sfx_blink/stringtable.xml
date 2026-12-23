@@ -32,5 +32,47 @@
                 <English>storm - SFX Blink</English>
             </Key>
         </Container>
+        <Container name="Entries">
+            <Key ID="STR_storm_sfx_blink_entry_blur">
+                <English>Blur</English>
+                <German>Unschärfe</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blink_entry_blur_desc">
+                <English>Strength of the blur, 0 for none.</English>
+                <German>Stärke der Unschärfe, 0 für keine.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blink_entry_darkness">
+                <English>Darkness</English>
+                <German>Dunkelheit</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blink_entry_darkness_desc">
+                <English>How dark it gets: 0 not at all, 1 black.</English>
+                <German>Wie dunkel es wird: 0 gar nicht, 1 schwarz.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blink_entry_duration">
+                <English>Duration</English>
+                <German>Dauer</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blink_entry_duration_desc">
+                <English>How long a blink takes.</English>
+                <German>Wie lange ein Blinzeln dauert.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blink_entry_pauseMax">
+                <English>Pause when weak</English>
+                <German>Pause bei geringer Stärke</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blink_entry_pauseMax_desc">
+                <English>Time from one blink to the next near intensity 0.</English>
+                <German>Zeit von einem Blinzeln zum nächsten nahe Intensität 0.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blink_entry_pauseMin">
+                <English>Pause at full strength</English>
+                <German>Pause bei voller Stärke</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blink_entry_pauseMin_desc">
+                <English>Time from one blink to the next at intensity 1. Every pause is up to 40 % shorter or longer, never less than 3 seconds.</English>
+                <German>Zeit von einem Blinzeln zum nächsten bei Intensität 1. Jede Pause ist bis zu 40 % kürzer oder länger, nie unter 3 Sekunden.</German>
+            </Key>
+        </Container>
     </Package>
 </Project>
