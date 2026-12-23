@@ -42,7 +42,7 @@ class CfgStorm_Presets {
 
         class fog: fog           { presets[] = {"myMission_fog_WhiteOut"}; };
         class post: post         { presets[] = {"myMission_post_Dark", "storm_fx_post_FG_Storm_10"}; };
-        class ai_skill: ai_skill { coef = 1; };     // full effect. 0.5 is half of it, also at full intensity of the storm
+        class ai_skill: ai_skill { coef = 0.5; };   // the AI sees and aims better than in the storm of the mod: half of the effect, also at full intensity
     };
 
     // A storm from nothing: effects that aren't in the list are not changed. Here weather and AI stay as they are

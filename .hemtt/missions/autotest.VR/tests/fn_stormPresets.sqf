@@ -30,14 +30,14 @@
 //  optional: sounds, post coef, blink [[preset, coef]], lightning [[preset, coef], ...], interference [[preset, coef]]]
 // "" is something the storm doesn't change
 autotest_presets_expected = [
-    ["Sandstorm",            "Sandstorm",      1, 0, 10,  0.4, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],        0.8],
-    ["Sandstorm_Light",      "Sandstorm",      1, 0, 10,  0.4, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_01", "FG_Storm", "DB_20"],                0.8],
-    ["Duststorm_Green",      "Sandstorm",      1, 0, 10,  0.4, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_Alias", "FG_Storm", "DB_20"],             0.8],
-    ["SnowStorm",            "SnowStorm",      1, 1, 7.5, 0.4, ["Snow"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       0.8],
-    ["SnowStorm_lessFog",    "SnowStorm",      1, 1, 7.5, 0.2, ["Snow"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       0.5],
-    ["SnowStorm_Bleak",      "SnowStorm",      1, 1, 7.5, 0.4, ["Snow"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm_10", "DB_20"], 0.8],
-    ["SnowStorm_Calm",       "SnowStorm_Calm", 1, 1, 5,   0.4, ["Snow"],                            0.3, ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       0.8],
-    ["SnowStorm_Calm_Bleak", "SnowStorm_Calm", 1, 1, 5,   0.4, ["Snow"],                            0.3, ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"],    0.8],
+    ["Sandstorm",            "Sandstorm",      1, 0, 10,  0.4, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],        1],
+    ["Sandstorm_Light",      "Sandstorm",      1, 0, 10,  0.4, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_01", "FG_Storm", "DB_20"],                1],
+    ["Duststorm_Green",      "Sandstorm",      1, 0, 10,  0.4, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_Alias", "FG_Storm", "DB_20"],             1],
+    ["SnowStorm",            "SnowStorm",      1, 1, 7.5, 0.4, ["Snow"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1],
+    ["SnowStorm_lessFog",    "SnowStorm",      1, 1, 7.5, 0.2, ["Snow"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1],
+    ["SnowStorm_Bleak",      "SnowStorm",      1, 1, 7.5, 0.4, ["Snow"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm_10", "DB_20"], 1],
+    ["SnowStorm_Calm",       "SnowStorm_Calm", 1, 1, 5,   0.4, ["Snow"],                            0.3, ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1],
+    ["SnowStorm_Calm_Bleak", "SnowStorm_Calm", 1, 1, 5,   0.4, ["Snow"],                            0.3, ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"],    1],
 
     ["Sandstorm_Thunder",  "Sandstorm",      1,   0,   10,  0.7, ["Branches", "Dust_35", "Dust_100"],     1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],     1,   ["Gusts", "WindBursts", "WindLong"], 1,   [["Sand", 1]],   [["NonLethal", 1]]],
     ["Sandstorm_Drift",    "Sandstorm",      1,   0,   10,  0.7, ["SandBands", "SandGrains", "Dust_Cloud_Own", "Dust_Cloud_Own_2", "Dust_Cloud_Own_3", "Dust_Cloud_Own_4", "SandPuffs", "SandPuffs_Dark", "SandPuffs_High"], 1, ["CC_Mars_Storm_50", "FG_Storm", "DB_20"], 1, ["Gusts", "WindBursts", "WindLong"], 1, [], []],
@@ -364,7 +364,7 @@ _tests append [
         private _slots = ["myMission_WhiteOut"] call storm_core_fnc_getStormSlots;
         ["own fog is used",                         (_slots get "fog") select 1,                     "myMission_fog_WhiteOut"                     ] call autotest_fnc_checkEqual;
         ["own colours are used",                    (_slots get "post_colorcorrections_0") select 1, "myMission_post_Dark"                        ] call autotest_fnc_checkEqual;
-        ["changed coef, inherited list",            _slots get "ai_skill",                           ["ai_skill", "storm_sfx_skill_reducedVisibility", 1]] call autotest_fnc_checkEqual;
+        ["changed coef, inherited list",            _slots get "ai_skill",                           ["ai_skill", "storm_sfx_skill_reducedVisibility", 0.5]] call autotest_fnc_checkEqual;
         ["the rest is as in the storm of the mod",  (_slots get "weather") select 1,                 "storm_fx_weather_SnowStorm"                 ] call autotest_fnc_checkEqual;
 
         private _before = call autotest_presets_fnc_remember;
