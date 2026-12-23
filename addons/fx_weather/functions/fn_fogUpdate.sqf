@@ -45,14 +45,13 @@ if ( _arrived && { !(GVAR(fog) get "arrived") } ) then {
 
 private _wait = if ( _step < 2 * STEP_MIN ) then { 0 } else { _step / 2 };
 
-if ( GVAR(fog) get "dynamic" ) then {
-    private _altitude = GVAR(fog) get "altitude";
-    private _players = [] call FUNC(getPlayerAltitude);
+// also for a static preset: on a terrain with thin fog, its base can be above the players too
+private _altitude = GVAR(fog) get "altitude";
+private _players = [] call FUNC(getPlayerAltitude);
 
-    // not all at once, for example when most players are teleported
-    private _limit = ALTITUDE_SPEED * (_wait max 1);
-    if ( _players >= 0 ) then { GVAR(fog) set ["altitude", _altitude + ((_players - _altitude) max -_limit min _limit)] };
-};
+// not all at once, for example when most players are teleported
+private _limit = ALTITUDE_SPEED * (_wait max 1);
+if ( _players >= 0 ) then { GVAR(fog) set ["altitude", _altitude + ((_players - _altitude) max -_limit min _limit)] };
 
 _step setFog ([CBA_missionTime + _step] call FUNC(getFog));
 GVAR(fog) set ["nextSet", CBA_missionTime + _wait];

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="thunder">
+    <Package name="mission">
+        <Key ID="STR_thunder_title">
+            <English>STORM: Thunder</English>
+            <German>STORM: Gewitter</German>
+        </Key>
+        <Key ID="STR_thunder_compass">
+            <English>N,NE,E,SE,S,SW,W,NW</English>
+            <German>N,NO,O,SO,S,SW,W,NW</German>
+        </Key>
+        <Key ID="STR_thunder_action_start">
+            <English>Let a thunderstorm pass (4 min coming, 1 min above, 4 min leaving)</English>
+            <German>Gewitter durchziehen lassen (4 min heran, 1 min oben, 4 min weg)</German>
+        </Key>
+        <Key ID="STR_thunder_action_abort">
+            <English>End the storm now (2 min)</English>
+            <German>Gewitter jetzt beenden (2 min)</German>
+        </Key>
+        <Key ID="STR_thunder_action_variant">
+            <English>Next lightning variant</English>
+            <German>Nächste Blitz-Variante</German>
+        </Key>
+        <Key ID="STR_thunder_action_wind">
+            <English>Turn the wind by 90°</English>
+            <German>Wind um 90° drehen</German>
+        </Key>
+        <Key ID="STR_thunder_action_time">
+            <English>Next time of day: day, dusk, night</English>
+            <German>Nächste Tageszeit: Tag, Dämmerung, Nacht</German>
+        </Key>
+        <Key ID="STR_thunder_action_speed">
+            <English>Time lapse 1x / 4x</English>
+            <German>Zeitraffer 1x / 4x</German>
+        </Key>
+        <Key ID="STR_thunder_variant_approaching">
+            <English>As in the storms (Approaching)</English>
+            <German>Wie in den Stürmen (Approaching)</German>
+        </Key>
+        <Key ID="STR_thunder_variant_dense">
+            <English>Dense: a strike every 2 to 6 s</English>
+            <German>Dicht: alle 2 bis 6 s ein Blitz</German>
+        </Key>
+        <Key ID="STR_thunder_variant_east">
+            <English>Always from the east, whatever the wind</English>
+            <German>Immer aus Osten, egal wie der Wind weht</German>
+        </Key>
+        <Key ID="STR_thunder_variant_old">
+            <English>As before: near strikes and the horizon together</English>
+            <German>Wie bisher: nahe Blitze und Horizont gleichzeitig</German>
+        </Key>
+        <Key ID="STR_thunder_phase_none">
+            <English>none</English>
+            <German>keins</German>
+        </Key>
+        <Key ID="STR_thunder_phase_coming">
+            <English>coming closer</English>
+            <German>zieht heran</German>
+        </Key>
+        <Key ID="STR_thunder_phase_peak">
+            <English>above you</English>
+            <German>über dir</German>
+        </Key>
+        <Key ID="STR_thunder_phase_passing">
+            <English>moving on</English>
+            <German>zieht weiter</German>
+        </Key>
+        <Key ID="STR_thunder_phase_retreat">
+            <English>moving back</English>
+            <German>zieht sich zurück</German>
+        </Key>
+        <Key ID="STR_thunder_hud_variant">
+            <English>Variant: %1</English>
+            <German>Variante: %1</German>
+        </Key>
+        <Key ID="STR_thunder_hud_phase">
+            <English>Storm: %1</English>
+            <German>Gewitter: %1</German>
+        </Key>
+        <Key ID="STR_thunder_hud_wind">
+            <English>Wind from %1, %2 m/s</English>
+            <German>Wind aus %1, %2 m/s</German>
+        </Key>
+        <Key ID="STR_thunder_hud_slot">
+            <English>%1: intensity %2, %3, %4 to %5 km</English>
+            <German>%1: Stärke %2, %3, %4 bis %5 km</German>
+        </Key>
+        <Key ID="STR_thunder_hud_around">
+            <English>all around</English>
+            <German>rundherum</German>
+        </Key>
+        <Key ID="STR_thunder_hud_from">
+            <English>from %1 ±%2°</English>
+            <German>aus %1 ±%2°</German>
+        </Key>
+        <Key ID="STR_thunder_hud_last">
+            <English>Last strike: %1 km, %2, thunder after %3 s, %4 s ago</English>
+            <German>Letzter Blitz: %1 km, %2, Donner nach %3 s, vor %4 s</German>
+        </Key>
+        <Key ID="STR_thunder_hud_count">
+            <English>Strikes: %1</English>
+            <German>Blitze: %1</German>
+        </Key>
+    </Package>
+</Project>

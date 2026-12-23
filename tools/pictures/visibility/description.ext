@@ -1,0 +1,16 @@
+// Measures how far one can see in fog. tools\pictures.ps1 visibility runs it.
+
+onLoadName = "Visibility in fog";
+author = "Zorn";
+enableDebugConsole = 1;
+debriefing = 0;
+
+// one storm per picture, with nothing but fog
+class CfgStorm_Presets {
+    class shots_Static_30  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_30"}; }; };
+    class shots_Static_50  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_50"}; }; };
+    class shots_Static_70  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_70"}; }; };
+    class shots_Static_90  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_90"}; }; };
+    class shots_Dynamic_20 { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Dynamic_20"}; }; };
+    class shots_Dynamic_40 { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Dynamic_40"}; }; };
+};

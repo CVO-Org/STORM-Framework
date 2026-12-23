@@ -1,0 +1,135 @@
+// Trails and impacts. The interval of a class is used as it is, there is no intensity.
+// setParticleClass can't calculate: one value like "0.5 * speedSize" makes the whole class useless for scripts.
+
+class CfgCloudlets {
+    // All vectors are {x, up, y}, not {x, y, up}
+    class Default;
+    class GVAR(base): Default {
+        interval = 0.05;
+
+        particleShape = "\A3\data_f\ParticleEffects\Universal\Universal";
+        particleType = "Billboard";
+        particleFSNtieth = 16;
+        particleFSIndex = 12;
+        particleFSFrameCount = 13;
+        particleFSLoop = 0;
+
+        animationName = "";
+        onTimerScript = "";
+        beforeDestroyScript = "";
+        timerPeriod = 1;
+
+        lifeTime = 2;
+        lifeTimeVar = 0.3;
+
+        position[] = {0, 0, 0};
+        positionVar[] = {0.1, 0.1, 0.1};
+        positionVarConst[] = {0, 0, 0};
+        moveVelocity[] = {0, 0, 0};
+        moveVelocityVar[] = {0.2, 0.2, 0.2};
+        moveVelocityVarConst[] = {0, 0, 0};
+        circleRadius = 0;
+        circleVelocity[] = {0, 0, 0};
+
+        angle = 0;
+        angleVar = 360;
+        rotationVelocity = 1;
+        rotationVelocityVar = 1;
+        randomDirectionPeriod = 0;
+        randomDirectionPeriodVar = 0;
+        randomDirectionIntensity = 0;
+        randomDirectionIntensityVar = 0;
+
+        weight = 1.275;
+        volume = 1;
+        rubbing = 0.1;
+
+        size[] = {1};
+        sizeVar = 0.1;
+        sizeCoef = 1;
+        color[] = {{1, 1, 1, 1}};
+        colorVar[] = {0, 0, 0, 0};
+        colorCoef[] = {1, 1, 1, 1};
+        animationSpeed[] = {1};
+        animationSpeedCoef = 1;
+        emissiveColor[] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
+
+        onSurface = "false";
+        keepOnSurface = "false";
+        surfaceOffset = 0;
+        bounceOnSurface = 0;
+        bounceOnSurfaceVar = 0;
+        destroyOnWaterSurface = 0;
+        destroyOnWaterSurfaceOffset = 0;
+        destroyAfterCrossing = "false";
+
+        ignoreWind = "false";
+        blockAIVisibility = "false"; // the AI sees through it, cheaper
+    };
+
+    // Trail of a glowing rock: short flames, about 25 at once
+    class GVAR(TrailFire): GVAR(base) {
+        interval = 0.02;
+        particleFSIndex = 10;
+        particleFSFrameCount = 32;
+        particleFSLoop = 1;
+        lifeTime = 0.5;
+        lifeTimeVar = 0.1;
+        size[] = {0.7, 0.5, 0.2};
+        // a negative alpha makes it glow
+        color[] = {{1, 0.6, 0.3, -5}, {1, 0.45, 0.2, -4}, {1, 0.3, 0.1, 0}};
+        ignoreWind = "true";
+    };
+
+    // and dark smoke behind it, about 60 at once
+    class GVAR(TrailSmoke): GVAR(base) {
+        interval = 0.04;
+        lifeTime = 2.5;
+        lifeTimeVar = 0.5;
+        size[] = {0.4, 1, 1.8, 2.5};
+        color[] = {{0.12, 0.1, 0.09, 0.35}, {0.15, 0.13, 0.12, 0.25}, {0.2, 0.18, 0.17, 0.1}, {0.2, 0.18, 0.17, 0}};
+    };
+
+    // Impacts: a burst of a fifth of a second
+    class GVAR(Dust): GVAR(base) {
+        interval = 0.015;
+        lifeTime = 2.5;
+        lifeTimeVar = 0.8;
+        positionVar[] = {0.3, 0.1, 0.3};
+        moveVelocity[] = {0, 1.2, 0};
+        moveVelocityVar[] = {1.8, 0.8, 1.8};
+        rubbing = 0.3;
+        size[] = {0.4, 1.4, 2.2, 2.8};
+        sizeVar = 0.3;
+        color[] = {{0.42, 0.36, 0.28, 0.4}, {0.42, 0.36, 0.28, 0.25}, {0.45, 0.4, 0.32, 0.1}, {0.45, 0.4, 0.32, 0}};
+    };
+
+    class GVAR(Sparks): GVAR(base) {
+        interval = 0.01;
+        particleFSIndex = 13;
+        particleFSFrameCount = 2;
+        lifeTime = 1.2;
+        lifeTimeVar = 0.5;
+        moveVelocity[] = {0, 4, 0};
+        moveVelocityVar[] = {4, 2, 4};
+        weight = 5;
+        rubbing = 0.05;
+        size[] = {0.06, 0.05, 0};
+        sizeVar = 0.03;
+        color[] = {{1, 0.4, 0.1, -6}, {1, 0.3, 0.1, -5}, {1, 0.2, 0.1, -3}};
+        animationSpeed[] = {1000};
+    };
+
+    // on water instead of the other two
+    class GVAR(Splash): GVAR(base) {
+        interval = 0.01;
+        lifeTime = 1.2;
+        lifeTimeVar = 0.3;
+        positionVar[] = {0.2, 0, 0.2};
+        moveVelocity[] = {0, 5, 0};
+        moveVelocityVar[] = {1, 2, 1};
+        weight = 4;
+        size[] = {0.3, 0.9, 1.4};
+        color[] = {{0.85, 0.9, 0.95, 0.5}, {0.85, 0.9, 0.95, 0.3}, {0.85, 0.9, 0.95, 0}};
+    };
+};

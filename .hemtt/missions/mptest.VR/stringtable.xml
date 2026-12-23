@@ -255,5 +255,13 @@
             <English>Lightning: damage only once</English>
             <German>Blitze: Schaden nur einmal</German>
         </Key>
+        <Key ID="STR_mptest_D01_title">
+            <English>Debris: the same impacts for everyone</English>
+            <German>Trümmer: dieselben Einschläge für alle</German>
+        </Key>
+        <Key ID="STR_mptest_D02_title">
+            <English>Debris: damage only once</English>
+            <German>Trümmer: Schaden nur einmal</German>
+        </Key>
     </Package>
 </Project>

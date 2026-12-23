@@ -23,6 +23,18 @@ class CfgStorm_EffectPresets {
         distanceMax = 300;
         attraction = 0;
     };
+
+    // two objects with nearly every run of the loop, see fn_scenarioDebris.sqf
+    class mptest_fx_Debris {
+        scope = 2;
+        effect = "debris";
+        objects[] = {{"a3\rocks_f\Stone_small_F.p3d", {}}};
+        intervalMin = 1;
+        intervalMax = 1;
+        distanceMin = 50;
+        distanceMax = 300;
+        size[] = {0.3, 0.9};
+    };
 };
 
 class CfgStorm_Presets {
@@ -52,5 +64,9 @@ class CfgStorm_Presets {
     class mptest_storm_Lightning {
         scope = 2;
         class lightning { presets[] = {"mptest_fx_Lightning"}; coef = 1; };
+    };
+    class mptest_storm_Debris {
+        scope = 2;
+        class debris { presets[] = {"mptest_fx_Debris"}; coef = 1; };
     };
 };

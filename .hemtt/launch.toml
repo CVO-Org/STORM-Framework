@@ -33,6 +33,13 @@ dlc = []
 extends = "default"
 mission = "test.VR"
 
+# Watch and hear lightning on Stratis: a thunderstorm comes with the wind, passes over and moves on.
+# The scroll menu starts it, the hint shows what the lightning does, the map the last strikes:
+#   hemtt launch thunder
+[thunder]
+extends = "default"
+mission = "thunder.Stratis"
+
 # Rate every storm preset: plays them one after the other at 20-100 %, a dialog after each one. The preview starts by itself.
 #   hemtt launch feedback
 # Table of the ratings from the RPT:  .\tools\feedback-report.ps1

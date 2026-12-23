@@ -1,3 +1,5 @@
+#include "\zrn\storm\addons\core\script_entries.hpp"
+
 class CfgStorm_Effects {
     // clouds, rain or snow, wind, gusts, waves, lightning and temperature. The server changes them for everyone
     class weather {
@@ -7,6 +9,18 @@ class CfgStorm_Effects {
         onRemove = QFUNC(weatherRemove);
         slot = "weather";
         getWarnings = QFUNC(weatherGetWarnings);
+
+        class entries {
+            ENTRY_NUMBER_EMPTY(overcast,0,1,0.01,"");
+            ENTRY_NUMBER_EMPTY(rain,0,1,0.01,"");
+            ENTRY_NUMBER_EMPTY(wind,0,60,0.5,"m/s");
+            ENTRY_NUMBER_EMPTY(gusts,0,1,0.01,"");
+            ENTRY_NUMBER_EMPTY(gustPause,1,120,1,"s");
+            ENTRY_NUMBER_EMPTY(waves,0,1,0.01,"");
+            ENTRY_NUMBER_EMPTY(lightnings,0,1,0.01,"");
+            ENTRY_NUMBER_EMPTY(temperature,-40,40,0.5,"°C");
+            ENTRY_FIXED(RainParticles,"class");
+        };
     };
 
     class fog {
@@ -15,6 +29,13 @@ class CfgStorm_Effects {
         onUpdate = QFUNC(fogUpdate);
         onRemove = QFUNC(fogRemove);
         slot = "fog";
+
+        class entries {
+            ENTRY_NUMBER(value,0,1,0.01,"");
+            ENTRY_NUMBER(decay,-1,1,0.0001,"");
+            ENTRY_NUMBER(base,-500,5000,10,"m");
+            ENTRY_BOOL(dynamic);
+        };
     };
 };
 
@@ -104,14 +125,15 @@ class CfgStorm_EffectPresets {
         scope = 0;
         effect = "fog";
 
+        // The values are for a terrain with normal fog, like Altis. Where it is thinner, like on Livonia, the storm makes up for it
         value = 0;          // 0..1, density at the base altitude. From about 0.5 it also hides the sky
-        decay = 0;          // -1..1, how fast it gets thinner with altitude. 0 is the same everywhere, 0.0157 halves it about every 160 m.
-                            // Clients in multiplayer only get multiples of 1/127: 0.0079, 0.0157, 0.0236 and so on
+        decay = 0;          // -1..1, how fast it gets thinner with altitude. 0 is the same everywhere, 0.0157 halves it every 44 m.
+                            // Clients in multiplayer only get multiples of 1/127: 0.0078, 0.0157, 0.0236 and so on
         base = 0;           // altitude in m above sea level. Doesn't matter with a decay of 0
         dynamic = 0;        // 1: base is above the ground where most players are, and follows them
     };
 
-    // Simple fog, the default for storms: the same density everywhere, so all players see the same at any altitude
+    // Simple fog: the same density everywhere, so all players see the same at any altitude. Not dense enough for a sight of a few metres
     class GVAR(fog_Static_30): GVAR(fog_base) {
         scope = 2;
         value = 0.3;
@@ -126,7 +148,8 @@ class CfgStorm_EffectPresets {
         value = 0.9;
     };
 
-    // Advanced fog, optional: thinner with altitude, so mountains and aircraft are above it. Harder to control on different terrains
+    // Dense fog that follows the players: much denser on the ground than value says, and thinner with altitude, so mountains and
+    // aircraft are above it. Used by the sandstorms and snowstorms
     class GVAR(fog_Dynamic_20): GVAR(fog_base) {
         scope = 2;
         value = 0.2;

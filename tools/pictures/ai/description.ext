@@ -5,16 +5,44 @@ author = "Zorn";
 enableDebugConsole = 1;
 debriefing = 0;
 
-// the storms with other strengths of the effect "ai_skill"
+// The Sandstorm with the fogs of the mod and other strengths of the effect "ai_skill". ai_<fog>_<strength in percent>
+// 000: only the weather, the skills stay as they are. What does the fog do alone?
+#define FOG(NAME,PRESET) \
+    class ai_##NAME##_100: storm_presets_Sandstorm { class fog: fog { presets[] = {PRESET}; }; class ai_skill: ai_skill { coef = 1; }; }; \
+    class ai_##NAME##_080: ai_##NAME##_100 { class ai_skill: ai_skill { coef = 0.8; }; }; \
+    class ai_##NAME##_050: ai_##NAME##_100 { class ai_skill: ai_skill { coef = 0.5; }; }; \
+    class ai_##NAME##_000: ai_##NAME##_100 { class ai_skill: ai_skill { presets[] = {}; }; }
+
+// Is the effect of the mod strong enough? "strong" leaves much less of the skills for seeing and aiming, "zero" nothing at all
+class CfgStorm_EffectPresets {
+    import storm_sfx_skill_reducedVisibility from CfgStorm_EffectPresets;
+
+    class ai_skill_strong: storm_sfx_skill_reducedVisibility {
+        aimingAccuracy = 0.02;
+        aimingShake = 0.1;
+        aimingSpeed = 0.1;
+        spotDistance = 0.02;
+        spotTime = 0.02;
+    };
+    class ai_skill_zero: ai_skill_strong {
+        general = 0;
+        aimingAccuracy = 0;
+        aimingShake = 0;
+        aimingSpeed = 0;
+        spotDistance = 0;
+        spotTime = 0;
+    };
+};
+
 class CfgStorm_Presets {
     import storm_presets_Sandstorm from CfgStorm_Presets;
-    import storm_presets_SnowStorm_lessFog from CfgStorm_Presets;
 
-    // only the weather, the skills stay as they are: what does the fog do alone?
-    class ai_Fog90_000: storm_presets_Sandstorm         { class ai_skill: ai_skill { presets[] = {}; }; };
-    class ai_Fog90_080: storm_presets_Sandstorm         { class ai_skill: ai_skill { coef = 0.8; }; };
-    class ai_Fog90_100: storm_presets_Sandstorm         { class ai_skill: ai_skill { coef = 1; }; };
-    class ai_Fog70_000: storm_presets_SnowStorm_lessFog { class ai_skill: ai_skill { presets[] = {}; }; };
-    class ai_Fog70_050: storm_presets_SnowStorm_lessFog { class ai_skill: ai_skill { coef = 0.5; }; };
-    class ai_Fog70_100: storm_presets_SnowStorm_lessFog { class ai_skill: ai_skill { coef = 1; }; };
+    FOG(Dynamic40,"storm_fx_weather_fog_Dynamic_40");
+    FOG(Dynamic20,"storm_fx_weather_fog_Dynamic_20");
+    FOG(Static70,"storm_fx_weather_fog_Static_70");
+    FOG(Static50,"storm_fx_weather_fog_Static_50");
+    FOG(Static30,"storm_fx_weather_fog_Static_30");
+
+    class ai_Dynamic40_strong: ai_Dynamic40_100 { class ai_skill: ai_skill { presets[] = {"ai_skill_strong"}; }; };
+    class ai_Dynamic40_zero: ai_Dynamic40_100 { class ai_skill: ai_skill { presets[] = {"ai_skill_zero"}; }; };
 };

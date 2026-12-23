@@ -3,9 +3,11 @@
     <Package name="Main">
         <Key ID="STR_storm_main_author">
             <English>OverlordZorn [CVO]</English>
+            <German>OverlordZorn [CVO]</German>
         </Key>
         <Key ID="STR_storm_main_url">
             <English>https://github.com/CVO-Org/STORM-Framework</English>
+            <German>https://github.com/CVO-Org/STORM-Framework</German>
         </Key>
     </Package>
 </Project>
