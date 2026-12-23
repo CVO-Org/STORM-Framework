@@ -33,6 +33,13 @@ dlc = []
 extends = "default"
 mission = "test.VR"
 
+# Watch and hear lightning on Stratis: a thunderstorm comes with the wind, passes over and moves on.
+# The scroll menu starts it, the hint shows what the lightning does, the map the last strikes:
+#   hemtt launch thunder
+[thunder]
+extends = "default"
+mission = "thunder.Stratis"
+
 # Multiplayer test mission in the editor. Chain it last, after a modset:
 #   hemtt launch default mptest
 # Unattended, with a dedicated server and two clients on this PC (STORM needs CBA and ACE):

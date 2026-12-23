@@ -8,7 +8,7 @@
 
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_70)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
-        class lightning          { presets[] = {QEGVAR(sfx_lightning,NonLethal)}; coef = 1; };
+        class lightning          { presets[] = {QEGVAR(sfx_lightning,Approaching)}; coef = 1; };
         class blink              { presets[] = {QEGVAR(sfx_blink,Sand)}; coef = 1; };
     };
 
@@ -60,7 +60,7 @@
         displayName = CSTRING(SnowStorm_Thunder);
 
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
-        class lightning          { presets[] = {QEGVAR(sfx_lightning,NonLethal)}; coef = 1; };
+        class lightning          { presets[] = {QEGVAR(sfx_lightning,Approaching)}; coef = 1; };
         class blink              { presets[] = {QEGVAR(sfx_blink,Snow)}; coef = 1; };
     };
 
@@ -99,7 +99,7 @@
         class sound: sound       { presets[] = {QEGVAR(fx_sound,WindBursts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow_Bleak)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 0.5; };
-        class lightning          { presets[] = {QEGVAR(sfx_lightning,NonLethal), QEGVAR(sfx_lightning,Lethal_Rare)}; coef = 1; };
+        class lightning          { presets[] = {QEGVAR(sfx_lightning,Approaching), QEGVAR(sfx_lightning,Lethal_Rare)}; coef = 1; };
         class interference       { presets[] = {QEGVAR(sfx_interference,Light)}; coef = 0.3; };
         class leaves             { presets[] = {QEGVAR(sfx_leaves,Storm)}; coef = 1; };
     };
@@ -135,7 +135,7 @@
         class sound: sound       { presets[] = {QEGVAR(fx_sound,WindBursts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow_Bleak)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 0.5; };
-        class lightning          { presets[] = {QEGVAR(sfx_lightning,NonLethal)}; coef = 0.3; };
+        class lightning          { presets[] = {QEGVAR(sfx_lightning,Approaching)}; coef = 0.3; };
     };
 
     class GVAR(Monsoon): GVAR(base) {
@@ -159,7 +159,7 @@
         class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts), QEGVAR(fx_sound,Gusts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow_Bleak), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
-        class lightning          { presets[] = {QEGVAR(sfx_lightning,NonLethal)}; coef = 0.3; };
+        class lightning          { presets[] = {QEGVAR(sfx_lightning,Approaching)}; coef = 0.3; };
         class debris             { presets[] = {QEGVAR(sfx_debris,Debris)}; coef = 1; };
         class leaves             { presets[] = {QEGVAR(sfx_leaves,Storm)}; coef = 1; };
     };
@@ -202,7 +202,7 @@
         class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_Frosted_Blue_Purple), QEGVAR(fx_post,FG_Storm_02)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 0.8; };
-        class lightning          { presets[] = {QEGVAR(sfx_lightning,NonLethal_Frequent), QEGVAR(sfx_lightning,Lethal)}; coef = 1; };
+        class lightning          { presets[] = {QEGVAR(sfx_lightning,NonLethal_Frequent), QEGVAR(sfx_lightning,Lethal), QEGVAR(sfx_lightning,Distant)}; coef = 1; };
         class interference       { presets[] = {QEGVAR(sfx_interference,Heavy)}; coef = 1; };
     };
 

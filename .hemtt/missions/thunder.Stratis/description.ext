@@ -1,0 +1,11 @@
+// Mission to watch and hear lightning: a thunderstorm comes with the wind, passes over and moves on.
+//   hemtt launch thunder
+// The scroll menu starts and stops it, the hint shows what the lightning does, the map the last strikes.
+// The RPT gets a line per strike: [storm][thunder] ...
+// Nothing of this mission ships in the mod.
+
+author = "Zorn";
+onLoadName = "STORM: Thunder";
+
+enableDebugConsole = 1;
+debriefing = 0;

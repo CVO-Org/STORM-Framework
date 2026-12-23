@@ -138,3 +138,61 @@
             description = CSTRING(Preset_AiSkill_desc);
         };
     };
+
+    // Distance decides what the players get: 50 to 600 m near strikes, 1500 to 8000 m only distant ones
+    class GVAR(Preset_Lightning): GVAR(PresetBase) {
+        scope = 2;
+        displayName = CSTRING(Preset_Lightning);
+        icon = "\a3\Modules_F_Curator\Data\iconLightning_ca.paa";
+        portrait = "\a3\Modules_F_Curator\Data\portraitLightning_ca.paa";
+        GVAR(effect) = "lightning";
+        GVAR(base) = QEGVAR(sfx_lightning,base);
+
+        class Attributes: AttributesBase {
+            PRESET_START(Preset_Lightning,StartFrom_Lightning);
+            PRESET_VALUE(Preset_Lightning,DistanceMin,distanceMin);
+            PRESET_VALUE(Preset_Lightning,DistanceMax,distanceMax);
+            PRESET_VALUE(Preset_Lightning,DistanceMinStart,distanceMinStart);
+            PRESET_VALUE(Preset_Lightning,DistanceMaxStart,distanceMaxStart);
+            class DirectionMode: Combo {
+                property = QGVAR(Preset_Lightning_DirectionMode);
+                displayName = CSTRING(value_DirectionMode);
+                tooltip = CSTRING(value_DirectionMode_desc);
+                typeName = "STRING";
+                defaultValue = "''";
+                GVAR(entry) = "directionMode";
+                class Values {
+                    class Keep {
+                        name = CSTRING(keep);
+                        value = "";
+                    };
+                    class Around {
+                        name = CSTRING(direction_around);
+                        value = "0";
+                    };
+                    class Wind {
+                        name = CSTRING(direction_wind);
+                        value = "1";
+                    };
+                    class Fixed {
+                        name = CSTRING(direction_fixed);
+                        value = "2";
+                    };
+                };
+            };
+            PRESET_VALUE(Preset_Lightning,Direction,direction);
+            PRESET_VALUE(Preset_Lightning,Spread,spread);
+            PRESET_VALUE(Preset_Lightning,SpreadStart,spreadStart);
+            PRESET_VALUE(Preset_Lightning,IntervalMin,intervalMin);
+            PRESET_VALUE(Preset_Lightning,IntervalMax,intervalMax);
+            PRESET_VALUE(Preset_Lightning,Attraction,attraction);
+            PRESET_VALUE(Preset_Lightning,Damage,damage);
+            PRESET_VALUE(Preset_Lightning,DamageVehicle,damageVehicle);
+            PRESET_VALUE(Preset_Lightning,DamageRadius,damageRadius);
+            class ModuleDescription: ModuleDescription {};
+        };
+
+        class ModuleDescription: ModuleDescription {
+            description = CSTRING(Preset_Lightning_desc);
+        };
+    };

@@ -18,6 +18,14 @@
                 <English>Makes an own fog preset. Choose it in a storm module or as Zeus. Empty fields keep the value of the preset it starts from.</English>
                 <German>Legt ein eigenes Nebel-Preset an. Es lässt sich im Sturm-Modul oder als Zeus auswählen. Leere Felder behalten den Wert der Vorlage.</German>
             </Key>
+            <Key ID="STR_storm_modules_Preset_Lightning">
+                <English>Preset: Lightning</English>
+                <German>Preset: Blitze</German>
+            </Key>
+            <Key ID="STR_storm_modules_Preset_Lightning_desc">
+                <English>Makes an own preset for the lightning strikes. The distance decides what the players see: 50 to 600 m gives strikes near them, 1500 to 8000 m only flashes on the horizon with a late rumble. Choose it in a storm module or as Zeus: it replaces all lightning of the storm. Empty fields keep the value of the preset it starts from.</English>
+                <German>Legt ein eigenes Preset für die Blitzeinschläge an. Die Entfernung bestimmt, was die Spieler sehen: 50 bis 600 m ergibt Einschläge in ihrer Nähe, 1500 bis 8000 m nur Blitze am Horizont mit spätem Grollen. Es lässt sich im Sturm-Modul oder als Zeus auswählen und ersetzt dort alle Blitze des Sturms. Leere Felder behalten den Wert der Vorlage.</German>
+            </Key>
             <Key ID="STR_storm_modules_Preset_Weather">
                 <English>Preset: weather</English>
                 <German>Preset: Wetter</German>
@@ -26,6 +34,18 @@
                 <English>Makes an own weather preset. Choose it in a storm module or as Zeus. Empty fields keep the value of the preset it starts from.</English>
                 <German>Legt ein eigenes Wetter-Preset an. Es lässt sich im Sturm-Modul oder als Zeus auswählen. Leere Felder behalten den Wert der Vorlage.</German>
             </Key>
+            <Key ID="STR_storm_modules_direction_around">
+                <English>All around</English>
+                <German>Rundherum</German>
+            </Key>
+            <Key ID="STR_storm_modules_direction_fixed">
+                <English>From a fixed direction</English>
+                <German>Aus fester Richtung</German>
+            </Key>
+            <Key ID="STR_storm_modules_direction_wind">
+                <English>With the wind</English>
+                <German>Mit dem Wind</German>
+            </Key>
             <Key ID="STR_storm_modules_effect_AiSkill">
                 <English>AI skill</English>
                 <German>KI-Fähigkeiten</German>
@@ -33,6 +53,14 @@
             <Key ID="STR_storm_modules_effect_Fog">
                 <English>Fog</English>
                 <German>Nebel</German>
+            </Key>
+            <Key ID="STR_storm_modules_effect_Lightning">
+                <English>Lightning</English>
+                <German>Blitze</German>
+            </Key>
+            <Key ID="STR_storm_modules_effect_Lightning_desc">
+                <English>Use another lightning preset than the storm does. It replaces all of its lightning: near, lethal and distant strikes. Modules in the category STORM can make own ones.</English>
+                <German>Ein anderes Blitz-Preset benutzen als der Sturm. Es ersetzt alle seine Blitze: nahe, tödliche und ferne. Eigene lassen sich mit den Modulen in der Kategorie STORM anlegen.</German>
             </Key>
             <Key ID="STR_storm_modules_effect_Weather">
                 <English>Weather</English>
@@ -118,6 +146,14 @@
                 <English>-500 to 5000, above sea level. With a decay of 0 it makes no difference.</English>
                 <German>-500 bis 5000, über dem Meeresspiegel. Bei Abnahme 0 ohne Wirkung.</German>
             </Key>
+            <Key ID="STR_storm_modules_value_Attraction">
+                <English>Attraction (m)</English>
+                <German>Anziehung (m)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Attraction_desc">
+                <English>0 to 500. The tallest object within this many metres draws the strike: a mast, a building or a tree. 0 for none.</English>
+                <German>0 bis 500. Das höchste Objekt in diesem Umkreis zieht den Blitz an: ein Mast, ein Gebäude oder ein Baum. 0 für keines.</German>
+            </Key>
             <Key ID="STR_storm_modules_value_Commanding">
                 <English>Commanding</English>
                 <German>Führung</German>
@@ -134,6 +170,30 @@
                 <English>Factor, 0 to 1. 1 changes nothing.</English>
                 <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
             </Key>
+            <Key ID="STR_storm_modules_value_Damage">
+                <English>Damage</English>
+                <German>Schaden</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_DamageRadius">
+                <English>Damage radius (m)</English>
+                <German>Schadensradius (m)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_DamageRadius_desc">
+                <English>0 to 200. Metres from the strike at which the damage has gone down to 0.</English>
+                <German>0 bis 200. Entfernung vom Einschlag, bei der der Schaden auf 0 gesunken ist.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_DamageVehicle">
+                <English>Damage to vehicles</English>
+                <German>Schaden an Fahrzeugen</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_DamageVehicle_desc">
+                <English>0 to 10. The same for vehicles. 1 or more destroys them, below that they are never destroyed.</English>
+                <German>0 bis 10. Dasselbe für Fahrzeuge. Ab 1 werden sie zerstört, darunter nie.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Damage_desc">
+                <English>0 to 10. Damage for units right at the strike, going down to 0 at the damage radius. 1 or more kills. 0 is harmless.</English>
+                <German>0 bis 10. Schaden für Einheiten direkt am Einschlag, nimmt bis zum Schadensradius auf 0 ab. Ab 1 tödlich. 0 ist harmlos.</German>
+            </Key>
             <Key ID="STR_storm_modules_value_Decay">
                 <English>Decay</English>
                 <German>Abnahme mit der Höhe</German>
@@ -149,6 +209,54 @@
             <Key ID="STR_storm_modules_value_Density_desc">
                 <English>0 to 1. From about 0.5 the fog also hides the sky.</English>
                 <German>0 bis 1. Ab etwa 0.5 verdeckt der Nebel auch den Himmel.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Direction">
+                <English>Comes from (degrees)</English>
+                <German>Kommt aus (Grad)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_DirectionMode">
+                <English>Direction</English>
+                <German>Richtung</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_DirectionMode_desc">
+                <English>Where the strikes are. With the wind or from a fixed direction, the storm comes from that side, passes over the players at its highest intensity and moves on to the other side. If it ends before, it moves back.</English>
+                <German>Wo die Blitze sind. Mit dem Wind oder aus fester Richtung kommt das Gewitter von dieser Seite, zieht bei seiner höchsten Stärke über die Spieler hinweg und weiter zur anderen Seite. Endet es vorher, zieht es sich zurück.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Direction_desc">
+                <English>0 to 360, 0 is north and 90 east. Only with the direction "from a fixed direction".</English>
+                <German>0 bis 360, 0 ist Norden und 90 Osten. Nur bei der Richtung "aus fester Richtung".</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_DistanceMax">
+                <English>Largest distance (m)</English>
+                <German>Größte Entfernung (m)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_DistanceMaxStart">
+                <English>Largest distance at the start (m)</English>
+                <German>Größte Entfernung am Anfang (m)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_DistanceMaxStart_desc">
+                <English>-1 to 10000. The largest distance near intensity 0. As the storm grows, the strikes come closer, up to the distances above at its highest intensity. -1: the same as above, the strikes don't move.</English>
+                <German>-1 bis 10000. Die größte Entfernung bei Stärke nahe 0. Wird der Sturm stärker, kommen die Blitze näher, bis zu den Entfernungen oben bei seiner höchsten Stärke. -1: wie oben, die Blitze wandern nicht.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_DistanceMax_desc">
+                <English>0 to 10000. Strikes come at a random distance from a player between the smallest and this one. Beyond 1000 m they are flashes on the horizon, and the rumble comes late.</English>
+                <German>0 bis 10000. Blitze schlagen in zufälliger Entfernung zu einem Spieler ein, zwischen der kleinsten und dieser. Ab 1000 m sind es Blitze am Horizont, das Grollen kommt spät.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_DistanceMin">
+                <English>Smallest distance (m)</English>
+                <German>Kleinste Entfernung (m)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_DistanceMinStart">
+                <English>Smallest distance at the start (m)</English>
+                <German>Kleinste Entfernung am Anfang (m)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_DistanceMinStart_desc">
+                <English>-1 to 10000. The smallest distance near intensity 0, for example 3000 for a storm that starts on the horizon. -1: the same as above.</English>
+                <German>-1 bis 10000. Die kleinste Entfernung bei Stärke nahe 0, zum Beispiel 3000 für ein Gewitter, das am Horizont beginnt. -1: wie oben.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_DistanceMin_desc">
+                <English>0 to 10000. No strike comes closer to any player. 1500 or more leaves only distant lightning.</English>
+                <German>0 bis 10000. Näher schlägt kein Blitz bei einem Spieler ein. Ab 1500 gibt es nur ferne Blitze.</German>
             </Key>
             <Key ID="STR_storm_modules_value_Dynamic">
                 <English>Follow the players</English>
@@ -173,6 +281,22 @@
             <Key ID="STR_storm_modules_value_Gusts_desc">
                 <English>0 to 1. With wind, the storm makes its own gusts: at 1 up to 40 % more wind.</English>
                 <German>0 bis 1. Mit Wind macht der Sturm eigene Böen: bei 1 bis zu 40 % mehr Wind.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_IntervalMax">
+                <English>Interval at low intensity (s)</English>
+                <German>Abstand bei geringer Stärke (s)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_IntervalMax_desc">
+                <English>1 to 3600. Average seconds between two strikes when the storm is near intensity 0.</English>
+                <German>1 bis 3600. Durchschnittliche Sekunden zwischen zwei Blitzen, wenn der Sturm fast bei Stärke 0 ist.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_IntervalMin">
+                <English>Interval at full intensity (s)</English>
+                <German>Abstand bei voller Stärke (s)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_IntervalMin_desc">
+                <English>1 to 3600. Average seconds between two strikes at intensity 1, for every group of players.</English>
+                <German>1 bis 3600. Durchschnittliche Sekunden zwischen zwei Blitzen bei Stärke 1, für jede Gruppe von Spielern.</German>
             </Key>
             <Key ID="STR_storm_modules_value_Lightnings">
                 <English>Lightning</English>
@@ -221,6 +345,22 @@
             <Key ID="STR_storm_modules_value_SpotTime_desc">
                 <English>Factor, 0 to 1. 1 changes nothing.</English>
                 <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Spread">
+                <English>Width (degrees)</English>
+                <German>Breite (Grad)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_SpreadStart">
+                <English>Width at the start (degrees)</English>
+                <German>Breite am Anfang (Grad)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_SpreadStart_desc">
+                <English>-1 to 360. The width near intensity 0, for example 60 for a front on the horizon. -1: the same as above.</English>
+                <German>-1 bis 360. Die Breite bei Stärke nahe 0, zum Beispiel 60 für eine Front am Horizont. -1: wie oben.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Spread_desc">
+                <English>0 to 360. How wide the area is that the strikes come from, at the highest intensity. 360 is all around.</English>
+                <German>0 bis 360. Wie breit der Bereich ist, aus dem die Blitze kommen, bei der höchsten Stärke. 360 ist rundherum.</German>
             </Key>
             <Key ID="STR_storm_modules_value_Temperature">
                 <English>Temperature change (°C)</English>
