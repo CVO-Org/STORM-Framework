@@ -4,6 +4,10 @@
 name-template: 'v$NEXT_PATCH_VERSION'
 tag-template: 'v$NEXT_PATCH_VERSION'
 
+# Compare with the newest pre-release too. The last full release (v0.5.0.8.beta) has no common history with main,
+# and the comparison with it fails
+include-pre-releases: true
+
 categories:
   - title: 'Features 🚀'
     labels:
