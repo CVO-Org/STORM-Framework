@@ -104,9 +104,10 @@ class CfgStorm_EffectPresets {
         scope = 0;
         effect = "fog";
 
+        // The values are for a terrain with normal fog, like Altis. Where it is thinner, like on Livonia, the storm makes up for it
         value = 0;          // 0..1, density at the base altitude. From about 0.5 it also hides the sky
-        decay = 0;          // -1..1, how fast it gets thinner with altitude. 0 is the same everywhere, 0.0157 halves it about every 160 m.
-                            // Clients in multiplayer only get multiples of 1/127: 0.0079, 0.0157, 0.0236 and so on
+        decay = 0;          // -1..1, how fast it gets thinner with altitude. 0 is the same everywhere, 0.0157 halves it every 44 m.
+                            // Clients in multiplayer only get multiples of 1/127: 0.0078, 0.0157, 0.0236 and so on
         base = 0;           // altitude in m above sea level. Doesn't matter with a decay of 0
         dynamic = 0;        // 1: base is above the ground where most players are, and follows them
     };

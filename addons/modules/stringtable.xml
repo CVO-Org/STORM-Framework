@@ -139,8 +139,8 @@
                 <German>Abnahme mit der Höhe</German>
             </Key>
             <Key ID="STR_storm_modules_value_Decay_desc">
-                <English>-1 to 1. With 0 the fog is the same at every altitude, 0.0157 halves it about every 160 m.</English>
-                <German>-1 bis 1. Mit 0 ist der Nebel in jeder Höhe gleich dicht, mit 0.0157 halbiert er sich etwa alle 160 m.</German>
+                <English>-1 to 1. With 0 the fog is the same at every altitude, 0.0157 halves it every 44 m.</English>
+                <German>-1 bis 1. Mit 0 ist der Nebel in jeder Höhe gleich dicht, mit 0.0157 halbiert er sich alle 44 m.</German>
             </Key>
             <Key ID="STR_storm_modules_value_Density">
                 <English>Density</English>

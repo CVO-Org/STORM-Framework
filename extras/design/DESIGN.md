@@ -548,7 +548,7 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
 | Entry of a fog preset | Meaning |
 |---|---|
 | `value` | Density at the base altitude, 0 to 1 |
-| `decay` | How fast the fog gets thinner with altitude. 0 is the same everywhere. Use multiples of 1/127 (0.0079, 0.0157, 0.0236), because clients in multiplayer only get those |
+| `decay` | How fast the fog gets thinner with altitude. 0 is the same everywhere. Use multiples of 1/127, rounded down (0.0078, 0.0157, 0.0236), because clients in multiplayer only get those |
 | `base` | Altitude above sea level |
 | `dynamic` | 1: `base` is above the ground where most players are, and follows them |
 
@@ -562,7 +562,11 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
 - **End of a transition:** the fog slows down and lands softly, up to 9 seconds after the end. The shortest `setFog` lasts 4 seconds and is set again every second, so at the end about a second of the change is still missing. Setting it at once would be a small jump.
 - **After the storm** the server sets the fog from before the storm once more with a duration of an hour. Otherwise the engine picks a new forecast for the clouds too, and they would never get back to their baseline.
 - **High terrains** need no extra values. The old beta raised the base by up to 230 m there, but in pictures from Lythium the fog at 1294 m was as dense as at 32 m, and hid everything with the raised base.
-- **Livonia:** the same preset gives much thinner fog, because the terrain sets a ten times lower maximum (`fogBeta0Max`, #63). STORM doesn't correct this yet.
+- **Terrains with thin fog (#63):** on Livonia the same values give a ten times thinner fog, because its `fogBeta0Max` is 0.005 instead of 0.05. The storm makes up for it with the factor `0.05 / fogBeta0Max` from the config of the terrain, so there is no list of terrain names. The formula is in [WEATHER-ENGINE.md](WEATHER-ENGINE.md#fog).
+  - First the density goes up, at most to 1. On Livonia that is enough up to a preset value of about 0.45, so for both dynamic presets (0.4 becomes 0.93).
+  - What is still missing comes from a base further above the players. A static preset gets a decay of 0.0078 for this. `Static_70` has its base 136 m above the players on Livonia, `Static_90` 243 m. Far above the players this fog is thinner than on Altis, so aircraft see more.
+  - All mixing (intensity, transitions) uses the values for a normal terrain, and only the result is changed. So the density at the altitude of the players is calculated to be as on Altis at every moment. In pictures, the dynamic presets match well, but with the static ones players still see up to about twice as far, see [Terrain and altitude](WEATHER-ENGINE.md#terrain-and-altitude).
+  - The fog from before the storm is never changed.
 - `tools\pictures.ps1 fog -Terrain altis,livonia,lythium` takes pictures of all presets.
 
 ## Client effects
