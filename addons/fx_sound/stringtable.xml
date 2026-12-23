@@ -102,5 +102,79 @@
                 <German>STORM: Langer Wind 2, starker Wind</German>
             </Key>
         </Container>
+        <Container name="Entries">
+            <Key ID="STR_storm_fx_sound_entry_direction">
+                <English>Direction</English>
+                <German>Richtung</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_direction_desc">
+                <English>Where the sound comes from: WIND (upwind), RAND (any direction) or a fixed direction in degrees.</English>
+                <German>Woher der Sound kommt: WIND (aus dem Wind), RAND (beliebig) oder eine feste Richtung in Grad.</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_distanceMax">
+                <English>Distance when weak</English>
+                <German>Abstand bei geringer Stärke</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_distanceMax_desc">
+                <English>Distance from the player near intensity 0.</English>
+                <German>Abstand zum Spieler nahe Intensität 0.</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_distanceMin">
+                <English>Distance at full strength</English>
+                <German>Abstand bei voller Stärke</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_distanceMin_desc">
+                <English>Distance from the player at intensity 1.</English>
+                <German>Abstand zum Spieler bei Intensität 1.</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_intensityStart">
+                <English>Silent up to</English>
+                <German>Still bis</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_intensityStart_desc">
+                <English>The sound stays silent up to this intensity.</English>
+                <German>Bis zu dieser Intensität bleibt der Sound still.</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_interval">
+                <English>Interval</English>
+                <German>Intervall</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_interval_desc">
+                <English>Only for ambience: time between two starts. The sounds have to be longer by the time they fade.</English>
+                <German>Nur für ambience: Zeit zwischen zwei Starts. Die Sounds müssen um die Zeit des Überblendens länger sein.</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_pauseMax">
+                <English>Pause when weak</English>
+                <German>Pause bei geringer Stärke</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_pauseMax_desc">
+                <English>Time between the end of a sound and the next one near intensity 0.</English>
+                <German>Zeit zwischen dem Ende eines Sounds und dem nächsten nahe Intensität 0.</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_pauseMin">
+                <English>Pause at full strength</English>
+                <German>Pause bei voller Stärke</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_pauseMin_desc">
+                <English>Time between the end of a sound and the next one at intensity 1.</English>
+                <German>Zeit zwischen dem Ende eines Sounds und dem nächsten bei Intensität 1.</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_type">
+                <English>Kind</English>
+                <German>Art</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_type_desc">
+                <English>around: 3D, somewhere around the player. corner: 3D, at corners of buildings nearby. ambience: 2D, without a break.</English>
+                <German>around: 3D, irgendwo um den Spieler. corner: 3D, an Gebäudeecken in der Nähe. ambience: 2D, ohne Pause.</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_volume">
+                <English>Volume</English>
+                <German>Lautstärke</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_entry_volume_desc">
+                <English>Only for ambience: volume at intensity 1.</English>
+                <German>Nur für ambience: Lautstärke bei Intensität 1.</German>
+            </Key>
+        </Container>
     </Package>
 </Project>
