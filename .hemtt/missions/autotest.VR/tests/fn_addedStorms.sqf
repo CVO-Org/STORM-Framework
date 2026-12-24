@@ -51,7 +51,7 @@ autotest_storms_slots = {
         private _preset = [ROOT, "AUTOTEST_STORM"] call storm_core_fnc_getPreset;
         ["names", ["classname", "displayname", "scope"] apply { _preset get _x }, ["autotest_storm", "Autotest storm", 2]] call autotest_fnc_checkEqual;
         ["it is in the list", ["autotest_storm", "Autotest storm"] in ([ROOT] call storm_core_fnc_listPresets)] call autotest_fnc_check;
-        ["the source stays as it is", ((([ROOT, SAND] call storm_core_fnc_loadClass) get "fog") get "presets"), ["storm_fx_weather_fog_Static_90"]] call autotest_fnc_checkEqual;
+        ["the source stays as it is", ((([ROOT, SAND] call storm_core_fnc_loadClass) get "fog") get "presets"), getArray (configFile >> ROOT >> SAND >> "fog" >> "presets")] call autotest_fnc_checkEqual;
 
         private _slots = ["autotest_storm"] call autotest_storms_slots;
         private _base = [SAND] call autotest_storms_slots;
