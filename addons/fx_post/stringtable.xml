@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="fx_post">
+        <Container name="Entries">
+            <Key ID="STR_storm_fx_post_entry_blending_rgba">
+                <English>Blend colour</English>
+                <German>Mischfarbe</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_blending_rgba_desc">
+                <English>Colour, and how much of it is mixed in: 0 original picture, 1 only the colour.</English>
+                <German>Farbe und wie viel davon beigemischt wird: 0 Originalbild, 1 nur die Farbe.</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_blurriness">
+                <English>Blur</English>
+                <German>Unschärfe</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_blurriness_desc">
+                <English>0 changes nothing.</English>
+                <German>0 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_brightness">
+                <English>Brightness</English>
+                <German>Helligkeit</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_brightness_desc">
+                <English>1 changes nothing.</English>
+                <German>1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_colorization_rgba">
+                <English>Colourisation</English>
+                <German>Einfärbung</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_colorization_rgba_desc">
+                <English>Colour, and saturation: 1 original picture, 0 black and white multiplied by the colour.</English>
+                <German>Farbe und Sättigung: 1 Originalbild, 0 Schwarzweiß mal der Farbe.</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_contrast">
+                <English>Contrast</English>
+                <German>Kontrast</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_contrast_desc">
+                <English>1 changes nothing.</English>
+                <German>1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_desaturation_rgb0">
+                <English>Desaturation weights</English>
+                <German>Gewichte für Schwarzweiß</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_desaturation_rgb0_desc">
+                <English>Weight of red, green and blue for the black and white picture. The last one isn't used.</English>
+                <German>Gewicht von Rot, Grün und Blau für das Schwarzweißbild. Der letzte Wert wird nicht genutzt.</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_grainSize">
+                <English>Grain size</English>
+                <German>Korngröße</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_grainSize_desc">
+                <English>Size of the grain.</English>
+                <German>Größe der Körnung.</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_intensity">
+                <English>Grain strength</English>
+                <German>Stärke der Körnung</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_intensityX0">
+                <English>Grain in dark areas</English>
+                <German>Körnung im Dunkeln</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_intensityX0_desc">
+                <English>Strength of the grain in dark parts of the picture.</English>
+                <German>Stärke der Körnung in dunklen Teilen des Bildes.</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_intensityX1">
+                <English>Grain in bright areas</English>
+                <German>Körnung im Hellen</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_intensityX1_desc">
+                <English>Strength of the grain in bright parts of the picture.</English>
+                <German>Stärke der Körnung in hellen Teilen des Bildes.</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_intensity_desc">
+                <English>0 changes nothing.</English>
+                <German>0 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_minimum">
+                <English>Minimum strength</English>
+                <German>Mindeststärke</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_minimum_desc">
+                <English>Lowest strength while a storm holds its intensity.</English>
+                <German>Geringste Stärke, solange ein Sturm seine Intensität hält.</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_monochromatic">
+                <English>Coloured grain</English>
+                <German>Farbige Körnung</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_monochromatic_desc">
+                <English>0: grey grain, 1: coloured grain.</English>
+                <German>0: graue Körnung, 1: farbige Körnung.</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_offset">
+                <English>Offset</English>
+                <German>Versatz</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_offset_desc">
+                <English>Added to the brightness. 0 changes nothing.</English>
+                <German>Wird zur Helligkeit addiert. 0 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_priority">
+                <English>Priority</English>
+                <German>Priorität</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_priority_desc">
+                <English>Order of the effects on the screen. The next free number is used if it is taken.</English>
+                <German>Reihenfolge der Effekte auf dem Bildschirm. Ist die Zahl belegt, gilt die nächste freie.</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_sharpness">
+                <English>Grain sharpness</English>
+                <German>Schärfe der Körnung</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_sharpness_desc">
+                <English>Not 0: it can cause black pixels on AMD graphics cards.</English>
+                <German>Nicht 0: Das kann auf AMD-Grafikkarten schwarze Pixel geben.</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>

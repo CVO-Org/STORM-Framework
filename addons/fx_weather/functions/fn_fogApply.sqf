@@ -32,7 +32,8 @@ private _running = !isNil QGVAR(fog);
 if ( !_running ) then { GVAR(fogBaseline) = fogParams };
 
 // during a storm from the value that was set last
-private _start = if ( _running ) then { [] call FUNC(getFog) } else { fogParams };
+private _factor = if ( _running ) then { GVAR(fog) get "factor" } else { [] call FUNC(getFogFactor) };
+private _start = if ( _running ) then { [CBA_missionTime, false] call FUNC(getFog) } else { [fogParams, 1 / _factor] call FUNC(correctFog) };
 private _altitude = if ( _running ) then { GVAR(fog) get "altitude" } else { ([] call FUNC(getPlayerAltitude)) max 0 };
 
 GVAR(fog) = createHashMapFromArray [
@@ -40,6 +41,7 @@ GVAR(fog) = createHashMapFromArray [
     ["preset",    [_preset getOrDefault ["value", 0], _preset getOrDefault ["decay", 0], _preset getOrDefault ["base", 0]]],
     ["dynamic",   (_preset getOrDefault ["dynamic", 0]) isEqualTo 1],
     ["altitude",  _altitude],
+    ["factor",    _factor],
     ["intensity", _to],
     ["timeStart", CBA_missionTime],
     ["timeEnd",   CBA_missionTime + _remaining],

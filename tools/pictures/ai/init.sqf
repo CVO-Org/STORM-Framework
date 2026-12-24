@@ -1,5 +1,5 @@
 // How well does the AI see and hit a player who stands still in the open? tools\pictures.ps1 ai runs it.
-// 16 soldiers, each in a group of its own, stand around the player in 25, 50, 100 and 200 m and look at them. Two tests:
+// 20 soldiers, each in a group of its own, stand around the player in 10, 25, 50, 100 and 200 m and look at them. Two tests:
 //   see      they don't know about the player: how long until they notice and shoot?
 //   known    they know exactly where the player is, like after shots or a report: how often do they hit?
 // Every storm is measured like the clear weather at the start, so only the differences count.
@@ -15,15 +15,15 @@ if !( hasInterface ) exitWith {};
 #define KNOWN_TIME 25
 // until the storm has changed the skills of new soldiers
 #define SETTLE_TIME 4
-#define SOLDIERS 16
-#define DISTANCES [25, 50, 100, 200]
+#define SOLDIERS 20
+#define DISTANCES [10, 25, 50, 100, 200]
 #define SKILL 0.7
 
 ai_fnc_soldier = {
     params ["_index", "_repeat"];
-    private _distance = DISTANCES select ((_index + _repeat) mod 4);
-    // eight along the runway on each side, none in the line of fire of another one
-    private _bearing = ai_dir + ([0, 180] select (_index >= 8)) - 21 + 6 * (_index mod 8);
+    private _distance = DISTANCES select ((_index + _repeat) mod 5);
+    // ten along the runway on each side, none in the line of fire of another one
+    private _bearing = ai_dir + ([0, 180] select (_index >= 10)) - 27 + 6 * (_index mod 10);
     private _position = ai_spot getPos [_distance, _bearing];
 
     private _group = createGroup [east, true];
@@ -135,7 +135,7 @@ ai_fnc_test = {
             if !( ["ai_" + _condition, 0, 1] call storm_core_fnc_handleRequest ) then { ["ERROR", "request failed", _condition] call pictures_fnc_log };
             uiSleep 10;
         };
-        ["check", _condition, "fog " + (fog toFixed 2), "overcast " + (overcast toFixed 2)] call pictures_fnc_log;
+        ["check", _condition, "fogParams " + str fogParams, "overcast " + (overcast toFixed 2)] call pictures_fnc_log;
 
         for "_repeat" from 0 to ((pictures_run get "repeats") - 1) do {
             [_condition, "see", _repeat, _repeat isEqualTo 0] call ai_fnc_test;
@@ -149,7 +149,11 @@ ai_fnc_test = {
             0 setFog 0;
             uiSleep 5;
         };
-    } forEach ([["clear", "Fog90_000", "Fog90_080", "Fog90_100", "Fog70_000", "Fog70_050", "Fog70_100"]] call pictures_fnc_only);
+    } forEach ([[
+        "clear",
+        "Dynamic40_000", "Dynamic40_080", "Dynamic40_100", "Dynamic40_strong", "Dynamic40_zero", "Dynamic20_000", "Dynamic20_050", "Dynamic20_100",
+        "Static70_000", "Static70_100", "Static50_000", "Static50_080", "Static50_100", "Static30_000", "Static30_050", "Static30_100"
+    ]] call pictures_fnc_only);
 
     call pictures_fnc_done;
 };

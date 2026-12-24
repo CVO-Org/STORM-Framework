@@ -33,7 +33,7 @@ moments_fnc_strike = {
     params ["_name", "_position", "_model"];
     [format ["lightning-%1-%2", _name, _model], [50, 300, 500], {
         ["storm_sfx_lightning_show", _this] call CBA_fnc_localEvent;
-    }, [_position, format ["Lightning%1_F", _model], 0, "storm_sfx_lightning_Thunder1"]] call moments_fnc_burst;
+    }, [_position, format ["Lightning%1_F", _model], 0, ["storm_sfx_lightning_ThunderNear01", "storm_sfx_lightning_ThunderMiddle01", "storm_sfx_lightning_ThunderFar01"], 1]] call moments_fnc_burst;
 };
 
 // the point on the ground ahead of the camera
@@ -124,7 +124,8 @@ moments_fnc_blink = {
     private _keep = [0.15, 0.375, 0.7] apply { round (_x * _duration * 1000) };
     ["check", _name, "can blink " + str ([] call storm_sfx_blink_fnc_canBlink), "vision mode " + str currentVisionMode player] call pictures_fnc_log;
     ["blink-" + _name, _keep, {
-        _this call storm_sfx_blink_fnc_startBlink;
+        params ["_duration", "_darkness", "_blur"];
+        [_duration, 1, 0, 0, _darkness, _blur] call storm_sfx_blink_fnc_startBlink;
     }, [_duration, _darkness, _blur]] call moments_fnc_burst;
 };
 

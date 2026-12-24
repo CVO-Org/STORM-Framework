@@ -21,6 +21,7 @@
 #define IDC_WEATHER 58107
 #define IDC_FOG 58108
 #define IDC_AI_SKILL 58109
+#define IDC_LIGHTNING 58110
 
 #define ROOT "CfgStorm_EffectPresets"
 #define FOG "storm_fx_weather_fog_Static_30"
@@ -72,8 +73,10 @@ autotest_presets_entries = {
                 if ( _entry isEqualTo "" ) then { continue };
                 _entries = _entries + 1;
                 if !( toLowerANSI _entry in _base ) then { _wrong pushBack ["entry", _entry] };
-                getArray (_x >> "storm_modules_range") params [["_min", 0], ["_max", 0]];
-                if ( _min >= _max ) then { _wrong pushBack ["range", _entry] };
+                // type and limits come from the effect
+                private _definition = ((["CfgStorm_Effects", _effect] call storm_core_fnc_loadClass) getOrDefault ["entries", createHashMap]) getOrDefault [toLowerANSI _entry, createHashMap];
+                if ( count _definition isEqualTo 0 || { (_definition getOrDefault ["fixed", 0]) isEqualTo 1 } ) then { _wrong pushBack ["definition", _entry] };
+                if ( isText (_x >> "storm_modules_range") || { isArray (_x >> "storm_modules_range") } ) then { _wrong pushBack ["old range", _entry] };
 
                 // a missing text shows its key
                 { if ( getText _x isEqualTo "" || { "str_" in toLowerANSI getText _x } ) then { _wrong pushBack ["text", _entry] } } forEach [_x >> "displayName", _x >> "tooltip"];
@@ -83,13 +86,14 @@ autotest_presets_entries = {
         } forEach [
             ["storm_modules_Preset_Weather", "weather",  7],
             ["storm_modules_Preset_Fog",     "fog",      4],
-            ["storm_modules_Preset_AiSkill", "ai_skill", 9]
+            ["storm_modules_Preset_AiSkill", "ai_skill", 9],
+            ["storm_modules_Preset_Lightning", "lightning", 14]
         ];
 
         {
             private _config = configFile >> "CfgVehicles" >> "storm_modules_Storm" >> "Attributes" >> _x;
             ["storm module: " + _x, isClass (configFile >> "Cfg3DEN" >> "Attributes" >> getText (_config >> "control"))] call autotest_fnc_check;
-        } forEach ["Weather", "Fog", "AiSkill"];
+        } forEach ["Weather", "Fog", "AiSkill", "Lightning"];
     }],
 
     ["Only valid presets are added", {
@@ -122,7 +126,7 @@ autotest_presets_entries = {
         ["fixed entries stay", ["effect", "scope", "classname", "displayname", "value"] apply { _preset get _x }, ["fog", 2, "autotest_fixed", "autotest_fixed", 0.5]] call autotest_fnc_checkEqual;
         ["no slot of its own", "slot" in _preset, false] call autotest_fnc_checkEqual;
 
-        // types: fog only has numbers, weather also "", the base class of the weather only has ""
+        // types and limits of CfgStorm_Effects >> <effect> >> entries, more in fn_entries.sqf
         {
             _x params ["_test", "_base", "_entry", "_value", "_expected"];
             private _name = format ["autotest_type_%1", _forEachIndex];
@@ -132,12 +136,18 @@ autotest_presets_entries = {
             ["string for a number",               FOG,                         "value",    "0.5",     0.3],
             ["array for a number",                FOG,                         "value",    [0.5],     0.3],
             ["empty string for a number",         FOG,                         "value",    "",        0.3],
+            ["number above the limit",            FOG,                         "value",    1.5,       0.3],
             ["number for an unset value",         "storm_fx_weather_base",     "wind",     12,        12 ],
             ["string for an unset value",         "storm_fx_weather_base",     "wind",     "12",      "" ],
+            ["number below the limit",            "storm_fx_weather_base",     "wind",     -1,        "" ],
             ["unset a value of the weather",      "storm_fx_weather_ClearSky", "wind",     "",        "" ],
-            ["string for a string",               "storm_fx_particle_base",    "cloudlet", "autotest", "autotest"],
-            ["number for a string",               "storm_fx_particle_base",    "cloudlet", 1,         "" ]
+            ["text of a list",                    "storm_fx_sound_base",       "type",     "corner",  "corner"],
+            ["text that isn't in the list",       "storm_fx_sound_base",       "type",     "autotest", "around"],
+            ["fixed entry",                       "storm_fx_particle_base",    "cloudlet", "autotest", ""]
         ];
+        // a blur value does nothing on a colour correction
+        ["autotest_other_kind", "storm_fx_post_CC_01", createHashMapFromArray [["blurriness", 0.5]]] call storm_core_fnc_addEffectPreset;
+        ["entry the preset doesn't have", "blurriness" in ([ROOT, "autotest_other_kind"] call storm_core_fnc_loadClass), false] call autotest_fnc_checkEqual;
         ["the name can't be used again", ["Autotest_Own", FOG] call storm_core_fnc_addEffectPreset, false] call autotest_fnc_checkEqual;
         storm_core_addedPresets = nil;
     }],
@@ -243,11 +253,12 @@ autotest_presets_entries = {
         ["fog: presets of the mod", FOG in _entries] call autotest_fnc_check;
         ["fog: no other effect", _entries findIf { _x in ["autotest_skill", SKILL, "storm_fx_weather_SnowStorm"] }, -1] call autotest_fnc_checkEqual;
         ["weather: presets of the mod", "storm_fx_weather_SnowStorm" in ([_display displayCtrl IDC_WEATHER] call autotest_presets_entries)] call autotest_fnc_check;
-        ["starts with: as in the storm", [IDC_WEATHER, IDC_FOG, IDC_AI_SKILL] apply { lbCurSel (_display displayCtrl _x) }, [0, 0, 0]] call autotest_fnc_checkEqual;
+        ["lightning: distant strikes", "storm_sfx_lightning_Distant" in ([_display displayCtrl IDC_LIGHTNING] call autotest_presets_entries)] call autotest_fnc_check;
+        ["starts with: as in the storm", [IDC_WEATHER, IDC_FOG, IDC_AI_SKILL, IDC_LIGHTNING] apply { lbCurSel (_display displayCtrl _x) }, [0, 0, 0, 0]] call autotest_fnc_checkEqual;
 
         (_display displayCtrl IDC_ACTION) lbSetCurSel 1;
         [_display] call storm_modules_fnc_zeusUpdate;
-        ["off for the end of the storm", [IDC_WEATHER, IDC_FOG, IDC_AI_SKILL] apply { ctrlEnabled (_display displayCtrl _x) }, [false, false, false]] call autotest_fnc_checkEqual;
+        ["off for the end of the storm", [IDC_WEATHER, IDC_FOG, IDC_AI_SKILL, IDC_LIGHTNING] apply { ctrlEnabled (_display displayCtrl _x) }, [false, false, false, false]] call autotest_fnc_checkEqual;
         (_display displayCtrl IDC_ACTION) lbSetCurSel 0;
         [_display] call storm_modules_fnc_zeusUpdate;
 

@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* onUpdate of the effect "blink": stores the intensity. The timer uses it, also in the middle of a pause.
+* onUpdate of the effect "blink": stores the intensity for the timer.
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -20,4 +20,5 @@
 
 params ["_slot", "", "_intensity"];
 
-(GVAR(slots) get _slot) set ["intensity", _intensity];
+private _data = GETMGVAR(slots,createHashMap) getOrDefault [_slot, createHashMap];
+_data set ["intensity", _intensity];

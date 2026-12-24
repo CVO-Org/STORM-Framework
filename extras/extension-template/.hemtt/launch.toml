@@ -1,0 +1,12 @@
+# launch.bat starts Arma 3 with these mods. Subscribe to all of them on the Steam Workshop first
+[default]
+workshop = [
+    "450814997",  # CBA_A3
+    "463939057",  # ACE3
+    "3820802190", # STORM Framework, DEV version
+]
+mission = "test.Altis"      # folder in .hemtt\missions
+parameters = [
+    "-window",
+    "-noPause",
+]

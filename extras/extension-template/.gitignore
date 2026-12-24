@@ -1,0 +1,10 @@
+/.hemttout/*
+/releases
+*.pbo
+*.biprivatekey
+.hemttprivatekey
+hemtt
+hemtt.exe
+
+# temporary copies of the editor
+/.hemtt/missions/**/~*

@@ -7,9 +7,10 @@
 * Arguments:
 * 0: Position ASL <ARRAY>
 * 1: Effect preset <STRING>
+* 2: Thunder of the last strike, not to be played again <ARRAY> (default: [])
 *
 * Return Value:
-* None
+* Thunder of this strike, near, in the middle and far away. Empty if the preset was rejected <ARRAY>
 *
 * Example:
 * [getPosASL player, "storm_sfx_lightning_NonLethal"] call storm_sfx_lightning_fnc_handleStrike
@@ -17,13 +18,18 @@
 * Public: No
 */
 
-params ["_position", "_name"];
+params ["_position", "_name", ["_last", []]];
 
 private _values = [_name] call FUNC(getValues);
-if ( count _values isEqualTo 0 ) exitWith {};
+if ( count _values isEqualTo 0 ) exitWith { [] };
 
 private _bolt = selectRandom ["Lightning1_F", "Lightning2_F"];
-private _thunder = selectRandom [QGVAR(Thunder1), QGVAR(Thunder2), QGVAR(Thunder3)];
-[QGVAR(show), [_position, _bolt, random 360, _thunder]] call CBA_fnc_globalEvent;
+// one thunder of each pool, not the one of the last strike
+private _thunder = [];
+{ _thunder pushBack selectRandom (_x - [_last param [_forEachIndex, ""]]) } forEach THUNDER_POOLS;
+private _pitch = THUNDER_PITCH_MIN + random (THUNDER_PITCH_MAX - THUNDER_PITCH_MIN);
+[QGVAR(show), [_position, _bolt, random 360, _thunder, _pitch]] call CBA_fnc_globalEvent;
 
 [_position, _values] call FUNC(damageArea);
+
+_thunder

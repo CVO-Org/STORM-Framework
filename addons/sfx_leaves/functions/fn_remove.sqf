@@ -1,0 +1,25 @@
+#include "..\script_component.hpp"
+
+/*
+* Author: Zorn
+* onRemove of the effect "leaves", on the server: the storm no longer drives the trees. The background setting and the
+* modules go on; the loop stops by itself once nothing wants leaves any more.
+*
+* Arguments:
+* 0: Slot ID <STRING>
+*
+* Return Value:
+* None
+*
+* Example:
+* ["leaves"] call storm_sfx_leaves_fnc_remove
+*
+* Public: No
+*/
+
+params ["_slot"];
+
+if ( isNil QGVAR(slots) ) exitWith {};
+
+GVAR(slots) deleteAt _slot;
+if ( count GVAR(slots) isEqualTo 0 ) then { GVAR(slots) = nil };

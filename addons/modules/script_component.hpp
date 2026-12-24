@@ -25,9 +25,10 @@
 #define IDC_STORM_WEATHER 58107
 #define IDC_STORM_FOG 58108
 #define IDC_STORM_AI_SKILL 58109
+#define IDC_STORM_LIGHTNING 58110
 
 // effects that can get another effect preset: attribute of the storm module, effect, control in the Zeus dialog
-#define STORM_EFFECTS [["Weather", "weather", IDC_STORM_WEATHER], ["Fog", "fog", IDC_STORM_FOG], ["AiSkill", "ai_skill", IDC_STORM_AI_SKILL]]
+#define STORM_EFFECTS [["Weather", "weather", IDC_STORM_WEATHER], ["Fog", "fog", IDC_STORM_FOG], ["AiSkill", "ai_skill", IDC_STORM_AI_SKILL], ["Lightning", "lightning", IDC_STORM_LIGHTNING]]
 
 // messages in the editor
 // seconds. The default of the game is too short for these texts

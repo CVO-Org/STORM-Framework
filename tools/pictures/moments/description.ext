@@ -9,8 +9,7 @@ debriefing = 0;
 class CfgStorm_EffectPresets {
     import storm_sfx_blink_Sand from CfgStorm_EffectPresets;
     class moments_blink: storm_sfx_blink_Sand {
-        pauseMin = 9999;
-        pauseMax = 9999;
+        irritation = 0;
     };
 };
 
