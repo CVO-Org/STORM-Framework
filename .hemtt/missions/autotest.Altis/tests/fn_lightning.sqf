@@ -69,8 +69,10 @@ autotest_helper_fnc_lightningDelete = {
 autotest_helper_fnc_lightningBolts = { allMissionObjects "Lightning1_F" + allMissionObjects "Lightning2_F" };
 
 autotest_helper_fnc_checkNoLightning = {
-    ["no bolt left", [{ call autotest_helper_fnc_lightningBolts isEqualTo [] }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
+    // The light first: it is there for the whole strike, but the bolt only comes 0.15 s after it. A strike right before
+    // the end of the storm has no bolt yet
     ["no light left", [{ allMissionObjects "#lightpoint" isEqualTo [] }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
+    ["no bolt left", [{ call autotest_helper_fnc_lightningBolts isEqualTo [] }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
     // A thunder 10 km away comes 29 s late and rumbles up to 55 s. Its sound source goes with the helper, at the latest
     // 90 s of mission time after it starts. Mission time can fall behind real time right after the start of the game.
     // Not all sound objects: shortly after the start the game has others of its own in the world, km away

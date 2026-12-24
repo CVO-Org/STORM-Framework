@@ -608,11 +608,19 @@ autotest_helper_fnc_logRoof = {
         private _wind = wind;
         ["storm_sfx_blink_set_background", true, 0, "server"] call CBA_settings_fnc_set;
         if !( storm_sfx_blink_set_background ) exitWith { ["the setting is forced on this PC"] call autotest_fnc_skip };
+        // the weather suite starts ACE's wind simulation, which would replace this wind every second
+        private _aceBefore = missionNamespace getVariable ["ace_weather_disableWindSimulation", false];
+        ace_weather_disableWindSimulation = true;
         setWind [20, 0, true];
         ["the setting starts the timer", [{ !isNil "storm_sfx_blink_irritation" }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
+        // the engine can need some seconds for the wind
+        ["condition: strong wind", [{ vectorMagnitude wind > 10 }, 15] call autotest_fnc_waitFor, wind] call autotest_fnc_check;
         uiSleep 2.1;
         ["strong wind irritates the eyes without a storm", storm_sfx_blink_irritation > 0, storm_sfx_blink_irritation] call autotest_fnc_check;
         setWind [0, 0, true];
+        ["condition: no strong wind", [{ vectorMagnitude wind < 6 }, 15] call autotest_fnc_waitFor, wind] call autotest_fnc_check;
+        // a value that needs more than one tick to recover
+        storm_sfx_blink_irritation = 50;
         private _before = storm_sfx_blink_irritation;
         uiSleep 1.1;
         ["without wind they recover", storm_sfx_blink_irritation < _before, [_before, storm_sfx_blink_irritation]] call autotest_fnc_check;
@@ -621,6 +629,7 @@ autotest_helper_fnc_logRoof = {
         call autotest_helper_fnc_freshEyes;
         call autotest_helper_fnc_checkNoBlinking;
         setWind [_wind select 0, _wind select 1, true];
+        ace_weather_disableWindSimulation = _aceBefore;
     }],
 
     ["Effects of other mods stay", {
