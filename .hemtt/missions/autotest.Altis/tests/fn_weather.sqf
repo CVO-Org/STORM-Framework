@@ -1,7 +1,7 @@
 /*
 * Author: Zorn
 * The weather effect: baseline, formula, rain and snow, wind with ACE, preset changes, the way back and the warnings.
-* The mission starts with overcast 0.7, so it can rain at once. Clouds themselves can't be tested here: VR has none.
+* The mission starts with overcast 0.7, so it can rain at once. What the clouds look like isn't tested here.
 * The storms are in cfg_weather_storms.hpp and cfg_weather_effects.hpp. The tests build on each other: some leave the storm running for the next one.
 *
 * Arguments:

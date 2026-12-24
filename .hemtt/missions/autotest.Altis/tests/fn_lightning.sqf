@@ -4,7 +4,7 @@
 * What a strike looks and sounds like is nothing a test can tell.
 *
 * Notes:
-* - The strikes that harm something are at [3000, 3000], far from the player and the units of the mission.
+* - The strikes that harm something are at autotest_site (init.sqf), away from the player and the units of the mission.
 *
 * Arguments:
 * None
@@ -18,7 +18,7 @@
 * Public: No
 */
 
-#define SITE [3000, 3000, 0]
+#define SITE autotest_site
 
 // starts to record the events of the effect: strikes, and the damage that arrives on this machine
 autotest_helper_fnc_lightningRecord = {

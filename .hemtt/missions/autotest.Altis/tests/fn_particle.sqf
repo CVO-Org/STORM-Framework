@@ -303,13 +303,13 @@ autotest_helper_fnc_sourceError = {
 
         {
             _x params ["_name", "_class", "_height", "_speed", "_lead"];
-            private _vehicle = createVehicle [_class, [0, 0, 500], [], 0, "FLY"];
+            private _vehicle = createVehicle [_class, autotest_base vectorAdd [0, 0, 500], [], 0, "FLY"];
             _vehicle allowDamage false;
             player moveInDriver _vehicle;
             private _handle = [{
                 (_this select 0) params ["_vehicle", "_speed", "_height"];
                 private _position = getPosASL _vehicle;
-                _position set [2, 5 + _height];
+                _position set [2, (getTerrainHeightASL _position) + _height];
                 _vehicle setPosASL _position;
                 _vehicle setVelocity [0, _speed, 0];
             }, 0, [_vehicle, _speed, _height]] call CBA_fnc_addPerFrameHandler;
@@ -323,7 +323,7 @@ autotest_helper_fnc_sourceError = {
             [_handle] call CBA_fnc_removePerFrameHandler;
             moveOut player;
             deleteVehicle _vehicle;
-            player setPosATL [0, 0, 0];
+            player setPosATL autotest_base;
             player setVelocity [0, 0, 0];
         } forEach [
             ["car",        "B_MRAP_01_F",          1,   25, 5],

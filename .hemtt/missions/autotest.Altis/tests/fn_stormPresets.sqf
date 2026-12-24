@@ -114,7 +114,7 @@ autotest_presets_fnc_remember = {
 };
 
 autotest_presets_fnc_createUnit = {
-    private _unit = createGroup [west, true] createUnit ["B_Soldier_F", [100, 100, 0], [], 20, "NONE"];
+    private _unit = createGroup [west, true] createUnit ["B_Soldier_F", autotest_base vectorAdd [50, 50, 0], [], 20, "NONE"];
     _unit setSkill ["spotDistance", 0.8];
     // some storms have lethal strikes
     _unit allowDamage false;

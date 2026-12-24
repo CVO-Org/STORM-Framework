@@ -1,7 +1,7 @@
 /*
 * Author: Zorn
 * The effect "leaves": presets, which source wins, how trees are picked and rotated, the particle sources on the client,
-* the trees of the modules, and the cleanup. VR has no plants, so invisible helipads stand in for the trees.
+* the trees of the modules, and the cleanup. Invisible helipads stand in for the trees, so their places are known.
 * What the leaves look like is nothing a test can tell.
 *
 * Arguments:
@@ -184,7 +184,10 @@ autotest_helper_fnc_checkNoLeaves = {
     }],
 
     ["Kinds of plants", {
-        ["no plants in VR", [getPosATL player, 200] call storm_sfx_leaves_fnc_findTrees, []] call autotest_fnc_checkEqual;
+        // the start has none within 80 m, but enough behind that
+        private _plants = [autotest_base, 250] call storm_sfx_leaves_fnc_findTrees;
+        ["plants of the terrain are found", count _plants > 0, count _plants] call autotest_fnc_check;
+        ["each with a kind that drops something", _plants select { isNull (_x select 0) || { !((_x select 1) in ["leaves", "needles", "bush"]) } }, []] call autotest_fnc_checkEqual;
 
         private _tree = [[0, 20, 0]] call autotest_helper_fnc_leavesTree;
         ["an unknown model is a tree with leaves", [_tree] call storm_sfx_leaves_fnc_getKind, "leaves"] call autotest_fnc_checkEqual;
@@ -312,7 +315,7 @@ autotest_helper_fnc_checkNoLeaves = {
     }],
 
     ["Through a storm", {
-        // VR has no plants, so the storm picks nothing. This checks the chain and the cleanup
+        // which plants of the terrain it picks is random. This checks the chain and the cleanup
         storm_core_classCache set ["cfgstorm_presets/autotest_leaves", createHashMapFromArray [
             ["classname", "autotest_leaves"], ["scope", 2], ["displayname", ""],
             ["leaves", createHashMapFromArray [ ["presets", ["storm_sfx_leaves_Storm"]], ["coef", 1] ]]

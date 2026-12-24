@@ -34,7 +34,7 @@ autotest_helper_fnc_skillUnits = {
     private _group = createGroup [west, true];
     _list apply {
         private _skills = _x;
-        private _unit = _group createUnit ["B_Soldier_F", [100, 100, 0], [], 50, "NONE"];
+        private _unit = _group createUnit ["B_Soldier_F", autotest_base vectorAdd [50, 50, 0], [], 50, "NONE"];
         { _unit setSkill [_x, _skills select _forEachIndex] } forEach SKILLS;
         _unit
     }
@@ -203,7 +203,7 @@ autotest_helper_fnc_checkSkillsClean = {
         ["new unit", _units, _originals, LOW, 1] call autotest_helper_fnc_checkSkills;
 
         // in a vehicle
-        private _car = createVehicle ["B_MRAP_01_F", [120, 120, 0], [], 10, "NONE"];
+        private _car = createVehicle ["B_MRAP_01_F", autotest_base vectorAdd [60, 60, 0], [], 10, "NONE"];
         private _driver = ([[[0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6]]] call autotest_helper_fnc_skillUnits) select 0;
         _driver moveInDriver _car;
         _ctx set ["car", _car];

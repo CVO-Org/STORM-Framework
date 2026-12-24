@@ -1,5 +1,5 @@
 // Starts the preview by itself, so "hemtt launch feedback" goes straight to the first storm.
-// After a self test (selftest.txt, see functions\fn_run.sqf) it also closes the game, the same way as autotest.VR.
+// After a self test (selftest.txt, see functions\fn_run.sqf) it also closes the game, the same way as autotest.Altis.
 
 // once per game session: init3DEN.sqf runs again when the preview returns to the editor
 if ( uiNamespace getVariable ["feedback_started", false] ) exitWith {};

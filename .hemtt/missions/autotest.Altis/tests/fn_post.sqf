@@ -343,7 +343,7 @@ autotest_helper_fnc_checkValues = {
 
         // singleplayer has no respawn, but the player gets a new unit the same way
         private _unit = player;
-        private _other = createGroup civilian createUnit ["C_man_1", [50, 50, 0], [], 0, "NONE"];
+        private _other = createGroup civilian createUnit ["C_man_1", autotest_base vectorAdd [50, 50, 0], [], 0, "NONE"];
         selectPlayer _other;
         uiSleep 1.5;
         ["other unit"] call _fnc_check;

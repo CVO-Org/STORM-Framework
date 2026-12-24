@@ -26,7 +26,7 @@
             ["the Zeus interface didn't open"] call autotest_fnc_skip;
             deleteVehicle _curator;
         };
-        curatorCamera setPosASL [200, 200, 50];
+        curatorCamera setPosASL AGLToASL (autotest_base vectorAdd [200, 200, 50]);
         uiSleep 0.5;
         ["the camera", [] call storm_core_fnc_getFollowObject, curatorCamera] call autotest_fnc_checkEqual;
         [format ["velocity of the camera at rest: %1", velocity curatorCamera]] call autotest_fnc_log;
@@ -37,13 +37,13 @@
     }],
 
     ["Remote control", {
-        private _unit = createGroup civilian createUnit ["C_man_1", [50, 50, 0], [], 0, "NONE"];
+        private _unit = createGroup civilian createUnit ["C_man_1", autotest_base vectorAdd [50, 50, 0], [], 0, "NONE"];
         player remoteControl _unit;
         _unit switchCamera "INTERNAL";
         uiSleep 0.5;
         ["the controlled unit", [] call storm_core_fnc_getFollowObject, _unit] call autotest_fnc_checkEqual;
 
-        private _vehicle = createVehicle ["B_Quadbike_01_F", [60, 50, 0], [], 0, "NONE"];
+        private _vehicle = createVehicle ["B_Quadbike_01_F", autotest_base vectorAdd [60, 50, 0], [], 0, "NONE"];
         _unit moveInDriver _vehicle;
         uiSleep 0.5;
         ["its vehicle", [] call storm_core_fnc_getFollowObject, _vehicle] call autotest_fnc_checkEqual;
@@ -69,7 +69,7 @@
     ["Spectator of ACE", {
         if ( isNil "ace_spectator_fnc_setSpectator" ) exitWith { ["ACE spectator not loaded"] call autotest_fnc_skip };
 
-        private _unit = createGroup civilian createUnit ["C_man_1", [50, 50, 0], [], 0, "NONE"];
+        private _unit = createGroup civilian createUnit ["C_man_1", autotest_base vectorAdd [50, 50, 0], [], 0, "NONE"];
         [true, true, false] call ace_spectator_fnc_setSpectator;
         uiSleep 1;
 

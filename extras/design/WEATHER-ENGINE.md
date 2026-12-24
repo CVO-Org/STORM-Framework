@@ -449,13 +449,13 @@ After `setWind [3, 4, true]` (5 m/s) in singleplayer, `wind` rose from 0 by abou
 - **`setGusts` with 0 or 0.01 doesn't end a gust.** It stopped at 1.5 m/s for the whole 3.5 minutes with 0, also after `setWind` with 0 m/s, and at 1.7 m/s for 2 minutes with 0.01.
 - An earlier note here said that going from 0 or 0.01 up to 1 draws a new gust at once. **That is wrong**, see the next measurement.
 
-**A script can't remove a gust or make the engine draw a new one.** Measured on 2026-12-17 in singleplayer on VR, with "Manual Override" for the wind and ACE's wind simulation paused (**M**, test mission `autotest.VR`):
+**A script can't remove a gust or make the engine draw a new one.** Measured on 2026-12-17 in singleplayer on VR, with "Manual Override" for the wind and ACE's wind simulation paused (**M**, the autotest mission):
 
 - A gust drawn during a hurricane of 30 m/s was 9 to 10 m/s. It stayed for at least 60 s after the storm, so a wind of 5 m/s that was set became about 14 m/s.
 - None of these removed it: `setGusts 0`; `setGusts` from 0 to 1 and back to 0; a wind of 0 m/s for 0.4 s; all of it within one frame; waiting for a new gust with a wind of 5 m/s.
 - So the engine alone decides when a gust ends. Its size seems to come from the wind at the moment the engine draws it (**A**). On 2026-12-22 three gusts drawn at 30 m/s were 7.2, 11.8 and 6.1 m/s, so at least part of it is random (**M**).
 
-**With and without "Manual Override" it is the same.** Measured on 2026-12-22 in singleplayer on VR with CBA, ACE and ZEN, ACE's wind simulation paused, the same probe once with `windForced=1` and once with `windForced=0` in `autotest.VR` (**M**, one run each):
+**With and without "Manual Override" it is the same.** Measured on 2026-12-22 in singleplayer on VR with CBA, ACE and ZEN, ACE's wind simulation paused, the same probe once with `windForced=1` and once with `windForced=0` in the autotest mission (**M**, one run each):
 
 | | Override on | Override off |
 |---|---|---|

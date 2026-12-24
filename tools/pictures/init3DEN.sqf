@@ -1,5 +1,5 @@
 // Pictures: start the preview by itself, and close the game once the shots are done.
-// The same chain as autotest.VR\init3DEN.sqf, with its own flags.
+// The same chain as autotest.Altis\init3DEN.sqf, with its own flags.
 // To look around after a run instead of quitting, from the debug console:  uiNamespace setVariable ["pictures_keepOpen", true];
 
 // once per game session: init3DEN.sqf runs again when the preview returns to the editor

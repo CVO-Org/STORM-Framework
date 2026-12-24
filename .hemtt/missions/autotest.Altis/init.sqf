@@ -4,6 +4,12 @@
 
 if !( isServer ) exitWith {};
 
+// The places of the tests on Altis (ATL). To move the mission to another terrain, only these and mission.sqm have to change.
+// Around the start: next to the main airport. Flat, no trees or buildings within 80 m, but some of both behind that
+autotest_base = [14420, 17060, 0];
+// for the lightning: nothing within 130 m, land all around, and further from the start than a strike can be (600 m)
+autotest_site = [13820, 16700, 0];
+
 [] spawn {
     // let the mission and other mods settle (CBA settings, postInit)
     if ( isClass (configFile >> "CfgPatches" >> "cba_settings") ) then {

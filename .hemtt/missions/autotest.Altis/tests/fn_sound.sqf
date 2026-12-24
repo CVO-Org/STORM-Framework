@@ -161,13 +161,13 @@ autotest_helper_fnc_soundStorm = {
         {
             _x params ["_name", "_height", "_expected"];
             isNil {
-                _object setPosASL [0, 0, _height];
+                _object setPosASL [autotest_base select 0, autotest_base select 1, _height];
                 private _got = ([_bursts, _object, 1] call storm_fx_sound_fnc_getPosition) select 2;
                 [_name, abs (_got - _expected) < 0.5, _got] call autotest_fnc_check;
             };
         } forEach [
             ["at the height of an aircraft", 800, 805],
-            ["not below the ground", -50, 5 + ((getTerrainHeightASL [0, 0]) max 0)]
+            ["not below the ground", -50, 5 + ((getTerrainHeightASL autotest_base) max 0)]
         ];
         deleteVehicle _object;
     }],
@@ -473,7 +473,7 @@ autotest_helper_fnc_soundStorm = {
             ["quad bike",  "B_Quadbike_01_F", 0]
         ];
 
-        player setPosATL [0, 0, 0];
+        player setPosATL autotest_base;
         player setVelocity [0, 0, 0];
     }, 40]
 ]

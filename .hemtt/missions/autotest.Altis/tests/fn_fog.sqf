@@ -65,7 +65,7 @@ autotest_fog_sample = {
     }],
 
     ["Terrains with thin fog", {
-        ["factor of VR", [] call storm_fx_weather_fnc_getFogFactor, 1] call autotest_fnc_checkEqual;
+        ["factor of Altis", [] call storm_fx_weather_fnc_getFogFactor, 1] call autotest_fnc_checkEqual;
         // the config of Livonia comes with the game, but not without its data
         if ( isClass (configFile >> "CfgWorlds" >> "Enoch") ) then {
             private _factor = ["Enoch"] call storm_fx_weather_fnc_getFogFactor;
