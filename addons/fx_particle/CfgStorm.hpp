@@ -98,6 +98,10 @@ class CfgStorm_EffectPresets {
         cloudlet = QGVAR(Branches);
         interval = 0.05;
     };
+    // half of them, for the sandstorms: there are few trees in the sand
+    class GVAR(Branches_Light): GVAR(Branches) {
+        interval = 0.1;
+    };
 
 
     class GVAR(Snow): GVAR(base) {
