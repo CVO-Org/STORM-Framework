@@ -6,6 +6,10 @@
 // share of the part below its middle that a crater is raised by. At 0 the ground hides its pit, at 1 it looks like a hill
 #define CRATER_LIFT 0.4
 
+// A crater is never wider, in metres. Its model has a roadway LOD, which stays solid without collision: one walks over its rim.
+// Measured in the autotest: 0.08 m high at 2.4 m, 0.18 m at 3.6 m
+#define CRATER_MAX 2.4
+
 // most marks at once, the oldest one makes room
 #define MARK_LIMIT 60
 
@@ -27,7 +31,7 @@
 *
 * Arguments:
 * 0: Position ASL <ARRAY>
-* 1: Metres across <NUMBER>
+* 1: Metres across, a crater has at most 2.4 <NUMBER>
 * 2: Seconds until it disappears, 0 for no mark <NUMBER>
 * 3: A crater instead of a burnt spot <BOOL> (default: false)
 *
@@ -49,13 +53,14 @@ if ( _ground <= 0 || { abs ((_position select 2) - _ground) > GROUND_HEIGHT } ) 
 
 private _isRoad = isOnRoad ASLToAGL _position;
 if ( _isRoad ) then { _isCrater = false };
+if ( _isCrater ) then { _size = _size min CRATER_MAX };
 
 _position = [_position select 0, _position select 1, _ground];
 private _model = [SCORCH, CRATER] select _isCrater;
 private _mark = createSimpleObject [_model, _position, true];
 if ( isNull _mark ) exitWith { WARNING_1("The model '%1' can't be created",_model); objNull };
 
-// only for the eyes: it must not lift a player or stop a car
+// nobody collides with it. The roadway LOD of a crater stays, see CRATER_MAX
 _mark setPhysicsCollisionFlag false;
 
 (0 boundingBoxReal _mark) params ["_corner", "_opposite"];

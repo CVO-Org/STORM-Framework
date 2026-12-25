@@ -388,7 +388,7 @@ autotest_helper_fnc_checkNoDebris = {
             private _got = (_width max _length) * getObjectScale _mark;
             [format ["%1 m wide", _size], abs (_got - _size) < 0.05, _got] call autotest_fnc_check;
             ["nobody can collide with it", getPhysicsCollisionFlag _mark, [false]] call autotest_fnc_checkEqual;
-        } forEach [ [_spot, 2], [_crater, 3] ];
+        } forEach [ [_spot, 2], [_crater, 2.4] ];     // a crater never gets wider
 
         ["no crater on a road", ([_onRoad, 3, 600, true] call storm_core_fnc_placeMark) call _fnc_model, "decal_scorchmark_01_small_f.p3d"] call autotest_fnc_checkEqual;
         ["not on a roof or in a tree", isNull ([_ground vectorAdd [0, 0, 4], 2, 600] call storm_core_fnc_placeMark)] call autotest_fnc_check;
@@ -411,6 +411,86 @@ autotest_helper_fnc_checkNoDebris = {
         uiSleep 0.1;
         ["all gone", [_all findIf { !isNull _x }, isNil "storm_core_marks"], [-1, true]] call autotest_fnc_checkEqual;
     }, 30],
+
+    // a roadway LOD stays solid without collision, and the model of the crater has one. So this measures what it does,
+    // against the same ground without a crater
+    ["Nobody is held up by a mark", {
+        call storm_core_fnc_clearMarks;
+        private _center = AGLToASL SITE;
+
+        // highest point above the terrain of a unit that is put down at five places
+        private _fnc_stand = {
+            private _heights = [];
+            {
+                private _unit = [[0, 0, 0]] call autotest_helper_fnc_debrisUnit;
+                _unit setPosATL (SITE vectorAdd _x vectorAdd [0, 0, 1]);
+                uiSleep 1.2;
+                _heights pushBack ((getPosATL _unit) select 2);
+                deleteVehicle _unit;
+            } forEach [[0, 0, 0], [0, 0.8, 0], [0, -0.8, 0], [1.2, 0, 0], [-1.2, 0, 0]];
+            _heights
+        };
+        // [highest point above the terrain, metres on the way] of a unit that walks north, or a car that rolls north
+        private _fnc_track = {
+            params ["_object", "_seconds", "_step"];
+            private _start = getPosASL _object;
+            private _highest = -100;
+            private _end = diag_tickTime + _seconds;
+            while { diag_tickTime < _end } do {
+                call _step;
+                _highest = _highest max ((getPosATL _object) select 2);
+                uiSleep 0.02;
+            };
+            private _way = _start distance2D _object;
+            deleteVehicle _object;
+            [_highest, _way]
+        };
+        private _fnc_walk = {
+            private _unit = [[0, -3, 0]] call autotest_helper_fnc_debrisUnit;
+            _unit setDir 0;
+            uiSleep 0.5;
+            [_unit, 5, { if ( animationState _object != "amovpercmwlksnonwnondf" ) then { _object switchMove "AmovPercMwlkSnonWnonDf" } }] call _fnc_track
+        };
+        private _fnc_roll = {
+            private _car = ["C_Offroad_01_F", [0, -5, 0]] call autotest_helper_fnc_debrisObject;
+            _car setDir 0;
+            _car disableBrakes true;
+            uiSleep 2;
+            // without a driver it brakes. After 6.5 m the front wheels are over the place and the rear ones at its middle
+            _car setVelocityModelSpace [0, 12, 0];
+            [_car, 3, {}] call _fnc_track
+        };
+
+        private _standBefore = call _fnc_stand;
+        private _walkBefore = call _fnc_walk;
+        private _rollBefore = call _fnc_roll;
+        [format ["nothing there: stand %1, walk %2, car %3", _standBefore, _walkBefore, _rollBefore]] call autotest_fnc_log;
+        ["the unit walks over the place", (_walkBefore select 1) > 4, _walkBefore] call autotest_fnc_check;
+        ["the car rolls over the place", (_rollBefore select 1) > 6.5, _rollBefore] call autotest_fnc_check;
+
+        {
+            _x params ["_name", "_size", "_isCrater"];
+            private _mark = [_center, _size, 600, _isCrater] call storm_core_fnc_placeMark;
+            private _lods = (allLODs _mark) select { "roadway" in toLowerANSI (_x select 1) };
+            uiSleep 0.2;
+
+            private _stand = call _fnc_stand;
+            private _walk = call _fnc_walk;
+            private _roll = call _fnc_roll;
+            [format ["%1: roadway LODs %2, stand %3, walk %4, car %5", _name, count _lods, _stand, _walk, _roll]] call autotest_fnc_log;
+
+            private _lift = -100;
+            { _lift = _lift max (_x - (_standBefore select _forEachIndex)) } forEach _stand;
+            [_name + ": doesn't lift a unit that stands on it", _lift < 0.1, _lift] call autotest_fnc_check;
+            [_name + ": doesn't lift a unit that walks over it", (_walk select 0) - (_walkBefore select 0) < 0.1, _walk] call autotest_fnc_check;
+            [_name + ": doesn't slow the unit down", (_walk select 1) > 0.85 * (_walkBefore select 1), _walk] call autotest_fnc_check;
+            [_name + ": doesn't lift a car", (_roll select 0) - (_rollBefore select 0) < 0.1, _roll] call autotest_fnc_check;
+            [_name + ": doesn't slow the car down", (_roll select 1) > 0.85 * (_rollBefore select 1), _roll] call autotest_fnc_check;
+            call storm_core_fnc_clearMarks;
+        } forEach [["burnt spot of 3 m", 3, false], ["small crater", 1.8, true], ["largest crater", 100, true]];
+
+        call autotest_helper_fnc_debrisDelete;
+    }, 180],
 
     ["Rocks and Debris harm nothing", {
         call autotest_helper_fnc_debrisRecord;

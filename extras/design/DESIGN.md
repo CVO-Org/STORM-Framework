@@ -886,6 +886,7 @@ Measured in the suite `debris`, rocks with both trails and a light, script time 
 `storm_core_fnc_placeMark` leaves a burnt spot or a crater where a lightning or a glowing rock came down. Every client creates it on its own from the event of the impact, so nothing is synchronized. The direction and the size come from the position or the flight, so all players see the same.
 
 - Models of the game: `decal_scorchmark_01_small_f` and `shellcrater_01_f`, as simple objects without collision, scaled and tilted with the slope. The crater is raised a bit, or the ground would hide its pit.
+- The model of the crater has a roadway LOD, which stays solid without collision: one walks over its rim. So a crater is at most 2.4 m wide. The rim then lifts a unit by up to 8 cm. Units and cars aren't slowed down. At 3.6 m it was 18 cm.
 - The grass on a mark is gone as long as the mark is there (`Land_ClutterCutter_...`), otherwise it would hide the mark.
 - Only on the terrain: not on water, roofs and in trees. On a road it is always a burnt spot.
 - At most 60 at once, the oldest makes room. They stay after the storm until their time is over. Late joiners don't see the ones from before.

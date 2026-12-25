@@ -45,6 +45,5 @@ _entry set ["depth", ([_height, _length] select _isTall) * _scale];
 _entry set ["end", CBA_missionTime + (_flight get "lifetime")];
 _entry set ["phase", PHASE_REST];
 
-// three times as wide as the object, a crater a bit more
-private _isCrater = _flight get "crater";
-[_flight get "rest", (_flight get "size") * ([3, 4] select _isCrater), _flight get "mark", _isCrater] call EFUNC(core,placeMark);
+// three times as wide as the object
+[_flight get "rest", (_flight get "size") * 3, _flight get "mark", _flight get "crater"] call EFUNC(core,placeMark);
