@@ -47,6 +47,13 @@ mission = "thunder.Stratis"
 extends = "default"
 mission = "feedback.Altis"
 
+# AI squads fight the same battle again and again in different storms: how well do they see and hit? Runs without anyone at the PC.
+# Start it with the tool, it can also run only a part:  .\tools\aibattle.ps1 -Pilot
+# Table of the battles from the RPT:  .\tools\aibattle-report.ps1
+[aibattle]
+extends = "default"
+mission = "aibattle.VR"
+
 # Multiplayer test mission in the editor. Chain it last, after a modset:
 #   hemtt launch default mptest
 # Unattended, with a dedicated server and two clients on this PC (STORM needs CBA and ACE):
