@@ -345,8 +345,9 @@ autotest_helper_fnc_checkNoLightning = {
         ["a bolt", [{ call autotest_helper_fnc_lightningBolts isNotEqualTo [] }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
         private _bolt = (call autotest_helper_fnc_lightningBolts) param [0, objNull];
         uiSleep 0.1;
-        ["the bolt is at the position", _bolt distance2D _position < 1, getPosASL _bolt] call autotest_fnc_check;
-        ["its lower end is on the ground", abs (((getPosASL _bolt) select 2) - (_position select 2)) < 1, [getPosASL _bolt, getPosWorld _bolt, _position]] call autotest_fnc_check;
+        // the foot of the bolt is far beside the middle of the model, these are vertices of the models
+        private _foot = _bolt modelToWorldWorld ([[34.23, 10.56, -122.24], [-38.13, -9.68, -125.53]] select (typeOf _bolt == "Lightning2_F"));
+        ["the bolt touches the ground at the strike", _foot vectorDistance _position < 1, [typeOf _bolt, _foot, _position]] call autotest_fnc_check;
         ["one strike", count autotest_strikes, 1] call autotest_fnc_checkEqual;
         // only the sound at the strike: the game has others of its own in the world
         private _fnc_thunder = { params ["_at"]; allMissionObjects "#soundonvehicle" select { _x distance _at < 50 } };

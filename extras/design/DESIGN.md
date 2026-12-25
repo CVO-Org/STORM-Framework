@@ -824,6 +824,7 @@ The names are `storm_sfx_lightning_` and the name in the table. Missing values c
 - **Vehicles** get damage to all parts, at most 85 % each, so they don't explode. Damage of 1 or more destroys them. The crew is safe as long as the vehicle isn't destroyed.
 - **Never harmed:** units inside a building, everything invulnerable or hidden, buildings, mines and explosives. There are no craters.
 - **Fire:** in the grass there are flames for a bit more than half of the time, then only embers and smoke. A tree glows in its crown, but never burns down or falls. Nothing burns on water, roads and snow, and on buildings, masts and vehicles. Full rain takes away 70 % of the time. A client shows at most 12 fires at once, and none further away than 1,500 m. They don't spread.
+- **Bolt:** the models `Lightning1_F` and `Lightning2_F` touch the ground 36 and 39 m beside their middle. The client moves them, so their foot is at the strike.
 - **Mark:** a burnt spot of 2 to 3 m, see [Marks on the ground](#marks-on-the-ground).
 - **Modules:** `storm_sfx_lightning_Module` in Eden (harmless or lethal, number of strikes, radius, pause; ends when the module is deleted) and two for Zeus, `..._Module_Harmless` and `..._Module_Lethal`, one strike where they are placed or at the object they are placed on.
 - **Lightning module of the game:** the server setting `storm_sfx_lightning_set_vanilla` keeps the original (default) or turns `ModuleLightning_F` into a harmless or lethal strike of ours. `BIS_fnc_moduleLightning` in scripts stays the original.

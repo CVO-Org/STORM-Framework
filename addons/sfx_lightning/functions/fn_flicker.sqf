@@ -48,7 +48,9 @@ if ( isNull _bolt ) exitWith {
 
     _bolt = _class createVehicleLocal [0, 0, 0];
     _bolt setDir _direction;
-    _bolt setPosASL _position;
+    // The bolt touches the ground up to 40 m beside the middle of its model. setPosASL would put the middle at the strike.
+    // setPos would be right, but not on a roof
+    _bolt setPosWorld (_position vectorAdd (_bolt vectorModelToWorld boundingCenter _bolt));
 
     // its time starts now, so a long frame can't skip it
     _strike set [4, diag_tickTime];
