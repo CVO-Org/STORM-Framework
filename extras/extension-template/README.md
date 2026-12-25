@@ -53,7 +53,7 @@ Open `addons\storms\CfgStorm_Presets.hpp`. A storm is a list of parts, called ef
 
 | File in `addons\storms` | What it changes |
 |---|---|
-| `effects\weather.hpp` | Clouds, rain, wind, temperature |
+| `effects\weather.hpp` | Clouds, rain, wind, temperature, wet ground |
 | `effects\fog.hpp` | How far you can see |
 | `effects\particle.hpp` | How much dust or snow there is |
 | `CfgCloudlets.hpp` | What a dust particle looks like |
@@ -61,7 +61,7 @@ Open `addons\storms\CfgStorm_Presets.hpp`. A storm is a list of parts, called ef
 | `CfgSounds.hpp` | The sound files |
 | `effects\post.hpp` | Colours, film grain and blur |
 | `effects\ai_skill.hpp` | How much worse the AI sees and shoots |
-| `effects\lightning.hpp` | Lightning strikes near the players |
+| `effects\lightning.hpp` | Lightning strikes near the players, and the fire they leave |
 | `effects\blink.hpp` | Blinking without eye protection |
 
 Good to know:
@@ -71,7 +71,7 @@ Good to know:
 - **Intensity:** all values are those of the full storm. At half intensity, the storm is half way between the normal weather and your values.
 
 ### Add a second storm
-1. In `CfgStorm_Presets.hpp`, copy `mytag_storm_RedDust` with everything between its `{` and `};`, and give the copy a new class name and a new `displayName`. That is the name in the lists of the modules.
+1. In `CfgStorm_Presets.hpp`, copy `mytag_storm_RedDust` with everything between its `{` and `};`, and give the copy a new class name, a new `displayName` and a new `description`. That is the name in the lists of the modules, and the text that appears when you hold the mouse over it.
 2. Do the same with the presets in `effects` that should be different, and put their new names into the lists of your new storm.
 3. Add a line for the storm in `.hemtt\missions\test.Altis\initPlayerLocal.sqf`, so that you can start it in the test mission.
 

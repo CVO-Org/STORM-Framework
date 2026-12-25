@@ -271,7 +271,7 @@ The `snow` value does more than change the look. If it is true, the engine plays
 | When rain stops, it falls slowly | **B** |
 | With snow it stays where it was. In our snow test it stayed at 1 the whole time, because it had rained before | **M** |
 
-A snowstorm that starts after rain therefore keeps the sound of wet footsteps. The old beta set `setHumidity 0.25` on every client to avoid that (**O**).
+A storm of snow, sand or ash that starts after rain therefore keeps the sound of wet footsteps for a long time. The old beta set `setHumidity 0.25` on every client to avoid that in the snow (**O**). STORM now has a value for it in each weather preset, see "Wet ground" in [DESIGN.md](DESIGN.md#wet-ground).
 
 ACE has its own humidity value, which has nothing to do with this one. It is 100 % when it rains and overcast is above 0.7. **C**
 
@@ -304,6 +304,7 @@ density = fogBeta0Max * (e^(4 * value) - 1) / (e^4 - 1) * e^(decay * (base - alt
 | 0.0079 | 88 m | 291 m |
 | 0.0157 (what clients got from 0.013 in multiplayer) | 44 m | 147 m |
 | 0.0236 | 29 m | 98 m |
+| 0.0393 (STORM's ground fog), calculated | 18 m | 58 m |
 | 0.05 | 14 m | 46 m |
 
 The Biki gives a decay of 0.0049333 for half the density every 500 m (**B**). That is 3.5 times too slow in our pictures.
@@ -680,7 +681,7 @@ Known from the old beta and the issues, not tested again (**O**):
 5. Keep overcast at 0.52 or higher if it should rain or snow.
 6. Judge clouds with your eyes or a screenshot, not with `overcast`.
 7. Set the fog again before its timer runs out, and limit a base that follows the players at sea level.
-8. Switch rain parameters while it doesn't rain, and set `humidity` for snow.
+8. Switch rain parameters while it doesn't rain, and set `humidity` for snow, sand and ash.
 9. Pause ACE's wind simulation for the whole storm, and bring the wind back before it resumes.
 10. Set the engine's gusts to 0 before a strong wind, and make gusts with `setWind` instead. A gust of the engine from a strong wind stays for minutes.
 11. Always use the same id for ACE's temperature shift, and mind [the bug](#bug-in-aces-temperature-shift) in 3.21.3 and 3.21.4.

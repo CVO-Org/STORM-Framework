@@ -12,14 +12,15 @@ Each storm combines several effects:
 - **Sound:** wind and storm sounds
 - **Post-processing:** colour and blur, so the picture matches the storm
 - **AI skill:** the AI sees worse in dense storms
-- **Special effects:** lightning strikes and blinking for players without eye protection
+- **Special effects:** lightning strikes, falling leaves, flying debris, large hailstones, blinking without eye protection, and a disturbed compass, radio and GPS
 
 # Storms
-About 20 storms come with the mod, from sandstorms and blizzards to hail, monsoon, hurricane, ice fog and ion storms. Only one storm runs at a time; a new one blends into the running one.
+30 storms come with the mod, from sandstorms and blizzards to hail, monsoon, hurricane, ice fog and ion storms. Only one storm runs at a time; a new one blends into the running one.
 
 # For mission makers
 - **Eden modules:** start and stop a storm, choose intensity and duration
 - **Zeus modules:** the same, live during the mission
+- **STORM Editor:** a scenario in which you change a storm and see it in the game at once. Then copy it into your mission
 - **Own presets:** missions can bring their own storms and effect presets, and Eden modules can create them without writing config
 - Works on a dedicated server and for players who join later
 
@@ -37,3 +38,6 @@ Attach your RPT file and describe step by step how to make the problem happen ag
 
 # Links
 - [GitHub: STORM Framework](https://github.com/CVO-Org/STORM-Framework) and its [releases](https://github.com/CVO-Org/STORM-Framework/releases)
+
+# Credits
+Thunder by -CASK-, BobVoldar, CGEffex, GregorQuendel, InspectorJ, Shuhmi, Spennnyyy, lonemonk, pointedjack, qubodup ([CC BY](https://creativecommons.org/licenses/by/4.0/)) and others (CC0), via [freesound.org](https://freesound.org). We cut the recordings and made distant thunder duller. [All files with source and license](https://github.com/CVO-Org/STORM-Framework/blob/main/addons/sfx_lightning/data/LICENSE.md).

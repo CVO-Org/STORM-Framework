@@ -10,7 +10,7 @@
 // - Give your classes a prefix of your own. A class with the same name as one of the mod replaces it.
 // - Every list presets[] can mix presets of the mod and of your mission.
 // - Only one preset is possible for weather, fog and ai_skill, and one per type (CC, FG, DB) for post.
-// - Keep a storm at about 15,000 particles or less: Snow has 12,000, every Dust and SnowBurst 3,000, Branches 540.
+// - Keep a storm at about 15,000 particles or less: Snow has 6,000, every Dust and SnowBurst 3,000, Branches 540.
 //
 // All presets of the mod:  CfgStorm_Presets and CfgStorm_EffectPresets in the config viewer
 
@@ -39,6 +39,7 @@ class CfgStorm_Presets {
     // The snowstorm of the mod with three changes. What isn't here stays as it is
     class myMission_WhiteOut: storm_presets_SnowStorm {
         displayName = "White-out";                  // name in the lists of the modules
+        description = "Snow so dense that you lose sight of your own feet.";    // tooltip there, what the storm is like
 
         class fog: fog           { presets[] = {"myMission_fog_WhiteOut"}; };
         class post: post         { presets[] = {"myMission_post_Dark", "storm_fx_post_FG_Storm_10"}; };
@@ -49,6 +50,7 @@ class CfgStorm_Presets {
     class myMission_DustOnly {
         scope = 2;                                  // 2: can be used, 0: only a base for other classes
         displayName = "Dust";
+        description = "Only dust in the air, with the weather of the mission.";
 
         class particle { presets[] = {"storm_fx_particle_Dust_50", "storm_fx_particle_Branches"}; coef = 1; };
         class sound    { presets[] = {"storm_fx_sound_WindBursts"}; coef = 0.5; };
