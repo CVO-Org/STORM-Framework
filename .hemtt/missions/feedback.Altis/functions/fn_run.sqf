@@ -117,6 +117,7 @@ while { true } do {
     switch ( _action ) do {
         case "play":     { [[_index]] call _fnc_play };
         case "autoAll":  { [_all] call _fnc_play };
+        case "autoFrom": { [_all select { _x >= _index }] call _fnc_play };
         case "autoOpen": { [_all select { count ([feedback_presets select _x select 0] call feedback_fnc_getRating) isEqualTo 0 }] call _fnc_play };
         case "edit":     {
             (feedback_presets select _index) params ["_name", "_displayName"];
@@ -145,6 +146,30 @@ if ( feedback_selftest ) exitWith {
         (feedback_presets select 0) params ["_name", "_displayName"];
         [_name, _displayName, true] call feedback_fnc_dialog;
     };
+    // every place, also from one vehicle to the next and out of the helicopter
+    private _places = feedback_spots apply { _x select 0 };
+    {
+        [_places find _x] call feedback_fnc_setView;
+        uiSleep 2;
+        switch ( _x ) do {
+            case "car": {
+                [driver feedback_vehicle isEqualTo player && { isOnRoad feedback_vehicle }, "the player drives a car on a road"] call feedback_fnc_selftestCheck;
+                [vectorUp feedback_vehicle select 2 > 0.8, "the car stands on its wheels"] call feedback_fnc_selftestCheck;
+            };
+            case "heli": {
+                uiSleep 10;
+                private _height = (getPosATL feedback_vehicle) select 2;
+                [objectParent player isEqualTo feedback_vehicle && { driver feedback_vehicle isNotEqualTo player }, "the player sits next to the pilot"] call feedback_fnc_selftestCheck;
+                [_height > 40 && { _height < 150 }, format ["the helicopter stays in the air, height %1 m", _height]] call feedback_fnc_selftestCheck;
+            };
+            default {
+                private _distance = player distance2D (feedback_spots select feedback_viewIndex select 1);
+                [isNull objectParent player && { _distance < 10 } && { (getPosATL player) select 2 < 3 }, format ["on foot at the place '%1', %2 m away", _x, _distance]] call feedback_fnc_selftestCheck;
+            };
+        };
+    } forEach ["car", "heli", "field", "heli", "car", "forest", "hill", "town"];
+    [isNull feedback_vehicle, "no vehicle is left"] call feedback_fnc_selftestCheck;
+
     // as at the next start. tools\feedback-report.ps1 must count each of them once
     [
         count feedback_ratings isEqualTo _count && { (values feedback_ratings) findIf { !(_x call feedback_fnc_logRating) } < 0 },

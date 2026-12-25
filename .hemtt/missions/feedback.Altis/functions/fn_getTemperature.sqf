@@ -6,7 +6,7 @@
 * None
 *
 * Return Value:
-* Text, "" without ACE or while the storm doesn't change the temperature <STRING>
+* Text, "" without ACE Weather or while the storm doesn't change the temperature <STRING>
 *
 * Example:
 * call feedback_fnc_getTemperature;
@@ -15,7 +15,7 @@
 */
 
 private _transition = missionNamespace getVariable ["storm_fx_weather_temperature", []];
-if ( _transition isEqualTo [] || { isNil "ace_weather_currentTemperature" } ) exitWith { "" };
+if ( _transition isEqualTo [] || { isNil "ace_weather_currentTemperature" } || { isNil "ace_weather_temperatureShift" } ) exitWith { "" };
 
 // ACE calculates it only once a minute, too slow to watch it change
 if ( diag_tickTime > feedback_temperatureNext ) then {

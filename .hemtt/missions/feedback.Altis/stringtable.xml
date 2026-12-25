@@ -26,6 +26,10 @@
             <English>In the car</English>
             <German>Im Auto</German>
         </Key>
+        <Key ID="STR_feedback_view_heli">
+            <English>In the helicopter</English>
+            <German>Im Hubschrauber</German>
+        </Key>
         <Key ID="STR_feedback_view_town">
             <English>Town</English>
             <German>Ort</German>
@@ -125,6 +129,10 @@
             <English>Auto: without a rating</English>
             <German>Auto: unbewertete</German>
         </Key>
+        <Key ID="STR_feedback_list_autoFrom">
+            <English>Auto: from here on</English>
+            <German>Auto: ab hier</German>
+        </Key>
         <Key ID="STR_feedback_list_autoAll">
             <English>Auto: all</English>
             <German>Auto: alle</German>
@@ -201,6 +209,10 @@
         <Key ID="STR_feedback_place_car">
             <English>Car</English>
             <German>Auto</German>
+        </Key>
+        <Key ID="STR_feedback_place_heli">
+            <English>Helicopter</English>
+            <German>Hubschrauber</German>
         </Key>
         <Key ID="STR_feedback_place_town">
             <English>Town</English>
