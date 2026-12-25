@@ -10,6 +10,14 @@
                 <English>Blink on purpose. Eases eyes irritated by wind and storms a bit.</English>
                 <German>Absichtlich blinzeln. Lindert von Wind und Sturm gereizte Augen ein wenig.</German>
             </Key>
+            <Key ID="STR_storm_sfx_blink_key_rub_desc">
+                <English>Rub your eyes, only without goggles or a closed helmet. Gets sand and dirt out of badly irritated eyes, when blinking no longer helps.</English>
+                <German>Augen reiben, nur ohne Schutzbrille oder geschlossenen Helm. Holt Sand und Schmutz aus stark gereizten Augen, wenn Blinzeln nicht mehr hilft.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blink_rub">
+                <English>Rub eyes</English>
+                <German>Augen reiben</German>
+            </Key>
             <Key ID="STR_storm_sfx_blink_set_background">
                 <English>Irritated eyes in strong wind</English>
                 <German>Gereizte Augen bei starkem Wind</German>

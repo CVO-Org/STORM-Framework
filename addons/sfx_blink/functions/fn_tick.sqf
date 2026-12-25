@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * Client, twice per second: the eye irritation of the player. It rises while they are exposed, falls in cover, makes the
-* lids close a bit (squinting), and starts a series of blinks above SERIES_UPPER.
+* lids close a bit (squinting), brings tears, and starts a series of blinks above SERIES_UPPER.
 *
 * Notes:
 * - Reset on death, respawn and a change of unit. Frozen while the player can't blink (Zeus, spectator, map, unconscious).
@@ -31,9 +31,12 @@ if ( GVAR(series) && { isNil QGVAR(blink) } && { diag_tickTime > GVAR(lastBlinkE
 // new unit, death or respawn: fresh eyes
 if ( player isNotEqualTo GVAR(unit) || { !alive player } ) then {
     GVAR(irritation) = 0;
+    GVAR(grit) = 0;
     GVAR(dust) = 0;
     GVAR(unit) = player;
     if ( GVAR(series) ) then { [] call FUNC(endSeries) };
+    GVAR(held) = 0;
+    GVAR(delayed) = false;
 };
 
 ([] call FUNC(getSource)) params ["_rate", "_preset", "_intensity"];
@@ -42,8 +45,12 @@ GVAR(preset) = _preset;
 private _canBlink = [] call FUNC(canBlink);
 
 // nothing irritates the eyes any more: they recover fast, also in Zeus or as a spectator, so the timer can end
-private _decay = [DECAY, DECAY_CALM] select (_rate <= 0);
-if ( !_canBlink && { _rate <= 0 } ) then { GVAR(irritation) = (GVAR(irritation) - _decay * TICK) max 0 };
+private _isCalm = _rate <= 0;
+private _fnc_recover = {
+    GVAR(grit) = (GVAR(grit) - ([GRIT_DECAY, GRIT_DECAY_CALM] select _isCalm) * TICK) max 0;
+    [([DECAY, DECAY_CALM] select _isCalm) * TICK] call FUNC(relieve);
+};
+if ( !_canBlink && _isCalm ) then { call _fnc_recover };
 
 if ( _canBlink ) then {
     private _strength = SET(strength);
@@ -51,16 +58,30 @@ if ( _canBlink ) then {
     if ( _rate > 0 && { _strength > 0 } && { [player] call EFUNC(core,isExposed) } ) then {
         if ( GVAR(series) ) then { _rate = _rate * SERIES_RATE };
         GVAR(irritation) = (GVAR(irritation) + _rate * _strength * TICK) min IRRITATION_MAX;
+        if ( GVAR(irritation) >= GRIT_START ) then { GVAR(grit) = (GVAR(grit) + _rate * _strength * GRIT_RATE * TICK) min GRIT_MAX };
     } else {
-        GVAR(irritation) = (GVAR(irritation) - _decay * TICK) max 0;
+        call _fnc_recover;
     };
 
     [] call FUNC(addDust);
 
-    if ( !GVAR(series) && { _strength > 0 } && { isNil QGVAR(blink) } && { GVAR(irritation) >= SERIES_UPPER } && { diag_tickTime >= GVAR(lastSeries) + MIN_PAUSE } ) then {
+    // while aiming the eyes stay open for a while. What was held back comes afterwards, also below SERIES_UPPER
+    if ( GVAR(irritation) < SERIES_LOWER ) then { GVAR(delayed) = false };
+    private _isDue = GVAR(irritation) >= SERIES_UPPER || GVAR(delayed);
+    private _hold = _isDue && { [] call FUNC(canHold) };
+    if ( _isDue && { [] call FUNC(isAiming) } ) then {
+        GVAR(held) = (GVAR(held) + TICK) min HOLD_MAX;
+        GVAR(delayed) = true;
+    } else {
+        if !( GVAR(delayed) || GVAR(series) ) then { GVAR(held) = (GVAR(held) - TICK) max 0 };
+    };
+
+    if ( !GVAR(series) && { _strength > 0 } && { isNil QGVAR(blink) } && { _isDue && !_hold } && { diag_tickTime >= GVAR(lastSeries) + MIN_PAUSE } ) then {
         [] call FUNC(startSeries);
     };
 };
+
+[[0, linearConversion [TEARS_START, IRRITATION_MAX, GVAR(irritation), 0, 1, true] * SET(strength)] select _canBlink] call FUNC(showTears);
 
 // a blink draws the lids itself. In the gap of a double blink they stay half closed for the next one
 if ( isNil QGVAR(blink) && { !(GVAR(series) && GVAR(fastBlink)) } ) then {

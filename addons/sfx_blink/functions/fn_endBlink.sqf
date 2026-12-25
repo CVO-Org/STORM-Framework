@@ -39,8 +39,9 @@ if ( _series < 0 || { isNil QGVAR(series) } || { !GVAR(series) } || { _series is
 GVAR(lastBlinkEnd) = diag_tickTime;
 if ( _interrupted ) exitWith { [] call FUNC(endSeries) };
 
-GVAR(irritation) = (GVAR(irritation) - (RELIEF_MIN + random (RELIEF_MAX - RELIEF_MIN))) max 0;
-if ( GVAR(irritation) < SERIES_LOWER ) exitWith { [] call FUNC(endSeries) };
+[RELIEF_MIN + random (RELIEF_MAX - RELIEF_MIN)] call FUNC(relieve);
+// with a lot of grit, more blinks wouldn't help
+if ( GVAR(irritation) < SERIES_LOWER || { GVAR(irritation) <= GVAR(grit) } ) exitWith { [] call FUNC(endSeries) };
 
 GVAR(fastBlink) = _double;
 private _gap = [GAP_MIN + random (GAP_MAX - GAP_MIN), DOUBLE_GAP_MIN + random (DOUBLE_GAP_MAX - DOUBLE_GAP_MIN)] select _double;

@@ -8,7 +8,9 @@ class CfgFunctions {
             class apply {};
             class blinkFrame {};
             class canBlink {};
-            class createBlur {};
+            class canHold {};
+            class canRub {};
+            class createEffect {};
             class drawLids {};
             class endBlink {};
             class endSeries {};
@@ -16,10 +18,14 @@ class CfgFunctions {
             class getSource {};
             class getSquint {};
             class getValues {};
+            class isAiming {};
             class keyBlink {};
             class nextBlink {};
+            class relieve {};
             class remove {};
+            class rubEyes {};
             class showLids {};
+            class showTears {};
             class startBlink {};
             class startSeries {};
             class startTick {};
