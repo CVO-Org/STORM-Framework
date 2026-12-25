@@ -25,11 +25,12 @@ autotest_helper_fnc_blinkHandlers = {
 
 autotest_helper_fnc_blinks = { !isNil "storm_sfx_blink_blink" };
 autotest_helper_fnc_blinkDisplay = { uiNamespace getVariable ["storm_sfx_blink_display", displayNull] };
-// height of the upper lid in parts of the screen, 0 without lids
+// how much of the screen the upper lid covers, soft edge included, 0 without lids. Closed: about 0.9
 autotest_helper_fnc_lidHeight = {
     private _display = call autotest_helper_fnc_blinkDisplay;
     if ( isNull _display ) exitWith { 0 };
-    ((ctrlPosition (_display displayCtrl 1)) select 3) / safeZoneH
+    (ctrlPosition (_display displayCtrl 1)) params ["", "_y", "", "_h"];
+    (_y + _h - safeZoneY) / safeZoneH
 };
 
 // nothing that runs every frame, no blur
@@ -58,7 +59,7 @@ autotest_helper_fnc_checkNoBlinking = {
 // lets the eyes recover at once, so that the timer can end
 autotest_helper_fnc_freshEyes = {
     isNil {
-        if ( !isNil "storm_sfx_blink_irritation" ) then { storm_sfx_blink_irritation = 0 };
+        if ( !isNil "storm_sfx_blink_irritation" ) then { storm_sfx_blink_irritation = 0; storm_sfx_blink_grit = 0 };
         [true] call storm_sfx_blink_fnc_endBlink;
         if ( !isNil "storm_sfx_blink_series" ) then { [] call storm_sfx_blink_fnc_endSeries };
     };
@@ -341,7 +342,7 @@ autotest_helper_fnc_logRoof = {
         storm_sfx_blink_irritation = 50;
         uiSleep 0.6;
         private _lid = call autotest_helper_fnc_lidHeight;
-        ["at 50 the lids are a bit closed", _lid > 0.03 && { _lid < 0.12 }, _lid] call autotest_fnc_check;
+        ["at 50 the lids are a bit closed", _lid > 0.05 && { _lid < 0.21 }, _lid] call autotest_fnc_check;
 
         // a storm never begins with a blink
         storm_sfx_blink_irritation = 69.5;
@@ -388,6 +389,86 @@ autotest_helper_fnc_logRoof = {
         ["ace_goggles_effect", _kat] call CBA_fnc_removeEventHandler;
         autotest_katEvents = nil;
     }, 90],
+
+    ["Tears and aiming", {
+        call autotest_helper_fnc_freshEyes;
+        ["blink_Fast", 0, 1] call storm_core_fnc_request;
+        ["the timer runs", [{ !isNil "storm_sfx_blink_tearsHandle" }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+        storm_sfx_blink_irritation = 0;
+        uiSleep 0.6;
+        ["fresh eyes have no tears", ppEffectEnabled storm_sfx_blink_tearsHandle, false] call autotest_fnc_checkEqual;
+
+        private _view = cameraView;
+        player switchCamera "GUNNER";
+        ["condition: the player aims", [{ [] call storm_sfx_blink_fnc_isAiming }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
+        // the shortest pause between two series is over
+        storm_sfx_blink_lastSeries = -1e6;
+        storm_sfx_blink_held = 0;
+        storm_sfx_blink_irritation = 90;
+        private _start = diag_tickTime;
+        uiSleep 4;
+        ["irritated eyes have tears", ppEffectEnabled storm_sfx_blink_tearsHandle] call autotest_fnc_check;
+        ["no blink while aiming", call autotest_helper_fnc_blinks || storm_sfx_blink_series, false] call autotest_fnc_checkEqual;
+        ["in the end the eyes have to blink", [autotest_helper_fnc_blinks, 8] call autotest_fnc_waitFor] call autotest_fnc_check;
+        private _duration = 0;
+        isNil { if ( call autotest_helper_fnc_blinks ) then { _duration = storm_sfx_blink_blink get "duration" } };
+        ["after about 8 seconds", diag_tickTime - _start > 7 && { diag_tickTime - _start < 10 }, diag_tickTime - _start] call autotest_fnc_check;
+        ["with a long blink", _duration >= 0.65, _duration] call autotest_fnc_check;
+
+        // no longer aiming: what was held back comes at once
+        call autotest_helper_fnc_freshEyes;
+        storm_sfx_blink_held = 0;
+        storm_sfx_blink_lastSeries = -1e6;
+        storm_sfx_blink_irritation = 90;
+        uiSleep 2;
+        ["no blink while aiming again", call autotest_helper_fnc_blinks, false] call autotest_fnc_checkEqual;
+        player switchCamera _view;
+        ["the blink comes after aiming", [autotest_helper_fnc_blinks, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
+        call autotest_helper_fnc_freshEyes;
+    }, 60],
+
+    ["Grit and rubbing the eyes", {
+        call autotest_helper_fnc_freshEyes;
+        ["blink_Fast", 0, 1] call storm_core_fnc_request;
+        ["the timer runs", [{ !isNil "storm_sfx_blink_grit" }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+        storm_sfx_blink_grit = 0;
+        storm_sfx_blink_irritation = 20;
+        uiSleep 1.1;
+        ["no grit below 50", storm_sfx_blink_grit, 0] call autotest_fnc_checkEqual;
+        // no series in the way
+        storm_sfx_blink_lastSeries = diag_tickTime + 1000;
+        storm_sfx_blink_irritation = 60;
+        uiSleep 2.1;
+        ["grit above 50", storm_sfx_blink_grit > 3 && { storm_sfx_blink_grit < 8 }, storm_sfx_blink_grit] call autotest_fnc_check;
+
+        private _low = -1;
+        isNil {
+            storm_sfx_blink_grit = 45;
+            storm_sfx_blink_irritation = 50;
+            [20] call storm_sfx_blink_fnc_relieve;
+            _low = storm_sfx_blink_irritation;
+        };
+        ["blinking doesn't get below the grit", _low, 45] call autotest_fnc_checkEqual;
+
+        player addGoggles "G_Combat";
+        ["no rubbing with goggles", [] call storm_sfx_blink_fnc_rubEyes, false] call autotest_fnc_checkEqual;
+        removeGoggles player;
+
+        private _result = [];
+        isNil {
+            storm_sfx_blink_lastRub = nil;
+            storm_sfx_blink_grit = 45;
+            storm_sfx_blink_irritation = 90;
+            private _isRubbed = [] call storm_sfx_blink_fnc_rubEyes;
+            _result = [_isRubbed, storm_sfx_blink_grit, storm_sfx_blink_irritation, call autotest_helper_fnc_blinks, [] call storm_sfx_blink_fnc_rubEyes];
+        };
+        ["rubbing takes the grit out and closes the eyes, not twice in a row", _result, [true, 0, 50, true, false]] call autotest_fnc_checkEqual;
+        ["the eyes open again", [{ !(call autotest_helper_fnc_blinks) }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        private _actions = missionNamespace getVariable ["ace_interact_menu_ActSelfNamespace", createHashMap];
+        ["the ACE action is there", "storm_sfx_blink_rubEyes" in str (_actions getOrDefault [typeOf player, []])] call autotest_fnc_check;
+        call autotest_helper_fnc_freshEyes;
+    }, 40],
 
     ["Protection, cover and the setting", {
         call autotest_helper_fnc_freshEyes;
@@ -443,8 +524,8 @@ autotest_helper_fnc_logRoof = {
         [1, 1, 0, 0, 0.4, 0] call storm_sfx_blink_fnc_startBlink;
         uiSleep 0.38;
         private _display = call autotest_helper_fnc_blinkDisplay;
-        private _alpha = (ctrlBackgroundColor (_display displayCtrl 1)) param [3, -1];
-        ["closed lids", call autotest_helper_fnc_lidHeight > 0.45, call autotest_helper_fnc_lidHeight] call autotest_fnc_check;
+        private _alpha = (ctrlTextColor (_display displayCtrl 1)) param [3, -1];
+        ["closed lids", call autotest_helper_fnc_lidHeight > 0.8, call autotest_helper_fnc_lidHeight] call autotest_fnc_check;
         ["as dark as the blink", abs (_alpha - 0.4) < 0.01, _alpha] call autotest_fnc_check;
         call autotest_helper_fnc_freshEyes;
     }, 60],
@@ -577,7 +658,7 @@ autotest_helper_fnc_logRoof = {
             storm_sfx_blink_lidsShown = diag_tickTime;
             "storm_sfx_blink_layer" cutRsc ["storm_sfx_blink_Lids", "PLAIN", 1, false];
         };
-        ["condition: the lids are closed", call autotest_helper_fnc_lidHeight > 0.4] call autotest_fnc_check;
+        ["condition: the lids are closed", call autotest_helper_fnc_lidHeight > 0.8] call autotest_fnc_check;
         ["the game removes them after 2 seconds", [{ isNull (call autotest_helper_fnc_blinkDisplay) }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
         storm_sfx_blink_tickHandle = [storm_sfx_blink_fnc_tick, 0.5] call CBA_fnc_addPerFrameHandler;
     }],

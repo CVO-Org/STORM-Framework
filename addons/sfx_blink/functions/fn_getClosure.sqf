@@ -6,7 +6,7 @@
 
 /*
 * Author: Zorn
-* How far the lids are closed at a point of a blink.
+* How far the lids are closed at a point of a blink. They start and stop softly.
 *
 * Arguments:
 * 0: Progress of the blink, 0..1 <NUMBER>
@@ -25,6 +25,10 @@
 
 params ["_progress", ["_depth", 1], ["_from", 0], ["_until", 0]];
 
-if ( _progress < CLOSED ) exitWith { linearConversion [0, CLOSED, _progress, _from, _depth, true] };
+private _isClosing = _progress < CLOSED;
+private _part = if ( _isClosing ) then { linearConversion [0, CLOSED, _progress, 0, 1, true] } else { linearConversion [OPENS, 1, _progress, 0, 1, true] };
+_part = _part * _part * (3 - 2 * _part);
 
-linearConversion [OPENS, 1, _progress, _depth, _until, true]
+if ( _isClosing ) exitWith { _from + (_depth - _from) * _part };
+
+_depth + (_until - _depth) * _part

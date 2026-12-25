@@ -866,10 +866,14 @@ Wind and storms irritate the eyes of players who are outside without eye protect
 A value from 0 to 100, kept locally on every client for its own player. Nothing goes over the network.
 
 - **Rises** while the player is exposed (`storm_core_fnc_isExposed`): the rate of the preset times the intensity of the slot, or, with the background setting, times the wind between `windMin` and `windMax`. With both, the stronger rate counts, nothing is added up. There is only one timer for both layers.
-- **Falls** by 1 point per second in a building, a closed vehicle or with eye protection while the storm or the wind goes on, and by 10 points per second once nothing irritates the eyes any more (after the storm, wind below `windMin`). The timer runs until the eyes have recovered, then ends by itself.
+- **Falls** by 1 point per second in a building, a closed vehicle or with eye protection while the storm or the wind goes on, and by 10 points per second once nothing irritates the eyes any more, both only down to the grit (after the storm, wind below `windMin`). The timer runs until the eyes have recovered, then ends by itself.
 - **Reset** on death, respawn and a change of unit. **Frozen** while the player can't blink (Zeus, spectator, map, unconscious), as long as something still irritates the eyes; otherwise they recover there too, at 10 points per second.
 - **Squinting:** from 20 on the lids close a bit, smoothly with the value, at most a third of the screen at 100.
 - **Series:** from 70 on the player blinks. Every blink takes 5 to 20 points off, the series ends below 40. During a series the eyes get irritated half as fast, so that a dense storm doesn't keep the player blinking forever. A bit of steady blinking can stay in a dense storm: it is a clear sign for "goggles on or get inside".
+- **Tears:** from 40 on the picture gets soft and swims a bit (`WetDistortion`), most at 100 and more at the lower lid. Every blink makes it better, because it takes irritation away.
+- **Grit:** above 50, sand and dirt stay in the eyes: a quarter of what irritates them, at most 55 points. Neither blinks nor cover bring the irritation below the grit, and a series ends there, so the player blinks again soon. In cover or with eye protection it loses 0.25 points per second, after the storm 2.
+- **Rubbing the eyes** takes the grit out at once, and 40 points of irritation. The eyes are closed for a second. By key (Ctrl + Shift + T, the same as "Wipe Goggles" of ACE) or with the ACE self interaction under Equipment, only without eye protection and at most every 5 seconds.
+- **Aiming** (through the sight, or with the zoom key held): the eyes stay open for up to 8 seconds although a blink is due. The first blink afterwards is always fully closed and up to 0.5 seconds longer, the longer the eyes were kept open. It also comes if the player stops aiming earlier.
 - **Every blink** is rolled on its own: 0.15 to 0.5 seconds; mostly fully closed, one in five only a flutter (40 to 70 %).
 - **Timing inside a series:** random gaps of 0.3 to 1.2 seconds, in real time. One blink in four is the first of a double blink: the lids only open to 25 to 50 % closed, and the next one follows after 0.1 to 0.2 seconds. Never two double blinks in a row, so never more than two fast blinks.
 - **No flicker:** at least 3 seconds between two series, in real time, also with accelerated time. No preset, intensity or setting can change that. A storm never begins with a blink.
@@ -878,12 +882,12 @@ A value from 0 to 100, kept locally on every client for its own player. Nothing 
 
 ### Settings
 
-- **Strength** (client): weaker or off (0 %). Scales the rate, the squinting, darkness and blur. Server and mission can force a value, like with any other CBA setting.
+- **Strength** (client): weaker or off (0 %). Scales the rate, the squinting, tears, darkness and blur. Server and mission can force a value, like with any other CBA setting.
 - **Background** (server, `storm_sfx_blink_set_background`): irritated eyes in strong wind also without a storm, with the preset `Wind`. Off by default.
 
 ### Lids
 
-Two black bars, one from the top and one from the bottom, in a layer of their own (`cutRsc`). Squinting keeps them a bit closed, a blink closes them; at 1 they meet. Squinting lids have a darkness of 0.9; while a blink closes them further, their darkness moves to that of the blink (preset times the setting). In the short gap of a double blink they stay half closed.
+Two pictures, one from the top and one from the bottom, in a layer of their own (`cutRsc`). They are black with a soft, curved edge, so the open part has the shape of an eye. Both keep their size and slide in; the upper one comes further down. They start and stop softly. Squinting keeps them a bit closed and darkens mostly the corners, a blink closes them; at 1 they meet. Squinting lids have a darkness of 0.9; while a blink closes them further, their darkness moves to that of the blink (preset times the setting). In the short gap of a double blink they stay half closed.
 
 **The picture always gets clear again.** The game removes the layer 2 seconds after it was last shown. Every blink frame and every run of the timer shows it again while it is needed, so the lids never stay if a script error stops either of them. The blur is a `ppEffect` that is turned off outside of a blink, and the timer ends a blink that doesn't end by itself. A blink ends at once, and with it its series, if the player dies, faints, changes the unit or the view, or opens the map or the pause menu.
 

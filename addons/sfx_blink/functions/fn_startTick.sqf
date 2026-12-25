@@ -26,6 +26,7 @@ if ( !hasInterface || { !isNil QGVAR(tickHandle) } ) exitWith {};
 if ( isNil QGVAR(slots) && { !SET(background) } ) exitWith {};
 
 GVAR(irritation) = 0;
+GVAR(grit)       = 0;
 GVAR(unit)       = player;
 GVAR(series)     = false;
 GVAR(fastBlink)  = false;
@@ -33,5 +34,10 @@ GVAR(dust)       = 0;
 // a storm never begins with a blink
 GVAR(lastSeries) = diag_tickTime;
 
-if ( isNil QGVAR(blurHandle) ) then { GVAR(blurHandle) = [] call FUNC(createBlur) };
+GVAR(held)       = 0;
+GVAR(delayed)    = false;
+
+// next to the blur of fx_post
+if ( isNil QGVAR(blurHandle) ) then { GVAR(blurHandle) = ["DynamicBlur", 440] call FUNC(createEffect) };
+if ( isNil QGVAR(tearsHandle) ) then { GVAR(tearsHandle) = ["WetDistortion", 340] call FUNC(createEffect) };
 GVAR(tickHandle) = [FUNC(tick), TICK] call CBA_fnc_addPerFrameHandler;
