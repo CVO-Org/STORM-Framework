@@ -1,13 +1,19 @@
 #include "..\script_component.hpp"
 
 #define SCORCH "a3\structures_f_oldman\decals\decal_scorchmark_01_small_f.p3d"
-#define CRATER "a3\structures_f_enoch\military\training\shellcrater_02_small_f.p3d"
+#define CRATER "a3\structures_f_enoch\military\training\shellcrater_01_f.p3d"
+
+// share of the part below its middle that a crater is raised by. At 0 the ground hides its pit, at 1 it looks like a hill
+#define CRATER_LIFT 0.4
 
 // most marks at once, the oldest one makes room
 #define MARK_LIMIT 60
 
 // metres above the terrain up to which an impact has hit the ground, and not a roof or a tree
 #define GROUND_HEIGHT 0.5
+
+// metres across. Below, less grass disappears
+#define SMALL_SIZE 1.5
 
 /*
 * Author: Zorn
@@ -16,7 +22,8 @@
 * Notes:
 * - The direction comes from the position, so all players see the same mark without sending it.
 * - Nothing on water, roofs and in trees. On a road there is a burnt spot instead of a crater.
-* - storm_core_marks holds the objects, the oldest first. It only exists while there is one. A mark stays after the storm.
+* - The grass on it is gone as long as the mark is there, otherwise it would hide the mark.
+* - storm_core_marks holds [mark, object that removes the grass] for each, the oldest first. It only exists while there is one. A mark stays after the storm.
 *
 * Arguments:
 * 0: Position ASL <ARRAY>
@@ -40,7 +47,8 @@ if ( !hasInterface || { _seconds <= 0 } ) exitWith { objNull };
 private _ground = getTerrainHeightASL _position;
 if ( _ground <= 0 || { abs ((_position select 2) - _ground) > GROUND_HEIGHT } ) exitWith { objNull };
 
-if ( _isCrater && { isOnRoad ASLToAGL _position } ) then { _isCrater = false };
+private _isRoad = isOnRoad ASLToAGL _position;
+if ( _isRoad ) then { _isCrater = false };
 
 _position = [_position select 0, _position select 1, _ground];
 private _model = [SCORCH, CRATER] select _isCrater;
@@ -57,21 +65,29 @@ private _angle = ((_position select 0) * 7 + (_position select 1) * 13) % 360;
 private _up = surfaceNormal _position;
 private _side = vectorNormalized ([sin _angle, cos _angle, 0] vectorCrossProduct _up);
 _mark setVectorDirAndUp [_up vectorCrossProduct _side, _up];
-_mark setPosASL _position;
+private _scale = _size / ((_width max _length) max 0.1);
+private _lift = [0, -(_corner select 2) * _scale * CRATER_LIFT] select _isCrater;
+_mark setPosASL (_position vectorAdd (_up vectorMultiply _lift));
 // last, because a new direction resets the scale
-_mark setObjectScale (_size / ((_width max _length) max 0.1));
+_mark setObjectScale _scale;
+
+private _cutter = objNull;
+if ( !_isRoad ) then {
+    private _class = ["Land_ClutterCutter_medium_F", "Land_ClutterCutter_small_F"] select (_size < SMALL_SIZE);
+    _cutter = _class createVehicleLocal [0, 0, 0];
+    _cutter setPosASL _position;
+};
 
 if ( isNil QGVAR(marks) ) then { GVAR(marks) = [] };
-if ( count GVAR(marks) >= MARK_LIMIT ) then { deleteVehicle (GVAR(marks) deleteAt 0) };
-GVAR(marks) pushBack _mark;
+if ( count GVAR(marks) >= MARK_LIMIT ) then { { deleteVehicle _x } forEach (GVAR(marks) deleteAt 0) };
+GVAR(marks) pushBack [_mark, _cutter];
 
 [{
     params ["_mark"];
     // the limit or storm_core_fnc_clearMarks was faster
-    private _index = GETMGVAR(marks,[]) find _mark;
+    private _index = GETMGVAR(marks,[]) findIf { (_x select 0) isEqualTo _mark };
     if ( isNull _mark || { _index < 0 } ) exitWith {};
-    deleteVehicle _mark;
-    GVAR(marks) deleteAt _index;
+    { deleteVehicle _x } forEach (GVAR(marks) deleteAt _index);
     if ( GVAR(marks) isEqualTo [] ) then { GVAR(marks) = nil };
 }, [_mark], _seconds] call CBA_fnc_waitAndExecute;
 

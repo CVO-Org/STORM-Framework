@@ -362,7 +362,7 @@ autotest_helper_fnc_checkNoDebris = {
         ["without the light", isNull (_entry get "light")] call autotest_fnc_check;
         private _marks = missionNamespace getVariable ["storm_core_marks", []];
         ["one burnt spot", count _marks, 1] call autotest_fnc_checkEqual;
-        ["at the impact", (_marks param [0, objNull]) distance2D _position < 1] call autotest_fnc_check;
+        ["at the impact", ((_marks param [0, [objNull]]) select 0) distance2D _position < 1] call autotest_fnc_check;
 
         [60] call autotest_helper_fnc_checkNoDebris;
         ["the burnt spot stays", count (missionNamespace getVariable ["storm_core_marks", []]), 1] call autotest_fnc_checkEqual;
@@ -380,7 +380,7 @@ autotest_helper_fnc_checkNoDebris = {
         private _spot = [_ground, 2, 600] call storm_core_fnc_placeMark;
         ["a burnt spot", _spot call _fnc_model, "decal_scorchmark_01_small_f.p3d"] call autotest_fnc_checkEqual;
         private _crater = [_ground vectorAdd [10, 0, (getTerrainHeightASL (_ground vectorAdd [10, 0, 0])) - (_ground select 2)], 3, 600, true] call storm_core_fnc_placeMark;
-        ["a crater", _crater call _fnc_model, "shellcrater_02_small_f.p3d"] call autotest_fnc_checkEqual;
+        ["a crater", _crater call _fnc_model, "shellcrater_01_f.p3d"] call autotest_fnc_checkEqual;
         {
             _x params ["_mark", "_size"];
             (0 boundingBoxReal _mark) params ["_corner", "_opposite"];
@@ -405,7 +405,8 @@ autotest_helper_fnc_checkNoDebris = {
         uiSleep 0.1;
         ["the oldest ones are gone", isNull _spot && { isNull _crater }] call autotest_fnc_check;
 
-        private _all = +storm_core_marks;
+        private _all = flatten storm_core_marks;
+        ["the grass is gone below them", count (allMissionObjects "Land_ClutterCutter_small_F"), 60] call autotest_fnc_checkEqual;
         call storm_core_fnc_clearMarks;
         uiSleep 0.1;
         ["all gone", [_all findIf { !isNull _x }, isNil "storm_core_marks"], [-1, true]] call autotest_fnc_checkEqual;
