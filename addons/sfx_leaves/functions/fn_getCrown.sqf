@@ -21,7 +21,8 @@ params ["_plant"];
 
 private _config = configFile >> "CfgStorm_Trees";
 private _model = ((toLowerANSI ((getModelInfo _plant) select 0)) splitString ".") param [0, ""];
-private _class = _config >> _model;
+private _class = missionConfigFile >> "CfgStorm_Trees" >> _model;
+if ( !isClass _class ) then { _class = _config >> _model };
 
 if ( isArray (_class >> "center") && { isArray (_class >> "size") } ) exitWith {
     [_plant modelToWorldVisualWorld getArray (_class >> "center"), getArray (_class >> "size")]

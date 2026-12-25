@@ -3,6 +3,9 @@
 // size of a crown in square metres (half width times half depth) that drops leaves at the interval of the preset
 #define CROWN_REFERENCE 9
 
+// seconds. A preset of a mission can have an interval of 0
+#define INTERVAL_MIN 0.01
+
 /*
 * Author: Zorn
 * Client: creates the local particle sources in the crown of a tree: one for the leaves, and one for the branches if the
@@ -69,7 +72,7 @@ private _sources = [];
 
     // storm_sfx_leaves_fnc_clientTick sets the real interval: it may stretch all of them to stay below MAX_DROPS.
     // A particle source has no variables of its own, so the interval goes into the list
-    private _interval = linearConversion [0, 1, _intensity, _max, _min, true] / _crownFactor;
+    private _interval = (linearConversion [0, 1, _intensity, _max, _min, true] / _crownFactor) max INTERVAL_MIN;
     _source setDropInterval _interval;
     _sources pushBack [_source, _interval];
 } forEach [

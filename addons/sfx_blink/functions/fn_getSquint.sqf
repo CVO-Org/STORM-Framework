@@ -19,4 +19,4 @@
 
 params [ ["_irritation", GETMGVAR(irritation,0)] ];
 
-linearConversion [SQUINT_START, IRRITATION_MAX, _irritation, 0, SQUINT_MAX, true] * SET(strength)
+(linearConversion [SQUINT_START, IRRITATION_MAX, _irritation, 0, 1, true]) ^ SQUINT_POWER * SQUINT_MAX * SET(strength)

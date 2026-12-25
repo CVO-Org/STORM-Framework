@@ -32,7 +32,7 @@ GVAR(delayed) = false;
 [RUB_RELIEF] call FUNC(relieve);
 
 // the same gesture as wiping the goggles in ACE, which also only plays with the rifle in the hands
-if ( stance player isNotEqualTo "PRONE" && { primaryWeapon player isNotEqualTo "" } && { currentWeapon player isEqualTo primaryWeapon player } ) then {
+if ( !isNil "ace_common_fnc_doGesture" && { stance player isNotEqualTo "PRONE" } && { primaryWeapon player isNotEqualTo "" } && { currentWeapon player isEqualTo primaryWeapon player } ) then {
     [player, "gestureWipeFace"] call ace_common_fnc_doGesture;
 };
 

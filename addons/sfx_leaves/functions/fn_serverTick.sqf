@@ -64,8 +64,10 @@ if ( _list isNotEqualTo GETMGVAR(sent,[]) ) then {
 if ( _list isNotEqualTo [] ) exitWith {};
 
 // nothing to show: a late joiner needs nothing, and without any wish for leaves the loop ends
-[QGVAR(trees)] call CBA_fnc_removeGlobalEventJIP;
-GVAR(sent) = nil;
+if ( !isNil QGVAR(sent) ) then {
+    [QGVAR(trees)] call CBA_fnc_removeGlobalEventJIP;
+    GVAR(sent) = nil;
+};
 
 if ( !isNil QGVAR(loopHandle) && { isNil QGVAR(fixed) } && { isNil QGVAR(slots) } && { GETMGVAR(set_background,"") isEqualTo "" } ) then {
     [GVAR(loopHandle)] call CBA_fnc_removePerFrameHandler;
