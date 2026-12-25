@@ -808,7 +808,7 @@ The names are `storm_sfx_lightning_` and the name in the table. Missing values c
 
 | Part | How |
 |---|---|
-| Flash in the fog | The light of a strike doesn't change the fog, so by day nothing of it was visible there, not even from 100 m (pictures of 2026-12-25). In fog from about 0.2 on, the whole picture gets up to 40 % brighter for half a second, less with the distance, nothing beyond 3 km, and 40 % of it in a building or vehicle |
+| Flash in the fog | The light of a strike doesn't change the fog, so by day nothing of it was visible there, not even from 100 m (pictures of 2026-12-25). In fog from about 0.2 on, the whole picture gets up to 22 % brighter for half a second, less with the distance, nothing beyond 3 km, and 40 % of it in a building or vehicle |
 | Flash and bolt | Local on every client, with the light and the models of the game's own strike. Gone within a second |
 | Thunder | Local, with the delay of the distance (343 m per second). Shakes the camera within 150 m. Nothing is shown or played beyond 10 km |
 | Damage | Only with a preset that has damage. The server finds the units and vehicles and sends each one its damage, so it counts once |

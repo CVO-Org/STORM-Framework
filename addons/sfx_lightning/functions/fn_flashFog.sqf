@@ -1,8 +1,8 @@
 #include "..\script_component.hpp"
 
-// at full strength. More than that would hurt the eyes, and in a storm it comes often
-#define BRIGHTNESS 0.4
-#define OFFSET 0.05
+// at full strength. In a snowstorm the picture is bright already, and with 0.4 nothing was left of it but white
+#define BRIGHTNESS 0.22
+#define OFFSET 0.03
 
 // seconds
 #define RISE 0.03
