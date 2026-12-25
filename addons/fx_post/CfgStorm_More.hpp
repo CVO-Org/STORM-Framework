@@ -18,3 +18,34 @@
         blending_rgba[] = {0.5, 0.55, 0.3, 0.08};
         colorization_rgba[] = {1.02, 1.05, 0.8, 0.3};
     };
+
+
+    // a hot day without clouds: clear, bright, with hard shadows and only a bit warmer
+    class GVAR(CC_Heat): GVAR(CC_base) {
+        scope = 2;
+        brightness = 1.04;
+        contrast = 1.15;
+        offset = -0.02;
+        blending_rgba[] = {1, 0.85, 0.55, 0.03};
+        colorization_rgba[] = {1.05, 1, 0.9, 1.05};
+    };
+
+
+    // warm rain in the tropics: dull and blue green
+    class GVAR(CC_Monsoon): GVAR(CC_base) {
+        scope = 2;
+        brightness = 0.85;
+        contrast = 0.95;
+        blending_rgba[] = {0.1, 0.35, 0.4, 0.08};
+        colorization_rgba[] = {0.7, 1, 1.1, 0.8};
+    };
+
+
+    // the light of a fire through dark smoke, darker and greyer than sand
+    class GVAR(CC_Wildfire): GVAR(CC_base) {
+        scope = 2;
+        brightness = 0.7;
+        contrast = 0.95;
+        blending_rgba[] = {0.6, 0.25, 0.08, 0.1};
+        colorization_rgba[] = {1.15, 0.95, 0.8, 0.5};
+    };

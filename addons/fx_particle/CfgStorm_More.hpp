@@ -17,11 +17,11 @@
         cloudlet = QGVAR(Smoke_100);
     };
 
-    // glowing embers in the wind: 400
+    // glowing embers in the wind: 1,000
     class GVAR(Embers): GVAR(base) {
         scope = 2;
         cloudlet = QGVAR(Embers);
-        interval = 0.02;
+        interval = 0.008;
         leadTime = 3;
         leadTimeAir = 5;
     };

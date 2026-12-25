@@ -83,6 +83,13 @@
         temperature = -20;
     };
 
+    // only clouds, so that no sun shines through the fog. The wind stays
+    class GVAR(DenseFog): GVAR(base) {
+        scope = 2;
+        overcast = 0.8;
+        rain = 0;
+    };
+
     class GVAR(AshRain): GVAR(base) {
         scope = 2;
         overcast = 1;

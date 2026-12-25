@@ -318,6 +318,7 @@ All in the addon `presets`, taken over from the old beta. Their looks are not tu
 | `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Dynamic_40` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
 
 - The fog is the dynamic one, with nearly the values of the old beta, see [Fog](#fog).
+- Players without eye protection blink: `Sand` in the sandstorms (0.6 in the light one), `Snow` in the snowstorms (0.3 in the calm ones).
 - All use the sounds `WindLong` and `WindBursts`, and `reducedVisibility` for the AI with `coef` 1, because their fog is the densest one.
 - A sandstorm has about 6,300 live particles, a snowstorm 6,000 (see [Particle limit](#particle-limit)).
 - The autotest suite `stormPresets` starts every one of them with all effects.
@@ -329,26 +330,35 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 | `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur | Blinking | Lightning | AI |
 |---|---|---|---|---|---|---|---|
 | `Sandstorm_Thunder` | `Sandstorm` | `Static_70` | As `Sandstorm` | As `Sandstorm` | `Sand` | `Approaching` | 1 |
-| `Sandstorm_Drift` | `Sandstorm` | `Static_70` | `Dust_Cloud_Own` 1 to 4, `SandBands`, `SandPuffs`, `SandPuffs_Dark`, `SandPuffs_High`, `SandGrains` | `CC_Mars_Storm_50`, `FG_Storm`, `DB_20` | | | 1 |
-| `DustHaze` | Unchanged | `Static_50` | `Dust_50` | `CC_01`, `FG_Basic`, all at 0.5 | `Sand`, 0.3 | | 0.8 |
-| `Heatwave` | `Heatwave` | Unchanged | `HeatShimmer` | `CC_01` at 0.5 | | | Unchanged |
+| `Sandstorm_Drift` | `Sandstorm` | `Static_70` | `Dust_Cloud_Own` 1 to 4, `SandBands`, `SandPuffs`, `SandPuffs_Dark`, `SandPuffs_High`, `SandGrains` | `CC_Mars_Storm_50`, `FG_Storm`, `DB_20` | `Sand` | | 1 |
+| `DustHaze` | Unchanged | `Static_30` | `Dust_50`, `HeatShimmer` | `CC_01`, `FG_Basic`, all at 0.5 | `Sand`, 0.3 | | 0.5 |
+| `Heatwave` | `Heatwave` | Unchanged | `HeatShimmer` | `CC_Heat` | | | Unchanged |
 | `SnowStorm_WhiteOut` | `SnowStorm` | `Dynamic_40` | `Snow`, `SnowBurst_35` | `CC_ColdSnow`, `FG_Storm_10`, `DB_20` | `Snow` | | 1 |
-| `SnowStorm_Thunder` | `SnowStorm` | `Dynamic_40` | `Snow` | As `SnowStorm` | `Snow` | `Approaching` | 1 |
+| `SnowStorm_Thunder` | `SnowStorm` | `Dynamic_40` | `Snow` | As `SnowStorm` | `Snow` | `Approaching`, `NonLethal_Frequent` | 1 |
 | `GroundBlizzard` | `GroundBlizzard` | `Static_50` | `SnowHaze`, `SnowBands`, `SnowPuffs` | `CC_ColdSnow`, `FG_Storm_10` | `Snow` | | 0.8 |
 | `IceFog` | `IceFog` | `Static_70` | | `CC_Frosted_Blue_Purple`, `FG_Basic` | | | 1 |
-| `Thunderstorm` | `Thunderstorm` | `Static_30` | `Branches` | `CC_ColdSnow_Bleak` | | `Approaching`, `Lethal_Rare` | 0.5 |
-| `Gale` | `Gale` | Unchanged | `Leaves`, `Leaves_Dry`, `Twigs` | | | | 0.2 |
-| `DenseFog` | Unchanged | `Static_90` | | `CC_Muted_Pale_Blue` | | | 1 |
-| `Hailstorm` | `Hailstorm` | `Static_30` | `Hail` | `CC_ColdSnow_Bleak` | | `Approaching`, 0.3 | 0.5 |
-| `Monsoon` | `Monsoon` | `Static_50` | | `CC_Muted_Green_Yellow`, `DB_05` | | | 0.8 |
-| `Hurricane` | `Hurricane` | `Static_70` | `Branches` | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | | `Approaching`, 0.3 | 1 |
-| `AshRain` (#118) | `AshRain` | `Static_70` | `Ash` | `CC_Ash`, `FG_Storm` | `Sand` | | 1 |
+| `Thunderstorm` | `Thunderstorm` | `Static_30` | `Leaves`, `Twigs` | `CC_ColdSnow_Bleak` | | `Approaching`, `Lethal_Rare` | 0.5 |
+| `Gale` | `Gale` | Unchanged | `Leaves`, `Leaves_Dry`, `Twigs` | | `Wind` | | 0.2 |
+| `DenseFog` | `DenseFog` | `Static_90` | | `CC_Muted_Pale_Blue` | | | 1 |
+| `Hailstorm` | `Hailstorm` | `Static_30` | `Hail` | `CC_ColdSnow_Bleak` | `Wind` | `Approaching`, 0.3 | 0.5 |
+| `Monsoon` | `Monsoon` | `Static_50` | | `CC_Monsoon`, `DB_05` | | `Distant`, 0.5 | 0.8 |
+| `Hurricane` | `Hurricane` | `Static_70` | `Branches`, `Leaves` | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `Wind` | `Approaching`, `NonLethal_Frequent` | 1 |
+| `AshRain` (#118) | `AshRain` | `Static_70` | `Ash` | `CC_Ash`, `FG_Storm` | `Sand` | `Distant`, 0.5 | 1 |
 | `NuclearFallout` (#51) | `NuclearFallout` | `Static_50` | `Ash_Light` | `CC_Fallout`, `FG_Storm` | `Sand`, 0.5 | | 0.8 |
 | `IonStorm` | `Sandstorm` | `Static_50` | | `CC_Frosted_Blue_Purple`, `FG_Storm_02` | | `NonLethal_Frequent`, `Lethal`, `Distant` | 0.8 |
-| `WildfireSmoke` | `WildfireSmoke` | `Static_70` | `Smoke_50`, `Smoke_100`, `Embers` | `CC_01`, `FG_Basic` | `Sand` | | 1 |
+| `WildfireSmoke` | `WildfireSmoke` | `Static_70` | `Smoke_50`, `Smoke_100`, `Embers` | `CC_Wildfire`, `FG_Basic` | `Sand` | | 1 |
 
 - "AI" is the `coef` of `ai_skill`. It follows the fog, because the AI should be as helpless as the sight is bad: 1 with a dynamic fog and from 0.7 on, 0.8 at 0.5, 0.5 at 0.3, 0.2 with clear sight. Measured, see [How well the AI sees and hits](#how-well-the-ai-sees-and-hits).
-- `Hurricane` also has loose debris (`storm_sfx_debris_Debris`), `AshRain` glowing rocks (`storm_sfx_debris_Rocks`). Both are [harmless](#debris).
+- More effects, with their `coef`. Those of `Sandstorm` also belong to its variants:
+
+| Effect | Storms |
+|---|---|
+| Loose debris (`storm_sfx_debris_Debris`), [harmless](#debris) | `Hurricane` 1, `Gale` 0.5, `Sandstorm` 0.3, `Thunderstorm` 0.2, `Sandstorm_Light` 0.15 |
+| Glowing rocks (`storm_sfx_debris_Rocks`), harmless | `AshRain` 1 |
+| Leaves from the trees (`storm_sfx_leaves_Storm`) | `Hurricane`, `Gale` and `Thunderstorm` 1, `Monsoon` and `Hailstorm` 0.6, `Sandstorm` and `IonStorm` 0.5, `Sandstorm_Light` 0.3 |
+| A few leaves (`storm_sfx_leaves_Breeze`) | `WildfireSmoke` 1 |
+| Compass, radios and devices (`storm_sfx_interference_`), only in storms with lightning or ash | `IonStorm` `Heavy` 1; `Light`: `Sandstorm_Thunder` and `NuclearFallout` 0.5, `Thunderstorm`, `SnowStorm_Thunder`, `Hurricane` and `AshRain` 0.3 |
+
 - Rain looks like the rain of the terrain. On a winter terrain the rain storms bring snow.
 - Storms with "Unchanged" weather keep the wind and the clouds of the mission, so they start at once.
 
@@ -660,7 +670,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `Ash_Light` | 2,000 |
 | `Hail` | 6,000 |
 | `Smoke_50`, `Smoke_100`, each | 3,000 |
-| `Embers` | 400 |
+| `Embers` | 1,000 |
 | `HeatShimmer` | 160 |
 | `Leaves`, `Leaves_Dry`, `Twigs` | 700, 350, 60 |
 | `sfx_leaves`, all trees together | At most 40 drops per second on a client, about 600 to 800 |
@@ -852,7 +862,7 @@ Leaves and branches fall from trees near the players and sail away with the wind
 
 ## Blinking
 
-Wind and storms irritate the eyes of players who are outside without eye protection (#2, #41). The lids close a bit (squinting), and now and then the player blinks a few times until it feels good again. Effect `blink`, presets `storm_sfx_blink_Sand`, the weaker `storm_sfx_blink_Snow`, and `storm_sfx_blink_Wind` for the background setting.
+Wind and storms irritate the eyes of players who are outside without eye protection (#2, #41). The lids close a bit (squinting), and now and then the player blinks a few times until it feels good again. Effect `blink`, presets `storm_sfx_blink_Sand`, the weaker `storm_sfx_blink_Snow`, and `storm_sfx_blink_Wind` for strong wind without sand or snow and for the background setting.
 
 | Entry of a preset | Meaning | `Sand` | `Snow` | `Wind` |
 |---|---|---|---|---|

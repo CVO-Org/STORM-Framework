@@ -197,8 +197,8 @@ class CfgCloudlets {
         volume = 1;
         rubbing = 1;
 
-        size[] = {0.1};
-        sizeVar = 0.1;
+        size[] = {0.06};
+        sizeVar = 0.05;
         color[] = {{1, 1, 1, 1}, {1, 1, 1, 0.9}, {1, 1, 1, 0.75}, {1, 1, 1, 0}};
         animationSpeed[] = {1};
     };

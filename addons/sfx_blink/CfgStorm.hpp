@@ -59,7 +59,7 @@ class CfgStorm_EffectPresets {
     };
 
 
-    // the background setting: strong wind on a normal day
+    // strong wind without sand or snow: storms like Gale, and the background setting on a normal day
     class GVAR(Wind): GVAR(base) {
         scope = 2;
         irritation = 0.5;
