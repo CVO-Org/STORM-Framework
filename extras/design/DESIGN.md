@@ -786,7 +786,8 @@ Real strikes near the players. The distant lightning of the engine is part of th
 | `damage` | Damage for units right at the strike. 1 or more kills | 0 | 2 | 0 | 0 |
 | `damageVehicle` | The same for vehicles. 1 or more destroys | 0 | 0.6 | 0 | 0 |
 | `damageRadius` | Metres at which the damage has gone down to 0 | 10 | 10 | 10 | 10 |
-| `fire` | Seconds that the place burns, 0 for no fire | 45 | 45 | 0 | 45 |
+| `fire` | Seconds that the place burns, 0 for no fire | 180 | 180 | 0 | 180 |
+| `mark` | Seconds that a burnt spot stays on the ground, 0 for none | 600 | 600 | 0 | 600 |
 
 The names are `storm_sfx_lightning_` and the name in the table. Missing values come from `storm_sfx_lightning_base`, which is harmless. `Distant` puts the strikes on the horizon: the flash first, the rumble 5 to 25 seconds later. `Approaching` is a storm that comes with the wind, see below. The storms with lightning use it, `IonStorm` is close from the start. `Lethal_Rare` comes with the same front, so it only reaches the players while the storm is above them. Further out it still harms what is at the strike, for example AI 5 km away.
 
@@ -822,7 +823,10 @@ The names are `storm_sfx_lightning_` and the name in the table. Missing values c
 - **Units** get a burn with ACE medical. From damage 1 on it is at the head, which is fatal unless the settings of ACE say otherwise. Without ACE medical it is normal damage.
 - **Vehicles** get damage to all parts, at most 85 % each, so they don't explode. Damage of 1 or more destroys them. The crew is safe as long as the vehicle isn't destroyed.
 - **Never harmed:** units inside a building, everything invulnerable or hidden, buildings, mines and explosives. There are no craters.
-- **Fire:** in the grass there are flames for a bit more than half of the time, then only embers and smoke. A tree glows in its crown, but never burns down or falls. Nothing burns on water, roads and snow, and on buildings, masts and vehicles. Full rain takes away 70 % of the time. A client shows at most 8 fires at once, and none further away than 1,500 m. They don't spread.
+- **Fire:** in the grass there are flames for a bit more than half of the time, then only embers and smoke. A tree glows in its crown, but never burns down or falls. Nothing burns on water, roads and snow, and on buildings, masts and vehicles. Full rain takes away 70 % of the time. A client shows at most 12 fires at once, and none further away than 1,500 m. They don't spread.
+- **Mark:** a burnt spot of 2 to 3 m, see [Marks on the ground](#marks-on-the-ground).
+- **Modules:** `storm_sfx_lightning_Module` in Eden (harmless or lethal, number of strikes, radius, pause; ends when the module is deleted) and two for Zeus, `..._Module_Harmless` and `..._Module_Lethal`, one strike where they are placed or at the object they are placed on.
+- **Lightning module of the game:** the server setting `storm_sfx_lightning_set_vanilla` keeps the original (default) or turns `ModuleLightning_F` into a harmless or lethal strike of ours. `BIS_fnc_moduleLightning` in scripts stays the original.
 - **At the end of the storm** there are no new strikes. The thunder of the last one is still heard, and its fire burns out.
 
 ## Debris
@@ -840,11 +844,15 @@ Objects that fall from the sky or fly with the wind and hit the ground near the 
 | `height`, `speed` | Metres above the ground at the start, m/s | 150, 45 | 8, 20 | 60, 32 |
 | `flightDistance` | Metres from the start to the impact, only for `"WIND"` | | 60 | |
 | `spin` | Most degrees per second | 180 | 360 | 720 |
-| `size` | Smallest and largest length of the longest side in metres, `{0, 0}` for the size of the model | 0.3 to 0.9 | `{0, 0}` | 0.05 to 0.1 |
+| `size` | Smallest and largest length of the longest side in metres, `{0, 0}` for the size of the model | 0.2 to 0.35 | `{0, 0}` | 0.05 to 0.1 |
 | `trail`, `dust` | `CfgCloudlets` classes for the flight, and for a moment at the impact | Fire and smoke, dust and sparks | None, dust | None, bits of ice |
-| `glow` | Brightness of an orange light, 0 for none | 0.4 | 0 | 0 |
-| `lifeTime` | Seconds on the ground | 12 | 12 | 3 |
+| `glow` | Brightness of an orange light, 0 for none | 0.2 | 0 | 0 |
+| `lifeTime` | Seconds on the ground | 50 | 12 | 3 |
+| `burnTime` | Seconds on the ground until the trail goes out, 70 % less in full rain. The light is off after 8 seconds at the latest | 40 | | |
+| `mark`, `crater` | Seconds that a [mark on the ground](#marks-on-the-ground) stays, and whether it is a crater | 180, no | 0 | 0 |
 | `damage`, `damageVehicle`, `damageRadius` | As for the strikes | 0 | 0 | 0.12, 0, within 0.5 m |
+
+`Rocks_Large` is one rock of 0.6 to 0.9 m per minute at full intensity, on top of `Rocks` in `AshRain`. It leaves a crater for 10 minutes.
 
 The names start with `storm_sfx_debris_`. `Rocks_Dangerous` and `Debris_Dangerous` do damage (1.5 and 0.7 for units, 0.4 and 0.15 for vehicles, within 3 m) and have no `distanceMin`. No storm of the mod uses them.
 
@@ -854,7 +862,7 @@ The names start with `storm_sfx_debris_`. `Rocks_Dangerous` and `Debris_Dangerou
 - **Flight:** a start, a velocity and a gravity. The server follows this way in lines until something stops it, and sends the flight with the impact in one event. Every client calculates the same way from it, so all see the impact at the same place.
 - **What stops an object:** the ground, roofs, walls, trunks and the sea. At a wall it falls down. Crowns of trees, units and vehicles don't stop it.
 - **`distanceMin`** counts for every player and for the whole way, so a harmless object never flies through a player.
-- **On the client** an object is a local simple object without collision, so it can't push a player or stop a car. A roadway LOD would stay solid, so only models without one are used. A trail burns until half of `lifeTime`, then the object sinks into the ground. One per-frame handler moves all objects and ends with the last one.
+- **On the client** an object is a local simple object without collision, so it can't push a player or stop a car. A roadway LOD would stay solid, so only models without one are used. A trail goes on for `burnTime`, with a fifth of the particles, and at the end of `lifeTime` the object sinks into the ground. One per-frame handler moves all objects and ends with the last one.
 - **End of the storm:** all objects of the slot disappear at once, also those in the air. Those can't harm anything any more.
 - **Models and sounds** are from the base game (`a3\rocks_f`, `a3\structures_f`, `a3\sounds_f\weapons\hits`). Only the hailstone is our own, made by `extras/models/make_hailstone.py`: the game has no small ball of ice.
 
@@ -868,9 +876,17 @@ The names start with `storm_sfx_debris_`. `Rocks_Dangerous` and `Debris_Dangerou
 
 ### Limit
 
-At most 40 objects at once on a client. For a new one, the oldest disappears. Objects that come down further than 1,500 m from the camera aren't created at all, objects below 20 cm like hailstones not further than 40 m. The damage doesn't depend on it. At intensity 1, `Rocks` has about 8 live objects per group of players, `Debris` about 4 and `Hailstones` about 20. Objects below 20 cm also sound different: quieter, with their own recordings of hail, and only heard within 60 m.
+At most 40 objects at once on a client. For a new one, the oldest disappears. Objects that come down further than 1,500 m from the camera aren't created at all, objects below 20 cm like hailstones not further than 40 m. The damage doesn't depend on it. At intensity 1, `Rocks` has about 20 live objects per group of players, `Debris` about 4 and `Hailstones` about 20. Objects below 20 cm also sound different: quieter, with their own recordings of hail, and only heard within 60 m.
 
 Measured in the suite `debris`, rocks with both trails and a light, script time per frame: 0.25 ms for 10 objects, 0.48 ms for 20 and 0.87 ms for 40. The game stayed at 100 FPS each time, which seems to be its cap there, so the frame rate shows no difference.
+
+## Marks on the ground
+
+`storm_core_fnc_placeMark` leaves a burnt spot or a crater where a lightning or a glowing rock came down. Every client creates it on its own from the event of the impact, so nothing is synchronized. The direction and the size come from the position or the flight, so all players see the same.
+
+- Models of the game: `decal_scorchmark_01_small_f` and `shellcrater_02_small_f`, as simple objects without collision, scaled and tilted with the slope.
+- Only on the terrain: not on water, roofs and in trees. On a road it is always a burnt spot.
+- At most 60 at once, the oldest makes room. They stay after the storm until their time is over. Late joiners don't see the ones from before.
 
 ## Falling leaves
 
@@ -882,7 +898,7 @@ Leaves and branches fall from trees near the players and sail away with the wind
 | `radius`, `distanceMin` | Metres around a player in which trees are chosen, and no tree closer than that | 80, 5 | 120, 5 |
 | `lifeMin`, `lifeMax` | Seconds a tree drops leaves before another one takes over | 20, 60 | 10, 40 |
 | `windMin`, `windMax` | Background only: wind in m/s for intensity 0 and 1 | 4, 12 | 8, 20 |
-| `intervalMin`, `intervalMax` | Seconds between two leaves of a tree at intensity 1 and near 0. A large crown drops more | 0.4, 3 | 0.1, 1.5 |
+| `intervalMin`, `intervalMax` | Seconds between two leaves of a tree at intensity 1 and near 0. A large crown drops more | 0.8, 6 | 0.2, 3 |
 | `leaves`, `needles`, `bush` | Cloudlet for each kind of plant, `""` for nothing | own leaves | own leaves |
 | `branches` | Cloudlet for twigs and branches in addition, `""` for none | none | `storm_sfx_leaves_Branch` |
 | `branchesIntervalMin`, `...Max` | Seconds between two branches at intensity 1 and near 0 | 4, 20 | 4, 20 |
@@ -892,14 +908,14 @@ Leaves and branches fall from trees near the players and sail away with the wind
 - **Groups:** players within `radius` of each other share their trees. A tree stays for a random time between `lifeMin` and `lifeMax`, then another one takes over, which reads like single gusts. A tree is also dropped when it is destroyed, when no player is within `radius`, or when the intensity goes down.
 - **Plants:** trees and bushes of the terrain (`nearestTerrainObjects`), not destroyed or hidden. Only a few random ones are looked at closely, so a forest costs no more than a field. Placed trees only through a module.
 - **Groups next to each other** never take trees from each other: the groups are formed the same way every time, and every tree belongs to the group whose first player is nearest.
-- **Kind of plant:** a class per model in `CfgStorm_Trees` (`kind`, and the crown box `center` and `size`), otherwise words in the model name (`pinus`, `fir` ... are needles; palms, cacti and dead trees drop nothing), otherwise leaves, a bush small leaves. Without a class, the crown is the upper part of the bounding box (50 to 95 % of the height, 60 % of the width). The classes for the models of the game come later from a config session in game, like the ACRE relays.
+- **Kind of plant:** a class per model in `CfgStorm_Trees` (`kind`, and the crown box `center` and `size`), otherwise words in the model name (`pinus`, `fir` ... are needles; palms, cacti and dead trees drop nothing), otherwise leaves, a bush small leaves. Without a class, the crown is the upper part of the bounding box (55 to 85 % of the height, 50 % of the width), and the leaves start in a box whose corners stay inside it. The classes for the models of the game come later from a config session in game, like the ACRE relays.
 - **Client:** a particle source in the crown of every listed tree within 400 m of the camera, one more for the branches. All of them together drop at most 40 leaves and branches per second; above that every interval is stretched by the same factor (see the particle limit). Gone at once when the tree is destroyed or leaves the list. The client setting `storm_sfx_leaves_set_strength` makes fewer leaves, 0 % none.
 
 ### Three ways to start it
 
 1. **Storm:** the storm preset forces it for its duration (slot `leaves`). Which storms do it is in the table under [More storms](#more-storms).
 2. **Background:** the server setting `storm_sfx_leaves_set_background` (off, Breeze or Storm). Leaves fall whenever the wind is above `windMin`, also without a storm.
-3. **One tree:** `storm_sfx_leaves_fnc_addTree` (public, any machine) gives one tree leaves with a preset, intensity and duration, -1 until the mission ends. `storm_sfx_leaves_fnc_removeTree` takes them away. The Eden module `storm_sfx_leaves_Tree` uses a synchronised object or the nearest plant within 15 m; the Zeus modules `..._Tree_Breeze` and `..._Tree_Storm` take the nearest plant until the mission ends, and take the leaves away when placed on the same tree again. A tree of a module drops leaves even if it is a palm.
+3. **One tree:** `storm_sfx_leaves_fnc_addTree` (public, any machine) gives one tree leaves with a preset, intensity and duration, -1 until the mission ends. `storm_sfx_leaves_fnc_removeTree` takes them away. The Eden module `storm_sfx_leaves_Tree` uses a synchronised object or the nearest plant within 15 m; the Zeus modules `..._Tree_Breeze` and `..._Tree_Storm` take the nearest plant until the mission ends. The module stays at the tree as a helper: when a Zeus deletes it, the leaves stop within 2 seconds. Placing another one on the same tree takes the leaves away too. Scripts can pass a helper object of their own. A tree of a module drops leaves even if it is a palm.
 
 **Both layers at once** (see #41): the storm and the background don't add up. The one with more trees (intensity times `maxTrees`) picks the trees. A tree of a module counts once, with the stronger intensity. The end of a storm leaves the background and the modules alone: the loop on the server stops only when none of the three wants leaves.
 

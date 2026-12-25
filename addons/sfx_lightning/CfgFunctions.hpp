@@ -23,10 +23,13 @@ class CfgFunctions {
             class groupTargets {};
             class handleStrike {};
             class isTarget {};
+            class moduleStrike {};
+            class moduleVanilla {};
             class playThunder {};
             class remove {};
             class show {};
             class strike {};
+            class strikeSeries {};
             class update {};
 
         };

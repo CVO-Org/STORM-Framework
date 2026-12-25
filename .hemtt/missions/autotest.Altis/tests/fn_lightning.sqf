@@ -73,13 +73,14 @@ autotest_helper_fnc_lightningDelete = {
 
 autotest_helper_fnc_lightningBolts = { allMissionObjects "Lightning1_F" + allMissionObjects "Lightning2_F" };
 
-// what burns would go on for up to 45 s, also after a storm. The test "What burns after a strike" lets a fire end by itself
+// what burns would go on for up to 3 minutes, also after a storm. The test "What burns after a strike" lets a fire end by itself
 autotest_helper_fnc_lightningPutOut = {
     { [_x select 0, true] call storm_sfx_lightning_fnc_extinguish } forEach +(missionNamespace getVariable ["storm_sfx_lightning_fires", []]);
 };
 
 autotest_helper_fnc_checkNoLightning = {
     call autotest_helper_fnc_lightningPutOut;
+    call storm_core_fnc_clearMarks;
     // The light first: it is there for the whole strike, but the bolt only comes 0.15 s after it. A strike right before
     // the end of the storm has no bolt yet
     ["no light left", [{ allMissionObjects "#lightpoint" isEqualTo [] }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
@@ -93,7 +94,7 @@ autotest_helper_fnc_checkNoLightning = {
     private _left = allMissionObjects "#soundonvehicle" select { private _sound = _x; _strikes findIf { _sound distance _x < 50 } > -1 };
     ["no sound left at the strikes", _left, []] call autotest_fnc_checkEqual;
     private _variables = allVariables missionNamespace select {
-        (_x select [0, 20]) == "storm_sfx_lightning_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
+        (_x select [0, 20]) == "storm_sfx_lightning_" && { !("_fnc_" in toLowerANSI _x) } && { !("_set_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
     ["no variables left", _variables, []] call autotest_fnc_checkEqual;
 };
@@ -134,7 +135,7 @@ autotest_helper_fnc_checkNoLightning = {
         _names sort true;
         ["all presets", _names, ["storm_sfx_lightning_Approaching", "storm_sfx_lightning_Distant", "storm_sfx_lightning_Lethal", "storm_sfx_lightning_Lethal_Rare", "storm_sfx_lightning_NonLethal", "storm_sfx_lightning_NonLethal_Frequent"]] call autotest_fnc_checkEqual;
 
-        private _keys = ["intervalmin", "intervalmax", "distancemin", "distancemax", "distanceminstart", "distancemaxstart", "directionmode", "direction", "spread", "spreadstart", "attraction", "damage", "damagevehicle", "damageradius", "fire"];
+        private _keys = ["intervalmin", "intervalmax", "distancemin", "distancemax", "distanceminstart", "distancemaxstart", "directionmode", "direction", "spread", "spreadstart", "attraction", "damage", "damagevehicle", "damageradius", "fire", "mark"];
         {
             private _values = [_x] call storm_sfx_lightning_fnc_getValues;
             [_x + ": all values are numbers", _keys select { !((_values getOrDefault [_x, ""]) isEqualType 0) }, []] call autotest_fnc_checkEqual;
@@ -479,11 +480,11 @@ autotest_helper_fnc_checkNoLightning = {
         [_near vectorAdd [3000, 0, 0], FIRE_GROUND, 30] call storm_sfx_lightning_fnc_burn;
         ["too far away to see it", call _fnc_fires, []] call autotest_fnc_checkEqual;
 
-        for "_i" from 1 to 10 do { [_near vectorAdd [_i, 0, 0], FIRE_GROUND, 30] call storm_sfx_lightning_fnc_burn };
-        ["never more than 8", count (call _fnc_fires), 8] call autotest_fnc_checkEqual;
-        ["the oldest ones are gone", ((call _fnc_fires) apply { round ((getPosASL (_x select 1 select 0) select 0) - (_near select 0)) }), [3, 4, 5, 6, 7, 8, 9, 10]] call autotest_fnc_checkEqual;
+        for "_i" from 1 to 14 do { [_near vectorAdd [_i, 0, 0], FIRE_GROUND, 30] call storm_sfx_lightning_fnc_burn };
+        ["never more than 12", count (call _fnc_fires), 12] call autotest_fnc_checkEqual;
+        ["the oldest ones are gone", ((call _fnc_fires) apply { round ((getPosASL (_x select 1 select 0) select 0) - (_near select 0)) }), [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]] call autotest_fnc_checkEqual;
         call autotest_helper_fnc_checkNoLightning;
-    }, 60],
+    }, 300],
 
     ["Lethal harms once", {
         private _medical = !isNil "ace_medical_fnc_addDamageToUnit";
@@ -592,6 +593,70 @@ autotest_helper_fnc_checkNoLightning = {
         ["no strike after the storm", count autotest_strikes, _count] call autotest_fnc_checkEqual;
         call autotest_helper_fnc_checkNoLightning;
     }, 300],
+
+    ["Modules", {
+        call autotest_helper_fnc_lightningRecord;
+        private _fnc_module = {
+            params ["_class", ["_offset", [0, 0, 0]]];
+            private _module = objNull;
+            isNil {
+                _module = createGroup sideLogic createUnit [_class, [0, 0, 0], [], 0, "CAN_COLLIDE"];
+                _module setVariable ["BIS_fnc_initModules_disableAutoActivation", true];
+                _module setPosATL (SITE vectorAdd _offset);
+            };
+            autotest_lightningObjects pushBack _module;
+            _module
+        };
+
+        ["both are strikes", ["storm_sfx_lightning_Module_Harmless", "storm_sfx_lightning_Module_Lethal"] apply { (([getText (configFile >> "CfgVehicles" >> _x >> "storm_sfx_lightning_preset")] call storm_sfx_lightning_fnc_getValues) get "damage") > 0 }, [false, true]] call autotest_fnc_checkEqual;
+
+        private _zeus = ["storm_sfx_lightning_Module_Harmless"] call _fnc_module;
+        [_zeus, [], true] call storm_sfx_lightning_fnc_moduleStrike;
+        ["Zeus: one strike", count autotest_strikes, 1] call autotest_fnc_checkEqual;
+        ["at the module", (autotest_strikes select 0 select 0) distance2D SITE < 0.5, autotest_strikes select 0 select 0] call autotest_fnc_check;
+        ["the module is gone", [{ isNull _this }, 2, _zeus] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        autotest_strikes = [];
+        private _eden = ["storm_sfx_lightning_Module"] call _fnc_module;
+        { _eden setVariable _x } forEach [["Preset", "storm_sfx_lightning_NonLethal"], ["Count", 3], ["Radius", 50], ["Pause", 1]];
+        [_eden, [], false] call storm_sfx_lightning_fnc_moduleStrike;
+        ["Eden: not without its trigger", autotest_strikes, []] call autotest_fnc_checkEqual;
+        [_eden, [], true] call storm_sfx_lightning_fnc_moduleStrike;
+        [_eden, [], true] call storm_sfx_lightning_fnc_moduleStrike;
+        uiSleep 6;
+        ["Eden: three strikes, also if the trigger fires twice", count autotest_strikes, 3] call autotest_fnc_checkEqual;
+        ["within the radius", autotest_strikes findIf { (_x select 0) distance2D SITE > 51 }, -1] call autotest_fnc_checkEqual;
+        ["the module stays", !isNull _eden] call autotest_fnc_check;
+
+        autotest_strikes = [];
+        _eden setVariable ["Count", 0];
+        [_eden, [], true] call storm_sfx_lightning_fnc_moduleStrike;
+        ["without an end", [{ count autotest_strikes > 3 }, 12] call autotest_fnc_waitFor, count autotest_strikes] call autotest_fnc_check;
+        deleteVehicle _eden;
+        uiSleep 0.5;
+        private _count = count autotest_strikes;
+        uiSleep 3;
+        ["until the module is deleted", count autotest_strikes, _count] call autotest_fnc_checkEqual;
+
+        // the module of the game
+        ["our function is behind it", getText (configFile >> "CfgVehicles" >> "ModuleLightning_F" >> "function"), "storm_sfx_lightning_fnc_moduleVanilla"] call autotest_fnc_checkEqual;
+        ["the original is the default", storm_sfx_lightning_set_vanilla, ""] call autotest_fnc_checkEqual;
+        private _vanilla = ["ModuleLightning_F", [0, 300, 0]] call _fnc_module;
+        autotest_strikes = [];
+        [_vanilla, [], true] call storm_sfx_lightning_fnc_moduleVanilla;
+        ["original: the bolt of the game", [{ call autotest_helper_fnc_lightningBolts isNotEqualTo [] }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["and none of ours", autotest_strikes, []] call autotest_fnc_checkEqual;
+        [{ call autotest_helper_fnc_lightningBolts isEqualTo [] }, 10] call autotest_fnc_waitFor;
+        storm_sfx_lightning_set_vanilla = "storm_sfx_lightning_NonLethal";
+        [_vanilla, [], true] call storm_sfx_lightning_fnc_moduleVanilla;
+        ["with the setting: one of ours", count autotest_strikes, 1] call autotest_fnc_checkEqual;
+        ["a module of the mission stays", !isNull _vanilla] call autotest_fnc_check;
+        storm_sfx_lightning_set_vanilla = "";
+
+        { deleteVehicle _x } forEach allMissionObjects "#crater" + allMissionObjects "#craterOnVehicle";
+        call autotest_helper_fnc_lightningDelete;
+        call autotest_helper_fnc_checkNoLightning;
+    }, 240],
 
     ["Two presets and another storm", {
         ["lightning_Both", 0, 0.5] call storm_core_fnc_request;

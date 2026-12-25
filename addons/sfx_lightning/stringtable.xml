@@ -1,6 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="storm">
     <Package name="sfx_lightning">
+        <Container name="CBA_Settings">
+            <Key ID="STR_storm_sfx_lightning_set_vanilla">
+                <English>Lightning module of the game</English>
+                <German>Blitz-Modul des Spiels</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_set_vanilla_desc">
+                <English>What the lightning module of the game does, for Zeus and in missions. The original always explodes and leaves a crater. Ours looks and sounds like the lightning of the storms.</English>
+                <German>Was das Blitz-Modul des Spiels macht, für Zeus und in Missionen. Das Original explodiert immer und hinterlässt einen Krater. Unserer sieht aus und klingt wie die Blitze der Stürme.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_set_vanilla_harmless">
+                <English>STORM, harmless</English>
+                <German>STORM, harmlos</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_set_vanilla_lethal">
+                <English>STORM, lethal</English>
+                <German>STORM, tödlich</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_set_vanilla_original">
+                <English>Original of the game</English>
+                <German>Original des Spiels</German>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings_Categories">
+            <Key ID="STR_storm_sfx_lightning_set_cat_main">
+                <English>storm - SFX Lightning</English>
+                <German>storm - SFX Lightning</German>
+            </Key>
+        </Container>
         <Container name="CfgSounds">
             <Key ID="STR_storm_sfx_lightning_ThunderFar01">
                 <English>STORM: Thunder far 1</English>
@@ -304,6 +332,14 @@
                 <English>Average time between two strikes at intensity 1, for every group of players.</English>
                 <German>Mittlere Zeit zwischen zwei Einschlägen bei Intensität 1, für jede Spielergruppe.</German>
             </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_mark">
+                <English>Burnt spot</English>
+                <German>Brandfleck</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_mark_desc">
+                <English>Seconds that a burnt spot stays on the ground after a strike. 0 for none.</English>
+                <German>Sekunden, die nach einem Einschlag ein Brandfleck am Boden bleibt. 0 für keinen.</German>
+            </Key>
             <Key ID="STR_storm_sfx_lightning_entry_spread">
                 <English>Width</English>
                 <German>Breite</German>
@@ -319,6 +355,64 @@
             <Key ID="STR_storm_sfx_lightning_entry_spread_desc">
                 <English>How wide the area is that the strikes come from at the highest intensity. 360 is all around.</English>
                 <German>Wie breit der Bereich ist, aus dem die Einschläge bei der höchsten Stärke kommen. 360 ist rundherum.</German>
+            </Key>
+        </Container>
+        <Container name="Modules">
+            <Key ID="STR_storm_sfx_lightning_module">
+                <English>Lightning strike</English>
+                <German>Blitzeinschlag</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_module_Harmless">
+                <English>Lightning strike, harmless</English>
+                <German>Blitzeinschlag, harmlos</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_module_Lethal">
+                <English>Lightning strike, lethal</English>
+                <German>Blitzeinschlag, tödlich</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_module_count">
+                <English>Strikes</English>
+                <German>Einschläge</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_module_count_desc">
+                <English>How many strikes. 0 until the mission ends or the module is deleted.</English>
+                <German>Wie viele Blitze einschlagen. 0 bis zum Ende der Mission oder bis das Modul gelöscht wird.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_module_desc">
+                <English>Lightning strikes at the module or around it, with or without a storm. Synchronised triggers start it later. Without one, it starts with the mission.</English>
+                <German>Blitze schlagen am Modul oder in seiner Nähe ein, mit oder ohne Sturm. Synchronisierte Auslöser starten es später. Ohne Auslöser geht es mit der Mission los.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_module_pause">
+                <English>Pause in seconds</English>
+                <German>Pause in Sekunden</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_module_pause_desc">
+                <English>Average time between two strikes. Each pause is between half and one and a half times as long.</English>
+                <German>Mittlere Zeit zwischen zwei Blitzen. Jede Pause ist halb bis eineinhalb Mal so lang.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_module_preset">
+                <English>Damage</English>
+                <German>Schaden</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_module_preset_desc">
+                <English>Harmless: only light, thunder and fire. Lethal: kills and destroys what is close to the strike.</English>
+                <German>Harmlos: nur Licht, Donner und Feuer. Tödlich: tötet und zerstört, was nah am Einschlag ist.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_module_preset_harmless">
+                <English>Harmless</English>
+                <German>Harmlos</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_module_preset_lethal">
+                <English>Lethal</English>
+                <German>Tödlich</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_module_radius">
+                <English>Radius in metres</English>
+                <German>Radius in Metern</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_module_radius_desc">
+                <English>How far around the module the strikes are. 0: exactly at the module.</English>
+                <German>Wie weit um das Modul die Blitze einschlagen. 0: genau am Modul.</German>
             </Key>
         </Container>
     </Package>

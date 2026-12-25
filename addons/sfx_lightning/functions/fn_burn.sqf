@@ -4,7 +4,7 @@
 #define VISIBLE_DISTANCE 1500
 
 // most fires at once, the oldest one makes room
-#define FIRE_LIMIT 8
+#define FIRE_LIMIT 12
 
 // share of the time after which the flames are gone, embers and smoke stay to the end
 #define FLAME_SHARE 0.6

@@ -18,6 +18,22 @@
             </Key>
         </Container>
         <Container name="Entries">
+            <Key ID="STR_storm_sfx_debris_entry_burnTime">
+                <English>Burning time</English>
+                <German>Brenndauer</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_burnTime_desc">
+                <English>Seconds on the ground until fire and smoke of the trail go out. Less in the rain.</English>
+                <German>Sekunden am Boden, bis Feuer und Rauch der Spur ausgehen. Bei Regen kürzer.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_crater">
+                <English>Crater</English>
+                <German>Krater</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_crater_desc">
+                <English>A crater instead of a burnt spot. On roads it is always a burnt spot.</English>
+                <German>Ein Krater statt eines Brandflecks. Auf Straßen immer ein Brandfleck.</German>
+            </Key>
             <Key ID="STR_storm_sfx_debris_entry_damage">
                 <English>Damage to units</English>
                 <German>Schaden an Einheiten</German>
@@ -121,6 +137,14 @@
             <Key ID="STR_storm_sfx_debris_entry_lifeTime_desc">
                 <English>An object disappears after this time on the ground.</English>
                 <German>Ein Objekt verschwindet nach dieser Zeit am Boden.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_mark">
+                <English>Burnt spot</English>
+                <German>Brandfleck</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_mark_desc">
+                <English>Seconds that a burnt spot or a crater stays on the ground. 0 for none.</English>
+                <German>Sekunden, die ein Brandfleck oder Krater am Boden bleibt. 0 für keinen.</German>
             </Key>
             <Key ID="STR_storm_sfx_debris_entry_number">
                 <English>Objects per shower</English>

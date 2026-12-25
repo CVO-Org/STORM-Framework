@@ -27,6 +27,7 @@
 * 3: Thunder near, in the middle and far away, classes in CfgSounds <ARRAY>
 * 4: Pitch of the thunder <NUMBER>
 * 5: What burns afterwards, see storm_sfx_lightning_fnc_getFire <ARRAY>
+* 6: Seconds that the burnt spot on the ground stays <NUMBER> (default: 0)
 *
 * Return Value:
 * None
@@ -39,7 +40,7 @@
 
 if ( !hasInterface ) exitWith {};
 
-params ["_position", "_bolt", "_direction", "_thunder", "_pitch", "_fire"];
+params ["_position", "_bolt", "_direction", "_thunder", "_pitch", "_fire", ["_mark", 0]];
 
 // the camera, so it is also right for Zeus and spectators
 private _camera = AGLToASL positionCameraToWorld [0, 0, 0];
@@ -58,6 +59,8 @@ if !( [player] call EFUNC(core,isOutside) ) then { _flash = _flash * FLASH_INSID
 [_flash] call FUNC(flashFog);
 
 ([_position] + _fire) call FUNC(burn);
+// 2 to 3 m, the same for everyone
+[_position, 2 + ((_position select 0) % 1), _mark] call EFUNC(core,placeMark);
 
 [FUNC(flicker), 0, [_light, _position, _bolt, _direction, diag_tickTime, objNull, 0]] call CBA_fnc_addPerFrameHandler;
 

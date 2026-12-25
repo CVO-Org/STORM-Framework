@@ -29,7 +29,7 @@ private _thunder = [];
 { _thunder pushBack selectRandom (_x - [_last param [_forEachIndex, ""]]) } forEach THUNDER_POOLS;
 private _pitch = THUNDER_PITCH_MIN + random (THUNDER_PITCH_MAX - THUNDER_PITCH_MIN);
 private _fire = [_position, _values get "fire"] call FUNC(getFire);
-[QGVAR(show), [_position, _bolt, random 360, _thunder, _pitch, _fire]] call CBA_fnc_globalEvent;
+[QGVAR(show), [_position, _bolt, random 360, _thunder, _pitch, _fire, _values get "mark"]] call CBA_fnc_globalEvent;
 
 [_position, _values] call FUNC(damageArea);
 

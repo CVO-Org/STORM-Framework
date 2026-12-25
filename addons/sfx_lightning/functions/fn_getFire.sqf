@@ -4,8 +4,6 @@
 #define GROUND_HEIGHT 0.5
 // metres from the trunk in which a strike above the ground has hit the tree
 #define TREE_DISTANCE 5
-// share of the time that full rain takes away
-#define RAIN_SHARE 0.7
 
 /*
 * Author: Zorn
@@ -34,7 +32,7 @@ private _none = [FIRE_NONE, 0];
 private _ground = getTerrainHeightASL _position;
 if ( _seconds <= 0 || { _ground <= 0 } ) exitWith { _none };
 
-_seconds = _seconds * (1 - RAIN_SHARE * rain);
+_seconds = [_seconds] call EFUNC(core,getBurnTime);
 
 if ( (_position select 2) - _ground <= GROUND_HEIGHT ) exitWith {
     if ( isOnRoad ASLToAGL _position ) exitWith { _none };

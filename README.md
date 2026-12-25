@@ -19,6 +19,7 @@ The mod has to be loaded on the server and on all clients. There is one storm at
 
 - **Zeus:** place the module **Storm** from the category STORM. Choose a storm, how strong it gets and how long that takes.
 - **Eden editor:** the same module. It waits for a synchronised trigger. Without one, the storm starts with the mission.
+- **Single lightning strikes and falling leaves** have modules of their own in the same category. Delete the module of a tree as Zeus, and its leaves stop.
 - **Script**, on any machine:
 
 ```sqf

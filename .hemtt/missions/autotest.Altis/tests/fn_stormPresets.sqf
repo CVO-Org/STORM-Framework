@@ -32,7 +32,7 @@
 // "" is something the storm doesn't change. The fog is a density, or [density, decay] if it lies on the ground
 autotest_presets_expected = [
     ["Sandstorm",            "Sandstorm",      1, 0, 10,  0.4, ["Branches_Light", "Dust_35", "Dust_100"], 1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],        1, ["Gusts", "WindBursts", "WindLong"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
-    ["Sandstorm_Light",      "Sandstorm",      1, 0, 10,  0.3, ["Branches_Light", "Dust_35", "Dust_100"], 1,   ["CC_01", "FG_Storm", "DB_20"],                1, ["Gusts", "WindBursts", "WindLong"], 1, [["Sand", 0.6]], [], [], [["Debris", 0.15]]],
+    ["Sandstorm_Light",      "Sandstorm",      1, 0, 10,  [0.3, 0.0157], ["Branches_Light", "Dust_35", "Dust_100"], 1,   ["CC_01", "FG_Storm", "DB_20"],                1, ["Gusts", "WindBursts", "WindLong"], 1, [["Sand", 0.6]], [], [], [["Debris", 0.15]]],
     ["Sandstorm_Red",      "Sandstorm",      1, 0, 10,  0.4, ["Branches_Light", "Dust_35", "Dust_100"], 1,   ["CC_Sand_Red", "FG_Storm", "DB_20"],             1, ["Gusts", "WindBursts", "WindLong"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
     ["Sandstorm_Yellow",      "Sandstorm",      1, 0, 10,  0.4, ["Branches_Light", "Dust_35", "Dust_100"], 1,   ["CC_Sand_Yellow", "FG_Storm", "DB_20"],             1, ["Gusts", "WindBursts", "WindLong"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
     ["Sandstorm_Brown",      "Sandstorm",      1, 0, 10,  0.4, ["Branches_Light", "Dust_35", "Dust_100"], 1,   ["CC_Sand_Brown", "FG_Storm", "DB_20"],             1, ["Gusts", "WindBursts", "WindLong"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
@@ -57,7 +57,7 @@ autotest_presets_expected = [
     ["Hailstorm",          "Hailstorm",      1,   0.4, 8,   0.3, ["Hail", "Hail_Large"],                  1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["AmbienceHail", "WindBursts"],             1,   [["Wind", 1]], [["Approaching", 0.3]]],
     ["Hailstorm_Severe",   "Hailstorm",      1,   0.4, 8,   0.3, ["Hail", "Hail_Large"],                  1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["AmbienceHail", "WindBursts"],             1,   [["Wind", 1]], [["Approaching", 0.3]], [], [["Hailstones", 1]]],
     ["Monsoon",            "Monsoon",        1,   1,   2,   0.5, ["RainSplash"],                          0,   ["CC_Monsoon", "", "DB_05"],     0.8, [],                         1,   [], [["Distant", 0.5]]],
-    ["AshRain",            "AshRain",        1,   0,   3,   0.7, ["Ash"],                                 0.3, ["CC_Ash", "FG_Storm", ""],                 1,   ["WindLong"],               1,   [["Sand", 1]], [["Distant", 0.5]], [["Light", 0.3]], [["Rocks", 1]]],
+    ["AshRain",            "AshRain",        1,   0,   3,   0.7, ["Ash"],                                 0.3, ["CC_Ash", "FG_Storm", ""],                 1,   ["WindLong"],               1,   [["Sand", 1]], [["Distant", 0.5]], [["Light", 0.3]], [["Rocks", 1], ["Rocks_Large", 1]]],
     ["NuclearFallout",     "NuclearFallout", 0.8, 0,   2,   0.5, ["Ash_Light"],                           0,   ["CC_Fallout", "FG_Storm", ""],             0.8, [],                         1,   [["Sand", 0.5]], [], [["Light", 0.5]]],
     ["IonStorm",           "Sandstorm",      1,   0,   10,  0.5, [],                                      1,   ["CC_Frosted_Blue_Purple", "FG_Storm_02", ""], 0.8, ["WindLong"],            1,   [],              [["Distant", 1], ["Lethal", 1], ["NonLethal_Frequent", 1]], [["Heavy", 1]]],
     ["WildfireSmoke",      "WildfireSmoke",  "",  0,   6,   0.7, ["Smoke_50", "Smoke_100", "Embers"],     0,   ["CC_Wildfire", "FG_Basic", ""],                  1,   [],                         1,   [["Sand", 1]],   []],
@@ -130,7 +130,8 @@ autotest_presets_fnc_createUnit = {
 autotest_presets_fnc_checkClean = {
     params ["_before", "_unit", ["_hasWeather", true]];
     player allowDamage true;
-    // what a strike has set on fire goes on for up to 45 s after the storm. The lightning suite lets a fire end by itself
+    // what a strike has set on fire goes on for up to 3 minutes after the storm, and the marks on the ground stay for up to 10. The lightning suite lets a fire end by itself
+    call storm_core_fnc_clearMarks;
     { [_x select 0, true] call storm_sfx_lightning_fnc_extinguish } forEach +(missionNamespace getVariable ["storm_sfx_lightning_fires", []]);
     [8] call autotest_helper_fnc_checkClean;
 
@@ -355,7 +356,7 @@ private _tests = [
 _tests append [
     ["Sandstorm to snowstorm and back", {
         private _sand = autotest_presets_expected select 0;
-        private _snow = autotest_presets_expected select 3;
+        private _snow = autotest_presets_expected select (autotest_presets_expected findIf { (_x select 0) isEqualTo "SnowStorm" });
         private _before = call autotest_presets_fnc_remember;
         private _unit = call autotest_presets_fnc_createUnit;
 
@@ -366,7 +367,7 @@ _tests append [
 
         ["storm_presets_SnowStorm", 9, 0.6] call storm_core_fnc_request;
         uiSleep 4.5;
-        ["halfway: particles of both storms", ["storm_fx_particle_sources"] call autotest_presets_fnc_slots, ["particle", ["Branches_Light", "Dust_35", "Dust_100", "Snow"]] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
+        ["halfway: particles of both storms", ["storm_fx_particle_sources"] call autotest_presets_fnc_slots, ["particle", ["Branches_Light", "Dust_35", "Dust_100", "Snow", "SnowBands", "SnowHaze"]] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
         uiSleep 6;
         [_snow, 0.6, _before, _unit] call autotest_presets_fnc_checkValues;
         ["the effects on the screen go on", values storm_fx_post_handles apply { _x select 1 }, _handles] call autotest_fnc_checkEqual;
@@ -387,7 +388,7 @@ _tests append [
         {
             _x params ["_storm", "_count"];
             [_storm + ": all presets can be used", [_storm] call autotest_presets_fnc_count, [_count, _count]] call autotest_fnc_checkEqual;
-        } forEach [ ["myMission_WhiteOut", 10], ["myMission_DustOnly", 3] ];
+        } forEach [ ["myMission_WhiteOut", 12], ["myMission_DustOnly", 3] ];
 
         private _fog = ["CfgStorm_EffectPresets", "myMission_fog_WhiteOut"] call storm_core_fnc_getPreset;
         ["own fog: changed value and inherited ones", [_fog get "value", _fog get "decay", _fog get "dynamic"], [0.6, 0.0157, 1]] call autotest_fnc_checkEqual;

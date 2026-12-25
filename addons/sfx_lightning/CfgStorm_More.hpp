@@ -24,6 +24,7 @@
         distanceMax = 8000;
         attraction = 0;
         fire = 0;           // too far away to see it
+        mark = 0;
     };
 
     // comes with the front of Approaching, so it only reaches the players when the storm is above them

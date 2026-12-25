@@ -55,6 +55,9 @@ class CfgStorm_Effects {
             ENTRY_ARRAY(size,2,0,5,0.05);
             ENTRY_NUMBER(glow,0,2,0.05,"");
             ENTRY_NUMBER(lifeTime,1,120,1,"s");
+            ENTRY_NUMBER(burnTime,0,120,1,"s");
+            ENTRY_NUMBER(mark,0,3600,10,"s");
+            ENTRY_BOOL(crater);
             ENTRY_NUMBER(damage,0,10,0.01,"");
             ENTRY_NUMBER(damageVehicle,0,10,0.05,"");
             ENTRY_NUMBER(damageRadius,0,50,0.5,"m");
@@ -102,6 +105,12 @@ class CfgStorm_EffectPresets {
 
         // seconds on the ground
         lifeTime = 12;
+        // seconds on the ground until the trail and the light go out, less in the rain. Not longer than lifeTime
+        burnTime = 6;
+
+        // seconds that a burnt spot stays on the ground, or a crater with crater = 1. 0 for none
+        mark = 0;
+        crater = 0;
 
         // Damage right at the impact, going down to 0 at damageRadius metres. 1 or more kills a unit or destroys a vehicle.
         // With 0 for both, an impact harms nothing at all
@@ -110,7 +119,7 @@ class CfgStorm_EffectPresets {
         damageRadius = 3;
     };
 
-    // glowing rocks from a volcano
+    // glowing rocks from a volcano, about as large as a football
     class GVAR(Rocks): GVAR(base) {
         scope = 2;
 
@@ -127,10 +136,31 @@ class CfgStorm_EffectPresets {
         distanceMin = 20;
         distanceMax = 200;
 
-        size[] = {0.3, 0.9};
+        // not below SMALL_SIZE, or they can only be seen close by
+        size[] = {0.2, 0.35};
         trail[] = {QGVAR(TrailFire), QGVAR(TrailSmoke)};
+        dust[] = {QGVAR(Dust_Small), QGVAR(Sparks)};
+        glow = 0.2;
+
+        lifeTime = 50;              // up to 20 lie on the ground at once
+        burnTime = 40;
+        mark = 180;
+    };
+
+    // now and then a large one that leaves a crater
+    class GVAR(Rocks_Large): GVAR(Rocks) {
+        intervalMin = 60;
+        intervalMax = 600;
+        number = 1;
+        distanceMin = 30;
+
+        size[] = {0.6, 0.9};
+        trail[] = {QGVAR(TrailFire_Large), QGVAR(TrailSmoke_Large)};
         dust[] = {QGVAR(Dust), QGVAR(Sparks)};
         glow = 0.4;
+
+        mark = 600;
+        crater = 1;
     };
 
     class GVAR(Rocks_Dangerous): GVAR(Rocks) {

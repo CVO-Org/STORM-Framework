@@ -10,6 +10,8 @@ class CfgFunctions {
             class callEffect {};
             class checkEntry {};
             class canRunEffect {};
+            class clearMarks {};
+            class getBurnTime {};
             class getFollowObject {};
             class getIntensity {};
             class getPreset {};
@@ -29,6 +31,7 @@ class CfgFunctions {
             class logWarnings {};
             class loop {};
             class mergeSlots {};
+            class placeMark {};
             class readClass {};
             class readValue {};
             class request {};

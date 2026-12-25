@@ -67,8 +67,8 @@ class CfgCloudlets {
         blockAIVisibility = "false"; // the AI sees through it, cheaper
     };
 
-    // Trail of a glowing rock: short flames, about 25 at once
-    class GVAR(TrailFire): GVAR(base) {
+    // Trail of a large glowing rock: short flames, about 25 at once
+    class GVAR(TrailFire_Large): GVAR(base) {
         interval = 0.02;
         particleFSIndex = 10;
         particleFSFrameCount = 32;
@@ -81,13 +81,23 @@ class CfgCloudlets {
         ignoreWind = "true";
     };
 
+    // of one as large as a football
+    class GVAR(TrailFire): GVAR(TrailFire_Large) {
+        positionVar[] = {0.04, 0.04, 0.04};
+        size[] = {0.32, 0.22, 0.1};
+    };
+
     // and dark smoke behind it, about 60 at once
-    class GVAR(TrailSmoke): GVAR(base) {
+    class GVAR(TrailSmoke_Large): GVAR(base) {
         interval = 0.04;
         lifeTime = 2.5;
         lifeTimeVar = 0.5;
         size[] = {0.4, 1, 1.8, 2.5};
         color[] = {{0.12, 0.1, 0.09, 0.35}, {0.15, 0.13, 0.12, 0.25}, {0.2, 0.18, 0.17, 0.1}, {0.2, 0.18, 0.17, 0}};
+    };
+
+    class GVAR(TrailSmoke): GVAR(TrailSmoke_Large) {
+        size[] = {0.2, 0.5, 0.9, 1.3};
     };
 
     // Impacts: a burst of a fifth of a second
@@ -102,6 +112,10 @@ class CfgCloudlets {
         size[] = {0.4, 1.4, 2.2, 2.8};
         sizeVar = 0.3;
         color[] = {{0.42, 0.36, 0.28, 0.4}, {0.42, 0.36, 0.28, 0.25}, {0.45, 0.4, 0.32, 0.1}, {0.45, 0.4, 0.32, 0}};
+    };
+
+    class GVAR(Dust_Small): GVAR(Dust) {
+        size[] = {0.25, 0.8, 1.2, 1.6};
     };
 
     class GVAR(Sparks): GVAR(base) {
