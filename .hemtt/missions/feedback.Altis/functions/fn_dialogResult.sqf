@@ -17,18 +17,19 @@
 
 params ["_action"];
 
-if ( _action isEqualTo "save" ) then {
-    private _fnc_rating = { private _index = lbCurSel _this; [objNull, _index - 1] select (_index > 0) };
+// "look" keeps the answers until the dialog opens again
+if ( _action in ["save", "look"] ) then {
+    private _fnc_rating = { private _rating = (_this select 0) getVariable "feedback_choice"; [objNull, _rating] select (_rating > 0) };
     private _fnc_text = { private _text = ctrlText _this; [objNull, _text] select (_text isNotEqualTo "") };
 
     private _tooMuch = lbCurSel (feedback_dialogCtrls get "tooMuch");
     private _effects = createHashMap;
     {
         _x params ["_effect", "_rating", "_impression", "_note"];
-        private _index = lbCurSel _impression;
+        private _index = (_impression select 0) getVariable "feedback_choice";
         _effects set [_effect, createHashMapFromArray [
             ["rating", _rating call _fnc_rating],
-            ["impression", [objNull, "weak", "fits", "strong"] select (_index max 0)],
+            ["impression", [objNull, "weak", "fits", "strong"] select _index],
             ["note", _note call _fnc_text]
         ]];
     } forEach (feedback_dialogCtrls get "effects");
@@ -43,4 +44,4 @@ if ( _action isEqualTo "save" ) then {
 };
 
 feedback_dialogResult = _action;
-closeDialog 1;
+(findDisplay 77100) closeDisplay 1;

@@ -1,6 +1,6 @@
 /*
 * Author: Zorn
-* Finds the places the player can switch between, around the town next to the middle of the map:
+* Finds the places the player can switch between, around the largest town near the middle of the map:
 *   field    open land, with vehicles in 25, 50, 100, 200 and 400 m to see how far one can see
 *   car      the same place, in the driver's seat of a car
 *   town     a road in the town, between houses
@@ -22,7 +22,19 @@
 
 private _center = [worldSize / 2, worldSize / 2, 0];
 private _towns = nearestLocations [_center, ["NameCityCapital", "NameCity", "NameVillage"], worldSize];
-private _townPos = if ( _towns isEqualTo [] ) then { _center } else { locationPosition (_towns select 0) };
+private _fnc_houses = {
+    params ["_position", "_radius"];
+    count nearestTerrainObjects [_position, ["HOUSE", "BUILDING"], _radius, false, true]
+};
+
+// the largest of the ten places nearest to the middle of the map
+private _townPos = _center;
+private _most = -1;
+{
+    private _position = locationPosition _x;
+    private _count = [_position, 200] call _fnc_houses;
+    if ( _count > _most ) then { _most = _count; _townPos = _position };
+} forEach (_towns select [0, 10]);
 _townPos set [2, 0];
 
 // the best place for an expression within 1.5 km of the town, never on water
@@ -45,16 +57,26 @@ private _fieldDir = _townPos getDir _field;
     _vehicle lock true;
 } forEach [ [25, "C_Offroad_01_red_F"], [50, "C_Offroad_01_blue_F"], [100, "B_MRAP_01_F"], [200, "B_Truck_01_covered_F"], [400, "B_Truck_01_covered_F"] ];
 
-// --- town: a road near the middle, the view along the road
+// --- town: the road with the most houses around it, the view along the road to the side with more houses
 private _roads = _townPos nearRoads 250;
 private _town = +_townPos;
 private _townDir = 0;
 if ( _roads isNotEqualTo [] ) then {
     private _road = _roads select 0;
+    _most = -1;
+    {
+        private _count = [getPosATL _x, 40] call _fnc_houses;
+        if ( _count > _most ) then { _most = _count; _road = _x };
+    } forEach _roads;
     _town = getPosATL _road;
     _town set [2, 0];
     private _next = roadsConnectedTo _road;
-    if ( _next isNotEqualTo [] ) then { _townDir = _road getDir (_next select 0) };
+    _most = -1;
+    {
+        private _dir = _road getDir _x;
+        private _count = [_road getPos [50, _dir], 40] call _fnc_houses;
+        if ( _count > _most ) then { _most = _count; _townDir = _dir };
+    } forEach _next;
 };
 
 // --- forest and hill, the view away from the town

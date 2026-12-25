@@ -1,6 +1,6 @@
 // Feedback mission:  hemtt launch feedback
-// Plays every storm preset of CfgStorm_Presets one after the other, each at 20, 40, 60, 80 and 100 % intensity. After each
-// storm a dialog asks for a rating. Every rating goes to the RPT; .\tools\feedback-report.ps1 makes a table of them.
+// A list shows every storm preset of CfgStorm_Presets with its last rating. It plays the chosen one, or all of them one after
+// the other, in steps up to 100 % or straight at 100 %. After each storm a dialog asks for a rating. Every rating goes to the RPT; .\tools\feedback-report.ps1 makes a table of them.
 // Presets of new effects and storms take part by themselves: the mission reads them from the config.
 // Nothing of this mission ships in the mod.
 
@@ -14,12 +14,6 @@ debriefing = 0;
 respawn = "NONE";
 
 class Params {
-    class feedback_stepSeconds {
-        title = $STR_feedback_param_step;
-        values[] = {10, 15, 18, 24, 30};
-        texts[] = {"10 s", "15 s", "18 s", "24 s", "30 s"};
-        default = 18;
-    };
     class feedback_hour {
         title = $STR_feedback_param_hour;
         values[] = {7, 10, 14, 19, 23};
@@ -32,12 +26,6 @@ class Params {
         texts[] = {$STR_feedback_param_clouds_mission, $STR_feedback_param_clouds_storm};
         default = 1;
     };
-    class feedback_skipRated {
-        title = $STR_feedback_param_skipRated;
-        values[] = {0, 1};
-        texts[] = {$STR_feedback_no, $STR_feedback_yes};
-        default = 0;
-    };
 };
 
 class CfgFunctions {
@@ -46,19 +34,39 @@ class CfgFunctions {
             file = "functions";
             class actions {};
             class clouds {};
+            class describe {};
             class dialog {};
             class dialogResult {};
             class effects {};
+            class getLevel {};
+            class getRating {};
+            class getTemperature {};
+            class getValue {};
             class hud {};
+            class list {};
+            class listResult {};
             class log {};
+            class moveDialog {};
             class pause {};
             class playPreset {};
+            class reset {};
             class run {};
             class save {};
+            class selftestCheck {};
+            class setChoice {};
+            class setLevel {};
             class setView {};
             class spots {};
         };
     };
+};
+
+// The storm list, made in functions\fn_list.sqf
+class feedback_list {
+    idd = 77101;
+    movingEnable = 0;
+    enableSimulation = 1;
+    class controls {};
 };
 
 // The rating dialog. Its controls are made in functions\fn_dialog.sqf, so the list of effects can follow the preset
