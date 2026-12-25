@@ -34,10 +34,10 @@ _slider ctrlAddEventHandler ["SliderPosChanged", {
     (_slider getVariable QGVAR(edit)) ctrlSetText str round _value;
 }];
 
-// the edit box also takes 0.5. Not only when it loses the focus: Enter confirms the dialog directly
+// the edit box also takes 0.5 and 0,5. Not only when it loses the focus: Enter confirms the dialog directly
 _edit ctrlAddEventHandler ["KeyUp", {
     params ["_edit"];
-    (_edit getVariable QGVAR(slider)) sliderSetPosition parseNumber ctrlText _edit;
+    (_edit getVariable QGVAR(slider)) sliderSetPosition parseNumber (ctrlText _edit regexReplace [",", "."]);
 }];
 
 // show the value that is really used, for example after a number that is too high

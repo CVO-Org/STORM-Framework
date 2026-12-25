@@ -146,6 +146,15 @@
         ["same list as core", _entries, ["CfgStorm_Presets"] call storm_core_fnc_listPresets] call autotest_fnc_checkEqual;
         ["storm of the mission with its display name", ["autotest_storm_A", "Storm A"] in _entries] call autotest_fnc_check;
         ["no base class", _entries findIf { (_x select 0) == "autotest_storm_base" }, -1] call autotest_fnc_checkEqual;
+        private _wrong = [];
+        for "_i" from 0 to (lbSize _combo - 1) do {
+            private _name = _combo lbData _i;
+            private _lines = (_combo lbTooltip _i) splitString toString [10];
+            // the storms of the mod also say what they are like
+            private _isOurs = (_name select [0, 14]) == "storm_presets_";
+            if ( (_lines param [count _lines - 1, ""]) isNotEqualTo _name || { _isOurs && { count _lines < 2 } } ) then { _wrong pushBack [_name, _lines] };
+        };
+        ["tooltip: description and class name", _wrong, []] call autotest_fnc_checkEqual;
 
         ["title", ctrlText (_display displayCtrl IDC_TITLE) isNotEqualTo ""] call autotest_fnc_check;
         ["starts with: first storm", lbCurSel _combo, 0] call autotest_fnc_checkEqual;

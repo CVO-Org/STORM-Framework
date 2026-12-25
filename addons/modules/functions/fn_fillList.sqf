@@ -7,7 +7,7 @@
 *
 * Arguments:
 * 0: Combo box <CONTROL>
-* 1: Entries: [class name, text] <ARRAY>
+* 1: Entries: [class name, text, description for the tooltip (default: none)] <ARRAY>
 * 2: Class name to select, not case-sensitive. "" for the first entry <STRING>
 *
 * Return Value:
@@ -30,10 +30,10 @@ if ( _selected isNotEqualTo "" ) then {
 
 lbClear _combo;
 {
-    _x params ["_name", "_displayName"];
+    _x params ["_name", "_displayName", ["_description", ""]];
     private _entry = _combo lbAdd _displayName;
     _combo lbSetData [_entry, _name];
-    _combo lbSetTooltip [_entry, _name];
+    _combo lbSetTooltip [_entry, ([_description, _name] - [""]) joinString toString [10]];
 } forEach _entries;
 
 _combo lbSetCurSel _index;

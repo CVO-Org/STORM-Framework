@@ -22,8 +22,20 @@ if ( isServer ) then {
     GVAR(addedPresets) = nil;
     GVAR(addedStorms) = nil;
 
-    [QGVAR(request), FUNC(handleRequest)] call CBA_fnc_addEventHandler;
-    [QGVAR(stop),    FUNC(handleStop)]    call CBA_fnc_addEventHandler;
+    // requests from init.sqf or initServer.sqf wait, see storm_core_fnc_handleEarly. One frame longer than the modules
+    GVAR(early) = [];
+    [{ CBA_missionTime > 0 }, { [FUNC(handleEarly)] call CBA_fnc_execNextFrame }] call CBA_fnc_waitUntilAndExecute;
+
+    {
+        _x params ["_event", "_function"];
+        [_event, {
+            if ( isNil QGVAR(early) ) exitWith { _this call _thisArgs };
+            GVAR(early) pushBack [_thisArgs, _this];
+        }, _function] call CBA_fnc_addEventHandlerArgs;
+    } forEach [
+        [QGVAR(request), FUNC(handleRequest)],
+        [QGVAR(stop),    FUNC(handleStop)]
+    ];
 
     // an answer that comes too late is ignored
     [QGVAR(answerOvercast), {

@@ -4,6 +4,7 @@ class CfgFunctions {
 
             file = PATH_TO_FUNC;
 
+            class addDamage {};
             class addEffectPreset {};
             class addStormPreset {};
             class callEffect {};
@@ -14,6 +15,7 @@ class CfgFunctions {
             class getPreset {};
             class getStormSlots {};
             class getWarnings {};
+            class handleEarly {};
             class handleRequest {};
             class handleStop {};
             class handleUpdate {};
