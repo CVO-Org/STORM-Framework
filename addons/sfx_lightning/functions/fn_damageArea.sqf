@@ -37,6 +37,9 @@ private _halfHeight = (_top - _ground) / 2;
 private _objects = (ASLToAGL [_posX, _posY, _ground + _halfHeight]) nearEntities [_types, _radius + _halfHeight];
 
 {
+    // units and vehicles that a mission keeps for later
+    if ( isObjectHidden _x ) then { continue };
+
     private _isUnit = _x isKindOf "CAManBase";
     if ( _isUnit && { !([_x] call FUNC(isTarget)) } ) then { continue };
 

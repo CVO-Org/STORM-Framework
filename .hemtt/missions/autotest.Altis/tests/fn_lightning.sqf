@@ -20,13 +20,18 @@
 
 #define SITE autotest_site
 
+// what burns after a strike, see script_component.hpp of the addon
+#define FIRE_NONE 0
+#define FIRE_GROUND 1
+#define FIRE_TREE 2
+
 // starts to record the events of the effect: strikes, and the damage that arrives on this machine
 autotest_helper_fnc_lightningRecord = {
     autotest_strikes = [];
     autotest_damages = [];
     if ( !isNil "autotest_lightningHandlers" ) exitWith {};
     autotest_lightningHandlers = [
-        ["storm_sfx_lightning_show",   { autotest_strikes pushBack [_this select 0, CBA_missionTime, _this select 3, _this select 4] }] call CBA_fnc_addEventHandler,
+        ["storm_sfx_lightning_show",   { autotest_strikes pushBack [_this select 0, CBA_missionTime, _this select 3, _this select 4, _this select 5] }] call CBA_fnc_addEventHandler,
         ["storm_sfx_lightning_damage", { autotest_damages pushBack _this }] call CBA_fnc_addEventHandler
     ];
 };
@@ -68,7 +73,13 @@ autotest_helper_fnc_lightningDelete = {
 
 autotest_helper_fnc_lightningBolts = { allMissionObjects "Lightning1_F" + allMissionObjects "Lightning2_F" };
 
+// what burns would go on for up to 45 s, also after a storm. The test "What burns after a strike" lets a fire end by itself
+autotest_helper_fnc_lightningPutOut = {
+    { [_x select 0, true] call storm_sfx_lightning_fnc_extinguish } forEach +(missionNamespace getVariable ["storm_sfx_lightning_fires", []]);
+};
+
 autotest_helper_fnc_checkNoLightning = {
+    call autotest_helper_fnc_lightningPutOut;
     // The light first: it is there for the whole strike, but the bolt only comes 0.15 s after it. A strike right before
     // the end of the storm has no bolt yet
     ["no light left", [{ allMissionObjects "#lightpoint" isEqualTo [] }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
@@ -123,7 +134,7 @@ autotest_helper_fnc_checkNoLightning = {
         _names sort true;
         ["all presets", _names, ["storm_sfx_lightning_Approaching", "storm_sfx_lightning_Distant", "storm_sfx_lightning_Lethal", "storm_sfx_lightning_Lethal_Rare", "storm_sfx_lightning_NonLethal", "storm_sfx_lightning_NonLethal_Frequent"]] call autotest_fnc_checkEqual;
 
-        private _keys = ["intervalmin", "intervalmax", "distancemin", "distancemax", "distanceminstart", "distancemaxstart", "directionmode", "direction", "spread", "spreadstart", "attraction", "damage", "damagevehicle", "damageradius"];
+        private _keys = ["intervalmin", "intervalmax", "distancemin", "distancemax", "distanceminstart", "distancemaxstart", "directionmode", "direction", "spread", "spreadstart", "attraction", "damage", "damagevehicle", "damageradius", "fire"];
         {
             private _values = [_x] call storm_sfx_lightning_fnc_getValues;
             [_x + ": all values are numbers", _keys select { !((_values getOrDefault [_x, ""]) isEqualType 0) }, []] call autotest_fnc_checkEqual;
@@ -239,6 +250,7 @@ autotest_helper_fnc_checkNoLightning = {
         ["a lower target while growing: comes just as close", ["autotest_f", [[0, 1], [0.3, 0.5]]] call _fnc_side, [1, 0.5]] call autotest_fnc_checkEqual;
         ["a weaker storm after a stronger one: has passed, stays further away", ["autotest_g", [[0, 1], [1, 0.3]]] call _fnc_side, [-1, 1]] call autotest_fnc_checkEqual;
         ["held on the way: that is its peak", ["autotest_h", [[0, 1], [0.5, 0.5], [0.5, 0]]] call _fnc_side, [-1, 1]] call autotest_fnc_checkEqual;
+        ["there from the start: falls after its peak", ["autotest_k", [[1, 1], [1, 0]]] call _fnc_side, [-1, 1]] call autotest_fnc_checkEqual;
 
         // Approaching and Lethal_Rare of one storm come from the same side in calm weather
         ["autotest_i", "storm_sfx_lightning_Approaching", 0, 1] call storm_sfx_lightning_fnc_apply;
@@ -352,6 +364,32 @@ autotest_helper_fnc_checkNoLightning = {
         call autotest_helper_fnc_checkNoLightning;
     }, 300],
 
+    ["A strike lights up the fog", {
+        {
+            _x params ["_name", "_arguments", "_expected"];
+            private _got = _arguments call storm_sfx_lightning_fnc_getFogFlash;
+            [_name, abs (_got - _expected) < 0.01, _got] call autotest_fnc_check;
+        } forEach [
+            ["clear sight",                    [100, 20, [0, 0, 0]],            0],
+            ["dense fog, close",               [100, 20, [0.7, 0, 0]],          1],
+            ["dense fog, halfway",             [1600, 20, [0.7, 0, 0]],         0.5],
+            ["dense fog, far away",            [3500, 20, [0.7, 0, 0]],         0],
+            ["light fog",                      [100, 20, [0.35, 0, 0]],         0.5],
+            ["high above the fog",             [100, 500, [0.7, 0.0157, 20]],   0],
+            ["at the base of the fog",         [100, 20, [0.7, 0.0157, 20]],    1]
+        ];
+
+        ["condition: no flash", isNil "storm_sfx_lightning_fogFlash"] call autotest_fnc_check;
+        [0.01] call storm_sfx_lightning_fnc_flashFog;
+        ["too weak: nothing is created", isNil "storm_sfx_lightning_fogFlash"] call autotest_fnc_check;
+        [1] call storm_sfx_lightning_fnc_flashFog;
+        private _handle = missionNamespace getVariable ["storm_sfx_lightning_fogFlash", -1];
+        ["the flash is there", _handle >= 0, _handle] call autotest_fnc_check;
+        [1] call storm_sfx_lightning_fnc_flashFog;
+        ["a second one adds nothing", missionNamespace getVariable ["storm_sfx_lightning_fogFlash", -1], _handle] call autotest_fnc_checkEqual;
+        ["it ends", [{ isNil "storm_sfx_lightning_fogFlash" }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
+    }, 15],
+
     ["NonLethal harms nothing", {
         call autotest_helper_fnc_lightningRecord;
         private _objects = [
@@ -378,6 +416,7 @@ autotest_helper_fnc_checkNoLightning = {
         ["three thunders per strike", autotest_strikes select { count (_x select 2) != 3 }, []] call autotest_fnc_checkEqual;
         private _pitches = autotest_strikes apply { _x select 3 };
         ["the pitch is in its range", _pitches select { !(_x isEqualType 0) || { _x < 0.85 } || { _x > 1.1 } }, []] call autotest_fnc_checkEqual;
+        ["every strike sets the grass on fire", autotest_strikes select { (_x select 4 select 0) isNotEqualTo FIRE_GROUND }, []] call autotest_fnc_checkEqual;
         {
             [format ["%1 is unharmed", typeOf _x], [_x] call autotest_helper_fnc_lightningState, _before select _forEachIndex] call autotest_fnc_checkEqual;
         } forEach _objects;
@@ -386,6 +425,65 @@ autotest_helper_fnc_checkNoLightning = {
 
         call autotest_helper_fnc_lightningDelete;
     }, 40],
+
+    ["What burns after a strike", {
+        call autotest_helper_fnc_checkNoLightning;
+
+        // what the server decides. Rain takes away up to 70 % of the time
+        private _ground = AGLToASL SITE;
+        private _full = 45 * (1 - 0.7 * rain);
+        private _tree = nearestTerrainObjects [SITE, ["TREE"], 2000] param [0, objNull];
+        private _road = SITE nearRoads 2000 param [0, objNull];
+        private _sea = [[0, 0], [-500, -500], [worldSize, 0], [0, worldSize]] select { surfaceIsWater _x } param [0, [0, 0]];
+        ["condition: a tree, a road and the sea", !isNull _tree && { !isNull _road } && { surfaceIsWater _sea }, [_tree, _road, _sea]] call autotest_fnc_check;
+        private _fnc_above = {
+            params ["_object", "_height"];
+            private _position = getPosASL _object;
+            _position set [2, (getTerrainHeightASL _position) + _height];
+            _position
+        };
+        {
+            _x params ["_name", "_arguments", "_kind"];
+            (_arguments call storm_sfx_lightning_fnc_getFire) params ["_gotKind", "_seconds"];
+            [_name, _gotKind, _kind] call autotest_fnc_checkEqual;
+            [_name + ": seconds", abs (_seconds - ([_full, 0] select (_kind isEqualTo FIRE_NONE))) < 0.5, _seconds] call autotest_fnc_check;
+        } forEach [
+            ["in the grass",             [_ground, 45],                           FIRE_GROUND],
+            ["the crown of a tree",      [[_tree, 4] call _fnc_above, 45],        FIRE_TREE],
+            ["a mast without a tree",    [_ground vectorAdd [0, 0, 20], 45],      FIRE_NONE],
+            ["a road",                   [[_road, 0] call _fnc_above, 45],        FIRE_NONE],
+            ["the sea",                  [_sea + [0], 45],                        FIRE_NONE],
+            ["a preset without fire",    [_ground, 0],                            FIRE_NONE]
+        ];
+
+        // what a player sees: 3.6 s of flames, the rest after 6 s
+        private _near = AGLToASL (player getPos [30, 0]);
+        private _fnc_fires = { missionNamespace getVariable ["storm_sfx_lightning_fires", []] };
+        [_near, FIRE_GROUND, 6] call storm_sfx_lightning_fnc_burn;
+        private _fires = call _fnc_fires;
+        ["one fire", count _fires, 1] call autotest_fnc_checkEqual;
+        private _sources = +((_fires param [0, [objNull, []]]) select 1);
+        ["embers, smoke and flames", { !isNull _x } count _sources, 3] call autotest_fnc_checkEqual;
+        ["they are at the strike", _sources findIf { (getPosASL _x) distance _near > 0.5 }, -1] call autotest_fnc_checkEqual;
+        ["with a light", !isNull (_fires select 0 select 0)] call autotest_fnc_check;
+        uiSleep 4.5;
+        ["the flames go out first", _sources apply { isNull _x }, [false, false, true]] call autotest_fnc_checkEqual;
+        ["then all of it", [{ isNil "storm_sfx_lightning_fires" }, 4] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["no source and no light left", allMissionObjects "#particlesource" + allMissionObjects "#lightpoint", []] call autotest_fnc_checkEqual;
+
+        [_near, FIRE_TREE, 30] call storm_sfx_lightning_fnc_burn;
+        ["a tree has no flames", count ((call _fnc_fires) param [0, [objNull, []]] select 1), 2] call autotest_fnc_checkEqual;
+        call autotest_helper_fnc_lightningPutOut;
+        ["out", call _fnc_fires, []] call autotest_fnc_checkEqual;
+
+        [_near vectorAdd [3000, 0, 0], FIRE_GROUND, 30] call storm_sfx_lightning_fnc_burn;
+        ["too far away to see it", call _fnc_fires, []] call autotest_fnc_checkEqual;
+
+        for "_i" from 1 to 10 do { [_near vectorAdd [_i, 0, 0], FIRE_GROUND, 30] call storm_sfx_lightning_fnc_burn };
+        ["never more than 8", count (call _fnc_fires), 8] call autotest_fnc_checkEqual;
+        ["the oldest ones are gone", ((call _fnc_fires) apply { round ((getPosASL (_x select 1 select 0) select 0) - (_near select 0)) }), [3, 4, 5, 6, 7, 8, 9, 10]] call autotest_fnc_checkEqual;
+        call autotest_helper_fnc_checkNoLightning;
+    }, 60],
 
     ["Lethal harms once", {
         private _medical = !isNil "ace_medical_fnc_addDamageToUnit";
@@ -406,9 +504,12 @@ autotest_helper_fnc_checkNoLightning = {
             ["Land_i_House_Small_01_V1_F", [20, 0, 0]] call autotest_helper_fnc_lightningObject,
             ["DemoCharge_Remote_Ammo", [1, 0, 0]] call autotest_helper_fnc_lightningObject
         ];
+        // a mission keeps it for later
+        private _parked = ["C_Offroad_01_F", [-6, 0, 0]] call autotest_helper_fnc_lightningObject;
+        _parked hideObjectGlobal true;
         uiSleep 3;
         ["the driver is in the car", vehicle _driver isEqualTo _car] call autotest_fnc_check;
-        _untouched append [_far, _immortal, _hidden, _driver];
+        _untouched append [_far, _immortal, _hidden, _driver, _parked];
         private _before = _untouched apply { [_x] call autotest_helper_fnc_lightningState };
         private _carBefore = selectMax (([_car] call autotest_helper_fnc_lightningState) select 2);
 
@@ -429,7 +530,7 @@ autotest_helper_fnc_checkNoLightning = {
 
         ["one damage event each", [_hit, _near, _car] apply { [_x] call autotest_helper_fnc_lightningHits }, [1, 1, 1]] call autotest_fnc_checkEqual;
         {
-            [format ["%1 is unharmed", ["house", "explosive", "unit 15 m away", "invulnerable unit", "hidden unit", "driver"] select _forEachIndex],
+            [format ["%1 is unharmed", ["house", "explosive", "unit 15 m away", "invulnerable unit", "hidden unit", "driver", "hidden car"] select _forEachIndex],
                 [_x] call autotest_helper_fnc_lightningState, _before select _forEachIndex] call autotest_fnc_checkEqual;
         } forEach _untouched;
 

@@ -33,6 +33,11 @@
     ] \
 ]
 
+// what burns after a strike, see storm_sfx_lightning_fnc_getFire
+#define FIRE_NONE 0
+#define FIRE_GROUND 1
+#define FIRE_TREE 2
+
 // m/s. Below, the strikes of directionMode 1 have no wind to follow and keep their last direction
 #define WIND_LEAST 1
 

@@ -5,10 +5,15 @@ class CfgFunctions {
             file = PATH_TO_FUNC;
 
             class apply {};
+            class burn {};
             class damageArea {};
             class damageObject {};
+            class extinguish {};
+            class flashFog {};
             class flicker {};
             class getArea {};
+            class getFire {};
+            class getFogFlash {};
             class getHeading {};
             class getInterval {};
             class getPosition {};

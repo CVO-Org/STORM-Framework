@@ -280,6 +280,14 @@
                 <English>No strike is closer than this to any player.</English>
                 <German>Kein Einschlag ist einem Spieler näher als dieser Abstand.</German>
             </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_fire">
+                <English>Fire</English>
+                <German>Feuer</German>
+            </Key>
+            <Key ID="STR_storm_sfx_lightning_entry_fire_desc">
+                <English>Seconds a strike burns: flames in the grass, embers in the crown of a tree. Less in the rain, 0 for none. Harms nothing.</English>
+                <German>Sekunden, die ein Einschlag brennt: Flammen im Gras, Glut in der Krone eines Baums. Bei Regen kürzer, 0 für kein Feuer. Schadet niemandem.</German>
+            </Key>
             <Key ID="STR_storm_sfx_lightning_entry_intervalMax">
                 <English>Pause when weak</English>
                 <German>Pause bei geringer Stärke</German>

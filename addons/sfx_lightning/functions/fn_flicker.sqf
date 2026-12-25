@@ -36,6 +36,11 @@ params ["_strike", "_handle"];
 _strike params ["_light", "_position", "_class", "_direction", "_start", "_bolt", "_nextChange"];
 
 private _time = diag_tickTime - _start;
+// a game that was saved during the strike: the clock has started anew
+if ( _time < 0 ) exitWith {
+    _strike set [4, diag_tickTime];
+    _strike set [6, 0];
+};
 
 if ( isNull _bolt ) exitWith {
     if ( _time >= FLASH_TIME ) then { _light setLightBrightness 0 };
