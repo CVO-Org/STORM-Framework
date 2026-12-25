@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Client: starts a transition of gusts, waves and lightnings. The engine doesn't synchronise them, each machine has its own values.
+* Client: starts a transition of gusts, waves, lightnings and humidity. The engine doesn't synchronise them, each machine has its own values.
 * The server itself sets them in storm_fx_weather_fnc_weatherUpdate.
 *
 * Arguments:

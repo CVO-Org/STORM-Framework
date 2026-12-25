@@ -3,6 +3,7 @@
 /*
 * Author: Zorn
 * Calculates the weather at an intensity: baseline + (preset value - baseline) * intensity.
+* Only the humidity gets the value of the preset at any intensity: weak snow or sand covers wet ground as well, it just takes longer.
 *
 * Arguments:
 * 0: Effect preset, see storm_core_fnc_getPreset <HASHMAP>
@@ -41,7 +42,9 @@ private _targets = createHashMap;
         continue
     };
 
+    if ( _key isEqualTo "humidity" ) then { _targets set [_key, [_base, _value] select (_intensity > 0)]; continue };
+
     _targets set [_key, _base + (_value - _base) * _intensity];
-} forEach ["overcast", "rain", "gusts", "waves", "lightnings", "wind", "temperature"];
+} forEach ["overcast", "rain", "gusts", "waves", "lightnings", "wind", "temperature", "humidity"];
 
 _targets

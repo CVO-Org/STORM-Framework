@@ -48,6 +48,10 @@ if ( _rainParams isNotEqualTo "" ) then { _always pushBackUnique "rain" };
 
 private _target = [_preset, _to, _baseline, _always] call FUNC(getTargets);
 
+// from sand or snow to rain: held at the value from before the storm, the ground would stay dry in the rain
+private _hasNumber = { (_preset getOrDefault [_this, ""]) isEqualType 0 };
+if ( _to > 0 && { "rain" call _hasNumber } && { (_preset get "rain") > 0 } && { !("humidity" call _hasNumber) } ) then { _target deleteAt "humidity" };
+
 // With the setting "advanced", a storm that sets the wind makes its own gusts in storm_fx_weather_fnc_windLoop. The engine's are
 // off on every machine at once, because a gust of the engine stays for minutes, also after the storm. The baseline brings them
 // back at the end. With "normal", "gusts" is the value of the engine
@@ -55,7 +59,7 @@ private _advanced = SET(gusts) isEqualTo "advanced" && { "wind" in _target };
 private _gusts = _preset getOrDefault ["gusts", ""];
 private _ownGusts = 0;
 if ( _advanced && { _gusts isEqualType 0 } && { (_preset getOrDefault ["wind", ""]) isEqualType 0 } ) then { _ownGusts = _gusts * _to };
-private _gustPause = _preset getOrDefault ["gustPause", ""];
+private _gustPause = _preset getOrDefault ["gustpause", ""];
 if !( _gustPause isEqualType 0 ) then { _gustPause = GUST_PAUSE };
 if ( _advanced ) then { _target set ["gusts", 0] };
 

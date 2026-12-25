@@ -6,7 +6,7 @@
 * If the rain parameters change, rain is at 0 in the middle third, so nobody sees the switch.
 *
 * Arguments:
-* 0: "rain", "gusts", "waves", "lightnings" or "wind" <STRING>
+* 0: "rain", "gusts", "waves", "lightnings", "humidity" or "wind" <STRING>
 * 1: Time <NUMBER> (default: CBA_missionTime)
 *
 * Return Value:

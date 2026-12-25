@@ -1,7 +1,7 @@
 #include "\zrn\storm\addons\core\script_entries.hpp"
 
 class CfgStorm_Effects {
-    // clouds, rain or snow, wind, gusts, waves, lightning and temperature. The server changes them for everyone
+    // clouds, rain or snow, wind, gusts, waves, lightning, temperature and wet ground. The server changes them for everyone
     class weather {
         runOn = "server";
         onApply  = QFUNC(weatherApply);
@@ -19,6 +19,7 @@ class CfgStorm_Effects {
             ENTRY_NUMBER_EMPTY(waves,0,1,0.01,"");
             ENTRY_NUMBER_EMPTY(lightnings,0,1,0.01,"");
             ENTRY_NUMBER_EMPTY(temperature,-40,40,0.5,"°C");
+            ENTRY_NUMBER_EMPTY(humidity,0,1,0.05,"");
             ENTRY_FIXED(RainParticles,"class");
         };
     };
@@ -35,6 +36,7 @@ class CfgStorm_Effects {
             ENTRY_NUMBER(decay,-1,1,0.0001,"");
             ENTRY_NUMBER(base,-500,5000,10,"m");
             ENTRY_BOOL(dynamic);
+            ENTRY_NUMBER(curve,0.5,3,0.1,"");
         };
     };
 };
@@ -54,6 +56,7 @@ class CfgStorm_EffectPresets {
         waves = "";         // 0..1. Only visible with "Manual Override" in the Eden intel settings
         lightnings = "";    // 0..1. Same, and never with snow
         temperature = "";   // change in degrees Celsius, on top of the temperature of ACE. -15 is 15 degrees colder
+        humidity = "";      // 0..1, how wet the ground is: from about 0.5 footsteps splash. The same at every intensity. With "", the engine makes it wet in the rain and dries it slowly
 
         // Optional, how a drop or flake looks and moves. Without this class, rain stays rain and snow stays snow. Missing values are those of normal rain
         // https://community.bistudio.com/wiki/Arma_3:_CfgWorlds_Config_Reference#class_RainParticles
@@ -68,6 +71,7 @@ class CfgStorm_EffectPresets {
         gusts = 0;
         waves = 0;
         lightnings = 0;
+        humidity = 0;
     };
 
     class GVAR(Sandstorm): GVAR(base) {
@@ -78,6 +82,7 @@ class CfgStorm_EffectPresets {
         gusts = 1;
         waves = 1;
         lightnings = 0;
+        humidity = 0;
     };
 
     class GVAR(SnowStorm): GVAR(base) {
@@ -89,6 +94,8 @@ class CfgStorm_EffectPresets {
         waves = 0.5;
         lightnings = 0;
         temperature = -15;
+        // the engine doesn't change it while it snows: after rain, steps would sound wet for the whole storm
+        humidity = 0.25;
 
         class RainParticles {
             rainDropTexture = "a3\data_f\snowflake16_ca.paa";
@@ -114,6 +121,7 @@ class CfgStorm_EffectPresets {
     class GVAR(SnowStorm_Calm): GVAR(SnowStorm) {
         wind = 5;
         gusts = 0.3;
+        gustPause = 25;
 
         class RainParticles: RainParticles {
             dropSpeed = 4;
@@ -131,6 +139,7 @@ class CfgStorm_EffectPresets {
                             // Clients in multiplayer only get multiples of 1/127: 0.0078, 0.0157, 0.0236 and so on
         base = 0;           // altitude in m above sea level. Doesn't matter with a decay of 0
         dynamic = 0;        // 1: base is above the ground where most players are, and follows them
+        curve = 1;          // 1: the value grows evenly with the intensity. More: less fog at low intensity, and the same at 1
     };
 
     // Simple fog: the same density everywhere, so all players see the same at any altitude. Not dense enough for a sight of a few metres
@@ -159,6 +168,23 @@ class CfgStorm_EffectPresets {
     };
     class GVAR(fog_Dynamic_40): GVAR(fog_Dynamic_20) {
         value = 0.4;
+    };
+    // for the light sandstorm: at full intensity one sees about twice as far as with fog_Dynamic_40, at 20 % much further
+    class GVAR(fog_Dynamic_30): GVAR(fog_Dynamic_40) {
+        value = 0.3;
+        curve = 1.2;
+    };
+
+    // Fog that lies on the ground and follows the players: dense around them, but the sky and high ground stay visible. It halves
+    // every 18 m of altitude. Below the players it gets denser by as much, so not for a mission with players in the valley and on the mountain
+    class GVAR(fog_Ground_50): GVAR(fog_base) {
+        scope = 2;
+        value = 0.5;
+        decay = 0.0393;
+        dynamic = 1;
+    };
+    class GVAR(fog_Ground_70): GVAR(fog_Ground_50) {
+        value = 0.7;
     };
 
     #include "CfgStorm_More.hpp"
