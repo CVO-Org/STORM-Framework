@@ -15,18 +15,18 @@
         height = 0;
     };
 
-    // bands that the wind draws over the ground: 1,300
+    // bands that the wind draws over the ground: 1,300. Few at a time, but long ones that stay for a while
     class GVAR(SandBands): GVAR(base) {
         scope = 2;
         cloudlet = QGVAR(SandBands);
         cloudletNight = QGVAR(SandBands_Night);
-        interval = 0.0017;
+        interval = 0.0035;
         leadTime = 2;
         leadTimeAir = 2;
-        windTime = 1;
+        windTime = 2;
         height = 0.7;
-        sources = 8;
-        holdTime = 0.75;
+        sources = 4;
+        holdTime = 2.5;         // long enough for a band. After a second it is only a lump
         placeRadius = 20;
     };
 
@@ -79,6 +79,7 @@
     class GVAR(SandGrains): GVAR(base) {
         scope = 2;
         cloudlet = QGVAR(SandGrains);
+        cloudletInside = QGVAR(SandGrains_Inside);
         interval = 0.002;
         leadTime = 0.8;
         leadTimeAir = 0.8;
@@ -92,11 +93,20 @@
         cloudletNight = QGVAR(SnowHaze_Night);
         intervalNight = 0.005;
     };
+    // Frozen mist close to the ground, for IceFog: 470 live particles
+    class GVAR(FrostMist): GVAR(SnowHaze) {
+        cloudlet = QGVAR(FrostMist);
+        cloudletNight = QGVAR(FrostMist_Night);
+        interval = 0.03;
+        intervalNight = 0.012;
+        windTime = 0;
+        altitudeMax = 40;
+    };
     class GVAR(SnowBands): GVAR(SandBands) {
         cloudlet = QGVAR(SnowBands);
         cloudletNight = QGVAR(SnowBands_Night);
-        interval = 0.0019;
-        intervalNight = 0.0025;
+        interval = 0.0038;
+        intervalNight = 0.005;
     };
     class GVAR(SnowPuffs): GVAR(SandPuffs) {
         cloudlet = QGVAR(SnowPuffs);

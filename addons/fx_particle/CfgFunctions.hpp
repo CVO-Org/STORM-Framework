@@ -6,8 +6,13 @@ class CfgFunctions {
 
             class adaptAmount {};
             class apply {};
+            class createSources {};
             class findPlace {};
+            class findPlaceOutside {};
+            class getAmount {};
             class getInterval {};
+            class isFree {};
+            class isInside {};
             class moveSources {};
             class remove {};
             class update {};

@@ -87,6 +87,93 @@
     };
 
 
+    // Large hailstones: the ball of ice in the sheet of the game, the 16th picture in row 12
+    class GVAR(Hail_Large): GVAR(Hail) {
+        particleShape = "\A3\data_f\ParticleEffects\Universal\Universal";
+        particleFSNtieth = 16;
+        particleFSIndex = 12;
+        particleFSFrameCount = 16;
+        particleFSLoop = 0;
+        animationSpeed[] = {1000};
+
+        lifeTime = 4;
+        angleVar = 360;
+        bounceOnSurface = 0.1;
+        bounceOnSurfaceVar = 0.05;
+        size[] = {0.08};
+        sizeVar = 0.03;
+    };
+
+
+    // Rain that splashes on the ground: the crown of water in the sheet of the game, the 15th picture in row 12. It stands still,
+    // because the picture shows the splash already
+    class GVAR(RainSplash): GVAR(base) {
+        particleShape = "\A3\data_f\ParticleEffects\Universal\Universal";
+        particleType = "Billboard";
+        particleFSNtieth = 16;
+        particleFSIndex = 12;
+        particleFSFrameCount = 15;
+        particleFSLoop = 0;
+        animationSpeed[] = {1000};
+
+        lifeTime = 0.22;
+        lifeTimeVar = 0.06;
+
+        // on the ground around the player. Only works with a circleRadius
+        onSurface = "true";
+        circleRadius = 1;
+        circleVelocity[] = {0, 0, 0};
+        position[] = {0, 0, 0};
+        positionVar[] = {8, 0, 8};
+        moveVelocity[] = {0, 0, 0};
+        ignoreWind = "true";
+        rotationVelocity = 0;
+
+        weight = 1.275;
+        volume = 1;
+        rubbing = 0;
+
+        size[] = {0.1, 0.2, 0.24};
+        sizeVar = 0.05;
+        color[] = {{0.8, 0.85, 0.9, 0.7}, {0.8, 0.85, 0.9, 0.5}, {0.8, 0.85, 0.9, 0}};
+    };
+
+
+    // Tiny ice crystals that hang in very cold air and flash when they turn. A negative alpha makes them glow
+    class GVAR(IceCrystals): GVAR(base) {
+        particleShape = "\A3\data_f\ParticleEffects\Universal\Universal";
+        particleType = "Billboard";
+        particleFSNtieth = 16;
+        particleFSIndex = 13;
+        particleFSFrameCount = 2;
+        particleFSLoop = 0;
+        animationSpeed[] = {1000};
+
+        lifeTime = 5;
+        lifeTimeVar = 2;
+
+        position[] = {0, 0.5, 0};
+        positionVar[] = {7, 2, 7};
+        moveVelocity[] = {0, -0.1, 0};
+        moveVelocityVar[] = {0.2, 0.05, 0.2};
+        circleRadius = 0;
+        circleVelocity[] = {0, 0, 0};
+        rotationVelocity = 0;
+        randomDirectionPeriod = 1;
+        randomDirectionPeriodVar = 0.5;
+        randomDirectionIntensity = 0.05;
+        randomDirectionIntensityVar = 0.05;
+
+        weight = 1.28;
+        volume = 1;
+        rubbing = 0.3;
+
+        size[] = {0.04};
+        sizeVar = 0.02;
+        color[] = {{0.9, 0.95, 1, 0}, {0.9, 0.95, 1, 0}, {0.9, 0.95, 1, -3}, {0.9, 0.95, 1, 0}, {0.9, 0.95, 1, -0.5}, {0.9, 0.95, 1, 0}, {0.9, 0.95, 1, -4}, {0.9, 0.95, 1, 0}};
+    };
+
+
     // Heat shimmer: only bends the picture behind it
     class GVAR(HeatShimmer): GVAR(base) {
         particleShape = "\A3\data_f\ParticleEffects\Universal\Refract";
@@ -110,9 +197,10 @@
         volume = 1;
         rubbing = 0.05;
 
-        size[] = {2, 4};
+        size[] = {2.5, 5};
         sizeVar = 0.5;
-        color[] = {{0.3, 0.3, 0.3, 0}, {0.3, 0.3, 0.3, 0.1}, {0.3, 0.3, 0.3, 0.1}, {0.3, 0.3, 0.3, 0}};
+        // only the alpha counts, it is the strength
+        color[] = {{0.3, 0.3, 0.3, 0}, {0.3, 0.3, 0.3, 0.25}, {0.3, 0.3, 0.3, 0.25}, {0.3, 0.3, 0.3, 0}};
         animationSpeed[] = {1};
         destroyOnWaterSurface = 1;
     };

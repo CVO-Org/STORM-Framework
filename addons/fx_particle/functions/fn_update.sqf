@@ -1,9 +1,12 @@
 #include "..\script_component.hpp"
 
+// sources of a slot while the player is in a building, each at a place of its own
+#define SOURCES_INSIDE 8
+
 /*
 * Author: Zorn
 * onUpdate of the effect "particle": sets how many particles the sources of a slot drop, and changes
-* between the particles for the day and for the night.
+* between the particles for the day, for the night and for the inside of a building.
 * Runs every second, so a change of the client setting needs no handler of its own.
 *
 * Arguments:
@@ -26,18 +29,31 @@ params ["_slot", "", "_intensity"];
 private _current = GETMGVAR(sources,createHashMap) getOrDefault [_slot, []];
 if ( _current isEqualTo [] ) exitWith {};
 
-_current params ["", "_preset", "_sources", ["_wasNight", false]];
+_current params ["", "_preset", "_sources", "_wasNight", "_wasInside"];
 
-private _night = sunOrMoon < 0.5 && { isClass (configFile >> "CfgCloudlets" >> _preset get "cloudletnight") };
-if ( _night isNotEqualTo _wasNight ) then {
-    private _cloudlet = _preset get (["cloudlet", "cloudletnight"] select _night);
-    { (_x select 0) setParticleClass _cloudlet } forEach _sources;
-    _current set [3, _night];
+private _object = [] call EFUNC(core,getFollowObject);
+
+// particles go through roofs and walls
+private _inside = isClass (configFile >> "CfgCloudlets" >> _preset get "cloudletinside") && { [_object] call FUNC(isInside) };
+private _night = !_inside && { sunOrMoon < 0.5 && { isClass (configFile >> "CfgCloudlets" >> _preset get "cloudletnight") } };
+
+private _cloudlet = _preset get (if ( _inside ) then { "cloudletinside" } else { ["cloudlet", "cloudletnight"] select _night });
+_current set [3, _night];
+_current set [4, _inside];
+
+if ( _inside isNotEqualTo _wasInside ) then {
+    // another number of sources
+    { deleteVehicle (_x select 0) } forEach _sources;
+    _sources = [_cloudlet, [_preset get "sources", SOURCES_INSIDE] select _inside] call FUNC(createSources);
+    _current set [2, _sources];
+    [] call FUNC(moveSources);
+} else {
+    if ( _night isNotEqualTo _wasNight ) then { { (_x select 0) setParticleClass _cloudlet } forEach _sources };
 };
 
 private _interval = _preset get "interval";
 if ( _night && { _preset get "intervalnight" > 0 } ) then { _interval = _preset get "intervalnight" };
 
 // all sources together drop as many as a single one would
-_interval = ([_interval, _intensity] call FUNC(getInterval)) * count _sources;
+_interval = ([_interval, [_preset, _intensity, _object] call FUNC(getAmount)] call FUNC(getInterval)) * count _sources;
 { (_x select 0) setDropInterval _interval } forEach _sources;

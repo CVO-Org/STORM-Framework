@@ -26,6 +26,14 @@
             </Key>
         </Container>
         <Container name="Entries">
+            <Key ID="STR_storm_fx_particle_entry_altitudeMax">
+                <English>Highest altitude</English>
+                <German>Größte Höhe</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_altitudeMax_desc">
+                <English>Metres above the ground up to which there are particles. For everything that belongs to the ground, like leaves: none around a helicopter above it. 0: at any height.</English>
+                <German>Meter über dem Boden, bis zu denen es Partikel gibt. Für alles, was zum Boden gehört, zum Beispiel Laub: keins um einen Hubschrauber weit darüber. 0: in jeder Höhe.</German>
+            </Key>
             <Key ID="STR_storm_fx_particle_entry_followWind">
                 <English>Follow the wind</English>
                 <German>Mit dem Wind</German>
@@ -49,6 +57,14 @@
             <Key ID="STR_storm_fx_particle_entry_holdTime_desc">
                 <English>Time a source stays at one place before it jumps to the next. 0: always at the player.</English>
                 <German>Zeit, die eine Quelle an einem Ort bleibt, bevor sie zum nächsten springt. 0: immer beim Spieler.</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_intensityStart">
+                <English>Starts at intensity</English>
+                <German>Beginnt ab Intensität</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_intensityStart_desc">
+                <English>No particles below this intensity of the storm, then more and more up to the full amount.</English>
+                <German>Unter dieser Intensität des Sturms keine Partikel, danach immer mehr bis zur vollen Menge.</German>
             </Key>
             <Key ID="STR_storm_fx_particle_entry_interval">
                 <English>Interval</English>
@@ -81,6 +97,14 @@
             <Key ID="STR_storm_fx_particle_entry_leadTime_desc">
                 <English>The source flies ahead, so that the particles are there when the player arrives.</English>
                 <German>Die Quelle fliegt voraus, damit die Partikel da sind, wenn der Spieler ankommt.</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_needsRain">
+                <English>Only while it rains</English>
+                <German>Nur bei Regen</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_needsRain_desc">
+                <English>Never more than the rain of the moment, and nothing while it snows.</English>
+                <German>Nie mehr als der Regen in diesem Moment, und nichts, solange es schneit.</German>
             </Key>
             <Key ID="STR_storm_fx_particle_entry_placeHeight">
                 <English>Place height</English>

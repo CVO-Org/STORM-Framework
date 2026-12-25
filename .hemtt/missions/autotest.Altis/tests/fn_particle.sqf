@@ -98,8 +98,9 @@ autotest_helper_fnc_sourceError = {
             "storm_fx_particle_Branches", "storm_fx_particle_Branches_Light",
             "storm_fx_particle_Dust_100", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_50",
             "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4",
-            "storm_fx_particle_Embers", "storm_fx_particle_Hail", "storm_fx_particle_HeatShimmer",
-            "storm_fx_particle_Leaves", "storm_fx_particle_Leaves_Dry",
+            "storm_fx_particle_Embers", "storm_fx_particle_FrostMist",
+            "storm_fx_particle_Hail", "storm_fx_particle_Hail_Large", "storm_fx_particle_HeatShimmer", "storm_fx_particle_IceCrystals",
+            "storm_fx_particle_Leaves", "storm_fx_particle_Leaves_Dry", "storm_fx_particle_RainSplash",
             "storm_fx_particle_Sand_Band_Own", "storm_fx_particle_Sand_Band_Own_2", "storm_fx_particle_Sand_Band_Own_3", "storm_fx_particle_Sand_Band_Own_4",
             "storm_fx_particle_SandBands", "storm_fx_particle_SandGrains", "storm_fx_particle_SandHaze", "storm_fx_particle_SandLow", "storm_fx_particle_SandPuffs", "storm_fx_particle_SandPuffs_Dark", "storm_fx_particle_SandPuffs_High",
             "storm_fx_particle_Smoke_100", "storm_fx_particle_Smoke_50",
@@ -113,8 +114,9 @@ autotest_helper_fnc_sourceError = {
             private _preset = ["CfgStorm_EffectPresets", _x] call storm_core_fnc_getPreset;
             private _cloudlet = configFile >> "CfgCloudlets" >> _preset get "cloudlet";
             [_x + ": the cloudlet exists", isClass _cloudlet] call autotest_fnc_check;
-            // or an aircraft flies above its own storm
-            [_x + ": starts at the height of the source", getText (_cloudlet >> "onSurface"), "false"] call autotest_fnc_checkEqual;
+            // or an aircraft flies above its own storm. What starts on the ground must not follow an aircraft at all
+            private _onSurface = getText (_cloudlet >> "onSurface") == "true";
+            [_x + ": starts at the height of the source, or stays near the ground", !_onSurface || { _preset get "altitudemax" > 0 }] call autotest_fnc_check;
             [_x + ": stackable slot", ([_x] call storm_core_fnc_resolveEffectPreset) param [1, ""], "particle_" + _x] call autotest_fnc_checkEqual;
 
             private _needed = getNumber (_cloudlet >> "lifeTime") / (_preset get "interval");
@@ -130,7 +132,17 @@ autotest_helper_fnc_sourceError = {
                 [_x + ": leaves room at night", getNumber (_nightClass >> "lifeTime") / _nightInterval < 12001] call autotest_fnc_check;
             };
 
-            private _missing = ["interval", "leadtime", "leadtimeair", "windtime", "height", "intervalnight", "sources", "holdtime", "followwind", "placeradius", "placeheight"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
+            private _inside = _preset get "cloudletinside";
+            if ( _inside != "" ) then {
+                private _insideClass = configFile >> "CfgCloudlets" >> _inside;
+                [_x + ": the cloudlet for the inside exists", isClass _insideClass] call autotest_fnc_check;
+                // the free way is only checked for the source itself: its particles have to start close to it
+                private _spread = selectMax getArray (_insideClass >> "positionVar");
+                [_x + ": starts close to its source", _spread <= 3 && { _onSurface || { getNumber (_insideClass >> "circleRadius") isEqualTo 0 } }, _spread] call autotest_fnc_check;
+                [_x + ": leaves room inside", getNumber (_insideClass >> "lifeTime") / (_preset get "interval") < 12001] call autotest_fnc_check;
+            };
+
+            private _missing = ["intensitystart", "altitudemax", "needsrain", "interval", "leadtime", "leadtimeair", "windtime", "height", "intervalnight", "sources", "holdtime", "followwind", "placeradius", "placeheight"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
             [_x + ": all values are numbers", _missing, []] call autotest_fnc_checkEqual;
         } forEach _names;
     }],
@@ -156,6 +168,119 @@ autotest_helper_fnc_sourceError = {
         ["setting can't go to 0", ["storm_fx_particle_set_amount", 0, 0, "client"] call CBA_settings_fnc_set, false] call autotest_fnc_checkEqual;
         ["storm_fx_particle_set_amount", 1, 0, "client"] call CBA_settings_fnc_set;
     }],
+
+    ["Share of a preset: start, rain and altitude", {
+        private _base = ["CfgStorm_EffectPresets", "storm_fx_particle_base"] call storm_core_fnc_loadClass;
+        private _check = {
+            params ["_name", "_values", "_intensity", "_expected", ["_object", objNull]];
+            private _preset = +_base;
+            _preset merge [createHashMapFromArray _values, true];
+            private _got = [_preset, _intensity, _object] call storm_fx_particle_fnc_getAmount;
+            [_name, abs (_got - _expected) < 0.001, [_got, _expected]] call autotest_fnc_check;
+        };
+        { _x call _check } forEach [
+            ["the intensity",                 [],                          0.3,  0.3],
+            ["below its start: nothing",      [["intensitystart", 0.5]],   0.4,  0  ],
+            ["at its start: nothing",         [["intensitystart", 0.5]],   0.5,  0  ],
+            ["halfway from its start",        [["intensitystart", 0.5]],   0.75, 0.5],
+            ["full intensity: all of it",     [["intensitystart", 0.5]],   1,    1  ]
+        ];
+
+        isNil {
+            { _x call _check } forEach [
+                ["on the ground",             [["altitudemax", 15]], 1, 1, player]
+            ];
+            player setPosATL (autotest_base vectorAdd [0, 0, 40]);
+            { _x call _check } forEach [
+                ["40 m up: none on the ground", [["altitudemax", 15]], 1, 0, player],
+                ["40 m up: up to 60 m",         [["altitudemax", 60]], 1, 1, player],
+                ["40 m up: without a limit",    [],                    1, 1, player]
+            ];
+            player setPosATL autotest_base;
+            player setVelocity [0, 0, 0];
+        };
+
+        private _rainBefore = rain;
+        private _paramsBefore = rainParams;
+        0 setRain 0;
+        ["condition: it is dry", [{ rain < 0.01 }, 10] call autotest_fnc_waitFor, rain] call autotest_fnc_check;
+        ["no rain, no splashes", [["needsrain", 1]], 1, 0] call _check;
+        0 setRain 0.6;
+        ["condition: it rains", [{ abs (rain - 0.6) < 0.1 }, 10] call autotest_fnc_waitFor, [rain, overcast]] call autotest_fnc_check;
+        ["as much as the rain", [["needsrain", 1]], 1, rain] call _check;
+        ["not more than the intensity", [["needsrain", 1]], 0.3, 0.3] call _check;
+        private _snow = +_paramsBefore;
+        _snow set [15, true];
+        setRain _snow;
+        ["condition: it snows", [{ rainParams select 15 }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["snow doesn't splash", [["needsrain", 1]], 1, 0] call _check;
+        setRain _paramsBefore;
+        0 setRain _rainBefore;
+    }, 40],
+
+    ["In a building", {
+        private _slot = "autotest_inside";
+        private _name = "storm_fx_particle_Snow";
+        private _house = createVehicle ["Land_i_House_Small_01_V1_F", autotest_base vectorAdd [0, 40, 0], [], 0, "CAN_COLLIDE"];
+        private _fnc_sources = { (storm_fx_particle_sources get _slot) select 2 };
+        setWind [4, 0, true];
+        uiSleep 1;
+
+        ["in the open", [player] call storm_fx_particle_fnc_isInside, false] call autotest_fnc_checkEqual;
+        isNil { [_slot, _name, 1] call storm_fx_particle_fnc_apply };
+        ["in the open: one source", count call _fnc_sources, 1] call autotest_fnc_checkEqual;
+
+        player setPosATL (_house buildingPos 0);
+        ["in the house", [{ [player] call storm_fx_particle_fnc_isInside }, 5] call autotest_fnc_waitFor, insideBuilding player] call autotest_fnc_check;
+        private _old = (call _fnc_sources) select 0 select 0;
+        isNil { [_slot, _name, 1] call storm_fx_particle_fnc_update };
+        private _sources = +(call _fnc_sources);
+        ["in the house: eight sources", { !isNull (_x select 0) } count _sources, 8] call autotest_fnc_checkEqual;
+        ["the one from outside is gone", isNull _old] call autotest_fnc_check;
+
+        // the same class, wind and height as the effect uses
+        private _way = wind vectorMultiply getNumber (configFile >> "CfgCloudlets" >> "storm_fx_particle_Snow_Inside" >> "lifeTime");
+        private _places = [];
+        for "_i" from 1 to 6 do {
+            isNil { _places append ((call _fnc_sources) apply { getPosASL (_x select 0) }) };
+            uiSleep 0.7;
+        };
+        private _found = _places select { (_x select 2) > -500 };
+        ["nearly every source finds a place", count _found > 0.8 * count _places, [count _found, count _places]] call autotest_fnc_check;
+        ["the places change", count (_found arrayIntersect _found) > 16, count (_found arrayIntersect _found)] call autotest_fnc_check;
+        private _roofed = _found select { !([_x, _x vectorAdd [0, 0, 40]] call storm_fx_particle_fnc_isFree) };
+        ["open sky above all of them", _roofed, []] call autotest_fnc_checkEqual;
+        private _blocked = _found select {
+            private _end = _x vectorAdd _way;
+            _end set [2, (getTerrainHeightASL _end) + 0.3];
+            !([_x, _end] call storm_fx_particle_fnc_isFree)
+        };
+        // the wind may have turned a bit since the place was chosen
+        ["the way of the particles is free", count _blocked <= 0.1 * count _found, [count _blocked, count _found]] call autotest_fnc_check;
+        ["they are around the house", _found select { _x distance2D player > 45 }, []] call autotest_fnc_checkEqual;
+
+        private _roof = getPosASL player;
+        ["condition: a line through the roof isn't free", [_roof vectorAdd [0, 0, 1], _roof vectorAdd [0, 0, 20]] call storm_fx_particle_fnc_isFree, false] call autotest_fnc_checkEqual;
+
+        player setPosATL autotest_base;
+        ["outside again", [{ !([player] call storm_fx_particle_fnc_isInside) }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+        isNil { [_slot, _name, 1] call storm_fx_particle_fnc_update };
+        ["one source again", count call _fnc_sources, 1] call autotest_fnc_checkEqual;
+        ["the eight are gone", _sources findIf { !isNull (_x select 0) }, -1] call autotest_fnc_checkEqual;
+
+        // it goes on snowing below a tree
+        private _tree = nearestTerrainObjects [autotest_base, ["TREE"], 1500] param [0, objNull];
+        private _below = getPosASL _tree;
+        _below set [2, (getTerrainHeightASL _below) + 1];
+        _below = _below vectorAdd [0.6, 0, 0];
+        private _hits = lineIntersectsSurfaces [_below, _below vectorAdd [0, 0, 20], objNull, objNull, true, 5, "GEOM", "FIRE"];
+        [format ["above the place at %1: %2", _tree, _hits apply { _x select 2 }]] call autotest_fnc_log;
+        ["a tree is no roof", [_below, _below vectorAdd [0, 0, 20]] call storm_fx_particle_fnc_isFree] call autotest_fnc_check;
+
+        [_slot] call storm_fx_particle_fnc_remove;
+        deleteVehicle _house;
+        call autotest_helper_fnc_checkNoSources;
+    }, 60],
 
     ["Amount adapts to the frame rate", {
         private _adapt = {
@@ -383,8 +508,8 @@ autotest_helper_fnc_sourceError = {
         [_slot, "storm_fx_particle_SandBands", 1, 1, 0] call storm_fx_particle_fnc_apply;
         private _entry = storm_fx_particle_sources get _slot;
         private _sources = (_entry select 2) apply { _x select 0 };
-        ["8 sources", { !isNull _x } count _sources, 8] call autotest_fnc_checkEqual;
-        ["8 places", count ((_entry select 2) apply { _x select 1 } arrayIntersect ((_entry select 2) apply { _x select 1 })), 8] call autotest_fnc_checkEqual;
+        ["4 sources", { !isNull _x } count _sources, 4] call autotest_fnc_checkEqual;
+        ["4 places", count ((_entry select 2) apply { _x select 1 } arrayIntersect ((_entry select 2) apply { _x select 1 })), 4] call autotest_fnc_checkEqual;
 
         private _far = (_entry select 2) select { ((_x select 1) select 2) > -500 && { (_x select 1) distance2D player > 60 } };
         ["all places are around the player", count _far, 0] call autotest_fnc_checkEqual;

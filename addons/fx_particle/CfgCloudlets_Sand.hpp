@@ -54,14 +54,14 @@
     // Invisible at the start, or every band would have a blob at its beginning
     class GVAR(SandBands): GVAR(Sand_base) {
         particleFSFrameCount = 13;
-        lifeTime = 2.2;
-        lifeTimeVar = 0.4;
+        lifeTime = 4.5;
+        lifeTimeVar = 0.8;
         positionVar[] = {0.3, 0.1, 0.3};
         moveVelocityVar[] = {0.8, 0, 0.8};
         rubbing = 5;
         size[] = {0.5, 0.8, 1.3, 1.8, 2.2, 2.6};
         sizeVar = 0.3;
-        color[] = {{0.8, 0.7, 0.54, 0}, {0.8, 0.7, 0.54, 0}, {0.8, 0.7, 0.54, 0.36}, {0.8, 0.7, 0.54, 0.29}, {0.8, 0.7, 0.54, 0.15}, {0.8, 0.7, 0.54, 0}};
+        color[] = {{0.8, 0.7, 0.54, 0}, {0.8, 0.7, 0.54, 0}, {0.74, 0.64, 0.5, 0.24}, {0.74, 0.64, 0.5, 0.2}, {0.74, 0.64, 0.5, 0.1}, {0.8, 0.7, 0.54, 0}};
     };
 
     class GVAR(SandBands_Night): GVAR(SandBands) {
@@ -158,6 +158,25 @@
 
     class GVAR(SnowHaze_Night): GVAR(SandHaze_Night) {
         color[] = {{0.28, 0.3, 0.32, 0}, {0.28, 0.3, 0.32, 0.06}, {0.28, 0.3, 0.32, 0.06}, {0.28, 0.3, 0.32, 0}};
+    };
+
+    // Frozen mist for IceFog: slow and close to the ground, without any wind
+    class GVAR(FrostMist): GVAR(SnowHaze) {
+        lifeTime = 14;
+        lifeTimeVar = 4;
+        position[] = {0, 0.8, 0};
+        positionVar[] = {32, 0.6, 32};
+        moveVelocityVar[] = {0.4, 0.05, 0.4};
+        rotationVelocityVar = 4;
+        rubbing = 0.2;
+        size[] = {4, 7, 9, 10};
+        color[] = {{0.82, 0.88, 0.95, 0}, {0.82, 0.88, 0.95, 0.1}, {0.82, 0.88, 0.95, 0.1}, {0.82, 0.88, 0.95, 0}};
+    };
+
+    class GVAR(FrostMist_Night): GVAR(FrostMist) {
+        size[] = {2, 3.5, 5};
+        sizeVar = 0.5;
+        color[] = {{0.28, 0.3, 0.33, 0}, {0.28, 0.3, 0.33, 0.07}, {0.28, 0.3, 0.33, 0.07}, {0.28, 0.3, 0.33, 0}};
     };
 
     // soft picture 8: the torn one looked like cotton wool in white

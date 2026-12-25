@@ -1,6 +1,7 @@
 #include "..\script_component.hpp"
 
-// limits in seconds. A longer interval would only delay the start of a storm, a shorter one hits the particle limit of the game
+// limits in seconds. A longer interval would only delay the start of a storm, a shorter one hits the particle limit of the game.
+// No preset may have less than MIN_INTERVAL: it would look the same from half to full intensity
 #define MAX_INTERVAL 1
 #define MIN_INTERVAL 0.001
 
@@ -11,7 +12,7 @@
 *
 * Arguments:
 * 0: Interval of the effect preset, at intensity 1 <NUMBER>
-* 1: Intensity, 0..1 <NUMBER>
+* 1: Intensity or share of the full amount, 0..1, see storm_fx_particle_fnc_getAmount <NUMBER>
 *
 * Return Value:
 * Seconds between two particles. 0 at intensity 0, the game drops nothing then <NUMBER>
