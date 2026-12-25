@@ -1,6 +1,6 @@
 /*
 * Author: Zorn
-* Plays one storm preset on dry ground, with the steps and the time per step of feedback_speeds (fn_run.sqf). The storm stays at the last step
+* Plays one storm preset on dry ground, from normal weather up to full strength, with the steps and the time per step of feedback_speeds (fn_run.sqf). The storm stays at the last step
 * afterwards, so it is still there while the dialog is open.
 * The actions of the player (fn_actions.sqf) can hold a step, go on to the next one or straight to 100 %,
 * rate now, play the storm again, skip it or go back to the list.
@@ -17,8 +17,10 @@
 * Public: No
 */
 
-// seconds from one step to the next. The first step is there at once
+// seconds from one step to the next. The first one has a time of its own, to see how the storm begins
 #define TRANSITION 4
+// seconds of normal weather before the storm, to compare
+#define CALM 3
 
 params ["_name"];
 
@@ -41,15 +43,26 @@ if ( feedback_selftest ) then {
 };
 
 private _result = "done";
-(feedback_speeds select feedback_speed) params ["", "_levels", "_seconds"];
+(feedback_speeds select feedback_speed) params ["", "_levels", "_seconds", "_start"];
+feedback_status set ["level", 0];
+feedback_status set ["left", CALM + _start + count _levels * _seconds];
+sleep CALM;
 private _step = 0;
 while { _step < count _levels } do {
     private _level = _levels select _step;
-    [_name, [0, TRANSITION] select (_step > 0), _level] call storm_core_fnc_request;
+    private _isStart = _step isEqualTo 0;
+    [_name, [TRANSITION, _start] select _isStart, _level] call storm_core_fnc_request;
     feedback_status set ["level", _level];
 
+    if ( feedback_selftest && _isStart ) then {
+        private _first = call feedback_fnc_getLevel;
+        uiSleep (_start / 2);
+        private _half = call feedback_fnc_getLevel;
+        [_first < 0.1 * _level && { _half > 0.2 * _level } && { _half < 0.8 * _level }, format ["the storm rises from 0: %1 at first, %2 after half of the time, up to %3", _first, _half, _level]] call feedback_fnc_selftestCheck;
+    };
+
     // sleep, not uiSleep: the time stands still while the game is paused
-    private _left = _seconds;
+    private _left = _seconds + ([0, _start] select _isStart);
     while { _left > 0 && { feedback_command isEqualTo "" } } do {
         feedback_status set ["left", _left + (count _levels - 1 - _step) * _seconds];
         sleep 0.5;

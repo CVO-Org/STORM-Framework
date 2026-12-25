@@ -52,6 +52,9 @@ private _effects = [_rating, "effects", createHashMap] call feedback_fnc_getValu
     if ( _note isNotEqualTo "" ) then { _lines append [text ("    " + _note), lineBreak] };
 } forEach ([_name] call feedback_fnc_effects);
 
+private _start = [_rating, "start", ""] call feedback_fnc_getValue;
+if ( _start isNotEqualTo "" ) then { _lines append [lineBreak, text format ["%1: %2", localize "STR_feedback_dialog_start", _start], lineBreak] };
+
 private _notes = [_rating, "notes", ""] call feedback_fnc_getValue;
 if ( _notes isNotEqualTo "" ) then { _lines append [lineBreak, text _notes] };
 

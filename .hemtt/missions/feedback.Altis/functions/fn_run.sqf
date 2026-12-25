@@ -24,15 +24,15 @@ if ( isClass (configFile >> "CfgPatches" >> "cba_settings") ) then {
 };
 
 feedback_selftest = fileExists "selftest.txt";
-// [text STR_feedback_speed_<name>, intensities, seconds for each]
+// [text STR_feedback_speed_<name>, intensities, seconds for each, seconds from no storm to the first intensity]
 feedback_speeds = [
-    ["direct", [1], 30],
-    ["fast",   [0.2, 0.4, 0.6, 0.8, 1], 6],
-    ["normal", [0.2, 0.4, 0.6, 0.8, 1], 10],
-    ["slow",   [0.2, 0.4, 0.6, 0.8, 1], 18]
+    ["direct", [1], 30, 15],
+    ["fast",   [0.2, 0.4, 0.6, 0.8, 1], 6, 6],
+    ["normal", [0.2, 0.4, 0.6, 0.8, 1], 10, 10],
+    ["slow",   [0.2, 0.4, 0.6, 0.8, 1], 18, 18]
 ];
 feedback_speed = 1;
-if ( feedback_selftest ) then { feedback_speeds = feedback_speeds apply { [_x select 0, _x select 1, 2] } };
+if ( feedback_selftest ) then { feedback_speeds = feedback_speeds apply { [_x select 0, _x select 1, 2, 4] } };
 feedback_pauseSeconds = [10, 1] select feedback_selftest;
 feedback_command = "";
 feedback_hold = false;

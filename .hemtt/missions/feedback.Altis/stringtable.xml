@@ -158,8 +158,8 @@
             <German>Bewertet am %1, Version %2</German>
         </Key>
         <Key ID="STR_feedback_speed_direct">
-            <English>Straight at 100 %, 30 s</English>
-            <German>Direkt 100 %, 30 s</German>
+            <English>To 100 % in 15 s, then 30 s</English>
+            <German>In 15 s auf 100 %, dann 30 s</German>
         </Key>
         <Key ID="STR_feedback_speed_fast">
             <English>5 steps of 6 s</English>
@@ -257,6 +257,10 @@
         <Key ID="STR_feedback_dialog_note">
             <English>Note</English>
             <German>Notiz</German>
+        </Key>
+        <Key ID="STR_feedback_dialog_start">
+            <English>Start, from 0 %</English>
+            <German>Anfang, ab 0 %</German>
         </Key>
         <Key ID="STR_feedback_dialog_notes">
             <English>Anything else</English>

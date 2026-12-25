@@ -4,7 +4,7 @@
 *   profileNamespace "storm_feedback_ratings": preset in lower case -> [round, JSON] of the last rating
 *
 * JSON: round, preset, displayName, time (UTC), level (intensity reached, 0..1), view, hour, clouds, world, version,
-*       overall (1..5), tooMuchFrom (0 never, else %), notes, effects: {effect: {rating, impression, note}}.
+*       overall (1..5), tooMuchFrom (0 never, else %), start (note on how the storm begins), notes, effects: {effect: {rating, impression, note}}.
 *       No answer is null.
 *
 * Arguments:

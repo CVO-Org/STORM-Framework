@@ -173,6 +173,7 @@ foreach ($rating in $list) {
 [void]$md.AppendLine('## Notes')
 foreach ($rating in $list) {
     $notes = @(Get-Effects $rating | Where-Object { $_.Value.note } | ForEach-Object { "- $($_.Name): $($_.Value.note)" })
+    if ($rating.start) { $notes = @("- start of the storm: $($rating.start)") + $notes }
     if ($rating.notes) { $notes = @("- $($rating.notes)") + $notes }
     if (-not $notes) { continue }
     [void]$md.AppendLine()
@@ -206,7 +207,7 @@ $rows = foreach ($rating in $list) {
             overall = $rating.overall; tooMuchFrom = $rating.tooMuchFrom; level = $rating.level; view = $rating.view
             hour = $rating.hour; clouds = $rating.clouds; world = $rating.world; version = $rating.version
             effect = $e.Name; effectRating = $e.Value.rating; impression = $e.Value.impression; effectNote = $e.Value.note
-            notes = $rating.notes
+            startNote = $rating.start; notes = $rating.notes
         }
     }
 }

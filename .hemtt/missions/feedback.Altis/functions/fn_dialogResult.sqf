@@ -39,6 +39,7 @@ if ( _action in ["save", "look"] ) then {
         // 0: never too much, else the intensity in %
         ["tooMuchFrom", [objNull, 0, 20, 40, 60, 80, 100] select (_tooMuch max 0)],
         ["effects", _effects],
+        ["start", (feedback_dialogCtrls get "start") call _fnc_text],
         ["notes", (feedback_dialogCtrls get "notes") call _fnc_text]
     ];
 };
