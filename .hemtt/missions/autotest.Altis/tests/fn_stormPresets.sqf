@@ -31,16 +31,16 @@
 //  debris [[preset, coef]]]
 // "" is something the storm doesn't change
 autotest_presets_expected = [
-    ["Sandstorm",            "Sandstorm",      1, 0, 10,  0.4, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],        1],
-    ["Sandstorm_Light",      "Sandstorm",      1, 0, 10,  0.4, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_01", "FG_Storm", "DB_20"],                1],
-    ["Duststorm_Green",      "Sandstorm",      1, 0, 10,  0.4, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_Alias", "FG_Storm", "DB_20"],             1],
+    ["Sandstorm",            "Sandstorm",      1, 0, 10,  0.4, ["Branches_Light", "Dust_35", "Dust_100"], 1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],        1],
+    ["Sandstorm_Light",      "Sandstorm",      1, 0, 10,  0.4, ["Branches_Light", "Dust_35", "Dust_100"], 1,   ["CC_01", "FG_Storm", "DB_20"],                1],
+    ["Duststorm_Green",      "Sandstorm",      1, 0, 10,  0.4, ["Branches_Light", "Dust_35", "Dust_100"], 1,   ["CC_Alias", "FG_Storm", "DB_20"],             1],
     ["SnowStorm",            "SnowStorm",      1, 1, 7.5, 0.4, ["Snow"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1],
     ["SnowStorm_lessFog",    "SnowStorm",      1, 1, 7.5, 0.2, ["Snow"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1],
     ["SnowStorm_Bleak",      "SnowStorm",      1, 1, 7.5, 0.4, ["Snow"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm_10", "DB_20"], 1],
     ["SnowStorm_Calm",       "SnowStorm_Calm", 1, 1, 5,   0.4, ["Snow"],                            0.3, ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1],
     ["SnowStorm_Calm_Bleak", "SnowStorm_Calm", 1, 1, 5,   0.4, ["Snow"],                            0.3, ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"],    1],
 
-    ["Sandstorm_Thunder",  "Sandstorm",      1,   0,   10,  0.7, ["Branches", "Dust_35", "Dust_100"],     1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],     1,   ["Gusts", "WindBursts", "WindLong"], 1,   [["Sand", 1]],   [["Approaching", 1]]],
+    ["Sandstorm_Thunder",  "Sandstorm",      1,   0,   10,  0.7, ["Branches_Light", "Dust_35", "Dust_100"],     1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],     1,   ["Gusts", "WindBursts", "WindLong"], 1,   [["Sand", 1]],   [["Approaching", 1]]],
     ["Sandstorm_Drift",    "Sandstorm",      1,   0,   10,  0.7, ["SandBands", "SandGrains", "Dust_Cloud_Own", "Dust_Cloud_Own_2", "Dust_Cloud_Own_3", "Dust_Cloud_Own_4", "SandPuffs", "SandPuffs_Dark", "SandPuffs_High"], 1, ["CC_Mars_Storm_50", "FG_Storm", "DB_20"], 1, ["Gusts", "WindBursts", "WindLong"], 1, [], []],
     ["DustHaze",           "",               "",  "",  "",  0.5, ["Dust_50"],                             0,   ["CC_01", "FG_Basic", ""],                  0.8, [],                         0.5, [["Sand", 0.3]], []],
     ["Heatwave",           "Heatwave",       0,   0,   1.5, "",  ["HeatShimmer"],                         0,   ["CC_01", "", ""],                          0,   [],                         0.5, [],              []],
@@ -337,7 +337,7 @@ _tests append [
 
         ["storm_presets_SnowStorm", 9, 0.6] call storm_core_fnc_request;
         uiSleep 4.5;
-        ["halfway: particles of both storms", ["storm_fx_particle_sources"] call autotest_presets_fnc_slots, ["particle", ["Branches", "Dust_35", "Dust_100", "Snow"]] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
+        ["halfway: particles of both storms", ["storm_fx_particle_sources"] call autotest_presets_fnc_slots, ["particle", ["Branches_Light", "Dust_35", "Dust_100", "Snow"]] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
         uiSleep 6;
         [_snow, 0.6, _before, _unit] call autotest_presets_fnc_checkValues;
         ["the effects on the screen go on", values storm_fx_post_handles apply { _x select 1 }, _handles] call autotest_fnc_checkEqual;

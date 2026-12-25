@@ -308,7 +308,7 @@ All in the addon `presets`, taken over from the old beta. Their looks are not tu
 
 | `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur (`storm_fx_post_`) | Differences |
 |---|---|---|---|---|---|
-| `Sandstorm` | `Sandstorm` | `Dynamic_40` | `Branches`, `Dust_35`, `Dust_100` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
+| `Sandstorm` | `Sandstorm` | `Dynamic_40` | `Branches_Light`, `Dust_35`, `Dust_100` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
 | `Sandstorm_Light` | Same | Same | Same | `CC_01`, `FG_Storm`, `DB_20` | |
 | `Duststorm_Green` | Same | Same | Same | `CC_Alias`, `FG_Storm`, `DB_20` | |
 | `SnowStorm` | `SnowStorm` | `Dynamic_40` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
@@ -319,7 +319,7 @@ All in the addon `presets`, taken over from the old beta. Their looks are not tu
 
 - The fog is the dynamic one, with nearly the values of the old beta, see [Fog](#fog).
 - All use the sounds `WindLong` and `WindBursts`, and `reducedVisibility` for the AI with `coef` 1, because their fog is the densest one.
-- A sandstorm has about 6,500 live particles, a snowstorm 6,000 (see [Particle limit](#particle-limit)).
+- A sandstorm has about 6,300 live particles, a snowstorm 6,000 (see [Particle limit](#particle-limit)).
 - The autotest suite `stormPresets` starts every one of them with all effects.
 
 #### More storms
@@ -654,6 +654,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `Dust_35`, `Dust_50`, `Dust_100`, each | 3,000 |
 | `SnowBurst_35`, `SnowBurst_50`, `SnowBurst_75`, each | 3,000 |
 | `Branches` | 540 |
+| `Branches_Light`, half of them for the sandstorms | 270 |
 | `Snow`, `Snow_25`, each | 6,000 |
 | `Ash` | 6,000 |
 | `Ash_Light` | 2,000 |
@@ -672,7 +673,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 
 | Storm of the old beta | Presets | Live particles | Now |
 |---|---|---|---|
-| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | The same |
+| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | 6,270, half the branches (`Branches_Light`) |
 | SnowStorm | `Snow` | 30,000, far over the limit | 6,000, because the flakes live for 6 seconds instead of 30 |
 
 The vectors of a class in `CfgCloudlets` are `{x, up, y}`, not `{x, y, up}`. In the wrong order, the height was swapped with one of the horizontal directions. All classes of STORM have the right order now.
