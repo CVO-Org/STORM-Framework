@@ -6,69 +6,169 @@
                 <English>Volcanic ash rain</English>
                 <German>Vulkanischer Ascheregen</German>
             </Key>
+            <Key ID="STR_storm_presets_AshRain_desc">
+                <English>Ash falls from a dark sky, with distant lightning and glowing rocks that fly past. The rocks are harmless.</English>
+                <German>Asche fällt aus einem dunklen Himmel, mit fernen Blitzen und glühenden Brocken, die vorbeifliegen. Die Brocken sind harmlos.</German>
+            </Key>
             <Key ID="STR_storm_presets_DenseFog">
                 <English>Dense fog</English>
                 <German>Dichter Nebel</German>
+            </Key>
+            <Key ID="STR_storm_presets_DenseFog_desc">
+                <English>Thick fog under a closed cover of clouds. The wind stays as it is.</English>
+                <German>Dicker Nebel unter einer geschlossenen Wolkendecke. Der Wind bleibt, wie er ist.</German>
             </Key>
             <Key ID="STR_storm_presets_DustHaze">
                 <English>Dust haze</English>
                 <German>Staubdunst</German>
             </Key>
+            <Key ID="STR_storm_presets_DustHaze_desc">
+                <English>Dust in hot, still air. Wind and clouds of the mission stay as they are.</English>
+                <German>Staub in heißer, stehender Luft. Wind und Wolken der Mission bleiben, wie sie sind.</German>
+            </Key>
             <Key ID="STR_storm_presets_Duststorm_Green">
                 <English>Dust storm, green</English>
                 <German>Staubsturm, grün</German>
             </Key>
+            <Key ID="STR_storm_presets_Duststorm_Green_desc">
+                <English>A sandstorm with green light, for foreign worlds or chemicals in the air.</English>
+                <German>Ein Sandsturm mit grünem Licht, für fremde Welten oder Chemikalien in der Luft.</German>
+            </Key>
             <Key ID="STR_storm_presets_Gale">
-                <English>Gale</English>
-                <German>Sturmböen</German>
+                <English>Gale (strong wind, no rain)</English>
+                <German>Starker Wind (ohne Regen)</German>
+            </Key>
+            <Key ID="STR_storm_presets_Gale_desc">
+                <English>Strong wind without rain, weaker than a hurricane. Trees lose their leaves, loose things fly past, and you see as far as before.</English>
+                <German>Starker Wind ohne Regen, schwächer als ein Hurrikan. Bäume verlieren Laub, lose Dinge fliegen vorbei, und du siehst so weit wie vorher.</German>
             </Key>
             <Key ID="STR_storm_presets_GroundBlizzard">
                 <English>Ground blizzard</English>
                 <German>Schneetreiben am Boden</German>
             </Key>
+            <Key ID="STR_storm_presets_GroundBlizzard_desc">
+                <English>No new snow: the wind blows lying snow along the ground. The air above stays clearer.</English>
+                <German>Kein neuer Schnee: Der Wind treibt liegenden Schnee über den Boden. Weiter oben ist die Luft klarer.</German>
+            </Key>
             <Key ID="STR_storm_presets_Hailstorm">
                 <English>Hailstorm</English>
                 <German>Hagelsturm</German>
+            </Key>
+            <Key ID="STR_storm_presets_Hailstorm_Severe">
+                <English>Hailstorm (dangerous)</English>
+                <German>Hagelsturm (gefährlich)</German>
+            </Key>
+            <Key ID="STR_storm_presets_Hailstorm_Severe_desc">
+                <English>The hailstorm with large stones above 80 % strength. They injure everyone without a roof.</English>
+                <German>Der Hagelsturm mit großen Körnern ab 80 % Stärke. Sie verletzen jeden, der kein Dach über sich hat.</German>
+            </Key>
+            <Key ID="STR_storm_presets_Hailstorm_desc">
+                <English>Hail that gets bigger with the strength of the storm. It is harmless.</English>
+                <German>Hagel, der mit der Stärke des Sturms größer wird. Er ist harmlos.</German>
             </Key>
             <Key ID="STR_storm_presets_Heatwave">
                 <English>Heatwave</English>
                 <German>Hitzewelle</German>
             </Key>
+            <Key ID="STR_storm_presets_Heatwave_desc">
+                <English>A hot day without clouds: hard shadows, clear sight and shimmering air above the ground.</English>
+                <German>Ein heißer Tag ohne Wolken: harte Schatten, klare Sicht und flimmernde Luft über dem Boden.</German>
+            </Key>
             <Key ID="STR_storm_presets_Hurricane">
                 <English>Hurricane</English>
                 <German>Hurrikan</German>
+            </Key>
+            <Key ID="STR_storm_presets_Hurricane_desc">
+                <English>The strongest wind, heavy rain and many strikes close by. Debris and strikes are harmless.</English>
+                <German>Der stärkste Wind, Starkregen und viele nahe Blitzeinschläge. Trümmer und Einschläge sind harmlos.</German>
             </Key>
             <Key ID="STR_storm_presets_IceFog">
                 <English>Ice fog</English>
                 <German>Eisnebel</German>
             </Key>
+            <Key ID="STR_storm_presets_IceFog_desc">
+                <English>Freezing fog on the ground with glittering ice crystals in still air.</English>
+                <German>Eiskalter Nebel am Boden mit glitzernden Eiskristallen in stiller Luft.</German>
+            </Key>
             <Key ID="STR_storm_presets_IonStorm">
                 <English>Ion storm</English>
                 <German>Ionensturm</German>
+            </Key>
+            <Key ID="STR_storm_presets_IonStorm_desc">
+                <English>Purple light and many strikes. Some can kill, and they leave fires on the ground and in trees. Compass, radios and devices fail.</English>
+                <German>Violettes Licht und viele Einschläge. Einige können töten, und sie hinterlassen Feuer am Boden und in Bäumen. Kompass, Funk und Geräte fallen aus.</German>
             </Key>
             <Key ID="STR_storm_presets_Monsoon">
                 <English>Monsoon</English>
                 <German>Monsun</German>
             </Key>
+            <Key ID="STR_storm_presets_Monsoon_desc">
+                <English>Warm, heavy rain that splashes on the ground, with distant lightning.</English>
+                <German>Warmer Starkregen, der am Boden spritzt, mit fernen Blitzen.</German>
+            </Key>
             <Key ID="STR_storm_presets_NuclearFallout">
                 <English>Nuclear fallout</English>
                 <German>Nuklearer Niederschlag</German>
+            </Key>
+            <Key ID="STR_storm_presets_NuclearFallout_desc">
+                <English>Fine ash in sickly light. Compass and radios have problems. There is no radiation damage.</English>
+                <German>Feine Asche in fahlem Licht. Kompass und Funk sind gestört. Es gibt keinen Strahlenschaden.</German>
             </Key>
             <Key ID="STR_storm_presets_Sandstorm">
                 <English>Sandstorm</English>
                 <German>Sandsturm</German>
             </Key>
+            <Key ID="STR_storm_presets_Sandstorm_Brown">
+                <English>Sandstorm, brown</English>
+                <German>Sandsturm, braun</German>
+            </Key>
+            <Key ID="STR_storm_presets_Sandstorm_Brown_desc">
+                <English>Dark brown dust that takes away much of the light.</English>
+                <German>Dunkelbrauner Staub, der viel Licht schluckt.</German>
+            </Key>
             <Key ID="STR_storm_presets_Sandstorm_Drift">
                 <English>Sandstorm, drifting sand</English>
                 <German>Sandsturm, treibender Sand</German>
+            </Key>
+            <Key ID="STR_storm_presets_Sandstorm_Drift_desc">
+                <English>Sand that drifts past in bands and clouds. You see farther than in the plain sandstorm.</English>
+                <German>Sand, der in Bändern und Wolken vorbeizieht. Du siehst weiter als im einfachen Sandsturm.</German>
             </Key>
             <Key ID="STR_storm_presets_Sandstorm_Light">
                 <English>Sandstorm, light</English>
                 <German>Sandsturm, hell</German>
             </Key>
+            <Key ID="STR_storm_presets_Sandstorm_Light_desc">
+                <English>A sandstorm with paler colours and less fog.</English>
+                <German>Ein Sandsturm in blasseren Farben und mit weniger Nebel.</German>
+            </Key>
+            <Key ID="STR_storm_presets_Sandstorm_Red">
+                <English>Sandstorm, red</English>
+                <German>Sandsturm, rot</German>
+            </Key>
+            <Key ID="STR_storm_presets_Sandstorm_Red_desc">
+                <English>A sandstorm of red dust.</English>
+                <German>Ein Sandsturm aus rotem Staub.</German>
+            </Key>
             <Key ID="STR_storm_presets_Sandstorm_Thunder">
                 <English>Sandstorm with dry lightning</English>
                 <German>Sandsturm mit trockenen Blitzen</German>
+            </Key>
+            <Key ID="STR_storm_presets_Sandstorm_Thunder_desc">
+                <English>A sandstorm with lightning that comes closer, and with less fog than the plain one.</English>
+                <German>Ein Sandsturm mit Blitzen, die näher kommen, und mit weniger Nebel als der einfache.</German>
+            </Key>
+            <Key ID="STR_storm_presets_Sandstorm_Yellow">
+                <English>Sandstorm, yellow</English>
+                <German>Sandsturm, gelb</German>
+            </Key>
+            <Key ID="STR_storm_presets_Sandstorm_Yellow_desc">
+                <English>A sandstorm of pale yellow desert sand.</English>
+                <German>Ein Sandsturm aus blassgelbem Wüstensand.</German>
+            </Key>
+            <Key ID="STR_storm_presets_Sandstorm_desc">
+                <English>Dense orange sand with strong wind. At full strength you see about 25 m.</English>
+                <German>Dichter orangefarbener Sand mit starkem Wind. Bei voller Stärke siehst du etwa 25 m weit.</German>
             </Key>
             <Key ID="STR_storm_presets_SnowStorm">
                 <English>Snowstorm</English>
@@ -78,6 +178,10 @@
                 <English>Snowstorm, bleak</English>
                 <German>Schneesturm, trostlos</German>
             </Key>
+            <Key ID="STR_storm_presets_SnowStorm_Bleak_desc">
+                <English>The snowstorm in dull, dark colours.</English>
+                <German>Der Schneesturm in matten, dunklen Farben.</German>
+            </Key>
             <Key ID="STR_storm_presets_SnowStorm_Calm">
                 <English>Snowstorm, calm</English>
                 <German>Schneesturm, ruhig</German>
@@ -86,25 +190,57 @@
                 <English>Snowstorm, calm and bleak</English>
                 <German>Schneesturm, ruhig und trostlos</German>
             </Key>
+            <Key ID="STR_storm_presets_SnowStorm_Calm_Bleak_desc">
+                <English>Dense snowfall with little wind, in dull, dark colours.</English>
+                <German>Dichter Schneefall mit wenig Wind, in matten, dunklen Farben.</German>
+            </Key>
+            <Key ID="STR_storm_presets_SnowStorm_Calm_desc">
+                <English>Dense snowfall with little wind and quiet sounds.</English>
+                <German>Dichter Schneefall mit wenig Wind und leisen Geräuschen.</German>
+            </Key>
             <Key ID="STR_storm_presets_SnowStorm_Thunder">
                 <English>Snowstorm with lightning</English>
                 <German>Schneesturm mit Blitzen</German>
+            </Key>
+            <Key ID="STR_storm_presets_SnowStorm_Thunder_desc">
+                <English>The snowstorm with lightning close by. The strikes are harmless.</English>
+                <German>Der Schneesturm mit Blitzen in der Nähe. Die Einschläge sind harmlos.</German>
             </Key>
             <Key ID="STR_storm_presets_SnowStorm_WhiteOut">
                 <English>Snowstorm, white-out</English>
                 <German>Schneesturm, Whiteout</German>
             </Key>
+            <Key ID="STR_storm_presets_SnowStorm_WhiteOut_desc">
+                <English>The snowstorm with even more snow in the air. Sky and ground look the same.</English>
+                <German>Der Schneesturm mit noch mehr Schnee in der Luft. Himmel und Boden sehen gleich aus.</German>
+            </Key>
+            <Key ID="STR_storm_presets_SnowStorm_desc">
+                <English>Heavy snow with strong wind. At full strength you see about 25 m.</English>
+                <German>Starker Schneefall mit starkem Wind. Bei voller Stärke siehst du etwa 25 m weit.</German>
+            </Key>
             <Key ID="STR_storm_presets_SnowStorm_lessFog">
                 <English>Snowstorm, less fog</English>
                 <German>Schneesturm, weniger Nebel</German>
+            </Key>
+            <Key ID="STR_storm_presets_SnowStorm_lessFog_desc">
+                <English>The snowstorm with a longer sight, about 125 m at full strength.</English>
+                <German>Der Schneesturm mit mehr Sicht, bei voller Stärke etwa 125 m.</German>
             </Key>
             <Key ID="STR_storm_presets_Thunderstorm">
                 <English>Thunderstorm</English>
                 <German>Gewitter</German>
             </Key>
+            <Key ID="STR_storm_presets_Thunderstorm_desc">
+                <English>Rain, wind and lightning that comes closer. Now and then a strike can kill.</English>
+                <German>Regen, Wind und Blitze, die näher kommen. Ab und zu kann ein Einschlag töten.</German>
+            </Key>
             <Key ID="STR_storm_presets_WildfireSmoke">
                 <English>Wildfire smoke</English>
                 <German>Waldbrandrauch</German>
+            </Key>
+            <Key ID="STR_storm_presets_WildfireSmoke_desc">
+                <English>Dark smoke with embers from a fire upwind. The fire itself is not there.</English>
+                <German>Dunkler Rauch mit Glut von einem Feuer im Wind. Das Feuer selbst ist nicht da.</German>
             </Key>
         </Container>
     </Package>
