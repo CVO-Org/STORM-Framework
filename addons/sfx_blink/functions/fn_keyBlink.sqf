@@ -21,9 +21,7 @@ if ( !isNil QGVAR(blink) || { GETMGVAR(series,false) } || { diag_tickTime < GETM
 
 GVAR(lastKey) = diag_tickTime;
 
-if ( !isNil QGVAR(irritation) ) then {
-    GVAR(irritation) = (GVAR(irritation) - (KEY_RELIEF_MIN + random (KEY_RELIEF_MAX - KEY_RELIEF_MIN))) max 0;
-};
+[KEY_RELIEF_MIN + random (KEY_RELIEF_MAX - KEY_RELIEF_MIN)] call FUNC(relieve);
 
 [0.25, 1, [] call FUNC(getSquint), 0, SQUINT_ALPHA, 0] call FUNC(startBlink);
 true

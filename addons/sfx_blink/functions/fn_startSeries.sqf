@@ -19,10 +19,12 @@
 */
 
 GVAR(series)    = true;
+GVAR(delayed)   = false;
 GVAR(fastBlink) = false;
 GVAR(seriesId)  = GETMGVAR(seriesId,0) + 1;
 GVAR(lastBlinkEnd) = diag_tickTime;
 
 ["ace_goggles_effect", [player, "dust"]] call CBA_fnc_localEvent;
 
-[GVAR(seriesId)] call FUNC(nextBlink);
+// eyes that were kept open while aiming start with a harder blink
+[GVAR(seriesId), 0, GVAR(held) / HOLD_MAX] call FUNC(nextBlink);

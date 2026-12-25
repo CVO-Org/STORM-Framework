@@ -31,34 +31,34 @@
 //  debris [[preset, coef]]]
 // "" is something the storm doesn't change
 autotest_presets_expected = [
-    ["Sandstorm",            "Sandstorm",      1, 0, 10,  0.4, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],        1],
-    ["Sandstorm_Light",      "Sandstorm",      1, 0, 10,  0.4, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_01", "FG_Storm", "DB_20"],                1],
-    ["Duststorm_Green",      "Sandstorm",      1, 0, 10,  0.4, ["Branches", "Dust_35", "Dust_100"], 1,   ["CC_Alias", "FG_Storm", "DB_20"],             1],
-    ["SnowStorm",            "SnowStorm",      1, 1, 7.5, 0.4, ["Snow"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1],
-    ["SnowStorm_lessFog",    "SnowStorm",      1, 1, 7.5, 0.2, ["Snow"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1],
-    ["SnowStorm_Bleak",      "SnowStorm",      1, 1, 7.5, 0.4, ["Snow"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm_10", "DB_20"], 1],
-    ["SnowStorm_Calm",       "SnowStorm_Calm", 1, 1, 5,   0.4, ["Snow"],                            0.3, ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1],
-    ["SnowStorm_Calm_Bleak", "SnowStorm_Calm", 1, 1, 5,   0.4, ["Snow"],                            0.3, ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"],    1],
+    ["Sandstorm",            "Sandstorm",      1, 0, 10,  0.4, ["Branches_Light", "Dust_35", "Dust_100"], 1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],        1, ["Gusts", "WindBursts", "WindLong"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
+    ["Sandstorm_Light",      "Sandstorm",      1, 0, 10,  0.4, ["Branches_Light", "Dust_35", "Dust_100"], 1,   ["CC_01", "FG_Storm", "DB_20"],                1, ["Gusts", "WindBursts", "WindLong"], 1, [["Sand", 0.6]], [], [], [["Debris", 0.15]]],
+    ["Duststorm_Green",      "Sandstorm",      1, 0, 10,  0.4, ["Branches_Light", "Dust_35", "Dust_100"], 1,   ["CC_Alias", "FG_Storm", "DB_20"],             1, ["Gusts", "WindBursts", "WindLong"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
+    ["SnowStorm",            "SnowStorm",      1, 1, 7.5, 0.4, ["Snow"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1, ["Gusts", "WindBursts", "WindLong"], 1, [["Snow", 1]]],
+    ["SnowStorm_lessFog",    "SnowStorm",      1, 1, 7.5, 0.2, ["Snow"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1, ["Gusts", "WindBursts", "WindLong"], 1, [["Snow", 1]]],
+    ["SnowStorm_Bleak",      "SnowStorm",      1, 1, 7.5, 0.4, ["Snow"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm_10", "DB_20"], 1, ["Gusts", "WindBursts", "WindLong"], 1, [["Snow", 1]]],
+    ["SnowStorm_Calm",       "SnowStorm_Calm", 1, 1, 5,   0.4, ["Snow"],                            0.3, ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1, ["Gusts", "WindBursts", "WindLong"], 1, [["Snow", 0.3]]],
+    ["SnowStorm_Calm_Bleak", "SnowStorm_Calm", 1, 1, 5,   0.4, ["Snow"],                            0.3, ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"],    1, ["Gusts", "WindBursts", "WindLong"], 1, [["Snow", 0.3]]],
 
-    ["Sandstorm_Thunder",  "Sandstorm",      1,   0,   10,  0.7, ["Branches", "Dust_35", "Dust_100"],     1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],     1,   ["Gusts", "WindBursts", "WindLong"], 1,   [["Sand", 1]],   [["Approaching", 1]]],
-    ["Sandstorm_Drift",    "Sandstorm",      1,   0,   10,  0.7, ["SandBands", "SandGrains", "Dust_Cloud_Own", "Dust_Cloud_Own_2", "Dust_Cloud_Own_3", "Dust_Cloud_Own_4", "SandPuffs", "SandPuffs_Dark", "SandPuffs_High"], 1, ["CC_Mars_Storm_50", "FG_Storm", "DB_20"], 1, ["Gusts", "WindBursts", "WindLong"], 1, [], []],
-    ["DustHaze",           "",               "",  "",  "",  0.5, ["Dust_50"],                             0,   ["CC_01", "FG_Basic", ""],                  0.8, [],                         0.5, [["Sand", 0.3]], []],
-    ["Heatwave",           "Heatwave",       0,   0,   1.5, "",  ["HeatShimmer"],                         0,   ["CC_01", "", ""],                          0,   [],                         0.5, [],              []],
+    ["Sandstorm_Thunder",  "Sandstorm",      1,   0,   10,  0.7, ["Branches_Light", "Dust_35", "Dust_100"],     1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],     1,   ["Gusts", "WindBursts", "WindLong"], 1,   [["Sand", 1]],   [["Approaching", 1]], [["Light", 0.5]], [["Debris", 0.3]]],
+    ["Sandstorm_Drift",    "Sandstorm",      1,   0,   10,  0.7, ["SandBands", "SandGrains", "Dust_Cloud_Own", "Dust_Cloud_Own_2", "Dust_Cloud_Own_3", "Dust_Cloud_Own_4", "SandPuffs", "SandPuffs_Dark", "SandPuffs_High"], 1, ["CC_Mars_Storm_50", "FG_Storm", "DB_20"], 1, ["Gusts", "WindBursts", "WindLong"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
+    ["DustHaze",           "",               "",  "",  "",  0.3, ["Dust_50", "HeatShimmer"],                             0,   ["CC_01", "FG_Basic", ""],                  0.5, [],                         0.5, [["Sand", 0.3]], []],
+    ["Heatwave",           "Heatwave",       0,   0,   1.5, "",  ["HeatShimmer"],                         0,   ["CC_Heat", "", ""],                          0,   [],                         1,   [],              []],
     ["SnowStorm_WhiteOut", "SnowStorm",      1,   1,   7.5, 0.4, ["Snow", "SnowBurst_35"],                1,   ["CC_ColdSnow", "FG_Storm_10", "DB_20"],    1,   ["Gusts", "WindBursts", "WindLong"], 1,   [["Snow", 1]],   []],
-    ["SnowStorm_Thunder",  "SnowStorm",      1,   1,   7.5, 0.4, ["Snow"],                                1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],    1,   ["Gusts", "WindBursts", "WindLong"], 1,   [["Snow", 1]],   [["Approaching", 1]]],
+    ["SnowStorm_Thunder",  "SnowStorm",      1,   1,   7.5, 0.4, ["Snow"],                                1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],    1,   ["Gusts", "WindBursts", "WindLong"], 1,   [["Snow", 1]],   [["Approaching", 1], ["NonLethal_Frequent", 1]], [["Light", 0.3]]],
     ["GroundBlizzard",     "GroundBlizzard", "",  0,   12,  0.5, ["SnowHaze", "SnowBands", "SnowPuffs"],1,   ["CC_ColdSnow", "FG_Storm_10", ""],         0.8, ["Gusts", "WindBursts", "WindLong"], 1,   [["Snow", 1]],   []],
     ["IceFog",             "IceFog",         "",  0,   0,   0.7, [],                                      0,   ["CC_Frosted_Blue_Purple", "FG_Basic", ""], 1,   [],                         1,   [],              []],
-    ["Thunderstorm",       "Thunderstorm",   1,   1,   8,   0.3, ["Branches"],                            1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["WindBursts"],             1,   [],              [["Approaching", 1], ["Lethal_Rare", 1]], [["Light", 0.3]]],
-    ["Gale",               "Gale",           0.7, 0,   18,  "",  ["Leaves", "Leaves_Dry", "Twigs"],       1,   ["", "", ""],                               0.2, ["Gusts", "WindBursts", "WindLong"], 1,   [],              []],
-    ["DenseFog",           "",               "",  "",  "",  0.9, [],                                      0,   ["CC_Muted_Pale_Blue", "", ""],             1,   [],                         1,   [],              []],
-    ["Hailstorm",          "Hailstorm",      1,   0.4, 8,   0.3, ["Hail"],                                1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["WindBursts"],             1,   [],              [["Approaching", 0.3]]],
-    ["Monsoon",            "Monsoon",        1,   1,   2,   0.5, [],                                      0,   ["CC_Muted_Green_Yellow", "", "DB_05"],     0.8, [],                         1,   [],              []],
-    ["AshRain",            "AshRain",        1,   0,   3,   0.7, ["Ash"],                                 0.3, ["CC_Ash", "FG_Storm", ""],                 1,   ["WindLong"],               1,   [["Sand", 1]],   [], [], [["Rocks", 1]]],
+    ["Thunderstorm",       "Thunderstorm",   1,   1,   8,   0.3, ["Leaves", "Twigs"],                            1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["WindBursts"],             1,   [],              [["Approaching", 1], ["Lethal_Rare", 1]], [["Light", 0.3]], [["Debris", 0.2]]],
+    ["Gale",               "Gale",           0.7, 0,   18,  "",  ["Leaves", "Leaves_Dry", "Twigs"],       1,   ["", "", ""],                               0.2, ["Gusts", "WindBursts", "WindLong"], 1,   [["Wind", 1]], [], [], [["Debris", 0.5]]],
+    ["DenseFog",           "DenseFog",       0.8, 0,   "",  0.9, [],                                      0,   ["CC_Muted_Pale_Blue", "", ""],             1,   [],                         1,   [],              []],
+    ["Hailstorm",          "Hailstorm",      1,   0.4, 8,   0.3, ["Hail"],                                1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["WindBursts"],             1,   [["Wind", 1]], [["Approaching", 0.3]]],
+    ["Monsoon",            "Monsoon",        1,   1,   2,   0.5, [],                                      0,   ["CC_Monsoon", "", "DB_05"],     0.8, [],                         1,   [], [["Distant", 0.5]]],
+    ["AshRain",            "AshRain",        1,   0,   3,   0.7, ["Ash"],                                 0.3, ["CC_Ash", "FG_Storm", ""],                 1,   ["WindLong"],               1,   [["Sand", 1]], [["Distant", 0.5]], [["Light", 0.3]], [["Rocks", 1]]],
     ["NuclearFallout",     "NuclearFallout", 0.8, 0,   2,   0.5, ["Ash_Light"],                           0,   ["CC_Fallout", "FG_Storm", ""],             0.8, [],                         1,   [["Sand", 0.5]], [], [["Light", 0.5]]],
     ["IonStorm",           "Sandstorm",      1,   0,   10,  0.5, [],                                      1,   ["CC_Frosted_Blue_Purple", "FG_Storm_02", ""], 0.8, ["WindLong"],            1,   [],              [["Distant", 1], ["Lethal", 1], ["NonLethal_Frequent", 1]], [["Heavy", 1]]],
-    ["WildfireSmoke",      "WildfireSmoke",  "",  0,   6,   0.7, ["Smoke_50", "Smoke_100", "Embers"],     0,   ["CC_01", "FG_Basic", ""],                  1,   [],                         1,   [["Sand", 1]],   []],
+    ["WildfireSmoke",      "WildfireSmoke",  "",  0,   6,   0.7, ["Smoke_50", "Smoke_100", "Embers"],     0,   ["CC_Wildfire", "FG_Basic", ""],                  1,   [],                         1,   [["Sand", 1]],   []],
     // last, because of its strong wind
-    ["Hurricane",          "Hurricane",      1,   1,   30,  0.7, ["Branches"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"], 1,   ["Gusts", "WindBursts", "WindLong"], 1,   [],              [["Approaching", 0.3]], [], [["Debris", 1]]]
+    ["Hurricane",          "Hurricane",      1,   1,   30,  0.7, ["Branches", "Leaves"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"], 1,   ["Gusts", "WindBursts", "WindLong"], 1,   [["Wind", 1]], [["Approaching", 1], ["NonLethal_Frequent", 1]], [["Light", 0.3]], [["Debris", 1]]]
 ];
 
 // [effect preset, target intensity] of an effect in the running storm, sorted
@@ -195,17 +195,20 @@ autotest_presets_fnc_checkValues = {
         private _rainReached = [{ abs (rain - _this) < 0.15 }, 10, _target get "rain"] call autotest_fnc_waitFor;
         ["rain or snow in the game", _rainReached, format ["%1, expected %2", rain, _target get "rain"]] call autotest_fnc_check;
 
-        private _baseWind = vectorMagnitude (_baseline get "wind");
-        private _windSpeed = _baseWind + (_wind - _baseWind) * _intensity;
-        ["wind at the target", abs (vectorMagnitude (_target get "wind") - _windSpeed) < 0.01, format ["got %1 m/s, expected %2", vectorMagnitude (_target get "wind"), _windSpeed]] call autotest_fnc_check;
-        // a hurricane needs longer
-        private _strong = [{ vectorMagnitude wind >= 0.7 * _this }, 5 max _windSpeed, _windSpeed] call autotest_fnc_waitFor;
-        ["wind in the game is strong enough", _strong, format ["%1 m/s, set %2", vectorMagnitude wind, _windSpeed]] call autotest_fnc_check;
+        // "": the storm leaves the wind alone
+        if ( _wind isNotEqualTo "" ) then {
+            private _baseWind = vectorMagnitude (_baseline get "wind");
+            private _windSpeed = _baseWind + (_wind - _baseWind) * _intensity;
+            ["wind at the target", abs (vectorMagnitude (_target get "wind") - _windSpeed) < 0.01, format ["got %1 m/s, expected %2", vectorMagnitude (_target get "wind"), _windSpeed]] call autotest_fnc_check;
+            // a hurricane needs longer
+            private _strong = [{ vectorMagnitude wind >= 0.7 * _this }, 5 max _windSpeed, _windSpeed] call autotest_fnc_waitFor;
+            ["wind in the game is strong enough", _strong, format ["%1 m/s, set %2", vectorMagnitude wind, _windSpeed]] call autotest_fnc_check;
 
-        // the storm's own gusts on top, the engine's are off
-        private _gusts = storm_fx_weather_transition get "gustTarget";
-        private _most = _windSpeed * (1 + GUST_FACTOR * _gusts) + WIND_EXTRA;
-        ["wind in the game isn't too strong", vectorMagnitude wind < _most, format ["%1 m/s, set %2, at most %3", vectorMagnitude wind, _windSpeed, _most]] call autotest_fnc_check;
+            // the storm's own gusts on top, the engine's are off
+            private _gusts = storm_fx_weather_transition get "gustTarget";
+            private _most = _windSpeed * (1 + GUST_FACTOR * _gusts) + WIND_EXTRA;
+            ["wind in the game isn't too strong", vectorMagnitude wind < _most, format ["%1 m/s, set %2, at most %3", vectorMagnitude wind, _windSpeed, _most]] call autotest_fnc_check;
+        };
         ["the engine's gusts are off", gusts < 0.01, gusts] call autotest_fnc_check;
     };
 
@@ -229,10 +232,15 @@ autotest_presets_fnc_checkValues = {
         private _preset = ["CfgStorm_EffectPresets", "storm_fx_particle_" + _x] call storm_core_fnc_getPreset;
         _expectedSources = _expectedSources + (_preset get "sources");
     } forEach _particles;
-    // debris has its own sources, for a trail and for the dust
-    private _debrisSources = [];
-    { _debrisSources append (_x get "sources"); _debrisSources append (_x get "bursts") } forEach (missionNamespace getVariable ["storm_sfx_debris_objects", []]);
-    ["all sources of the presets in the game, and no others", count (allMissionObjects "#particlesource" - _debrisSources), _expectedSources] call autotest_fnc_checkEqual;
+    // debris has its own sources, for a trail and for the dust, and so have the trees that drop leaves
+    private _sources = [];
+    isNil {
+        private _others = [];
+        { _others append (_x get "sources"); _others append (_x get "bursts") } forEach (missionNamespace getVariable ["storm_sfx_debris_objects", []]);
+        { _others append ((_y select 3) apply { _x select 0 }) } forEach (missionNamespace getVariable ["storm_sfx_leaves_sources", createHashMap]);
+        _sources = allMissionObjects "#particlesource" - _others;
+    };
+    ["all sources of the presets in the game, and no others", count _sources, _expectedSources] call autotest_fnc_checkEqual;
 
     ["sounds", ["storm_fx_sound_slots"] call autotest_presets_fnc_slots, ["sound", _sounds] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
     private _soundIntensity = (values (missionNamespace getVariable ["storm_fx_sound_slots", createHashMap])) apply { _x get "intensity" };
@@ -337,7 +345,7 @@ _tests append [
 
         ["storm_presets_SnowStorm", 9, 0.6] call storm_core_fnc_request;
         uiSleep 4.5;
-        ["halfway: particles of both storms", ["storm_fx_particle_sources"] call autotest_presets_fnc_slots, ["particle", ["Branches", "Dust_35", "Dust_100", "Snow"]] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
+        ["halfway: particles of both storms", ["storm_fx_particle_sources"] call autotest_presets_fnc_slots, ["particle", ["Branches_Light", "Dust_35", "Dust_100", "Snow"]] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
         uiSleep 6;
         [_snow, 0.6, _before, _unit] call autotest_presets_fnc_checkValues;
         ["the effects on the screen go on", values storm_fx_post_handles apply { _x select 1 }, _handles] call autotest_fnc_checkEqual;
@@ -358,7 +366,7 @@ _tests append [
         {
             _x params ["_storm", "_count"];
             [_storm + ": all presets can be used", [_storm] call autotest_presets_fnc_count, [_count, _count]] call autotest_fnc_checkEqual;
-        } forEach [ ["myMission_WhiteOut", 9], ["myMission_DustOnly", 3] ];
+        } forEach [ ["myMission_WhiteOut", 10], ["myMission_DustOnly", 3] ];
 
         private _fog = ["CfgStorm_EffectPresets", "myMission_fog_WhiteOut"] call storm_core_fnc_getPreset;
         ["own fog: changed value and inherited ones", [_fog get "value", _fog get "decay", _fog get "dynamic"], [0.6, 0.0157, 1]] call autotest_fnc_checkEqual;

@@ -95,7 +95,7 @@ autotest_helper_fnc_sourceError = {
         _names sort true;
         ["all presets", _names, [
             "storm_fx_particle_Ash", "storm_fx_particle_Ash_Light",
-            "storm_fx_particle_Branches",
+            "storm_fx_particle_Branches", "storm_fx_particle_Branches_Light",
             "storm_fx_particle_Dust_100", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_50",
             "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4",
             "storm_fx_particle_Embers", "storm_fx_particle_Hail", "storm_fx_particle_HeatShimmer",

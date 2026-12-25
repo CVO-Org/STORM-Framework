@@ -5,6 +5,12 @@ class Extended_PreInit_EventHandlers {
     };
 };
 
+class Extended_PostInit_EventHandlers {
+    class ADDON {
+        init = QUOTE(call COMPILE_FILE(XEH\XEH_postInit));
+    };
+};
+
 // the pause menu stops the game: don't let it stop in the middle of a blink
 class Extended_DisplayLoad_EventHandlers {
     class RscDisplayInterrupt {

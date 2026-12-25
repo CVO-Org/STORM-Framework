@@ -55,6 +55,38 @@
 #define DOUBLE_OPEN_MIN 0.25
 #define DOUBLE_OPEN_MAX 0.5
 
+// Grit: with badly irritated eyes, sand and dirt stay in them. Blinking and waiting don't bring the irritation below the grit,
+// only rubbing the eyes takes it out at once. It grows while the irritation is above GRIT_START, in parts of the rate of the storm
+#define GRIT_START 50
+#define GRIT_RATE 0.25
+#define GRIT_MAX 55
+// points of grit per second that go away by themselves: in cover or with eye protection, and once nothing irritates the eyes any more
+#define GRIT_DECAY 0.25
+#define GRIT_DECAY_CALM 2
+// rubbing the eyes: points it takes away on top of the grit, seconds with closed eyes, seconds until the next time (real time)
+#define RUB_RELIEF 40
+#define RUB_DURATION 1
+#define RUB_COOLDOWN 5
+// the ACE action is there from this irritation on
+#define RUB_START 20
+
+// Tears: the picture gets soft from TEARS_START on, most at 100
+#define TEARS_START 40
+#define TEARS_BLUR 0.5
+// size of the waves in parts of the screen
+#define TEARS_WAVES 0.002
+
+// Aiming: seconds the eyes can stay open although a series is due. Recovers as fast once no series is due
+#define HOLD_MAX 8
+// seconds that make the first blink afterwards longer, after the full HOLD_MAX. Together with BLINK_DURATION_MAX at most MAX_DURATION
+#define STRAIN_DURATION 0.5
+
+// The pictures of the lids: height in parts of the screen, and the line in the picture (0 top, 1 bottom, in the middle of its width)
+// where two overlapping soft edges are about as dark as one lid. The lines meet at LID_MEET, in parts of the screen from the top
+#define LID_HEIGHT 0.9
+#define LID_LINE 0.683
+#define LID_MEET 0.58
+
 // Squinting: the lids start to close at SQUINT_START and are at SQUINT_MAX at 100. 1 would be closed
 #define SQUINT_START 20
 #define SQUINT_MAX 0.33
