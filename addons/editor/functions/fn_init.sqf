@@ -34,6 +34,8 @@ if ( isNil { uiNamespace getVariable EDITOR_SETTINGS } ) then {
         ["active", createHashMap],
         ["tab", "effects"],
         ["prefix", "custom_"],
+        // name of the library entry that the dialog holds, see storm_editor_fnc_library
+        ["entry", ""],
         // weather before any storm, for "Reset". [overcast, rain, fogParams, wind]
         ["weather", [overcast, rain, fogParams, wind select [0, 2]]]
     ]];

@@ -66,6 +66,10 @@
                 <English>Blinking</English>
                 <German>Blinzeln</German>
             </Key>
+            <Key ID="STR_storm_editor_effect_debris">
+                <English>Flying debris</English>
+                <German>Umherfliegende Trümmer</German>
+            </Key>
             <Key ID="STR_storm_editor_effect_fog">
                 <English>Fog</English>
                 <German>Nebel</German>
@@ -73,6 +77,10 @@
             <Key ID="STR_storm_editor_effect_interference">
                 <English>Interference</English>
                 <German>Störungen</German>
+            </Key>
+            <Key ID="STR_storm_editor_effect_leaves">
+                <English>Leaves</English>
+                <German>Laub</German>
             </Key>
             <Key ID="STR_storm_editor_effect_lightning">
                 <English>Lightning strikes</English>
@@ -171,8 +179,8 @@
                 <German>Importieren</German>
             </Key>
             <Key ID="STR_storm_editor_lib_import_desc">
-                <English>Adds editor text from the text field to the library, or from the clipboard if the field is empty.</English>
-                <German>Fügt Editor-Text aus dem Textfeld der Bibliothek hinzu, oder aus der Zwischenablage, wenn das Feld leer ist.</German>
+                <English>Adds editor text from the text field to the library, or from the clipboard if the field is empty or still holds an export.</English>
+                <German>Fügt Editor-Text aus dem Textfeld der Bibliothek hinzu, oder aus der Zwischenablage, wenn das Feld leer ist oder noch einen Export enthält.</German>
             </Key>
             <Key ID="STR_storm_editor_lib_imported">
                 <English>Imported: %1</English>
@@ -194,6 +202,14 @@
                 <English>&quot;%1&quot; is already in the library.</English>
                 <German>&quot;%1&quot; ist schon in der Bibliothek.</German>
             </Key>
+            <Key ID="STR_storm_editor_lib_new">
+                <English>New</English>
+                <German>Neu</German>
+            </Key>
+            <Key ID="STR_storm_editor_lib_new_desc">
+                <English>Starts again from the base storm, without changes and with a new name.</English>
+                <German>Beginnt wieder beim Basis-Sturm, ohne Änderungen und mit einem neuen Namen.</German>
+            </Key>
             <Key ID="STR_storm_editor_lib_noName">
                 <English>The storm needs a name.</English>
                 <German>Der Sturm braucht einen Namen.</German>
@@ -214,13 +230,17 @@
                 <English>Gives the selected entry the name from the storm area.</English>
                 <German>Gibt dem ausgewählten Eintrag den Namen aus dem Sturmbereich.</German>
             </Key>
+            <Key ID="STR_storm_editor_lib_replaceAsk">
+                <English>&quot;%1&quot; is already in the library. Replace it?</English>
+                <German>&quot;%1&quot; ist schon in der Bibliothek. Ersetzen?</German>
+            </Key>
             <Key ID="STR_storm_editor_lib_save">
                 <English>Save</English>
                 <German>Speichern</German>
             </Key>
             <Key ID="STR_storm_editor_lib_save_desc">
-                <English>Saves the storm of the dialog in the profile, under its name. An entry with the same name is replaced.</English>
-                <German>Speichert den Sturm des Dialogs im Profil, unter seinem Namen. Ein Eintrag mit gleichem Namen wird ersetzt.</German>
+                <English>Saves the storm of the dialog in the profile, under its name. Change the name first to keep the old entry.</English>
+                <German>Speichert den Sturm des Dialogs im Profil, unter seinem Namen. Zum Behalten des alten Eintrags vorher den Namen ändern.</German>
             </Key>
             <Key ID="STR_storm_editor_lib_saved">
                 <English>Saved: %1</English>
@@ -255,12 +275,16 @@
                 <German>Weggelassen: Ein Teil des Textes ist kein Eintrag des Editors.</German>
             </Key>
             <Key ID="STR_storm_editor_load_coef">
-                <English>Coef of %1 is 1 instead of %2.</English>
-                <German>Koeffizient von %1 ist 1 statt %2.</German>
+                <English>Coef of %1 stays as in the base storm, %2 is not possible.</English>
+                <German>Koeffizient von %1 bleibt wie im Basis-Sturm, %2 ist nicht möglich.</German>
             </Key>
             <Key ID="STR_storm_editor_load_effect">
                 <English>Left out: effect %1 is not loaded.</English>
                 <German>Weggelassen: Effekt %1 ist nicht geladen.</German>
+            </Key>
+            <Key ID="STR_storm_editor_load_exclusive">
+                <English>Effect %1 takes only one preset: %2.</English>
+                <German>Effekt %1 nimmt nur ein Preset: %2.</German>
             </Key>
             <Key ID="STR_storm_editor_load_preset">
                 <English>Left out: preset %1 of %2 is missing.</English>
@@ -330,6 +354,14 @@
                 <English>Back to the value of the preset.</English>
                 <German>Zurück auf den Wert des Presets.</German>
             </Key>
+            <Key ID="STR_storm_editor_row_limits">
+                <English>%1 to %2 %3</English>
+                <German>%1 bis %2 %3</German>
+            </Key>
+            <Key ID="STR_storm_editor_row_preset">
+                <English>Preset: %1</English>
+                <German>Preset: %1</German>
+            </Key>
             <Key ID="STR_storm_editor_scenario">
                 <English>STORM Editor</English>
                 <German>STORM-Editor</German>
@@ -381,6 +413,10 @@
             <Key ID="STR_storm_editor_status">
                 <English>Status</English>
                 <German>Status</German>
+            </Key>
+            <Key ID="STR_storm_editor_status_ends">
+                <English>(the storm ends)</English>
+                <German>(der Sturm endet)</German>
             </Key>
             <Key ID="STR_storm_editor_status_holds">
                 <English>holds its intensity</English>

@@ -1,12 +1,18 @@
 #include "..\script_component.hpp"
 
+// ctrlType
+#define CT_EDIT 2
+#define CT_COMBO 4
+#define CT_XSLIDER 43
+#define CT_CHECKBOX 77
+
 /*
 * Author: Zorn
 * Shows the value of a row in the effects area: the text next to the control, a blue name if it is changed, and the reset button.
 *
 * Arguments:
 * 0: Control that holds the value <CONTROL>
-* 1: Also put the value back into a text field, after a value that didn't fit <BOOL> (default: false)
+* 1: Also put the value into the control, after a value that didn't fit or a reset <BOOL> (default: false)
 *
 * Return Value:
 * None
@@ -42,6 +48,19 @@ _text ctrlSetText trim _shown;
 _label ctrlSetTextColor ([[1, 1, 1, 1], [0.55, 0.74, 0.92, 1]] select _changed);
 _reset ctrlShow _changed;
 
-if ( _restore && { ctrlType _input isEqualTo 2 } ) then {
-    _input ctrlSetText ([str _value, _value] select (_value isEqualType ""));
+if ( !_restore ) exitWith {};
+
+// setting a control raises its event
+private _loading = isNil QGVAR(loading);
+if ( _loading ) then { GVAR(loading) = true };
+switch ( ctrlType _input ) do {
+    case CT_EDIT: { _input ctrlSetText ([str _value, _value] select (_value isEqualType "")) };
+    case CT_XSLIDER: { _input sliderSetPosition ([(sliderRange _input) select 0, _value] select (_value isEqualType 0)) };
+    case CT_CHECKBOX: { _input cbSetChecked (_value isEqualTo 1) };
+    case CT_COMBO: {
+        for "_i" from 0 to (lbSize _input - 1) do {
+            if ( _value isEqualType "" && { (_input lbData _i) == _value } ) exitWith { _input lbSetCurSel _i };
+        };
+    };
 };
+if ( _loading ) then { GVAR(loading) = nil };

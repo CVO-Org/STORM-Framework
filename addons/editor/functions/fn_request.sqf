@@ -25,6 +25,9 @@
 
 params [ ["_mode", "", [""]] ];
 
+// a change that still waits for Live is part of this request
+GVAR(liveToken) = -1;
+
 private _settings = uiNamespace getVariable [EDITOR_SETTINGS, createHashMap];
 private _duration = _settings getOrDefault ["duration", 60];
 

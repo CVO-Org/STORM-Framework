@@ -24,4 +24,4 @@ params [ ["_button", controlNull, [controlNull]] ];
 private _input = _button getVariable [QGVAR(input), controlNull];
 if ( isNull _input ) exitWith {};
 [_input, nil] call FUNC(setValue);
-[_input] call FUNC(showValue);
+[_input, true] call FUNC(showValue);

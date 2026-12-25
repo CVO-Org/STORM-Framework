@@ -97,6 +97,14 @@ autotest_editor_rows = {
         ["only once", storm_core_revision, _revision + 1] call autotest_fnc_checkEqual;
         ["with a short transition", round ((storm_core_state get "timeEnd") - (storm_core_state get "timeStart")), 3] call autotest_fnc_checkEqual;
 
+        // a change right before Start is part of it: the short transition of Live must not replace the one of the dialog
+        ["duration", "20"] call storm_editor_fnc_changed;
+        ["intensity", 0.5] call storm_editor_fnc_changed;
+        ["start"] call storm_editor_fnc_request;
+        uiSleep 4;
+        ["Start isn't replaced", round ((storm_core_state get "timeEnd") - (storm_core_state get "timeStart")), 20] call autotest_fnc_checkEqual;
+        ["duration", "0"] call storm_editor_fnc_changed;
+
         ["stop is sent", ["stop"] call storm_editor_fnc_request] call autotest_fnc_check;
         ["storm has ended", [{ isNil "storm_core_state" }, 20] call autotest_fnc_waitFor] call autotest_fnc_check;
         _revision = storm_core_revision;
@@ -134,8 +142,11 @@ autotest_editor_rows = {
 
         // back to the value of the preset, and the fog off
         // through the code of the button of the row. ctrlActivate doesn't raise its ButtonClick event
+        _density sliderSetPosition 0.4;
         [(_density getVariable "storm_editor_row") select 5] call storm_editor_fnc_resetRow;
         ["the row still exists", ctrlShown _density] call autotest_fnc_check;
+        ["the slider is back at the value of the preset", round (sliderPosition _density * 100), 70] call autotest_fnc_checkEqual;
+        ["the tooltip has the limits", ctrlTooltip _density regexMatch "[\s\S]*0 (to|bis) 1[\s\S]*", ctrlTooltip _density] call autotest_fnc_check;
         ["no changes left", toLowerANSI FOG in (_settings get "values"), false] call autotest_fnc_checkEqual;
         ["preset", ""] call storm_editor_fnc_changePresets;
         _storm = [] call storm_editor_fnc_buildStorm;
@@ -169,7 +180,10 @@ autotest_editor_rows = {
         (_settings get "values") set [toLowerANSI FOG, createHashMapFromArray [["value", 0.4]]];
         ((_settings get "effects") get "fog") set ["coef", 0.5];
 
+        ["the dialog holds no entry", _settings get "entry", ""] call autotest_fnc_checkEqual;
         ["save", ["save"] call storm_editor_fnc_library] call autotest_fnc_check;
+        // otherwise the next save would ask
+        ["it holds the saved one", _settings get "entry", "myStorm"] call autotest_fnc_checkEqual;
         private _library = profileNamespace getVariable [LIBRARY, []];
         ["one entry", count _library, 1] call autotest_fnc_checkEqual;
         private _entry = _library select 0;
@@ -202,6 +216,17 @@ autotest_editor_rows = {
         ["imported under a free name", _library apply { _x select 1 }, ["myStorm", "myStorm_2"]] call autotest_fnc_checkEqual;
         ["same content", (_library select 1) select [2, 3], _entry select [2, 3]] call autotest_fnc_checkEqual;
 
+        // the export is still in the field, but the player has copied the text of another storm, with an umlaut
+        private _other = +_entry;
+        _other set [1, "Stürmchen"];
+        forceUnicode 1;
+        copyToClipboard str _other;
+        ["import from the clipboard", ["import"] call storm_editor_fnc_library] call autotest_fnc_check;
+        _library = profileNamespace getVariable [LIBRARY, []];
+        ["it is the text from there", (_library select -1) select 1, "Stürmchen"] call autotest_fnc_checkEqual;
+        _library deleteAt (count _library - 1);
+        profileNamespace setVariable [LIBRARY, _library];
+
         // what doesn't fit
         private _wrong = +_entry;
         _wrong set [0, 99];
@@ -210,6 +235,11 @@ autotest_editor_rows = {
         _wrong set [4, [[FOG, [["value", 7], ["decay", 0.01]]], ["autotest_unknown", [["value", 1]]]]];
         ([_wrong, true] call storm_editor_fnc_fromEntry) params ["_fits", "_messages"];
         ["values that don't fit are left out", [_fits, count _messages], [true, 2]] call autotest_fnc_checkEqual;
+        _wrong = +_entry;
+        _wrong set [3, [["fog", [FOG, "storm_fx_weather_fog_Static_30"], 5]]];
+        ([_wrong, true] call storm_editor_fnc_fromEntry) params ["", "_exclusiveMessages", "_exclusive"];
+        ["one preset for an exclusive effect, and the coef of the base storm", _exclusive select 3, [["fog", [FOG], 1]]] call autotest_fnc_checkEqual;
+        ["with a message for both", count _exclusiveMessages, 2] call autotest_fnc_checkEqual;
 
         // pasted text is only stored as far as it fits: no config from it, no wrong types in the library
         _wrong = +_entry;
@@ -228,7 +258,11 @@ autotest_editor_rows = {
         {
             (_display displayCtrl IDC_EDITOR_LIB_TEXT) ctrlSetText _x;
             [format ["broken text isn't imported: %1", _x], ["import"] call storm_editor_fnc_library, false] call autotest_fnc_checkEqual;
-        } forEach ["[1, ""x""", "nothing", "[1, 2, 3]", "[[1, 5, 7, 8, 9, 10]]"];
+        } forEach [
+            "[1, ""x""", "nothing", "[1, 2, 3]", "[[1, 5, 7, 8, 9, 10]]",
+            // elements without a value
+            "[nil]", "[1, nil, ""fogtest_Static"", [], [], """"]", "[1, ""x"", ""fogtest_Static"", [[nil, [], 1]], [], """"]"
+        ];
         ["the library is unchanged", count (profileNamespace getVariable [LIBRARY, []]), 2] call autotest_fnc_checkEqual;
 
         // load into the dialog
@@ -245,6 +279,23 @@ autotest_editor_rows = {
         _settings set ["name", "autotestRenamed"];
         ["rename", ["rename"] call storm_editor_fnc_library] call autotest_fnc_check;
         ["names", (profileNamespace getVariable [LIBRARY, []]) apply { _x select 1 }, ["myStorm", "myStorm_2", "autotestRenamed"]] call autotest_fnc_checkEqual;
+
+        // an entry with an effect of a mod that isn't loaded: the config text for a mission must not name it
+        private _foreign = +_entry;
+        _foreign set [1, "autotestForeign"];
+        _foreign set [3, [["autotest_noEffect", ["autotest_noPreset"], 1], ["fog", [FOG], 0.5]]];
+        private _withForeign = profileNamespace getVariable [LIBRARY, []];
+        _withForeign pushBack _foreign;
+        profileNamespace setVariable [LIBRARY, _withForeign];
+        [_display, 3] call storm_editor_fnc_fillLibrary;
+        ["config text of an entry", ["exportConfig"] call storm_editor_fnc_library] call autotest_fnc_check;
+        _text = ctrlText (_display displayCtrl IDC_EDITOR_LIB_TEXT);
+        ["only what is loaded", ["custom_autotestForeign" in _text, "autotest_no" in _text], [true, false]] call autotest_fnc_checkEqual;
+
+        // new: the base storm without changes, under a free name
+        ["new", ["new"] call storm_editor_fnc_library] call autotest_fnc_check;
+        ["free name, no entry", [_settings get "name", _settings get "entry"], ["myStorm_3", ""]] call autotest_fnc_checkEqual;
+        ["no changes", [] call storm_editor_fnc_buildStorm, STORM] call autotest_fnc_checkEqual;
 
         [_display, "effects"] call storm_editor_fnc_showTab;
         hintSilent "";

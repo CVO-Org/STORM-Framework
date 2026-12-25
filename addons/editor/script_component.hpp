@@ -9,13 +9,14 @@
 #include "\zrn\storm\addons\main\script_macros.hpp"
 
 
-// grid of the dialog, like the game's own dialogs. It depends on the UI size of the player
-#define EDITOR_SIZE ((safezoneW / safezoneH) min 1.2)
-#define EDITOR_W(num) (num * (EDITOR_SIZE / 40))
-#define EDITOR_H(num) (num * ((EDITOR_SIZE / 1.2) / 25))
 // size of the dialog in grid units, centred on the screen
 #define EDITOR_COLUMNS 48
 #define EDITOR_ROWS 19
+// grid of the dialog, like the game's own dialogs. It depends on the UI size of the player: with the largest one, the dialog would be
+// wider than the screen
+#define EDITOR_SIZE ((safezoneW / safezoneH) min 1.2 min (safezoneW * 40 / EDITOR_COLUMNS))
+#define EDITOR_W(num) (num * (EDITOR_SIZE / 40))
+#define EDITOR_H(num) (num * ((EDITOR_SIZE / 1.2) / 25))
 #define EDITOR_X(num) (safezoneX + (safezoneW - EDITOR_W(EDITOR_COLUMNS)) / 2 + EDITOR_W(num))
 #define EDITOR_Y(num) (safezoneY + (safezoneH - EDITOR_H(EDITOR_ROWS)) / 2 + EDITOR_H(num))
 
@@ -92,7 +93,8 @@
 #define IDC_EDITOR_LIB_PREFIX 58251
 #define IDC_EDITOR_LIB_TEXT 58252
 #define IDC_EDITOR_LIB_TEXT_LABEL 58253
-#define IDCS_LIBRARY [58240, 58241, 58242, 58243, 58244, 58245, 58246, 58247, 58248, 58249, 58250, 58251, 58252, 58253]
+#define IDC_EDITOR_LIB_NEW 58254
+#define IDCS_LIBRARY [58240, 58241, 58242, 58243, 58244, 58245, 58246, 58247, 58248, 58249, 58250, 58251, 58252, 58253, 58254]
 
 // format of the entries of the library and of the editor text. No migration before 1.0: another version isn't loaded
 #define LIBRARY_VERSION 1

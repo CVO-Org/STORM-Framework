@@ -31,6 +31,8 @@ private _status = if ( isNil QEGVAR(core,state) ) then {
     private _preset = ["CfgStorm_Presets", _state get "preset"] call EFUNC(core,loadClass);
     private _name = _preset getOrDefault ["displayname", ""];
     if ( _name isEqualTo "" ) then { _name = _state get "preset" };
+    // after a stop the state has no preset, only the slots that fade out
+    if ( _name isEqualTo "" ) then { _name = LLSTRING(status_ends) };
     private _remaining = ceil (((_state get "timeEnd") - CBA_missionTime) max 0);
     private _transition = [LLSTRING(status_holds), format [LLSTRING(status_transition), _remaining]] select (_remaining > 0);
     format [LLSTRING(status_running), _name, count (_state get "slots"), _transition]

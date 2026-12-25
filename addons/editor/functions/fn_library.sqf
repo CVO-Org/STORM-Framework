@@ -6,13 +6,17 @@
 * extras\design\DESIGN.md.
 *
 * Notes:
-* - save: the storm of the dialog, under its name. An entry with the same name is replaced.
+* - new: the base storm of the dialog without changes, under a name that is free.
+* - save: the storm of the dialog, under its name. It replaces an entry with the same name, and asks first if the dialog doesn't hold
+*   that entry: "entry" in the settings is the name of the one that was loaded or saved last.
 * - load: the selected entry into the dialog. What no longer fits is left out, with a message.
 * - duplicate, delete (asks first): the selected entry.
 * - rename: the selected entry gets the name from the storm area.
-* - exportConfig, exportAll: config text for description.ext. exportText: editor text, to share an entry and import it again.
-*   All three go into the text field and to the clipboard.
-* - import: editor text from the text field, or from the clipboard if the field is empty. One entry or a list of entries.
+* - exportConfig, exportAll: config text for description.ext, without what isn't loaded: a class of a missing mod would be an error
+*   when the mission starts. exportText: editor text, to share an entry and import it again. All three go into the text field and to
+*   the clipboard.
+* - import: editor text from the text field, or from the clipboard if the field is empty or still holds an export. One entry or a list
+*   of entries.
 *
 * Arguments:
 * 0: Action <STRING>
@@ -54,27 +58,69 @@ private _fnc_freeName = {
     };
     _free
 };
+private _fnc_save = {
+    params ["_entry"];
+    private _library = +(profileNamespace getVariable [LIBRARY_VARIABLE, []]);
+    private _index = [_library, _entry select 1] call _fnc_indexOf;
+    if ( _index isEqualTo -1 ) then { _index = _library pushBack _entry } else { _library set [_index, _entry] };
+    [_library, _index] call _fnc_store;
+    (uiNamespace getVariable [EDITOR_SETTINGS, createHashMap]) set ["entry", _entry select 1];
+    hint format [LLSTRING(lib_saved), _entry select 1];
+};
 private _fnc_output = {
-    params ["_text"];
-    (findDisplay IDD_EDITOR displayCtrl IDC_EDITOR_LIB_TEXT) ctrlSetText _text;
+    params ["_text", ["_messages", []]];
+    private _field = findDisplay IDD_EDITOR displayCtrl IDC_EDITOR_LIB_TEXT;
+    _field ctrlSetText _text;
+    // as the control gives it back, for the import
+    _field setVariable [QGVAR(exported), ctrlText _field];
+    // without it, umlauts arrive as other characters
+    forceUnicode 1;
     copyToClipboard _text;
-    hint LLSTRING(lib_copied);
+    hint (([LLSTRING(lib_copied)] + _messages) joinString toString [10]);
+};
+private _fnc_exportConfig = {
+    params ["_entries"];
+    private _fitting = [];
+    private _messages = [];
+    {
+        ([_x, true] call FUNC(fromEntry)) params ["_fits", "_problems", "_clean"];
+        _messages append _problems;
+        if ( _fits ) then { _fitting pushBack _clean };
+    } forEach _entries;
+    if ( _fitting isEqualTo [] ) exitWith { hint (_messages joinString toString [10]); false };
+    [[_fitting, _settings getOrDefault ["prefix", "custom_"]] call FUNC(exportConfig), _messages] call _fnc_output;
+    true
 };
 
 switch ( _action ) do {
+    case "new": {
+        _settings set ["name", [_library, "myStorm"] call _fnc_freeName];
+        ["base", _settings getOrDefault ["base", ""]] call FUNC(changed);
+        [_display] call FUNC(refresh);
+        true
+    };
     case "save": {
         private _entry = [] call FUNC(toEntry);
-        if ( (_entry select 1) isEqualTo "" ) exitWith { hint LLSTRING(lib_noName); false };
-        private _existing = [_library, _entry select 1] call _fnc_indexOf;
-        if ( _existing isEqualTo -1 ) then { _existing = _library pushBack _entry } else { _library set [_existing, _entry] };
-        [_library, _existing] call _fnc_store;
-        hint format [LLSTRING(lib_saved), _entry select 1];
+        private _name = _entry select 1;
+        if ( _name isEqualTo "" ) exitWith { hint LLSTRING(lib_noName); false };
+        // another storm with the same name, for example with the one from the start of the editor
+        if ( ([_library, _name] call _fnc_indexOf) isNotEqualTo -1 && { (_settings getOrDefault ["entry", ""]) != _name } ) exitWith {
+            [_entry, _fnc_save, _fnc_store, _fnc_indexOf] spawn {
+                params ["_entry", "_fnc_save", "_fnc_store", "_fnc_indexOf"];
+                if ( [format [LLSTRING(lib_replaceAsk), _entry select 1], LLSTRING(lib_save), true, true, findDisplay IDD_EDITOR] call BIS_fnc_guiMessage ) then {
+                    [_entry] call _fnc_save;
+                };
+            };
+            true
+        };
+        [_entry] call _fnc_save;
         true
     };
     case "load": {
         if ( _selected isEqualTo [] ) exitWith { false };
         ([_selected] call FUNC(fromEntry)) params ["_loaded", "_messages"];
         if ( _loaded ) then {
+            _settings set ["entry", _selected select 1];
             [_display] call FUNC(refresh);
             // as any other change of the storm
             if ( (_settings getOrDefault ["live", false]) && { !isNil QGVAR(running) } ) then { ["live"] call FUNC(request) };
@@ -96,6 +142,7 @@ switch ( _action ) do {
         if ( _name isEqualTo "" ) exitWith { hint LLSTRING(lib_noName); false };
         private _existing = [_library, _name] call _fnc_indexOf;
         if ( _existing isNotEqualTo -1 && { _existing isNotEqualTo _index } ) exitWith { hint format [LLSTRING(lib_nameTaken), _name]; false };
+        if ( (_settings getOrDefault ["entry", ""]) == (_selected select 1) ) then { _settings set ["entry", _name] };
         _selected set [1, _name];
         [_library, _index] call _fnc_store;
         true
@@ -111,18 +158,18 @@ switch ( _action ) do {
             if ( _found isEqualTo -1 ) exitWith {};
             _library deleteAt _found;
             [_library, _found - 1] call _fnc_store;
+            private _settings = uiNamespace getVariable [EDITOR_SETTINGS, createHashMap];
+            if ( (_settings getOrDefault ["entry", ""]) == _name ) then { _settings set ["entry", ""] };
         };
         true
     };
     case "exportConfig": {
         if ( _selected isEqualTo [] ) exitWith { false };
-        [[[_selected], _settings getOrDefault ["prefix", "custom_"]] call FUNC(exportConfig)] call _fnc_output;
-        true
+        [[_selected]] call _fnc_exportConfig
     };
     case "exportAll": {
         if ( _library isEqualTo [] ) exitWith { false };
-        [[_library, _settings getOrDefault ["prefix", "custom_"]] call FUNC(exportConfig)] call _fnc_output;
-        true
+        [_library] call _fnc_exportConfig
     };
     case "exportText": {
         if ( _selected isEqualTo [] ) exitWith { false };
@@ -130,8 +177,15 @@ switch ( _action ) do {
         true
     };
     case "import": {
-        private _text = trim ctrlText (_display displayCtrl IDC_EDITOR_LIB_TEXT);
-        if ( _text isEqualTo "" ) then { _text = trim copyFromClipboard };
+        private _field = _display displayCtrl IDC_EDITOR_LIB_TEXT;
+        private _text = trim ctrlText _field;
+        // the last export is still in the field, but there is another editor text in the clipboard
+        if ( _text isEqualTo "" || { ctrlText _field isEqualTo (_field getVariable [QGVAR(exported), ""]) } ) then {
+            forceUnicode 1;
+            private _clipboard = copyFromClipboard;
+            _clipboard = trim _clipboard;
+            if ( _text isEqualTo "" || { _clipboard regexMatch "\[[\s\S]*\]" } ) then { _text = _clipboard };
+        };
         // parseSimpleArray gives [] for anything it can't read
         if !( _text regexMatch "\[[\s\S]*\]" ) exitWith { hint LLSTRING(load_broken); false };
         private _parsed = parseSimpleArray _text;
@@ -141,9 +195,8 @@ switch ( _action ) do {
         private _messages = [];
         private _added = 0;
         {
-            private _entry = _x;
-            if !( _entry isEqualType [] ) then { continue };
-            ([_entry, true] call FUNC(fromEntry)) params ["_fits", "_problems", "_clean"];
+            if ( isNil "_x" || { !(_x isEqualType []) } ) then { _messages pushBack LLSTRING(load_broken); continue };
+            ([_x, true] call FUNC(fromEntry)) params ["_fits", "_problems", "_clean"];
             _messages append _problems;
             if ( !_fits ) then { continue };
             // only what fits is stored
