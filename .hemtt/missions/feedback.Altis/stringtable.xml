@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="Feedback mission">
     <Package name="feedback">
-        <Key ID="STR_feedback_param_step">
-            <English>Seconds per step (5 steps per storm)</English>
-            <German>Sekunden pro Stufe (5 Stufen pro Sturm)</German>
-        </Key>
         <Key ID="STR_feedback_param_hour">
             <English>Time of day</English>
             <German>Tageszeit</German>
@@ -20,18 +16,6 @@
         <Key ID="STR_feedback_param_clouds_storm">
             <English>Those of the storm at 100 %, at once</English>
             <German>Die des Sturms bei 100 %, sofort</German>
-        </Key>
-        <Key ID="STR_feedback_param_skipRated">
-            <English>Leave out storms that already have a rating in this profile</English>
-            <German>Stürme weglassen, die in diesem Profil schon bewertet sind</German>
-        </Key>
-        <Key ID="STR_feedback_yes">
-            <English>Yes</English>
-            <German>Ja</German>
-        </Key>
-        <Key ID="STR_feedback_no">
-            <English>No</English>
-            <German>Nein</German>
         </Key>
 
         <Key ID="STR_feedback_view_field">
@@ -80,8 +64,20 @@
             <German>Diesen Sturm überspringen</German>
         </Key>
         <Key ID="STR_feedback_action_quit">
-            <English>&lt;t color='#ff8080'&gt;End the round&lt;/t&gt;</English>
-            <German>&lt;t color='#ff8080'&gt;Runde beenden&lt;/t&gt;</German>
+            <English>&lt;t color='#ff8080'&gt;Back to the list&lt;/t&gt;</English>
+            <German>&lt;t color='#ff8080'&gt;Zurück zur Liste&lt;/t&gt;</German>
+        </Key>
+        <Key ID="STR_feedback_action_list">
+            <English>&lt;t color='#ffb000'&gt;Storm list&lt;/t&gt;</English>
+            <German>&lt;t color='#ffb000'&gt;Sturmliste&lt;/t&gt;</German>
+        </Key>
+        <Key ID="STR_feedback_action_next">
+            <English>Next step now</English>
+            <German>Sofort nächste Stufe</German>
+        </Key>
+        <Key ID="STR_feedback_action_full">
+            <English>Straight to 100 %</English>
+            <German>Direkt auf 100 %</German>
         </Key>
 
         <Key ID="STR_feedback_hud_storm">
@@ -100,22 +96,131 @@
             <English>Next storm in %1 s</English>
             <German>Nächster Sturm in %1 s</German>
         </Key>
-        <Key ID="STR_feedback_hud_over">
-            <English>Round over</English>
-            <German>Runde beendet</German>
+        <Key ID="STR_feedback_hud_idle">
+            <English>Scroll menu: storm list</English>
+            <German>Mausradmenü: Sturmliste</German>
         </Key>
         <Key ID="STR_feedback_done">
             <English>&lt;t size='1.2'&gt;Round over&lt;/t&gt;&lt;br/&gt;%1 ratings in the RPT.&lt;br/&gt;Table: .\tools\feedback-report.ps1</English>
             <German>&lt;t size='1.2'&gt;Runde beendet&lt;/t&gt;&lt;br/&gt;%1 Bewertungen im RPT.&lt;br/&gt;Tabelle: .\tools\feedback-report.ps1</German>
         </Key>
 
+        <Key ID="STR_feedback_list_title">
+            <English>&lt;t size='1.3' color='#ffb000'&gt;Storms&lt;/t&gt;  &lt;t size='0.8' color='#aaaaaa'&gt;%1, %2 without a rating&lt;/t&gt;</English>
+            <German>&lt;t size='1.3' color='#ffb000'&gt;Stürme&lt;/t&gt;  &lt;t size='0.8' color='#aaaaaa'&gt;%1, davon %2 ohne Bewertung&lt;/t&gt;</German>
+        </Key>
+        <Key ID="STR_feedback_list_speed">
+            <English>Speed</English>
+            <German>Tempo</German>
+        </Key>
+        <Key ID="STR_feedback_list_play">
+            <English>Play</English>
+            <German>Abspielen</German>
+        </Key>
+        <Key ID="STR_feedback_list_edit">
+            <English>Change the rating</English>
+            <German>Bewertung ändern</German>
+        </Key>
+        <Key ID="STR_feedback_list_autoOpen">
+            <English>Auto: without a rating</English>
+            <German>Auto: unbewertete</German>
+        </Key>
+        <Key ID="STR_feedback_list_autoAll">
+            <English>Auto: all</English>
+            <German>Auto: alle</German>
+        </Key>
+        <Key ID="STR_feedback_list_end">
+            <English>End</English>
+            <German>Beenden</German>
+        </Key>
+        <Key ID="STR_feedback_list_reset">
+            <English>Reset ratings</English>
+            <German>Bewertungen zurücksetzen</German>
+        </Key>
+        <Key ID="STR_feedback_list_resetSure">
+            <English>Delete all? Click again</English>
+            <German>Alle löschen? Nochmal klicken</German>
+        </Key>
+        <Key ID="STR_feedback_list_noRating">
+            <English>No rating yet.</English>
+            <German>Noch keine Bewertung.</German>
+        </Key>
+        <Key ID="STR_feedback_list_rated">
+            <English>Rated on %1, version %2</English>
+            <German>Bewertet am %1, Version %2</German>
+        </Key>
+        <Key ID="STR_feedback_speed_direct">
+            <English>Straight at 100 %, 30 s</English>
+            <German>Direkt 100 %, 30 s</German>
+        </Key>
+        <Key ID="STR_feedback_speed_fast">
+            <English>5 steps of 6 s</English>
+            <German>5 Stufen je 6 s</German>
+        </Key>
+        <Key ID="STR_feedback_speed_normal">
+            <English>5 steps of 10 s</English>
+            <German>5 Stufen je 10 s</German>
+        </Key>
+        <Key ID="STR_feedback_speed_slow">
+            <English>5 steps of 18 s</English>
+            <German>5 Stufen je 18 s</German>
+        </Key>
+
         <Key ID="STR_feedback_dialog_title">
             <English>&lt;t size='1.3' color='#ffb000'&gt;%1&lt;/t&gt;  &lt;t size='0.8' color='#aaaaaa'&gt;%2, reached %3 %, storm %4 of %5&lt;/t&gt;</English>
             <German>&lt;t size='1.3' color='#ffb000'&gt;%1&lt;/t&gt;  &lt;t size='0.8' color='#aaaaaa'&gt;%2, erreicht %3 %, Sturm %4 von %5&lt;/t&gt;</German>
         </Key>
+        <Key ID="STR_feedback_dialog_level">
+            <English>Show the storm at</English>
+            <German>Sturm zeigen bei</German>
+        </Key>
+        <Key ID="STR_feedback_dialog_now">
+            <English>Now: %1 %2</English>
+            <German>Jetzt: %1 %2</German>
+        </Key>
+        <Key ID="STR_feedback_button_look">
+            <English>Look around</English>
+            <German>Umsehen</German>
+        </Key>
+        <Key ID="STR_feedback_hud_looking">
+            <English>Scroll menu: back to the rating</English>
+            <German>Mausradmenü: zurück zur Bewertung</German>
+        </Key>
+        <Key ID="STR_feedback_action_open">
+            <English>&lt;t color='#ffb000'&gt;Back to the rating&lt;/t&gt;</English>
+            <German>&lt;t color='#ffb000'&gt;Zurück zur Bewertung&lt;/t&gt;</German>
+        </Key>
+        <Key ID="STR_feedback_dialog_place">
+            <English>Place</English>
+            <German>Ort</German>
+        </Key>
+        <Key ID="STR_feedback_place_field">
+            <English>Field</English>
+            <German>Feld</German>
+        </Key>
+        <Key ID="STR_feedback_place_car">
+            <English>Car</English>
+            <German>Auto</German>
+        </Key>
+        <Key ID="STR_feedback_place_town">
+            <English>Town</English>
+            <German>Ortschaft</German>
+        </Key>
+        <Key ID="STR_feedback_place_forest">
+            <English>Forest</English>
+            <German>Wald</German>
+        </Key>
+        <Key ID="STR_feedback_place_hill">
+            <English>Hill</English>
+            <German>Hügel</German>
+        </Key>
+        <Key ID="STR_feedback_temperature">
+            <English>Air %1 °C (storm %2)</English>
+            <German>Luft %1 °C (Sturm %2)</German>
+        </Key>
         <Key ID="STR_feedback_dialog_overall">
-            <English>Overall (0 bad, 5 perfect)</English>
-            <German>Gesamt (0 schlecht, 5 perfekt)</German>
+            <English>Overall (5 is perfect)</English>
+            <German>Gesamt (5 ist perfekt)</German>
         </Key>
         <Key ID="STR_feedback_dialog_tooMuch">
             <English>Too much from step</English>
@@ -158,8 +263,8 @@
             <German>zu stark</German>
         </Key>
         <Key ID="STR_feedback_button_save">
-            <English>Save and next storm</English>
-            <German>Speichern, nächster Sturm</German>
+            <English>Save</English>
+            <German>Speichern</German>
         </Key>
         <Key ID="STR_feedback_button_repeat">
             <English>Play again</English>
@@ -170,8 +275,8 @@
             <German>Überspringen</German>
         </Key>
         <Key ID="STR_feedback_button_quit">
-            <English>End the round</English>
-            <German>Runde beenden</German>
+            <English>Back to the list</English>
+            <German>Zurück zur Liste</German>
         </Key>
 
         <!-- effect types: STR_feedback_effect_<class in CfgStorm_Effects>. Without a key the dialog shows the class name -->

@@ -1,0 +1,58 @@
+/*
+* Author: Zorn
+* The last rating of a storm as text for the list.
+*
+* Arguments:
+* 0: Storm preset <STRING>
+*
+* Return Value:
+* Structured text <STRUCTURED TEXT>
+*
+* Example:
+* ["storm_presets_Sandstorm"] call feedback_fnc_describe;
+*
+* Public: No
+*/
+
+params ["_name"];
+
+private _rating = [_name] call feedback_fnc_getRating;
+if ( count _rating isEqualTo 0 ) exitWith { composeText [text localize "STR_feedback_list_noRating"] };
+
+private _fnc_score = {
+    params ["_map", "_key"];
+    private _score = [_map, _key, -1] call feedback_fnc_getValue;
+    [str _score + " / 5", "-"] select (_score < 0)
+};
+
+// text and not parseText: a note can have any character
+private _lines = [
+    text format [localize "STR_feedback_list_rated", ([_rating, "time", ""] call feedback_fnc_getValue) select [0, 10], [_rating, "version", ""] call feedback_fnc_getValue],
+    lineBreak,
+    text format ["%1: %2", localize "STR_feedback_dialog_overall", [_rating, "overall"] call _fnc_score],
+    lineBreak
+];
+private _tooMuch = [_rating, "tooMuchFrom", -1] call feedback_fnc_getValue;
+if ( _tooMuch >= 0 ) then {
+    private _step = [str _tooMuch + " %", localize "STR_feedback_never"] select (_tooMuch isEqualTo 0);
+    _lines append [text format ["%1: %2", localize "STR_feedback_dialog_tooMuch", _step], lineBreak];
+};
+_lines pushBack lineBreak;
+
+private _effects = [_rating, "effects", createHashMap] call feedback_fnc_getValue;
+{
+    _x params ["_effect", "_text"];
+    private _values = [_effects, _effect, createHashMap] call feedback_fnc_getValue;
+    private _line = format ["%1: %2", _text, [_values, "rating"] call _fnc_score];
+    private _impression = [_values, "impression", ""] call feedback_fnc_getValue;
+    if ( _impression isNotEqualTo "" ) then { _line = _line + ", " + localize ("STR_feedback_" + _impression) };
+    _lines append [text _line, lineBreak];
+
+    private _note = [_values, "note", ""] call feedback_fnc_getValue;
+    if ( _note isNotEqualTo "" ) then { _lines append [text ("    " + _note), lineBreak] };
+} forEach ([_name] call feedback_fnc_effects);
+
+private _notes = [_rating, "notes", ""] call feedback_fnc_getValue;
+if ( _notes isNotEqualTo "" ) then { _lines append [lineBreak, text _notes] };
+
+composeText _lines

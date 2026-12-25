@@ -1,6 +1,6 @@
 /*
 * Author: Zorn
-* Clouds need up to an hour to change, and STORM doesn't force them. Within the 90 s of a storm they would hardly move.
+* Clouds need up to an hour to change, and STORM doesn't force them. While a storm plays here they would hardly move.
 * With the parameter "Clouds" on "Those of the storm" they are set at once to the overcast the storm reaches at 100 %.
 * A storm without weather, or one that leaves the overcast as it is, gets the clouds of the mission start (overcast 0).
 *

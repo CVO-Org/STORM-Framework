@@ -24,9 +24,10 @@
     while { true } do {
         private _preset = feedback_status getOrDefault ["preset", ""];
         private _left = round (feedback_status getOrDefault ["left", 0]);
-        private _level = feedback_status getOrDefault ["level", 0];
+        private _level = call feedback_fnc_getLevel;
         private _text = switch ( true ) do {
-            case ( _preset isEqualTo "" ): { localize "STR_feedback_hud_over" };
+            case ( feedback_idle ): { localize "STR_feedback_hud_idle" };
+            case ( _preset isEqualTo "" ): { "" };
             case ( feedback_playing ): {
                 format [localize "STR_feedback_hud_storm",
                     feedback_status get "index", feedback_status get "total", _preset, round (_level * 100), _left,
@@ -34,10 +35,13 @@
                     ["", "  <t color='#ffb000'>" + localize "STR_feedback_hud_held" + "</t>"] select feedback_hold
                 ]
             };
+            case ( feedback_looking ): { localize "STR_feedback_hud_looking" };
             case ( !isNull findDisplay 77100 ): { format [localize "STR_feedback_hud_rating", _preset] };
             case ( _left > 0 ): { format [localize "STR_feedback_hud_pause", _left] };
             default { "" };
         };
+        private _temperature = ["", call feedback_fnc_getTemperature] select (_text isNotEqualTo "" && !feedback_idle);
+        if ( _temperature isNotEqualTo "" ) then { _text = _text + "  |  " + _temperature };
         _ctrl ctrlSetStructuredText parseText format ["<t align='center' size='0.9'>%1</t>", _text];
         uiSleep 0.5;
     };
