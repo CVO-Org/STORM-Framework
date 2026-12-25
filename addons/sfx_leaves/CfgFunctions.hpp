@@ -18,6 +18,7 @@ class CfgFunctions {
             class moduleTree {};
             class receiveTrees {};
             class remove {};
+            class removeHelper {};
             class removeTree {};
             class selectTrees {};
             class serverTick {};

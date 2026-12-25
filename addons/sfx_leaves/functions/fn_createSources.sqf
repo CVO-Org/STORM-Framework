@@ -1,7 +1,10 @@
 #include "..\script_component.hpp"
 
 // size of a crown in square metres (half width times half depth) that drops leaves at the interval of the preset
-#define CROWN_REFERENCE 9
+#define CROWN_REFERENCE 6.25
+
+// The game spreads the leaves in a box, but a crown is round: with this share of the width, the corners stay inside
+#define ROUND 0.7
 
 // seconds. A preset of a mission can have an interval of 0
 #define INTERVAL_MIN 0.01
@@ -39,6 +42,9 @@ _size params ["_halfX", "_halfY", "_halfZ"];
 // a large crown drops more, a bush less
 private _crownFactor = ((_halfX * _halfY) / CROWN_REFERENCE) max 0.3 min 2;
 
+// the box of the game doesn't turn with the tree, so the narrow side counts
+private _spread = (_halfX min _halfY) * ROUND;
+
 private _sources = [];
 {
     _x params ["_cloudlet", "_min", "_max"];
@@ -59,7 +65,7 @@ private _sources = [];
     private _velocity = getArray (_config >> "moveVelocityVar");
     _source setParticleRandom [
         getNumber (_config >> "lifeTimeVar"),
-        [_halfX max _halfY, _halfX max _halfY, _halfZ],
+        [_spread, _spread, _halfZ],
         [_velocity param [0, 0], _velocity param [2, 0], _velocity param [1, 0]],
         getNumber (_config >> "rotationVelocityVar"),
         getNumber (_config >> "sizeVar"),

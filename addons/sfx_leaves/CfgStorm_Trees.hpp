@@ -14,9 +14,9 @@
 // Until then every plant uses its bounding box.
 class CfgStorm_Trees {
     // How the crown is worked out from the bounding box, in parts of the plant
-    crownBottom = 0.5;              // lower edge of the crown, 0 ground, 1 top of the plant
-    crownTop = 0.95;
-    crownWidth = 0.6;               // half width of the crown, in parts of the half width of the bounding box
+    crownBottom = 0.55;             // lower edge of the crown, 0 ground, 1 top of the plant
+    crownTop = 0.85;
+    crownWidth = 0.5;               // half width of the crown, in parts of the half width of the bounding box
 
     // Words in the name of a model for its kind, not case-sensitive. The first match counts
     class kindWords {

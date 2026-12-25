@@ -7,7 +7,8 @@
 *
 * Notes:
 * - storm_sfx_leaves_active holds the trees chosen around the players, see storm_sfx_leaves_fnc_selectTrees.
-* - storm_sfx_leaves_fixed holds the trees of the modules: [tree, effect preset, intensity, time when it stops or -1, kind].
+* - storm_sfx_leaves_fixed holds the trees of the modules: [tree, effect preset, intensity, time when it stops or -1, kind,
+*   [helper object] or []]. The leaves stop when the helper object is deleted.
 * - storm_sfx_leaves_sent is the last list that was sent: [tree, effect preset, intensity, kind] for each.
 * - A tree that is chosen and has a module at once counts once, with the stronger intensity.
 *
@@ -38,8 +39,12 @@ if ( _source isEqualTo [] ) then {
 
 if ( !isNil QGVAR(fixed) ) then {
     GVAR(fixed) = GVAR(fixed) select {
-        _x params ["_tree", "", "", "_timeEnd"];
-        !isNull _tree && { damage _tree < 1 } && { _timeEnd < 0 || { CBA_missionTime < _timeEnd } }
+        _x params ["_tree", "", "", "_timeEnd", "", "_helpers"];
+        private _stays = !isNull _tree && { damage _tree < 1 }
+            && { _timeEnd < 0 || { CBA_missionTime < _timeEnd } }
+            && { !(objNull in _helpers) };
+        if ( !_stays ) then { [_x] call FUNC(removeHelper) };
+        _stays
     };
 
     {
