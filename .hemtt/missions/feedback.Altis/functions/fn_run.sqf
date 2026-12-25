@@ -73,6 +73,7 @@ feedback_ratings = [+(profileNamespace getVariable ["storm_feedback_ratings", cr
     "world " + worldName, "version " + getText (configFile >> "CfgPatches" >> "storm_main" >> "versionStr"),
     "selftest " + str feedback_selftest
 ] call feedback_fnc_log;
+{ _y call feedback_fnc_logRating } forEach feedback_ratings;
 // self test lines carry "[ AUTOTEST ]", the only lines tools\autotest.ps1 reads; checks that fail count up feedback_selftestFails
 feedback_selftestFails = 0;
 if ( feedback_selftest ) then { diag_log text format ["[ AUTOTEST ] [ INIT     ] feedback self test: %1 presets", count feedback_presets] };
@@ -93,6 +94,8 @@ private _fnc_play = {
 
         private _result = "repeat";
         while { _result isEqualTo "repeat" } do {
+            // wet ground, as after a storm with rain
+            if ( feedback_selftest ) then { setHumidity 1; uiSleep 0.5 };
             _result = [_name] call feedback_fnc_playPreset;
             if ( _result isEqualTo "done" ) then { _result = [_name, _displayName] call feedback_fnc_dialog };
             if ( _result isEqualTo "save" ) then { _saved = _saved + 1 };
@@ -142,6 +145,11 @@ if ( feedback_selftest ) exitWith {
         (feedback_presets select 0) params ["_name", "_displayName"];
         [_name, _displayName, true] call feedback_fnc_dialog;
     };
+    // as at the next start. tools\feedback-report.ps1 must count each of them once
+    [
+        count feedback_ratings isEqualTo _count && { (values feedback_ratings) findIf { !(_x call feedback_fnc_logRating) } < 0 },
+        "the saved ratings go to the RPT again"
+    ] call feedback_fnc_selftestCheck;
     [str (profileNamespace getVariable ["storm_feedback_ratings", ""]) isEqualTo _profile, "the self test leaves the profile alone"] call feedback_fnc_selftestCheck;
 
     private _bad = (_count - _saved + feedback_selftestFails) min _count;
