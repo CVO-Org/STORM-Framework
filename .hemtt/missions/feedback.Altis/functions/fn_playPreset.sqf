@@ -1,6 +1,6 @@
 /*
 * Author: Zorn
-* Plays one storm preset, with the steps and the time per step of feedback_speeds (fn_run.sqf). The storm stays at the last step
+* Plays one storm preset on dry ground, with the steps and the time per step of feedback_speeds (fn_run.sqf). The storm stays at the last step
 * afterwards, so it is still there while the dialog is open.
 * The actions of the player (fn_actions.sqf) can hold a step, go on to the next one or straight to 100 %,
 * rate now, play the storm again, skip it or go back to the list.
@@ -31,7 +31,14 @@ feedback_command = "";
 feedback_hold = false;
 feedback_playing = true;
 [_name] call feedback_fnc_clouds;
-["storm", feedback_round, _name] call feedback_fnc_log;
+// dry ground for every storm: after rain the steps sound wet for a long time, also in the next storm
+private _humidity = humidity;
+setHumidity 0;
+["storm", feedback_round, _name, "humidity before " + str _humidity] call feedback_fnc_log;
+if ( feedback_selftest ) then {
+    uiSleep 0.5;
+    [_humidity > 0 && { humidity < 0.05 }, format ["the storm starts on dry ground, humidity %1 before and %2 now", _humidity, humidity]] call feedback_fnc_selftestCheck;
+};
 
 private _result = "done";
 (feedback_speeds select feedback_speed) params ["", "_levels", "_seconds"];

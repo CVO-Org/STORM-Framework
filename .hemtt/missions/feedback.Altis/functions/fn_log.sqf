@@ -2,9 +2,11 @@
 * Author: Zorn
 * Writes a line for tools\feedback-report.ps1 to the RPT:  [storm][feedback] <kind>|<value>|...
 *   start|<round>|<values>   a round begins
-*   storm|<round>|<preset>   a storm starts, also after "play again"
-*   rating|<JSON>            a rating, see fn_save.sqf
+*   storm|<round>|<preset>|<values>
+*                            a storm starts, also after "play again"
+*   part|<round>|...         a part of a rating, see fn_logRating.sqf
 *   skip|<round>|<preset>    skipped without a rating
+*   reset|<round>            the ratings were reset, see fn_reset.sqf
 *   done|<round>|<ratings>   the round is over
 *
 * Arguments:

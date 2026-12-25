@@ -5,7 +5,9 @@
 .DESCRIPTION
     The mission writes every rating as JSON, split into short parts because the game cuts long lines:
       [storm][feedback] part|R20261223T010203|storm_presets_Sandstorm 2026-12-23T01:05:06Z|1|4|{"round":"R20261223T010203",...|
-    Older versions wrote it in one line ("rating|{...}"). Where the game has cut such a line, only its end is lost.
+    When it starts, the mission also writes all ratings saved in the profile. So the newest RPT is enough: the game deletes
+    the older ones and keeps only 10. Each rating counts once, no matter how often it is in the files.
+    Older versions wrote a rating in one line ("rating|{...}"). Where the game has cut such a line, only its end is lost.
     After "Reset ratings" in the mission only newer ratings count, except with -All.
     This script reads every RPT given (default: all RPTs in %LOCALAPPDATA%\Arma 3), keeps the newest rating of each storm
     preset and prints them, the worst first. Storms that were skipped or never rated are listed below the table.
@@ -118,6 +120,9 @@ $list = @($ratings | Where-Object {
     ($IncludeSelfTest -or -not $selfTestRounds.ContainsKey($_.round)) -and (-not $Round -or $Round -contains $_.round)
 })
 if (-not $list) { Write-Host "No ratings found in $($files.Count) RPT(s)." -ForegroundColor Yellow; exit 1 }
+
+# the same rating is in every RPT since it was given
+$list = @($list | Group-Object { "$($_.preset)|$($_.round)|$($_.time)" } | ForEach-Object { $_.Group[-1] })
 
 if (-not $All) {
     $list = @($list | Group-Object { $_.preset.ToLower() } | ForEach-Object { $_.Group | Sort-Object time | Select-Object -Last 1 })

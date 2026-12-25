@@ -1,6 +1,6 @@
 /*
 * Author: Zorn
-* Writes the rating of the dialog to the RPT as one JSON line, and keeps it in the profile, so the list shows it the next time:
+* Writes the rating of the dialog to the RPT as JSON (fn_logRating.sqf), and keeps it in the profile, so the list shows it the next time:
 *   profileNamespace "storm_feedback_ratings": preset in lower case -> [round, JSON] of the last rating
 *
 * JSON: round, preset, displayName, time (UTC), level (intensity reached, 0..1), view, hour, clouds, world, version,
@@ -44,12 +44,7 @@ if ( _edit ) then {
 
 private _json = toJSON _data;
 
-// the game cuts a line of the RPT after about 1000 bytes. Split as numbers, so that no umlaut is cut in half
-private _characters = toArray _json;
-private _parts = ceil (count _characters / 300);
-for "_i" from 1 to _parts do {
-    ["part", feedback_round, _name + " " + (_data get "time"), str _i, str _parts, toString (_characters select [(_i - 1) * 300, 300]), ""] call feedback_fnc_log;
-};
+[feedback_round, _json] call feedback_fnc_logRating;
 
 feedback_ratings set [toLowerANSI _name, [feedback_round, _json]];
 

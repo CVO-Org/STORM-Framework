@@ -1,6 +1,7 @@
 // Feedback mission:  hemtt launch feedback
 // A list shows every storm preset of CfgStorm_Presets with its last rating. It plays the chosen one, or all of them one after
-// the other, in steps up to 100 % or straight at 100 %. After each storm a dialog asks for a rating. Every rating goes to the RPT; .\tools\feedback-report.ps1 makes a table of them.
+// the other, in steps up to 100 % or straight at 100 %. After each storm a dialog asks for a rating.
+// Every rating goes to the RPT and to the profile, and at the start all of the profile go to the RPT again; .\tools\feedback-report.ps1 makes a table of them.
 // Presets of new effects and storms take part by themselves: the mission reads them from the config.
 // Nothing of this mission ships in the mod.
 
@@ -46,6 +47,7 @@ class CfgFunctions {
             class list {};
             class listResult {};
             class log {};
+            class logRating {};
             class moveDialog {};
             class pause {};
             class playPreset {};
