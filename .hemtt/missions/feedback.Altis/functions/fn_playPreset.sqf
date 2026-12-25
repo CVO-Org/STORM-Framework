@@ -1,8 +1,9 @@
 /*
 * Author: Zorn
-* Plays one storm preset: 20, 40, 60, 80 and 100 % intensity, feedback_stepSeconds each. The storm stays at 100 % afterwards,
-* so it is still there while the dialog is open.
-* The actions of the player (fn_actions.sqf) can hold a step, play the storm again, skip it or end the round.
+* Plays one storm preset, with the steps and the time per step of feedback_speeds (fn_run.sqf). The storm stays at the last step
+* afterwards, so it is still there while the dialog is open.
+* The actions of the player (fn_actions.sqf) can hold a step, go on to the next one or straight to 100 %,
+* rate now, play the storm again, skip it or go back to the list.
 *
 * Arguments:
 * 0: Storm preset <STRING>
@@ -16,7 +17,6 @@
 * Public: No
 */
 
-#define LEVELS [0.2, 0.4, 0.6, 0.8, 1]
 // seconds from one step to the next. The first step is there at once
 #define TRANSITION 4
 
@@ -34,26 +34,31 @@ feedback_playing = true;
 ["storm", feedback_round, _name] call feedback_fnc_log;
 
 private _result = "done";
-private _levels = LEVELS;
-{
-    private _step = _forEachIndex;
-    [_name, [0, TRANSITION] select (_step > 0), _x] call storm_core_fnc_request;
-    feedback_status set ["level", _x];
+(feedback_speeds select feedback_speed) params ["", "_levels", "_seconds"];
+private _step = 0;
+while { _step < count _levels } do {
+    private _level = _levels select _step;
+    [_name, [0, TRANSITION] select (_step > 0), _level] call storm_core_fnc_request;
+    feedback_status set ["level", _level];
 
     // sleep, not uiSleep: the time stands still while the game is paused
-    private _left = feedback_stepSeconds;
+    private _left = _seconds;
     while { _left > 0 && { feedback_command isEqualTo "" } } do {
-        feedback_status set ["left", _left + (count _levels - 1 - _step) * feedback_stepSeconds];
+        feedback_status set ["left", _left + (count _levels - 1 - _step) * _seconds];
         sleep 0.5;
         if !( feedback_hold ) then { _left = _left - 0.5 };
     };
 
-    if ( feedback_command isNotEqualTo "" ) then {
+    private _command = feedback_command;
+    feedback_command = "";
+    if ( _command in ["next", "full"] ) then { feedback_hold = false };
+    if !( _command in ["", "next", "full"] ) then {
         // "rate": straight to the dialog, at the intensity of this step
-        _result = [feedback_command, "done"] select (feedback_command isEqualTo "rate");
+        _result = [_command, "done"] select (_command isEqualTo "rate");
         break
     };
-} forEach _levels;
+    _step = [_step + 1, count _levels - 1] select (_command isEqualTo "full");
+};
 
 feedback_playing = false;
 feedback_hold = false;

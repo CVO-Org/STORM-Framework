@@ -9,6 +9,7 @@
 * Arguments:
 * 0: Series the blink belongs to. A call of a series that has ended does nothing <NUMBER>
 * 1: How far the lids are closed when the blink starts, 0..1 <NUMBER> (default: 0)
+* 2: How long the eyes were kept open before, 0..1. The blink gets longer and closes fully <NUMBER> (default: 0)
 *
 * Return Value:
 * None
@@ -19,16 +20,22 @@
 * Public: No
 */
 
-params ["_id", ["_from", 0]];
+params ["_id", ["_from", 0], ["_strain", 0]];
 
 if ( isNil QGVAR(series) || { !GVAR(series) } || { _id isNotEqualTo GVAR(seriesId) } || { !isNil QGVAR(blink) } ) exitWith {};
 if ( SET(strength) <= 0 || { !([] call FUNC(canBlink)) } ) exitWith { [] call FUNC(endSeries) };
+
+// aiming: the rest of the series has to wait. Not in the middle of a double blink
+if ( _strain <= 0 && { _from <= 0 } && { [] call FUNC(canHold) } ) exitWith {
+    GVAR(delayed) = true;
+    [] call FUNC(endSeries);
+};
 
 private _double = !GVAR(fastBlink) && { random 1 < DOUBLE_CHANCE };
 private _until = [0, DOUBLE_OPEN_MIN + random (DOUBLE_OPEN_MAX - DOUBLE_OPEN_MIN)] select _double;
 
 private _depth = 1;
-if ( random 1 < FLUTTER_CHANCE ) then { _depth = FLUTTER_MIN + random (FLUTTER_MAX - FLUTTER_MIN) };
+if ( _strain <= 0 && { random 1 < FLUTTER_CHANCE } ) then { _depth = FLUTTER_MIN + random (FLUTTER_MAX - FLUTTER_MIN) };
 // a blink always closes further than where it starts and where it stops
 _depth = (_depth max (_from + 0.2) max (_until + 0.2)) min 1;
 
@@ -37,7 +44,7 @@ private _preset = GETMGVAR(preset,createHashMap);
 private _strength = SET(strength);
 
 [
-    BLINK_DURATION_MIN + random (BLINK_DURATION_MAX - BLINK_DURATION_MIN),
+    BLINK_DURATION_MIN + random (BLINK_DURATION_MAX - BLINK_DURATION_MIN) + _strain * STRAIN_DURATION,
     _depth,
     _from,
     _until,

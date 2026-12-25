@@ -15,14 +15,14 @@ class CfgStorm_Presets {
     };
 
 
-    // --- Sand and dust: about 6,500 particles
+    // --- Sand and dust: about 6,300 particles
     class GVAR(Sandstorm): GVAR(base) {
         scope = 2;
         displayName = CSTRING(Sandstorm);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,Sandstorm)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Dynamic_40)}; };
-        class particle: particle { presets[] = {QEGVAR(fx_particle,Branches), QEGVAR(fx_particle,Dust_35), QEGVAR(fx_particle,Dust_100)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Branches_Light), QEGVAR(fx_particle,Dust_35), QEGVAR(fx_particle,Dust_100)}; };
         class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts), QEGVAR(fx_sound,Gusts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_Mars_Storm), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
