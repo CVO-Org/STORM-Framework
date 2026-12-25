@@ -58,6 +58,12 @@ private _fnc_freeName = {
     };
     _free
 };
+// one entry or a list of entries. Not with regexMatch: it needs forceUnicode for umlauts
+private _fnc_isEditorText = {
+    params ["_text"];
+    private _count = count _text;
+    _count > 1 && { (_text select [0, 1]) isEqualTo "[" } && { (_text select [_count - 1, 1]) isEqualTo "]" }
+};
 private _fnc_save = {
     params ["_entry"];
     private _library = +(profileNamespace getVariable [LIBRARY_VARIABLE, []]);
@@ -184,10 +190,10 @@ switch ( _action ) do {
             forceUnicode 1;
             private _clipboard = copyFromClipboard;
             _clipboard = trim _clipboard;
-            if ( _text isEqualTo "" || { _clipboard regexMatch "\[[\s\S]*\]" } ) then { _text = _clipboard };
+            if ( _text isEqualTo "" || { [_clipboard] call _fnc_isEditorText } ) then { _text = _clipboard };
         };
         // parseSimpleArray gives [] for anything it can't read
-        if !( _text regexMatch "\[[\s\S]*\]" ) exitWith { hint LLSTRING(load_broken); false };
+        if !( [_text] call _fnc_isEditorText ) exitWith { hint LLSTRING(load_broken); false };
         private _parsed = parseSimpleArray _text;
         if ( _parsed isEqualTo [] ) exitWith { hint LLSTRING(load_broken); false };
         // one entry starts with its version, a list with an entry

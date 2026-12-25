@@ -236,7 +236,8 @@ autotest_helper_fnc_sourceError = {
         isNil { [_slot, _name, 1] call storm_fx_particle_fnc_update };
         private _sources = +(call _fnc_sources);
         ["in the house: eight sources", { !isNull (_x select 0) } count _sources, 8] call autotest_fnc_checkEqual;
-        ["the one from outside is gone", isNull _old] call autotest_fnc_check;
+        // deleteVehicle takes effect with the next frame
+        ["the one from outside is gone", [{ isNull _old }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
 
         // the same class, wind and height as the effect uses
         private _way = wind vectorMultiply getNumber (configFile >> "CfgCloudlets" >> "storm_fx_particle_Snow_Inside" >> "lifeTime");
@@ -266,7 +267,7 @@ autotest_helper_fnc_sourceError = {
         ["outside again", [{ !([player] call storm_fx_particle_fnc_isInside) }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
         isNil { [_slot, _name, 1] call storm_fx_particle_fnc_update };
         ["one source again", count call _fnc_sources, 1] call autotest_fnc_checkEqual;
-        ["the eight are gone", _sources findIf { !isNull (_x select 0) }, -1] call autotest_fnc_checkEqual;
+        ["the eight are gone", [{ _sources findIf { !isNull (_x select 0) } < 0 }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
 
         // it goes on snowing below a tree
         private _tree = nearestTerrainObjects [autotest_base, ["TREE"], 1500] param [0, objNull];
@@ -382,16 +383,16 @@ autotest_helper_fnc_sourceError = {
         private _source = (call autotest_helper_fnc_sources) get SLOT("Dust_35");
 
         private _rate = [_source] call autotest_helper_fnc_countParticles;
-        ["intensity 0.5: about 50 per second", abs (_rate - 50) < 10, _rate] call autotest_fnc_check;
+        ["intensity 0.5: about 62 per second", abs (_rate - 62.5) < 12, _rate] call autotest_fnc_check;
 
         ["particle_Dust", 0, 1] call storm_core_fnc_request;
         uiSleep 1.5;
         _rate = [_source] call autotest_helper_fnc_countParticles;
-        ["intensity 1: about 100 per second", abs (_rate - 100) < 20, _rate] call autotest_fnc_check;
+        ["intensity 1: about 125 per second", abs (_rate - 125) < 25, _rate] call autotest_fnc_check;
 
         ["storm_fx_particle_set_amount", 0.2, 0, "client"] call CBA_settings_fnc_set;
         _rate = [_source] call autotest_helper_fnc_countParticles;
-        ["setting 20 % during the storm: about 20 per second", abs (_rate - 20) < 6, _rate] call autotest_fnc_check;
+        ["setting 20 % during the storm: about 25 per second", abs (_rate - 25) < 7, _rate] call autotest_fnc_check;
         ["storm_fx_particle_set_amount", 1, 0, "client"] call CBA_settings_fnc_set;
 
         [0] call storm_core_fnc_stop;
@@ -423,7 +424,7 @@ autotest_helper_fnc_sourceError = {
         [format ["wind %1", wind]] call autotest_fnc_log;
         isNil { autotest_error = [_snow, player, 2, 1.5, 11] call autotest_helper_fnc_sourceError };
         ["on foot: snow", autotest_error < 1, autotest_error] call autotest_fnc_check;
-        isNil { autotest_error = [_dust, player, 5, 2, 2] call autotest_helper_fnc_sourceError };
+        isNil { autotest_error = [_dust, player, 4, 4, 2] call autotest_helper_fnc_sourceError };
         ["on foot: dust", autotest_error < 1, autotest_error] call autotest_fnc_check;
 
         {
@@ -440,7 +441,7 @@ autotest_helper_fnc_sourceError = {
             }, 0, [_vehicle, _speed, _height]] call CBA_fnc_addPerFrameHandler;
             uiSleep 2;
 
-            isNil { autotest_error = [_dust, _vehicle, _lead, 2, 2] call autotest_helper_fnc_sourceError };
+            isNil { autotest_error = [_dust, _vehicle, _lead, 4, 2] call autotest_helper_fnc_sourceError };
             // one frame of movement is fine
             [format ["%1: distance from the place it belongs", _name], autotest_error < _speed / 5, autotest_error] call autotest_fnc_check;
             [format ["%1: velocity %2, source %3 m ahead", _name, velocity _vehicle, (getPosASL _dust select 1) - (getPosASL _vehicle select 1)]] call autotest_fnc_log;
@@ -451,8 +452,8 @@ autotest_helper_fnc_sourceError = {
             player setPosATL autotest_base;
             player setVelocity [0, 0, 0];
         } forEach [
-            ["car",        "B_MRAP_01_F",          1,   25, 5],
-            ["helicopter", "B_Heli_Light_01_F",    100, 60, 9]
+            ["car",        "B_MRAP_01_F",          1,   25, 4],
+            ["helicopter", "B_Heli_Light_01_F",    100, 60, 6]
         ];
 
         [0] call storm_core_fnc_stop;

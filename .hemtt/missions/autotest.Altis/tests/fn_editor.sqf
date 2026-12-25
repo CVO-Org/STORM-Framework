@@ -123,7 +123,7 @@ autotest_editor_rows = {
 
         ["effect", "fog"] call storm_editor_fnc_changed;
         private _rows = call autotest_editor_rows;
-        ["a row per value of the fog", _rows apply { _x select 0 }, ["value", "decay", "base", "dynamic"]] call autotest_fnc_checkEqual;
+        ["a row per value of the fog", _rows apply { _x select 0 }, ["value", "decay", "base", "dynamic", "curve"]] call autotest_fnc_checkEqual;
 
         private _density = (_rows select { (_x select 0) isEqualTo "value" }) select 0 select 1;
         ["a value that fits is kept", [_density, 0.4] call storm_editor_fnc_setValue] call autotest_fnc_check;
@@ -219,11 +219,25 @@ autotest_editor_rows = {
         // the export is still in the field, but the player has copied the text of another storm, with an umlaut
         private _other = +_entry;
         _other set [1, "Stürmchen"];
-        forceUnicode 1;
-        copyToClipboard str _other;
-        ["import from the clipboard", ["import"] call storm_editor_fnc_library] call autotest_fnc_check;
+        // the game only reads the clipboard while its window has the focus
+        if ( isGameFocused ) then {
+            forceUnicode 1;
+            copyToClipboard str _other;
+            forceUnicode 1;
+            private _clipboard = copyFromClipboard;
+            ["condition: the clipboard holds it", _clipboard isEqualTo str _other, _clipboard] call autotest_fnc_check;
+            ["import from the clipboard", ["import"] call storm_editor_fnc_library] call autotest_fnc_check;
+            _library = profileNamespace getVariable [LIBRARY, []];
+            ["it is the text from there", (_library select -1) select 1, "Stürmchen"] call autotest_fnc_checkEqual;
+            _library deleteAt (count _library - 1);
+            profileNamespace setVariable [LIBRARY, _library];
+        } else {
+            ["the window has no focus: import from the clipboard not tested"] call autotest_fnc_log;
+        };
+        (_display displayCtrl IDC_EDITOR_LIB_TEXT) ctrlSetText str _other;
+        ["import with an umlaut from the field", ["import"] call storm_editor_fnc_library] call autotest_fnc_check;
         _library = profileNamespace getVariable [LIBRARY, []];
-        ["it is the text from there", (_library select -1) select 1, "Stürmchen"] call autotest_fnc_checkEqual;
+        ["it has the name", (_library select -1) select 1, "Stürmchen"] call autotest_fnc_checkEqual;
         _library deleteAt (count _library - 1);
         profileNamespace setVariable [LIBRARY, _library];
 
