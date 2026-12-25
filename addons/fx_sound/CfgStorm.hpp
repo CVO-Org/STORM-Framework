@@ -33,7 +33,7 @@ class CfgStorm_Effects {
             ENTRY_NUMBER(distanceMax,0,2000,5,"m");
             ENTRY_NUMBER(pauseMin,0,600,1,"s");
             ENTRY_NUMBER(pauseMax,0,600,1,"s");
-            ENTRY_NUMBER(intensityStart,0,1,0.05,"");
+            ENTRY_NUMBER(intensityStart,0,0.95,0.05,"");
             ENTRY_NUMBER(volume,0,5,0.1,"");
             ENTRY_NUMBER(interval,1,120,1,"s");
         };
@@ -89,6 +89,13 @@ class CfgStorm_EffectPresets {
         sounds[] = {QGVAR(AmbienceHurricane1), QGVAR(AmbienceHurricane2), QGVAR(AmbienceHurricane3)};
         volume = 1.4;
         intensityStart = 0.5;
+    };
+    // hailstones that patter down everywhere around the player. The single large ones are in sfx_debris
+    class GVAR(AmbienceHail): GVAR(base) {
+        scope = 2;
+        type = "ambience";
+        sounds[] = {QGVAR(AmbienceHail1), QGVAR(AmbienceHail2), QGVAR(AmbienceHail3)};
+        volume = 1.8;
     };
 
 

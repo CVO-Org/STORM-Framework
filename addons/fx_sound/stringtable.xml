@@ -18,6 +18,18 @@
             </Key>
         </Container>
         <Container name="CfgSounds">
+            <Key ID="STR_storm_fx_sound_AmbienceHail1">
+                <English>STORM: Ambience hail 1</English>
+                <German>STORM: Ambiente Hagel 1</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_AmbienceHail2">
+                <English>STORM: Ambience hail 2</English>
+                <German>STORM: Ambiente Hagel 2</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_AmbienceHail3">
+                <English>STORM: Ambience hail 3</English>
+                <German>STORM: Ambiente Hagel 3</German>
+            </Key>
             <Key ID="STR_storm_fx_sound_AmbienceHurricane1">
                 <English>STORM: Ambience hurricane 1</English>
                 <German>STORM: Ambiente Orkan 1</German>
