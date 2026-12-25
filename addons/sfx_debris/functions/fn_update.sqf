@@ -28,6 +28,8 @@ if ( _data isEqualTo [] ) exitWith {};
 
 _data params ["_values", "_lastUpdate"];
 _data set [1, CBA_missionTime];
+
+_intensity = linearConversion [_values get "intensitystart", 1, _intensity, 0, 1, true];
 if ( _intensity <= 0 ) exitWith {};
 
 private _chance = (CBA_missionTime - _lastUpdate) / ([_values, _intensity] call FUNC(getInterval));

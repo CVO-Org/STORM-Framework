@@ -12,6 +12,12 @@
 #define PITCH_MAX 0.75
 #define HEARING_DISTANCE 250
 
+// the same for small objects. Their sounds are recordings of hail, so the pitch stays about the same
+#define VOLUME_SMALL 1.5
+#define PITCH_MIN_SMALL 0.8
+#define PITCH_MAX_SMALL 1.15
+#define HEARING_DISTANCE_SMALL 60
+
 #define WATER_SOUNDS ["a3\sounds_f\weapons\hits\water_01.wss", "a3\sounds_f\weapons\hits\water_02.wss", "a3\sounds_f\weapons\hits\water_07.wss"]
 
 /*
@@ -38,7 +44,12 @@ private _isWater = _flight get "water";
 
 private _sound = [_flight get "sound", selectRandom WATER_SOUNDS] select _isWater;
 if ( _sound isNotEqualTo "" ) then {
-    playSound3D [_sound, objNull, false, _impact, VOLUME, PITCH_MIN + random (PITCH_MAX - PITCH_MIN), HEARING_DISTANCE, 0, true];
+    private _size = _flight get "size";
+    ([
+        [VOLUME, PITCH_MIN, PITCH_MAX, HEARING_DISTANCE],
+        [VOLUME_SMALL, PITCH_MIN_SMALL, PITCH_MAX_SMALL, HEARING_DISTANCE_SMALL]
+    ] select (_size > 0 && { _size < SMALL_SIZE })) params ["_volume", "_pitchMin", "_pitchMax", "_distance"];
+    playSound3D [_sound, objNull, false, _impact, _volume, _pitchMin + random (_pitchMax - _pitchMin), _distance, 0, true];
 };
 
 _entry set ["bursts", [[_flight get "dust", [QGVAR(Splash)]] select _isWater, _impact] call FUNC(createSources)];

@@ -4,8 +4,8 @@
 #define STEP_ARC 0.25
 #define STEP_STRAIGHT 1
 
-// seconds after which a flight is given up
-#define TIME_LONGEST 20
+// seconds after which a flight is given up: enough for the highest start with 10 m/s
+#define TIME_LONGEST 60
 
 // a surface that is steeper is a wall: vertical part of its normal
 #define WALL 0.5

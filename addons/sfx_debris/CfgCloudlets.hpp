@@ -120,6 +120,16 @@ class CfgCloudlets {
         animationSpeed[] = {1000};
     };
 
+    // bits of a hailstone
+    class GVAR(Ice): GVAR(Sparks) {
+        lifeTime = 0.5;
+        lifeTimeVar = 0.2;
+        moveVelocity[] = {0, 1.5, 0};
+        moveVelocityVar[] = {1.5, 0.8, 1.5};
+        size[] = {0.05, 0.04, 0.03};
+        color[] = {{0.85, 0.9, 0.95, 0.9}, {0.85, 0.9, 0.95, 0.8}, {0.85, 0.9, 0.95, 0}};
+    };
+
     // on water instead of the other two
     class GVAR(Splash): GVAR(base) {
         interval = 0.01;

@@ -7,13 +7,14 @@
                 <German>Schaden durch Trümmer</German>
             </Key>
             <Key ID="STR_storm_sfx_debris_set_damage_desc">
-                <English>How much falling rocks and flying debris harm units and vehicles, if the storm uses a dangerous preset. 0 % makes all of them harmless. The storms of the mod are always harmless. Also works while a storm is running.</English>
-                <German>Wie stark herabfallende Steine und umherfliegende Trümmer Einheiten und Fahrzeuge verletzen, wenn der Sturm ein gefährliches Preset benutzt. Bei 0 % sind alle harmlos. Die Stürme der Mod sind immer harmlos. Wirkt auch während eines laufenden Sturms.</German>
+                <English>How much falling rocks, large hailstones and flying debris harm units and vehicles, if the storm uses a dangerous preset. 0 % makes all of them harmless. Of the storms of the mod, only the dangerous hailstorm does damage. Also works while a storm is running.</English>
+                <German>Wie stark herabfallende Steine, große Hagelkörner und umherfliegende Trümmer Einheiten und Fahrzeuge verletzen, wenn der Sturm ein gefährliches Preset benutzt. Bei 0 % sind alle harmlos. Von den Stürmen der Mod macht nur der gefährliche Hagelsturm Schaden. Wirkt auch während eines laufenden Sturms.</German>
             </Key>
         </Container>
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_storm_sfx_debris_set_cat_main">
                 <English>storm - SFX Debris</English>
+                <German>storm - SFX Debris</German>
             </Key>
         </Container>
         <Container name="Entries">
@@ -88,6 +89,14 @@
             <Key ID="STR_storm_sfx_debris_entry_height_desc">
                 <English>Height above the ground at which an object appears.</English>
                 <German>Höhe über dem Boden, in der ein Objekt erscheint.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_intensityStart">
+                <English>Starts at intensity</English>
+                <German>Beginnt ab Intensität</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_intensityStart_desc">
+                <English>Nothing falls below this intensity of the storm.</English>
+                <German>Unter dieser Intensität des Sturms fällt nichts.</German>
             </Key>
             <Key ID="STR_storm_sfx_debris_entry_intervalMax">
                 <English>Pause when weak</English>
