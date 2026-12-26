@@ -85,6 +85,7 @@
         uiSleep 10;
         ["ACE simulates the wind", ace_weather_enabled && { vectorMagnitude wind > 0 } && { !isNil "ace_weather_next_wind_speed" }, wind] call autotest_fnc_check;
 
+        autotest_weather_mission = [rainParams, rain];
         setRain MISSION_SNOW;
         0 setRain 0.4;
         setHumidity 0.8;
@@ -476,5 +477,21 @@
 
         [2] call storm_core_fnc_stop;
         [4] call autotest_helper_fnc_checkClean;
-    }, 40]
+
+        // the snow of "Snowy mission" ends here, the other suites need the weather of the mission
+        autotest_weather_mission params ["_rainParams", "_rain"];
+        setRain _rainParams;
+        0 setRain _rain;
+        // the effect keeps the weather from before the first storm until the clouds are back, so it would bring the snow back
+        if ( !isNil "storm_fx_weather_baseline" ) then { storm_fx_weather_baseline set ["rainParams", _rainParams] };
+        ["no snow left for the other suites", [{ rainParams isEqualTo _this }, 5, _rainParams] call autotest_fnc_waitFor, rainParams] call autotest_fnc_check;
+
+        ["weathertest_Snow", 2, 0.5] call storm_core_fnc_request;
+        ["it snows in the next snowstorm", [{ rainParams isNotEqualTo _this }, 8, _rainParams] call autotest_fnc_waitFor, rainParams] call autotest_fnc_check;
+        uiSleep 2;
+        [2] call storm_core_fnc_stop;
+        [4] call autotest_helper_fnc_checkClean;
+        ["and the rain of the mission is back after it", [{ rainParams isEqualTo _this }, 5, _rainParams] call autotest_fnc_waitFor, rainParams] call autotest_fnc_check;
+        autotest_weather_mission = nil;
+    }, 80]
 ]
