@@ -9,7 +9,8 @@
 * - Eden (storm_sfx_leaves_Tree): on the server, when the module is activated. A synchronised object comes first,
 *   otherwise the plant of the terrain nearest to the module. Preset, intensity and duration come from the attributes.
 * - Zeus (storm_sfx_leaves_Tree_Breeze, _Storm): on the machine of the Zeus. The nearest plant gets the preset of the
-*   module until the mission ends; if it already has leaves of a module, they are taken away. The module is deleted.
+*   module until the mission ends. The module stays at the tree: when a Zeus deletes it, the leaves stop. If the plant
+*   already has leaves of a module, they are taken away together with both modules.
 *
 * Arguments:
 * 0: Module <OBJECT>
@@ -41,10 +42,12 @@ private _zeusPreset = getText (configOf _logic >> QGVAR(preset));
 if ( _zeusPreset isNotEqualTo "" ) exitWith {
     if ( isNull _tree ) then {
         [objNull, LLSTRING(module_noTree)] call BIS_fnc_showCuratorFeedbackMessage;
+        deleteVehicle _logic;
     } else {
-        [QGVAR(toggleTree), [_tree, _zeusPreset]] call CBA_fnc_serverEvent;
+        // shows the Zeus which plant it is
+        _logic setPosATL getPosATL _tree;
+        [QGVAR(toggleTree), [_tree, _zeusPreset, _logic]] call CBA_fnc_serverEvent;
     };
-    deleteVehicle _logic;
 };
 
 // Eden
@@ -57,5 +60,6 @@ private _duration = _logic getVariable ["Duration", 0];
     _tree,
     _logic getVariable ["Preset", QGVAR(Breeze)],
     _logic getVariable ["Intensity", 1],
-    [-1, _duration] select (_duration > 0)
+    [-1, _duration] select (_duration > 0),
+    _logic
 ] call FUNC(addTree);

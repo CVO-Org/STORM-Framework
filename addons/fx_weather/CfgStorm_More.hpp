@@ -1,5 +1,4 @@
     // Weather of the storms in addons\presets\CfgStorm_More.hpp. Included at the end of CfgStorm_EffectPresets.
-    // Their look isn't tuned yet.
 
     // --- Rain. It looks like the rain of the terrain, so on a winter terrain it snows
     class GVAR(Thunderstorm): GVAR(base) {
@@ -29,6 +28,7 @@
         rain = 1;
         wind = 30;
         gusts = 1;
+        gustPause = 6;
         waves = 1;
         lightnings = 0.2;
     };
@@ -58,6 +58,7 @@
         rain = 0;
         wind = 18;
         gusts = 1;
+        gustPause = 8;
         waves = 1;
         lightnings = 0;
     };
@@ -71,6 +72,7 @@
         waves = 0.5;
         lightnings = 0;
         temperature = -10;
+        humidity = 0.25;
     };
 
     class GVAR(IceFog): GVAR(base) {
@@ -81,6 +83,7 @@
         waves = 0;
         lightnings = 0;
         temperature = -20;
+        humidity = 0.25;
     };
 
     // only clouds, so that no sun shines through the fog. The wind stays
@@ -98,6 +101,7 @@
         gusts = 0.2;
         waves = 0.2;
         lightnings = 0;
+        humidity = 0;       // ash covers wet ground
     };
 
     class GVAR(NuclearFallout): GVAR(AshRain) {
@@ -114,4 +118,5 @@
         waves = 0.3;
         lightnings = 0;
         temperature = 8;
+        humidity = 0;
     };

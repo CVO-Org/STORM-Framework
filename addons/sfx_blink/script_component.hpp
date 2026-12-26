@@ -24,7 +24,7 @@
 #define SERIES_UPPER 70
 #define SERIES_LOWER 40
 // points per second the eyes recover without wind, in cover or with eye protection
-#define DECAY 1
+#define DECAY 2
 // points per second once nothing irritates the eyes any more (no storm, no wind): after a storm they are clear within seconds
 #define DECAY_CALM 10
 // during a series the eyes get irritated half as fast, so that a dense storm doesn't keep the player blinking forever
@@ -40,7 +40,7 @@
 // One blink: seconds, random in between
 #define BLINK_DURATION_MIN 0.15
 #define BLINK_DURATION_MAX 0.5
-// chance that a blink only flutters: the lids close to FLUTTER_MIN..FLUTTER_MAX
+// chance that a blink only flutters: the lids close to FLUTTER_MIN..FLUTTER_MAX of what squinting leaves open
 #define FLUTTER_CHANCE 0.2
 #define FLUTTER_MIN 0.4
 #define FLUTTER_MAX 0.7
@@ -61,7 +61,7 @@
 #define GRIT_RATE 0.25
 #define GRIT_MAX 55
 // points of grit per second that go away by themselves: in cover or with eye protection, and once nothing irritates the eyes any more
-#define GRIT_DECAY 0.25
+#define GRIT_DECAY 0.5
 #define GRIT_DECAY_CALM 2
 // rubbing the eyes: points it takes away on top of the grit, seconds with closed eyes, seconds until the next time (real time)
 #define RUB_RELIEF 40
@@ -87,9 +87,11 @@
 #define LID_LINE 0.683
 #define LID_MEET 0.58
 
-// Squinting: the lids start to close at SQUINT_START and are at SQUINT_MAX at 100. 1 would be closed
+// Squinting: the lids start to close at SQUINT_START and are at SQUINT_MAX at 100. 1 would be closed. Up to about a third, only
+// their soft edge is on the screen. They close fast at first (power below 1), so they show as soon as some sand is in the eyes
 #define SQUINT_START 20
-#define SQUINT_MAX 0.33
+#define SQUINT_MAX 0.6
+#define SQUINT_POWER 0.5
 // how dark the lids are while squinting
 #define SQUINT_ALPHA 0.9
 

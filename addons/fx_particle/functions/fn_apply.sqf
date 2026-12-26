@@ -36,20 +36,15 @@ if !( isClass (configFile >> "CfgCloudlets" >> _cloudlet) ) exitWith {
     ERROR_2("Effect preset '%1': there is no class '%2' in CfgCloudlets of any loaded mod",_name,_cloudlet);
 };
 
-// [source, place, since when it is there, how long it stays]
-private _sources = [];
-for "_i" from 1 to ((_preset get "sources") max 1) do {
-    private _source = "#particlesource" createVehicleLocal [0, 0, 0];
-    _source setParticleClass _cloudlet;
-    _sources pushBack [_source, [], 0, -1];
-};
+private _sources = [_cloudlet, _preset get "sources"] call FUNC(createSources);
 
 if ( isNil QGVAR(sources) ) then {
     GVAR(sources) = createHashMap;
     GVAR(moveHandle)  = [FUNC(moveSources)] call CBA_fnc_addPerFrameHandler;
     GVAR(adaptHandle) = [{ [diag_fps] call FUNC(adaptAmount) }, 1] call CBA_fnc_addPerFrameHandler;
 };
-GVAR(sources) set [_slot, [_name, _preset, _sources]];
+// at the end: with the particles for the night, with those for the inside of a building
+GVAR(sources) set [_slot, [_name, _preset, _sources, false, false]];
 
 // in the same frame, so nothing is dropped at the wrong place or with the interval of the class
 [] call FUNC(moveSources);

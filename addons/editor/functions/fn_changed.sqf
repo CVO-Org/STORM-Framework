@@ -47,6 +47,7 @@ switch ( _key ) do {
         _settings set ["effects", [_value] call FUNC(baseEffects)];
         _settings set ["values", createHashMap];
         _settings set ["active", createHashMap];
+        _settings set ["entry", ""];
         [_display] call FUNC(fillEffects);
         [_display] call FUNC(showEffect);
     };

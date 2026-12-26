@@ -8,6 +8,7 @@
 * Arguments:
 * 0: Tree <OBJECT>
 * 1: Effect preset <STRING>
+* 2: Module of the Zeus. It stays at the tree, and the leaves stop when it is deleted <OBJECT> (default: objNull)
 *
 * Return Value:
 * None
@@ -18,8 +19,11 @@
 * Public: No
 */
 
-params ["_tree", "_name"];
+params ["_tree", "_name", ["_helper", objNull]];
 
-if ( GETMGVAR(fixed,[]) findIf { (_x select 0) isEqualTo _tree } >= 0 ) exitWith { [_tree] call FUNC(removeTree) };
+if ( GETMGVAR(fixed,[]) findIf { (_x select 0) isEqualTo _tree } >= 0 ) exitWith {
+    [_tree] call FUNC(removeTree);
+    deleteVehicle _helper;
+};
 
-[_tree, _name] call FUNC(addTree);
+[_tree, _name, 1, -1, _helper] call FUNC(addTree);

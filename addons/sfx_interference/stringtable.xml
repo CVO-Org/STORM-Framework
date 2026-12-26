@@ -30,6 +30,7 @@
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_storm_sfx_interference_set_cat_main">
                 <English>storm - SFX Interference</English>
+                <German>storm - SFX Interference</German>
             </Key>
         </Container>
         <Container name="Entries">

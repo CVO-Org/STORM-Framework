@@ -167,7 +167,7 @@ autotest_helper_fnc_logRoof = {
         ["from, depth and until", _closure, [40, 60, 60, 30]] call autotest_fnc_checkEqual;
 
         private _squint = [0, 20, 60, 100, 200] apply { round (([_x] call storm_sfx_blink_fnc_getSquint) * 1000) };
-        ["squinting from 20 on, at most a third", _squint, [0, 0, 165, 330, 330]] call autotest_fnc_checkEqual;
+        ["squinting from 20 on, clearly visible at 60", _squint, [0, 0, 424, 600, 600]] call autotest_fnc_checkEqual;
     }],
 
     ["Storm and wind: the stronger counts", {
@@ -342,7 +342,7 @@ autotest_helper_fnc_logRoof = {
         storm_sfx_blink_irritation = 50;
         uiSleep 0.6;
         private _lid = call autotest_helper_fnc_lidHeight;
-        ["at 50 the lids are a bit closed", _lid > 0.05 && { _lid < 0.21 }, _lid] call autotest_fnc_check;
+        ["at 50 the lids are a bit closed", _lid > 0.25 && { _lid < 0.4 }, _lid] call autotest_fnc_check;
 
         // a storm never begins with a blink
         storm_sfx_blink_irritation = 69.5;

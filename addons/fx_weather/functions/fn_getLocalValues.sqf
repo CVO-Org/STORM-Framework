@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Client: calculates gusts, waves and lightnings at a given time of the running transition.
+* Client: calculates gusts, waves, lightnings and humidity at a given time of the running transition.
 *
 * Arguments:
 * 0: Time <NUMBER>

@@ -26,6 +26,7 @@
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_storm_sfx_leaves_set_cat_main">
                 <English>storm - SFX Leaves</English>
+                <German>storm - SFX Leaves</German>
             </Key>
         </Container>
         <Container name="Entries">

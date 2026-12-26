@@ -1,12 +1,12 @@
-// Blinking: players without eye protection have to blink outside.
+// Blinking: the storm irritates the eyes of players who are outside without eye protection. Then the lids close a bit, and now and
+// then they blink a few times.
 class storm_sfx_blink_base;
 
 class mytag_blink_RedDust: storm_sfx_blink_base {
     scope = 2;
 
-    pauseMin = 8;           // seconds between two blinks in the full storm, at least 3
-    pauseMax = 60;          // and in a very weak one
-    duration = 0.35;        // seconds one blink takes, 0.1 to 1
-    darkness = 0.9;         // 0: not dark at all, 1: black
-    blur = 1.5;             // 0: none
+    irritation = 3;         // how fast the eyes get irritated. 3: sand, 1.5: snow, 0.5: only strong wind
+    darkness = 0.9;         // of a blink. 0: not dark at all, 1: black
+    blur = 1.5;             // of a blink. 0: none
+    gogglesDust = 1.2;      // how fast dust collects on ACE goggles. 1.2: a bit more every 85 seconds, 0: never
 };

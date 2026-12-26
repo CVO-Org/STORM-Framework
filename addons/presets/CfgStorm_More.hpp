@@ -5,6 +5,7 @@
     // --- Sand, dust and heat
     class GVAR(Sandstorm_Thunder): GVAR(Sandstorm) {
         displayName = CSTRING(Sandstorm_Thunder);
+        description = CSTRING(Sandstorm_Thunder_desc);
 
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_70)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
@@ -15,6 +16,7 @@
     // sand that can be seen moving, with less fog and colour in front of it
     class GVAR(Sandstorm_Drift): GVAR(Sandstorm) {
         displayName = CSTRING(Sandstorm_Drift);
+        description = CSTRING(Sandstorm_Drift_desc);
 
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_70)}; };
         class particle: particle { presets[] = {QEGVAR(fx_particle,SandBands), QEGVAR(fx_particle,SandGrains), QEGVAR(fx_particle,Dust_Cloud_Own), QEGVAR(fx_particle,Dust_Cloud_Own_2), QEGVAR(fx_particle,Dust_Cloud_Own_3), QEGVAR(fx_particle,Dust_Cloud_Own_4), QEGVAR(fx_particle,SandPuffs), QEGVAR(fx_particle,SandPuffs_Dark), QEGVAR(fx_particle,SandPuffs_High)}; };
@@ -26,6 +28,7 @@
     class GVAR(DustHaze): GVAR(base) {
         scope = 2;
         displayName = CSTRING(DustHaze);
+        description = CSTRING(DustHaze_desc);
 
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_30)}; };
         class particle: particle { presets[] = {QEGVAR(fx_particle,Dust_50), QEGVAR(fx_particle,HeatShimmer)}; };
@@ -38,6 +41,7 @@
     class GVAR(Heatwave): GVAR(base) {
         scope = 2;
         displayName = CSTRING(Heatwave);
+        description = CSTRING(Heatwave_desc);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,Heatwave)}; };
         class particle: particle { presets[] = {QEGVAR(fx_particle,HeatShimmer)}; };
@@ -46,17 +50,19 @@
 
 
     // --- Snow and ice
-    // 15,000 particles, no room for more
+    // 9,200 particles
     class GVAR(SnowStorm_WhiteOut): GVAR(SnowStorm) {
         displayName = CSTRING(SnowStorm_WhiteOut);
+        description = CSTRING(SnowStorm_WhiteOut_desc);
 
-        class particle: particle { presets[] = {QEGVAR(fx_particle,Snow), QEGVAR(fx_particle,SnowBurst_35)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Snow), QEGVAR(fx_particle,SnowBands), QEGVAR(fx_particle,SnowHaze), QEGVAR(fx_particle,SnowBurst_35)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow), QEGVAR(fx_post,FG_Storm_10), QEGVAR(fx_post,DB_20)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
     };
 
     class GVAR(SnowStorm_Thunder): GVAR(SnowStorm) {
         displayName = CSTRING(SnowStorm_Thunder);
+        description = CSTRING(SnowStorm_Thunder_desc);
 
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
         class lightning          { presets[] = {QEGVAR(sfx_lightning,Approaching), QEGVAR(sfx_lightning,NonLethal_Frequent)}; coef = 1; };
@@ -66,23 +72,26 @@
     class GVAR(GroundBlizzard): GVAR(base) {
         scope = 2;
         displayName = CSTRING(GroundBlizzard);
+        description = CSTRING(GroundBlizzard_desc);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,GroundBlizzard)}; };
-        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_50)}; };
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Ground_50)}; };
         class particle: particle { presets[] = {QEGVAR(fx_particle,SnowHaze), QEGVAR(fx_particle,SnowBands), QEGVAR(fx_particle,SnowPuffs)}; };
         class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts), QEGVAR(fx_sound,Gusts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow), QEGVAR(fx_post,FG_Storm_10)}; };
-        class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 0.8; };
+        class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
         class blink              { presets[] = {QEGVAR(sfx_blink,Snow)}; coef = 1; };
     };
 
     class GVAR(IceFog): GVAR(base) {
         scope = 2;
         displayName = CSTRING(IceFog);
+        description = CSTRING(IceFog_desc);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,IceFog)}; };
-        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_70)}; };
-        class post: post         { presets[] = {QEGVAR(fx_post,CC_Frosted_Blue_Purple), QEGVAR(fx_post,FG_Basic)}; };
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Ground_70)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,FrostMist), QEGVAR(fx_particle,IceCrystals)}; };
+        class post: post         { presets[] = {QEGVAR(fx_post,CC_IceFog), QEGVAR(fx_post,FG_Basic)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
     };
 
@@ -91,10 +100,11 @@
     class GVAR(Thunderstorm): GVAR(base) {
         scope = 2;
         displayName = CSTRING(Thunderstorm);
+        description = CSTRING(Thunderstorm_desc);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,Thunderstorm)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_30)}; };
-        class particle: particle { presets[] = {QEGVAR(fx_particle,Leaves), QEGVAR(fx_particle,Twigs)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Leaves), QEGVAR(fx_particle,Twigs), QEGVAR(fx_particle,RainSplash)}; };
         class sound: sound       { presets[] = {QEGVAR(fx_sound,WindBursts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow_Bleak)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 0.5; };
@@ -107,6 +117,7 @@
     class GVAR(Gale): GVAR(base) {
         scope = 2;
         displayName = CSTRING(Gale);
+        description = CSTRING(Gale_desc);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,Gale)}; };
         class particle: particle { presets[] = {QEGVAR(fx_particle,Leaves), QEGVAR(fx_particle,Leaves_Dry), QEGVAR(fx_particle,Twigs)}; };
@@ -121,6 +132,7 @@
     class GVAR(DenseFog): GVAR(base) {
         scope = 2;
         displayName = CSTRING(DenseFog);
+        description = CSTRING(DenseFog_desc);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,DenseFog)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_90)}; };
@@ -131,11 +143,12 @@
     class GVAR(Hailstorm): GVAR(base) {
         scope = 2;
         displayName = CSTRING(Hailstorm);
+        description = CSTRING(Hailstorm_desc);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,Hailstorm)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_30)}; };
-        class particle: particle { presets[] = {QEGVAR(fx_particle,Hail)}; };
-        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindBursts)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Hail), QEGVAR(fx_particle,Hail_Large)}; };
+        class sound: sound       { presets[] = {QEGVAR(fx_sound,AmbienceHail), QEGVAR(fx_sound,WindBursts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow_Bleak)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 0.5; };
         class lightning          { presets[] = {QEGVAR(sfx_lightning,Approaching)}; coef = 0.3; };
@@ -143,12 +156,21 @@
         class leaves             { presets[] = {QEGVAR(sfx_leaves,Storm)}; coef = 0.6; };
     };
 
+    // the same, but above 80 % large stones injure everyone who isn't under a roof
+    class GVAR(Hailstorm_Severe): GVAR(Hailstorm) {
+        displayName = CSTRING(Hailstorm_Severe);
+        description = CSTRING(Hailstorm_Severe_desc);
+        class debris             { presets[] = {QEGVAR(sfx_debris,Hailstones)}; coef = 1; };
+    };
+
     class GVAR(Monsoon): GVAR(base) {
         scope = 2;
         displayName = CSTRING(Monsoon);
+        description = CSTRING(Monsoon_desc);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,Monsoon)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_50)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,RainSplash)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_Monsoon), QEGVAR(fx_post,DB_05)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 0.8; };
         class leaves             { presets[] = {QEGVAR(sfx_leaves,Storm)}; coef = 0.6; };
@@ -158,10 +180,11 @@
     class GVAR(Hurricane): GVAR(base) {
         scope = 2;
         displayName = CSTRING(Hurricane);
+        description = CSTRING(Hurricane_desc);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,Hurricane)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_70)}; };
-        class particle: particle { presets[] = {QEGVAR(fx_particle,Branches), QEGVAR(fx_particle,Leaves)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Branches), QEGVAR(fx_particle,Leaves), QEGVAR(fx_particle,RainSplash)}; };
         class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts), QEGVAR(fx_sound,Gusts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow_Bleak), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
@@ -177,6 +200,7 @@
     class GVAR(AshRain): GVAR(base) {
         scope = 2;
         displayName = CSTRING(AshRain);
+        description = CSTRING(AshRain_desc);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,AshRain)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_70)}; };
@@ -185,7 +209,7 @@
         class post: post         { presets[] = {QEGVAR(fx_post,CC_Ash), QEGVAR(fx_post,FG_Storm)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
         class blink              { presets[] = {QEGVAR(sfx_blink,Sand)}; coef = 1; };
-        class debris             { presets[] = {QEGVAR(sfx_debris,Rocks)}; coef = 1; };
+        class debris             { presets[] = {QEGVAR(sfx_debris,Rocks), QEGVAR(sfx_debris,Rocks_Large)}; coef = 1; };
         class lightning          { presets[] = {QEGVAR(sfx_lightning,Distant)}; coef = 0.5; };
         class interference       { presets[] = {QEGVAR(sfx_interference,Light)}; coef = 0.3; };
     };
@@ -193,6 +217,7 @@
     class GVAR(NuclearFallout): GVAR(base) {
         scope = 2;
         displayName = CSTRING(NuclearFallout);
+        description = CSTRING(NuclearFallout_desc);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,NuclearFallout)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_50)}; };
@@ -206,6 +231,7 @@
     class GVAR(IonStorm): GVAR(base) {
         scope = 2;
         displayName = CSTRING(IonStorm);
+        description = CSTRING(IonStorm_desc);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,Sandstorm)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_50)}; };
@@ -220,6 +246,7 @@
     class GVAR(WildfireSmoke): GVAR(base) {
         scope = 2;
         displayName = CSTRING(WildfireSmoke);
+        description = CSTRING(WildfireSmoke_desc);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,WildfireSmoke)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Static_70)}; };

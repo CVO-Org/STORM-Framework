@@ -43,9 +43,9 @@
 
     ["Formula", {
         private _baseline = createHashMapFromArray [
-            ["overcast", 0.5], ["rain", 0.25], ["gusts", 0.5], ["waves", 0], ["lightnings", 1], ["wind", [3, 4, 0]]
+            ["overcast", 0.5], ["rain", 0.25], ["gusts", 0.5], ["waves", 0], ["lightnings", 1], ["wind", [3, 4, 0]], ["humidity", 0.8]
         ];
-        private _preset = createHashMapFromArray [ ["overcast", 1], ["rain", 0.75], ["lightnings", 0], ["wind", 10], ["gusts", ""] ];
+        private _preset = createHashMapFromArray [ ["overcast", 1], ["rain", 0.75], ["lightnings", 0], ["wind", 10], ["gusts", ""], ["humidity", 0.25] ];
 
         {
             _x params ["_name", "_intensity", "_key", "_expected"];
@@ -59,7 +59,9 @@
             ["halfway down",                        0.5, "lightnings", 0.5      ],
             ["wind keeps the direction",            1,   "wind",       [6, 8, 0]],
             ["wind halfway",                        0.5, "wind",       [4.5, 6, 0]],
-            ["wind at intensity 0",                 0,   "wind",       [3, 4, 0]]
+            ["wind at intensity 0",                 0,   "wind",       [3, 4, 0]],
+            ["humidity: a weak storm covers the ground too", 0.1, "humidity", 0.25],
+            ["humidity at intensity 0",             0,   "humidity",   0.8      ]
         ];
 
         private _keys = keys ([_preset, 1, _baseline] call storm_fx_weather_fnc_getTargets);
@@ -178,12 +180,25 @@
         [format ["wind 10 s later: %1", wind]] call autotest_fnc_log;
 
         // the baseline stays on purpose until the clouds are back
-        private _left = ["transition", "windHandle", "gust", "aceWindDisabled", "humidity", "baselineOvercast"] select { !isNil { missionNamespace getVariable ("storm_fx_weather_" + _x) } };
+        private _left = ["transition", "windHandle", "gust", "aceWindDisabled", "localHandle", "localTransition", "baselineOvercast"] select { !isNil { missionNamespace getVariable ("storm_fx_weather_" + _x) } };
         ["nothing left", _left, []] call autotest_fnc_checkEqual;
         ["no JIP event left", isNil { cba_events_eventNamespaceJIP getVariable "storm_fx_weather_rainParams" } && { isNil { cba_events_eventNamespaceJIP getVariable "storm_fx_weather_localValues" } }] call autotest_fnc_check;
         ["no wind loop left", cba_common_perFrameHandlerArray findIf { (_x select 0) isEqualTo storm_fx_weather_fnc_windLoop }, -1] call autotest_fnc_checkEqual;
         [] call autotest_helper_fnc_checkClean;
     }, 40],
+
+    ["From snow to rain: the ground may get wet", {
+        ["weathertest_Snow", 0, 1] call storm_core_fnc_request;
+        uiSleep 2;
+        private _snow = (storm_fx_weather_transition get "target") getOrDefault ["humidity", -1];
+        ["the snow holds the humidity", _snow, 0.25] call autotest_fnc_checkEqual;
+        ["weathertest_Rain", 0, 1] call storm_core_fnc_request;
+        uiSleep 2;
+        ["the rain leaves it to the engine", "humidity" in (storm_fx_weather_transition get "target"), false] call autotest_fnc_checkEqual;
+        [0] call storm_core_fnc_stop;
+        uiSleep 3;
+        [] call autotest_helper_fnc_checkClean;
+    }, 20],
 
     ["Several storms in a row", {
         private _baseline = +storm_fx_weather_baseline;
@@ -243,6 +258,7 @@
         private _keys = keys (storm_fx_weather_transition get "target");
         _keys sort true;
         ["only wind is changed, and the engine's gusts are off", _keys, ["gusts", "wind"]] call autotest_fnc_checkEqual;
+        ["12 seconds between gusts without a value in the preset", storm_fx_weather_transition get "gustPause", 12] call autotest_fnc_checkEqual;
         ["no own gusts without a value in the preset", storm_fx_weather_transition get "gustTarget", 0] call autotest_fnc_checkEqual;
         ["overcast", overcastForecast, _forecast] call autotest_fnc_checkEqual;
         [2] call storm_core_fnc_stop;
@@ -331,6 +347,7 @@
         private _baseline = +storm_fx_weather_baseline;
         ["the engine's gusts are off", gusts < 0.01, gusts] call autotest_fnc_check;
         ["the wind loop runs for the gusts", !isNil "storm_fx_weather_windHandle"] call autotest_fnc_check;
+        ["the pause between two gusts comes from the preset", storm_fx_weather_transition get "gustPause", 3] call autotest_fnc_checkEqual;
 
         // 10 m/s, at gusts 1 up to 40 % more. 1.5 m/s for the engine, which follows setWind with a delay
         private _min = 1e9;

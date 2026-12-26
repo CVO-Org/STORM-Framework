@@ -9,6 +9,7 @@ class mytag_lightning_Dry: storm_sfx_lightning_base {
     distanceMin = 80;       // metres from the players
     distanceMax = 800;
     attraction = 50;        // the tallest object within so many metres gets hit. 0: none
+    fire = 60;              // seconds that grass or a tree burns after a strike. It harms nobody. 0: no fire
 
     // Damage. With 0 for both, a strike is harmless
     damage = 0;             // for people, 1 kills

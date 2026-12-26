@@ -33,7 +33,9 @@ private _kind = GVAR(kinds) get _key;
 if ( !isNil "_kind" ) exitWith { _kind };
 
 private _config = configFile >> "CfgStorm_Trees";
-_kind = toLowerANSI getText (_config >> _model >> "kind");
+private _class = missionConfigFile >> "CfgStorm_Trees" >> _model;
+if ( !isClass _class ) then { _class = _config >> _model };
+_kind = toLowerANSI getText (_class >> "kind");
 
 if ( _kind isEqualTo "" ) then {
     {

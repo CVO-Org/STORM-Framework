@@ -120,6 +120,7 @@ autotest_helper_fnc_checkNoDebris = {
             ["autotest_debris_fast",   [["objects", _objects], ["intervalmin", 1], ["intervalmax", 1], ["number", 2], ["trail", ["storm_sfx_debris_TrailSmoke"]], ["glow", 0.4]]],
             // too far away to be shown, for tests with hundreds of objects
             ["autotest_debris_far",    [["objects", _objects], ["intervalmin", 8], ["distancemin", 6000], ["distancemax", 6500]]],
+            ["autotest_debris_late",   [["objects", _objects], ["intervalmin", 8], ["distancemin", 6000], ["distancemax", 6500], ["intensitystart", 0.8]]],
             // in the air for about 15 seconds
             ["autotest_debris_lethal", [["objects", _objects], ["intervalmin", 1], ["intervalmax", 1], ["speed", 10], ["damage", 2], ["damageradius", 500]]],
             ["autotest_debris_empty",  []]
@@ -128,9 +129,9 @@ autotest_helper_fnc_checkNoDebris = {
         private _names = "getText (_x >> 'effect') == 'debris' && { getNumber (_x >> 'scope') == 2 }" configClasses (configFile >> "CfgStorm_EffectPresets");
         _names = _names apply { configName _x };
         _names sort true;
-        ["all presets", _names, ["storm_sfx_debris_Debris", "storm_sfx_debris_Debris_Dangerous", "storm_sfx_debris_Rocks", "storm_sfx_debris_Rocks_Dangerous"]] call autotest_fnc_checkEqual;
+        ["all presets", _names, ["storm_sfx_debris_Debris", "storm_sfx_debris_Debris_Dangerous", "storm_sfx_debris_Hailstones", "storm_sfx_debris_Rocks", "storm_sfx_debris_Rocks_Dangerous", "storm_sfx_debris_Rocks_Large"]] call autotest_fnc_checkEqual;
 
-        private _keys = ["intervalmin", "intervalmax", "number", "distancemin", "distancemax", "height", "flightdistance", "speed", "spin", "glow", "lifetime", "damage", "damagevehicle", "damageradius"];
+        private _keys = ["intervalmin", "intervalmax", "number", "distancemin", "distancemax", "height", "flightdistance", "speed", "spin", "glow", "lifetime", "damage", "damagevehicle", "damageradius", "intensitystart", "burntime", "mark", "crater"];
         {
             private _name = _x;
             private _values = [_name] call storm_sfx_debris_fnc_getValues;
@@ -145,10 +146,10 @@ autotest_helper_fnc_checkNoDebris = {
             [_name + ": all models and sounds exist", _files select { !fileExists _x }, []] call autotest_fnc_checkEqual;
 
             private _damage = [_values get "damage", _values get "damagevehicle"];
-            if ( "Dangerous" in _name ) then {
-                [_name + " harms", selectMin _damage > 0, _damage] call autotest_fnc_check;
-            } else {
-                [_name + " has no damage", _damage, [0, 0]] call autotest_fnc_checkEqual;
+            switch ( true ) do {
+                case ( "Dangerous" in _name ):  { [_name + " harms", selectMin _damage > 0, _damage] call autotest_fnc_check };
+                case ( "Hailstones" in _name ): { [_name + " harms, but only units and not much", _damage, [0.12, 0]] call autotest_fnc_checkEqual };
+                default                         { [_name + " has no damage", _damage, [0, 0]] call autotest_fnc_checkEqual };
             };
         } forEach _names;
 
@@ -167,7 +168,7 @@ autotest_helper_fnc_checkNoDebris = {
                 ["no roadway LOD", allLODs _object select { "roadway" in toLowerANSI (_x select 1) }, []] call autotest_fnc_checkEqual;
                 deleteVehicle _object;
             } forEach (([_x] call storm_sfx_debris_fnc_getValues) get "objects");
-        } forEach ["storm_sfx_debris_Rocks", "storm_sfx_debris_Debris"];
+        } forEach ["storm_sfx_debris_Rocks", "storm_sfx_debris_Debris", "storm_sfx_debris_Hailstones"];
     }],
 
     ["Interval and number follow the intensity", {
@@ -180,13 +181,13 @@ autotest_helper_fnc_checkNoDebris = {
 
         // 2000 seconds of a storm at once. The showers come by chance, so only roughly as many as expected
         private _fnc_count = {
-            params ["_intensity"];
+            params ["_intensity", ["_preset", "autotest_debris_far"]];
             isNil {
                 autotest_flights = [];
-                ["autotest_slot", "autotest_debris_far"] call storm_sfx_debris_fnc_apply;
+                ["autotest_slot", _preset] call storm_sfx_debris_fnc_apply;
                 for "_i" from 1 to 2000 do {
                     (storm_sfx_debris_slots get "autotest_slot") set [1, CBA_missionTime - 1];
-                    ["autotest_slot", "autotest_debris_far", _intensity] call storm_sfx_debris_fnc_update;
+                    ["autotest_slot", _preset, _intensity] call storm_sfx_debris_fnc_update;
                 };
                 ["autotest_slot"] call storm_sfx_debris_fnc_remove;
             };
@@ -194,10 +195,10 @@ autotest_helper_fnc_checkNoDebris = {
         };
         // number 2: one object per shower at 0.1, two at 1
         {
-            _x params ["_intensity", "_expected"];
-            private _got = [_intensity] call _fnc_count;
-            [format ["objects in 2000 s at intensity %1, about %2", _intensity, _expected], abs (_got - _expected) <= _expected * 0.4, _got] call autotest_fnc_check;
-        } forEach [ [0, 0], [0.1, 55], [1, 500] ];
+            _x params ["_intensity", "_expected", ["_preset", "autotest_debris_far"]];
+            private _got = [_intensity, _preset] call _fnc_count;
+            [format ["%1: objects in 2000 s at intensity %2, about %3", _preset, _intensity, _expected], abs (_got - _expected) <= _expected * 0.4, _got] call autotest_fnc_check;
+        } forEach [ [0, 0], [0.1, 55], [1, 500], [0.8, 0, "autotest_debris_late"], [0.82, 55, "autotest_debris_late"], [1, 500, "autotest_debris_late"] ];
     }],
 
     ["Flights", {
@@ -328,6 +329,8 @@ autotest_helper_fnc_checkNoDebris = {
 
         private _position = (getPosASL player) vectorAdd [0, 60, 0];
         _position set [2, getTerrainHeightASL _position];
+        // it can change while the rock falls
+        private _rain = rain;
         [_position] call storm_sfx_debris_fnc_drop;
 
         ["one object", count autotest_flights, 1] call autotest_fnc_checkEqual;
@@ -352,8 +355,142 @@ autotest_helper_fnc_checkNoDebris = {
         uiSleep 0.5;
         ["the dust ends", count (_entry get "bursts"), 0] call autotest_fnc_checkEqual;
 
-        [15] call autotest_helper_fnc_checkNoDebris;
-    }, 60],
+        // it burns on the ground, less in the rain
+        ["as long as it should", abs ((_flight get "burntime") - 40 * (1 - 0.7 * _rain)) < 1, [_flight get "burntime", _rain]] call autotest_fnc_check;
+        ["it still burns", { !isNull _x } count (_entry get "sources"), 2] call autotest_fnc_checkEqual;
+        uiSleep 9;
+        ["without the light", isNull (_entry get "light")] call autotest_fnc_check;
+        private _marks = missionNamespace getVariable ["storm_core_marks", []];
+        ["one burnt spot", count _marks, 1] call autotest_fnc_checkEqual;
+        ["at the impact", ((_marks param [0, [objNull]]) select 0) distance2D _position < 1] call autotest_fnc_check;
+
+        [60] call autotest_helper_fnc_checkNoDebris;
+        ["the burnt spot stays", count (missionNamespace getVariable ["storm_core_marks", []]), 1] call autotest_fnc_checkEqual;
+        call storm_core_fnc_clearMarks;
+    }, 120],
+
+    ["Marks on the ground", {
+        call storm_core_fnc_clearMarks;
+        private _ground = AGLToASL SITE;
+        private _road = SITE nearRoads 2000 param [0, objNull];
+        private _onRoad = getPosASL _road;
+        _onRoad set [2, getTerrainHeightASL _onRoad];
+        private _fnc_model = { toLowerANSI ((getModelInfo _this) select 0) };
+
+        private _spot = [_ground, 2, 600] call storm_core_fnc_placeMark;
+        ["a burnt spot", _spot call _fnc_model, "decal_scorchmark_01_small_f.p3d"] call autotest_fnc_checkEqual;
+        private _crater = [_ground vectorAdd [10, 0, (getTerrainHeightASL (_ground vectorAdd [10, 0, 0])) - (_ground select 2)], 3, 600, true] call storm_core_fnc_placeMark;
+        ["a crater", _crater call _fnc_model, "shellcrater_01_f.p3d"] call autotest_fnc_checkEqual;
+        {
+            _x params ["_mark", "_size"];
+            (0 boundingBoxReal _mark) params ["_corner", "_opposite"];
+            (_opposite vectorDiff _corner) params ["_width", "_length"];
+            private _got = (_width max _length) * getObjectScale _mark;
+            [format ["%1 m wide", _size], abs (_got - _size) < 0.05, _got] call autotest_fnc_check;
+            ["nobody can collide with it", getPhysicsCollisionFlag _mark, [false]] call autotest_fnc_checkEqual;
+        } forEach [ [_spot, 2], [_crater, 2.4] ];     // a crater never gets wider
+
+        ["no crater on a road", ([_onRoad, 3, 600, true] call storm_core_fnc_placeMark) call _fnc_model, "decal_scorchmark_01_small_f.p3d"] call autotest_fnc_checkEqual;
+        ["not on a roof or in a tree", isNull ([_ground vectorAdd [0, 0, 4], 2, 600] call storm_core_fnc_placeMark)] call autotest_fnc_check;
+        ["not on water", isNull ([[-500, -500, 0], 2, 600] call storm_core_fnc_placeMark)] call autotest_fnc_check;
+        ["not without a time", isNull ([_ground, 2, 0] call storm_core_fnc_placeMark)] call autotest_fnc_check;
+        ["three marks", count storm_core_marks, 3] call autotest_fnc_checkEqual;
+
+        private _short = [_ground, 1, 1] call storm_core_fnc_placeMark;
+        ["it disappears after its time", [{ isNull _this }, 4, _short] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["only this one", count storm_core_marks, 3] call autotest_fnc_checkEqual;
+
+        for "_i" from 1 to 65 do { [_ground, 1, 600] call storm_core_fnc_placeMark };
+        ["never more than 60", count storm_core_marks, 60] call autotest_fnc_checkEqual;
+        uiSleep 0.1;
+        ["the oldest ones are gone", isNull _spot && { isNull _crater }] call autotest_fnc_check;
+
+        private _all = flatten storm_core_marks;
+        ["the grass is gone below them", count (allMissionObjects "Land_ClutterCutter_small_F"), 60] call autotest_fnc_checkEqual;
+        call storm_core_fnc_clearMarks;
+        uiSleep 0.1;
+        ["all gone", [_all findIf { !isNull _x }, isNil "storm_core_marks"], [-1, true]] call autotest_fnc_checkEqual;
+    }, 30],
+
+    // a roadway LOD stays solid without collision, and the model of the crater has one. So this measures what it does,
+    // against the same ground without a crater
+    ["Nobody is held up by a mark", {
+        call storm_core_fnc_clearMarks;
+        private _center = AGLToASL SITE;
+
+        // highest point above the terrain of a unit that is put down at five places
+        private _fnc_stand = {
+            private _heights = [];
+            {
+                private _unit = [[0, 0, 0]] call autotest_helper_fnc_debrisUnit;
+                _unit setPosATL (SITE vectorAdd _x vectorAdd [0, 0, 1]);
+                uiSleep 1.2;
+                _heights pushBack ((getPosATL _unit) select 2);
+                deleteVehicle _unit;
+            } forEach [[0, 0, 0], [0, 0.8, 0], [0, -0.8, 0], [1.2, 0, 0], [-1.2, 0, 0]];
+            _heights
+        };
+        // [highest point above the terrain, metres on the way] of a unit that walks north, or a car that rolls north
+        private _fnc_track = {
+            params ["_object", "_seconds", "_step"];
+            private _start = getPosASL _object;
+            private _highest = -100;
+            private _end = diag_tickTime + _seconds;
+            while { diag_tickTime < _end } do {
+                call _step;
+                _highest = _highest max ((getPosATL _object) select 2);
+                uiSleep 0.02;
+            };
+            private _way = _start distance2D _object;
+            deleteVehicle _object;
+            [_highest, _way]
+        };
+        private _fnc_walk = {
+            private _unit = [[0, -3, 0]] call autotest_helper_fnc_debrisUnit;
+            _unit setDir 0;
+            uiSleep 0.5;
+            [_unit, 5, { if ( animationState _object != "amovpercmwlksnonwnondf" ) then { _object switchMove "AmovPercMwlkSnonWnonDf" } }] call _fnc_track
+        };
+        private _fnc_roll = {
+            private _car = ["C_Offroad_01_F", [0, -5, 0]] call autotest_helper_fnc_debrisObject;
+            _car setDir 0;
+            _car disableBrakes true;
+            uiSleep 2;
+            // without a driver it brakes. After 6.5 m the front wheels are over the place and the rear ones at its middle
+            _car setVelocityModelSpace [0, 12, 0];
+            [_car, 3, {}] call _fnc_track
+        };
+
+        private _standBefore = call _fnc_stand;
+        private _walkBefore = call _fnc_walk;
+        private _rollBefore = call _fnc_roll;
+        [format ["nothing there: stand %1, walk %2, car %3", _standBefore, _walkBefore, _rollBefore]] call autotest_fnc_log;
+        ["the unit walks over the place", (_walkBefore select 1) > 4, _walkBefore] call autotest_fnc_check;
+        ["the car rolls over the place", (_rollBefore select 1) > 6.5, _rollBefore] call autotest_fnc_check;
+
+        {
+            _x params ["_name", "_size", "_isCrater"];
+            private _mark = [_center, _size, 600, _isCrater] call storm_core_fnc_placeMark;
+            private _lods = (allLODs _mark) select { "roadway" in toLowerANSI (_x select 1) };
+            uiSleep 0.2;
+
+            private _stand = call _fnc_stand;
+            private _walk = call _fnc_walk;
+            private _roll = call _fnc_roll;
+            [format ["%1: roadway LODs %2, stand %3, walk %4, car %5", _name, count _lods, _stand, _walk, _roll]] call autotest_fnc_log;
+
+            private _lift = -100;
+            { _lift = _lift max (_x - (_standBefore select _forEachIndex)) } forEach _stand;
+            [_name + ": doesn't lift a unit that stands on it", _lift < 0.1, _lift] call autotest_fnc_check;
+            [_name + ": doesn't lift a unit that walks over it", (_walk select 0) - (_walkBefore select 0) < 0.1, _walk] call autotest_fnc_check;
+            [_name + ": doesn't slow the unit down", (_walk select 1) > 0.85 * (_walkBefore select 1), _walk] call autotest_fnc_check;
+            [_name + ": doesn't lift a car", (_roll select 0) - (_rollBefore select 0) < 0.1, _roll] call autotest_fnc_check;
+            [_name + ": doesn't slow the car down", (_roll select 1) > 0.85 * (_rollBefore select 1), _roll] call autotest_fnc_check;
+            call storm_core_fnc_clearMarks;
+        } forEach [["burnt spot of 3 m", 3, false], ["small crater", 1.8, true], ["largest crater", 100, true]];
+
+        call autotest_helper_fnc_debrisDelete;
+    }, 180],
 
     ["Rocks and Debris harm nothing", {
         call autotest_helper_fnc_debrisRecord;
@@ -379,8 +516,8 @@ autotest_helper_fnc_checkNoDebris = {
         ["explosives are still there", _objects findIf { isNull _x }, -1] call autotest_fnc_checkEqual;
 
         call autotest_helper_fnc_debrisDelete;
-        [20] call autotest_helper_fnc_checkNoDebris;
-    }, 60],
+        [60] call autotest_helper_fnc_checkNoDebris;
+    }, 120],
 
     ["Rocks_Dangerous harms once", {
         private _medical = !isNil "ace_medical_fnc_addDamageToUnit";
@@ -439,8 +576,32 @@ autotest_helper_fnc_checkNoDebris = {
         ["the driver is unharmed", [_driver] call autotest_helper_fnc_debrisState, _driverBefore] call autotest_fnc_checkEqual;
 
         call autotest_helper_fnc_debrisDelete;
-        [20] call autotest_helper_fnc_checkNoDebris;
-    }, 90],
+        [60] call autotest_helper_fnc_checkNoDebris;
+    }, 150],
+
+    ["Hailstones injure, but don't kill at once", {
+        private _unit = [[0, 0, 0]] call autotest_helper_fnc_debrisUnit;
+        private _next = [[0, 1.5, 0]] call autotest_helper_fnc_debrisUnit;
+        uiSleep 2;
+        private _before = [_unit, _next] apply { [_x] call autotest_helper_fnc_debrisState };
+        call autotest_helper_fnc_debrisRecord;
+
+        [getPosASL _unit, "storm_sfx_debris_Hailstones"] call storm_sfx_debris_fnc_drop;
+        ["it hits", [{ autotest_debrisDamages isNotEqualTo [] }, 6] call autotest_fnc_waitFor] call autotest_fnc_check;
+        uiSleep 1;
+        private _stone = (call autotest_helper_fnc_debrisWorld) param [0, objNull];
+        [format ["scale of the stone %1, size %2", getObjectScale _stone, 0 boundingBoxReal _stone]] call autotest_fnc_log;
+
+        private _state = [_unit] call autotest_helper_fnc_debrisState;
+        ["one damage event", [_unit] call autotest_helper_fnc_debrisHits, 1] call autotest_fnc_checkEqual;
+        ["the unit lives", _state select 0] call autotest_fnc_check;
+        private _wounds = (_state select 1) max (_state select 3);
+        ["it is injured a bit", _wounds > 0.05 && { _wounds < 0.25 }, _state] call autotest_fnc_check;
+        ["the unit next to it is unharmed", [_next] call autotest_helper_fnc_debrisState, _before select 1] call autotest_fnc_checkEqual;
+
+        call autotest_helper_fnc_debrisDelete;
+        [60] call autotest_helper_fnc_checkNoDebris;
+    }, 100],
 
     ["Roofs protect", {
         private _house = ["Land_i_House_Small_01_V1_F", [0, 0, 0]] call autotest_helper_fnc_debrisObject;
@@ -479,8 +640,8 @@ autotest_helper_fnc_checkNoDebris = {
         deleteVehicle _rock;
 
         call autotest_helper_fnc_debrisDelete;
-        [20] call autotest_helper_fnc_checkNoDebris;
-    }, 60],
+        [60] call autotest_helper_fnc_checkNoDebris;
+    }, 120],
 
     ["A storm with debris", {
         call autotest_helper_fnc_debrisRecord;

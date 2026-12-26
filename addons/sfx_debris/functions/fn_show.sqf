@@ -2,6 +2,8 @@
 
 // metres from the camera to the impact. Further away there is nothing to see
 #define VISIBLE_DISTANCE 1500
+// the same for objects that are smaller than SMALL_SIZE, like hailstones. Those around other players would only take up the limit below
+#define VISIBLE_DISTANCE_SMALL 40
 
 // most objects at once on a client, the oldest one makes room. See "Debris" in DESIGN.md
 #define OBJECT_LIMIT 40
@@ -30,7 +32,9 @@ if ( !hasInterface ) exitWith {};
 params ["_flight"];
 
 // the camera, so it is also right for Zeus and spectators
-if ( (AGLToASL positionCameraToWorld [0, 0, 0]) vectorDistance (_flight get "impact") > VISIBLE_DISTANCE ) exitWith {};
+private _size = _flight get "size";
+private _visible = [VISIBLE_DISTANCE, VISIBLE_DISTANCE_SMALL] select (_size > 0 && { _size < SMALL_SIZE });
+if ( (AGLToASL positionCameraToWorld [0, 0, 0]) vectorDistance (_flight get "impact") > _visible ) exitWith {};
 
 private _start = _flight get "start";
 private _object = createSimpleObject [_flight get "model", _start, true];
@@ -41,7 +45,6 @@ _object setVariable [QGVAR(isDebris), true];
 _object setPhysicsCollisionFlag false;
 
 (0 boundingBoxReal _object) params ["_corner", "_opposite"];
-private _size = _flight get "size";
 private _longest = selectMax (_opposite vectorDiff _corner);
 private _scale = if ( _size > 0 && { _longest > 0 } ) then { _size / _longest } else { 1 };
 

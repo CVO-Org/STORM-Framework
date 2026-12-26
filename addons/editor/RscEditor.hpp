@@ -521,6 +521,13 @@ class GVAR(Dialog) {
             y = QUOTE(EDITOR_Y(5.3));
             onButtonClick = QUOTE(['import'] call FUNC(library));
         };
+        class LibNew: LibExportConfig {
+            idc = IDC_EDITOR_LIB_NEW;
+            text = CSTRING(lib_new);
+            tooltip = CSTRING(lib_new_desc);
+            y = QUOTE(EDITOR_Y(6.5));
+            onButtonClick = QUOTE(['new'] call FUNC(library));
+        };
         class LibPrefixLabel: BaseLabel {
             idc = IDC_EDITOR_LIB_PREFIX_LABEL;
             text = CSTRING(lib_prefix);

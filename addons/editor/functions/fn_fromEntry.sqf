@@ -27,6 +27,13 @@
 
 params [ ["_entry", [], [[]]], ["_checkOnly", false, [false]] ];
 
+// "nil" or "any" in a pasted text gives an element without a value
+private _fnc_hasNil = {
+    params ["_array"];
+    (_array findIf { isNil "_x" || { _x isEqualType [] && { [_x] call _fnc_hasNil } } }) isNotEqualTo -1
+};
+if ( [_entry] call _fnc_hasNil ) exitWith { [false, [LLSTRING(load_broken)], []] };
+
 if ( count _entry < 6 || { (_entry select 0) isNotEqualTo LIBRARY_VERSION } ) exitWith {
     [false, [format [LLSTRING(load_version), _entry param [0, "?"], LIBRARY_VERSION]], []]
 };
@@ -61,7 +68,15 @@ private _cleanEffects = [];
         private _found = if ( _preset isEqualType "" ) then { _known select { _x == _preset } } else { [] };
         if ( _found isEqualTo [] ) then { _messages pushBack format [LLSTRING(load_preset), _preset, _effect] } else { _fitting pushBack (_found select 0) };
     } forEach _presets;
-    if ( !finite _coef || { _coef < 0 } || { _coef > COEF_MAX } ) then { _messages pushBack format [LLSTRING(load_coef), _effect, _coef]; _coef = 1 };
+    // an exclusive effect takes one preset, as in the dialog
+    if ( count _fitting > 1 && { ((["CfgStorm_Effects", _key] call EFUNC(core,loadClass)) getOrDefault ["slot", ""]) isNotEqualTo "" } ) then {
+        _fitting resize 1;
+        _messages pushBack format [LLSTRING(load_exclusive), _effect, _fitting select 0];
+    };
+    if ( !finite _coef || { _coef < 0 } || { _coef > COEF_MAX } ) then {
+        _messages pushBack format [LLSTRING(load_coef), _effect, _coef];
+        _coef = (_effects get _key) get "coef";
+    };
     _effects set [_key, createHashMapFromArray [["presets", _fitting], ["coef", _coef]]];
     _cleanEffects pushBack [_key, _fitting, _coef];
 } forEach _effectList;

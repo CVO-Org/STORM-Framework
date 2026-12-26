@@ -6,7 +6,8 @@
 *
 * Notes:
 * - storm_fx_weather_fog holds the running transition. The fog itself is set in storm_fx_weather_fnc_fogUpdate.
-* - storm_fx_weather_fogBaseline is the fog from before the storm. It stays the same for the whole storm.
+* - storm_fx_weather_fogBaseline is the fog from before the storm. It stays the same for the whole storm, and for some seconds
+*   after it: the engine needs up to 2 seconds for a new fog, so until then fogParams is still the fog of the old storm.
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -29,11 +30,11 @@ params ["", "_name", "", "_to", "_remaining"];
 private _preset = ["CfgStorm_EffectPresets", _name] call EFUNC(core,getPreset);
 private _running = !isNil QGVAR(fog);
 
-if ( !_running ) then { GVAR(fogBaseline) = fogParams };
+if ( !_running && { isNil QGVAR(fogBaseline) } ) then { GVAR(fogBaseline) = fogParams };
 
 // during a storm from the value that was set last
 private _factor = if ( _running ) then { GVAR(fog) get "factor" } else { [] call FUNC(getFogFactor) };
-private _start = if ( _running ) then { [CBA_missionTime, false] call FUNC(getFog) } else { [fogParams, 1 / _factor] call FUNC(correctFog) };
+private _start = if ( _running ) then { [CBA_missionTime, false] call FUNC(getFog) } else { [GVAR(fogBaseline), 1 / _factor] call FUNC(correctFog) };
 private _altitude = if ( _running ) then { GVAR(fog) get "altitude" } else { ([] call FUNC(getPlayerAltitude)) max 0 };
 
 GVAR(fog) = createHashMapFromArray [
@@ -42,7 +43,7 @@ GVAR(fog) = createHashMapFromArray [
     ["dynamic",   (_preset getOrDefault ["dynamic", 0]) isEqualTo 1],
     ["altitude",  _altitude],
     ["factor",    _factor],
-    ["intensity", _to],
+    ["intensity", _to ^ (_preset getOrDefault ["curve", 1])],
     ["timeStart", CBA_missionTime],
     ["timeEnd",   CBA_missionTime + _remaining],
     ["nextSet",   0],

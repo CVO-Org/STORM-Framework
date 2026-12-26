@@ -2,14 +2,6 @@
 <Project name="storm">
     <Package name="core">
         <Container name="CBA_Settings">
-            <Key ID="STR_storm_core_set_enable">
-                <English>Enable</English>
-                <German>Aktivieren</German>
-            </Key>
-            <Key ID="STR_storm_core_set_enable_desc">
-                <English>Will Enable the core System.</English>
-                <German>Aktiviert das Kernsystem.</German>
-            </Key>
             <Key ID="STR_storm_core_set_eyeProtection">
                 <English>More eye protection</English>
                 <German>Weiterer Augenschutz</German>

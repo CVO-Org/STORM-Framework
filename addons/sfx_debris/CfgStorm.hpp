@@ -1,6 +1,6 @@
 #include "\zrn\storm\addons\core\script_entries.hpp"
 
-// Models and sounds are all from the base game: a3\rocks_f, a3\structures_f and a3\sounds_f
+// Models and sounds are from the base game: a3\rocks_f, a3\structures_f and a3\sounds_f. Only the hailstone and its sounds are our own
 // No model with a roadway LOD: setPhysicsCollisionFlag doesn't turn it off, so it could lift a unit. The autotest checks this
 #define ROCK(var1) QUOTE(a3\rocks_f\var1.p3d)
 #define THING(var1) QUOTE(a3\structures_f\var1.p3d)
@@ -10,6 +10,8 @@
 #define SOUNDS_WOOD {HIT_SOUND(wood_2), HIT_SOUND(wood_3), HIT_SOUND(wood_6), HIT_SOUND(wood_8)}
 #define SOUNDS_METAL {HIT_SOUND(metal_plate_1), HIT_SOUND(metal_plate_3), HIT_SOUND(metal_plate_5)}
 #define SOUNDS_PLASTIC {HIT_SOUND(plastic_4), HIT_SOUND(plastic_5), HIT_SOUND(plastic_6)}
+#define HAIL_SOUND(var1) QPATHTOF(data\var1.ogg)
+#define SOUNDS_ICE {HAIL_SOUND(hail_hit_1), HAIL_SOUND(hail_hit_2), HAIL_SOUND(hail_hit_3), HAIL_SOUND(hail_hit_4), HAIL_SOUND(hail_hit_5), HAIL_SOUND(hail_hit_6), HAIL_SOUND(hail_hit_7), HAIL_SOUND(hail_hit_8)}
 
 class CfgStorm_Effects {
     // objects that fall from the sky or fly with the wind. The server decides time and place, so everyone sees the same impact.
@@ -37,6 +39,7 @@ class CfgStorm_Effects {
 
             ENTRY_NUMBER(intervalMin,1,3600,1,"s");
             ENTRY_NUMBER(intervalMax,1,3600,1,"s");
+            ENTRY_NUMBER(intensityStart,0,0.95,0.05,"");
             ENTRY_NUMBER(number,1,20,1,"");
             ENTRY_NUMBER(distanceMin,0,1500,5,"m");
             ENTRY_NUMBER(distanceMax,0,1500,5,"m");
@@ -52,7 +55,10 @@ class CfgStorm_Effects {
             ENTRY_ARRAY(size,2,0,5,0.05);
             ENTRY_NUMBER(glow,0,2,0.05,"");
             ENTRY_NUMBER(lifeTime,1,120,1,"s");
-            ENTRY_NUMBER(damage,0,10,0.1,"");
+            ENTRY_NUMBER(burnTime,0,120,1,"s");
+            ENTRY_NUMBER(mark,0,3600,10,"s");
+            ENTRY_BOOL(crater);
+            ENTRY_NUMBER(damage,0,10,0.01,"");
             ENTRY_NUMBER(damageVehicle,0,10,0.05,"");
             ENTRY_NUMBER(damageRadius,0,50,0.5,"m");
         };
@@ -71,6 +77,9 @@ class CfgStorm_EffectPresets {
         // The number of showers is proportional to the intensity in between
         intervalMin = 8;
         intervalMax = 60;
+
+        // Nothing falls below this intensity of the storm. The values above and below count from here to full intensity
+        intensityStart = 0;
 
         // most objects in one shower at intensity 1. Near 0 it is always one
         number = 2;
@@ -96,6 +105,12 @@ class CfgStorm_EffectPresets {
 
         // seconds on the ground
         lifeTime = 12;
+        // seconds on the ground until the trail and the light go out, less in the rain. Not longer than lifeTime
+        burnTime = 6;
+
+        // seconds that a burnt spot stays on the ground, or a crater with crater = 1. 0 for none
+        mark = 0;
+        crater = 0;
 
         // Damage right at the impact, going down to 0 at damageRadius metres. 1 or more kills a unit or destroys a vehicle.
         // With 0 for both, an impact harms nothing at all
@@ -104,7 +119,7 @@ class CfgStorm_EffectPresets {
         damageRadius = 3;
     };
 
-    // glowing rocks from a volcano
+    // glowing rocks from a volcano, about as large as a football
     class GVAR(Rocks): GVAR(base) {
         scope = 2;
 
@@ -121,10 +136,31 @@ class CfgStorm_EffectPresets {
         distanceMin = 20;
         distanceMax = 200;
 
-        size[] = {0.3, 0.9};
+        // not below SMALL_SIZE, or they can only be seen close by
+        size[] = {0.2, 0.35};
         trail[] = {QGVAR(TrailFire), QGVAR(TrailSmoke)};
+        dust[] = {QGVAR(Dust_Small), QGVAR(Sparks)};
+        glow = 0.2;
+
+        lifeTime = 50;              // up to 20 lie on the ground at once
+        burnTime = 40;
+        mark = 180;
+    };
+
+    // now and then a large one that leaves a crater
+    class GVAR(Rocks_Large): GVAR(Rocks) {
+        intervalMin = 60;
+        intervalMax = 600;
+        number = 1;
+        distanceMin = 30;
+
+        size[] = {0.6, 0.9};
+        trail[] = {QGVAR(TrailFire_Large), QGVAR(TrailSmoke_Large)};
         dust[] = {QGVAR(Dust), QGVAR(Sparks)};
         glow = 0.4;
+
+        mark = 600;
+        crater = 1;
     };
 
     class GVAR(Rocks_Dangerous): GVAR(Rocks) {
@@ -158,5 +194,30 @@ class CfgStorm_EffectPresets {
         distanceMin = 0;
         damage = 0.7;               // injures, but doesn't kill anyone who was healthy
         damageVehicle = 0.15;
+    };
+
+    // Hailstones as large as a tennis ball, only when a hailstorm is at its worst. On top of the small ones of fx_particle.
+    // In the open, one of them hits a player every 7 seconds at full intensity: bruises first, and after two minutes it gets deadly
+    class GVAR(Hailstones): GVAR(base) {
+        scope = 2;
+
+        objects[] = { {QPATHTOF(data\hailstone.p3d), SOUNDS_ICE} };
+
+        intervalMin = 1;
+        intervalMax = 5;
+        intensityStart = 0.8;
+        number = 4;
+        distanceMin = 0;
+        distanceMax = 15;
+
+        height = 60;
+        speed = 32;
+        spin = 720;
+        size[] = {0.05, 0.1};
+        dust[] = {QGVAR(Ice)};
+        lifeTime = 3;           // so many come down that they would push each other out of the limit
+
+        damage = 0.12;
+        damageRadius = 0.5;
     };
 };

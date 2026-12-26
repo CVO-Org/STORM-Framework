@@ -5,7 +5,7 @@
 
 /*
 * Author: Zorn
-* Client: sets gusts, waves and lightnings once per second while there is a storm. A single command for the whole transition isn't
+* Client: sets gusts, waves, lightnings and humidity once per second while there is a storm. A single command for the whole transition isn't
 * enough on a client: sometimes a value stops on the way, or doesn't change at all.
 *
 * Arguments:

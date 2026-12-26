@@ -34,6 +34,9 @@ _flight set ["trail", _values get "trail"];
 _flight set ["dust", _values get "dust"];
 _flight set ["glow", _values get "glow"];
 _flight set ["lifetime", _values get "lifetime"];
+_flight set ["burntime", ([_values get "burntime"] call EFUNC(core,getBurnTime)) min (_values get "lifetime")];
+_flight set ["mark", _values get "mark"];
+_flight set ["crater", (_values get "crater") isEqualTo 1];
 
 [QGVAR(show), [_flight]] call CBA_fnc_globalEvent;
 

@@ -56,8 +56,8 @@ class CfgStorm_EffectPresets {
         windMax = 12;
 
         // seconds between two leaves of a tree, at intensity 1 and near 0. A large crown drops more
-        intervalMin = 0.4;
-        intervalMax = 3;
+        intervalMin = 0.8;
+        intervalMax = 6;
 
         // CfgCloudlets class for each kind of plant, see CfgStorm_Trees.hpp. "" drops nothing from this kind
         leaves  = QGVAR(Leaf);
@@ -83,8 +83,8 @@ class CfgStorm_EffectPresets {
         lifeMax = 40;
         windMin = 8;
         windMax = 20;
-        intervalMin = 0.1;
-        intervalMax = 1.5;
+        intervalMin = 0.2;
+        intervalMax = 3;
         branches = QGVAR(Branch);
     };
 };

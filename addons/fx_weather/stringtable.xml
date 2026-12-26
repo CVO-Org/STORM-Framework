@@ -34,6 +34,14 @@
                 <English>Above sea level. With a decay of 0 it makes no difference.</English>
                 <German>Über dem Meeresspiegel. Bei Abnahme 0 ohne Wirkung.</German>
             </Key>
+            <Key ID="STR_storm_fx_weather_entry_curve">
+                <English>Growth with the intensity</English>
+                <German>Zunahme mit der Intensität</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_curve_desc">
+                <English>1: the fog grows evenly. More than 1: less fog at low intensity, and the same at full intensity.</English>
+                <German>1: Der Nebel nimmt gleichmäßig zu. Über 1: weniger Nebel bei niedriger Intensität, bei voller Intensität gleich viel.</German>
+            </Key>
             <Key ID="STR_storm_fx_weather_entry_decay">
                 <English>Fog decay</English>
                 <German>Abnahme mit der Höhe</German>
@@ -65,6 +73,14 @@
             <Key ID="STR_storm_fx_weather_entry_gusts_desc">
                 <English>With wind, the storm makes its own gusts: at 1 up to 40 % more wind.</English>
                 <German>Mit Wind macht der Sturm eigene Böen: bei 1 bis zu 40 % mehr Wind.</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_humidity">
+                <English>Wet ground</English>
+                <German>Nasser Boden</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_humidity_desc">
+                <English>0 is dry, 1 is wet. Decides how footsteps sound, the same at every intensity. Empty: the engine makes the ground wet in the rain and dries it slowly.</English>
+                <German>0 ist trocken, 1 ist nass. Bestimmt, wie Schritte klingen, bei jeder Intensität gleich. Leer: Die Engine macht den Boden bei Regen nass und trocknet ihn langsam.</German>
             </Key>
             <Key ID="STR_storm_fx_weather_entry_lightnings">
                 <English>Lightning</English>

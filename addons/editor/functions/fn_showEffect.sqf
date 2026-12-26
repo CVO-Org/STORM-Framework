@@ -6,8 +6,10 @@
 * CfgStorm_Effects >> <effect> >> entries, so an effect of another mod gets its controls without code here.
 *
 * Notes:
-* - number: slider. bool: checkbox. enum: list. string, array, color, and an enum that holds a number: text field.
-* - A row shows the value with the changes of the editor, a changed one has a blue name and a button that resets it.
+* - number: slider. bool: checkbox. enum: list. string, array, color, an enum that holds a number, and a number without limits: text
+*   field.
+* - A row shows the value with the changes of the editor, a changed one has a blue name and a button that resets it. The tooltip has
+*   the limits and the value of the preset.
 *
 * Arguments:
 * 0: Dialog <DISPLAY>
@@ -115,10 +117,19 @@ private _row = 0;
     private _type = _def getOrDefault ["type", ""];
     private _top = EDITOR_H(_row * ROW_H);
 
+    private _hasLimits = "min" in _def && { "max" in _def };
+    private _unit = _def getOrDefault ["unit", ""];
+    private _original = _preset get _entry;
+    private _lines = [_def getOrDefault ["tooltip", ""]];
+    if ( _hasLimits ) then { _lines pushBack trim format [LLSTRING(row_limits), _def get "min", _def get "max", _unit] };
+    _lines pushBack format [LLSTRING(row_preset), [_original, "-"] select (_original isEqualTo "")];
+    _lines pushBack configName _x;
+    private _tooltip = _lines joinString toString [10];
+
     private _label = _display ctrlCreate ["RscText", -1, _box];
     _label ctrlSetPosition [0, _top, EDITOR_W(6.6), EDITOR_H(1)];
     _label ctrlSetText (_def getOrDefault ["displayname", configName _x]);
-    _label ctrlSetTooltip format ["%1%2%3", _def getOrDefault ["tooltip", ""], toString [10], configName _x];
+    _label ctrlSetTooltip _tooltip;
     _label ctrlCommit 0;
 
     private _text = _display ctrlCreate ["RscText", -1, _box];
@@ -133,7 +144,7 @@ private _row = 0;
 
     // the control that holds the value
     private _input = switch ( true ) do {
-        case ( _type isEqualTo "number" ): {
+        case ( _type isEqualTo "number" && _hasLimits ): {
             private _slider = _display ctrlCreate ["RscXSliderH", -1, _box];
             private _step = _def getOrDefault ["step", 0.01];
             _slider sliderSetRange [_def get "min", _def get "max"];
@@ -142,7 +153,9 @@ private _row = 0;
             _slider ctrlAddEventHandler ["SliderPosChanged", {
                 params ["_control", "_position"];
                 private _step = _control getVariable QGVAR(step);
-                [_control, parseNumber (((round (_position / _step)) * _step) toFixed 6)] call FUNC(setValue);
+                sliderRange _control params ["_min", "_max"];
+                // the limits aren't always a multiple of the step
+                [_control, (parseNumber (((round (_position / _step)) * _step) toFixed 6)) max _min min _max] call FUNC(setValue);
             }];
             _slider setVariable [QGVAR(step), _step];
             _slider
@@ -188,7 +201,7 @@ private _row = 0;
         };
     };
     _input ctrlSetPosition [EDITOR_W(6.7), _top, EDITOR_W(7.6), EDITOR_H(1)];
-    _input ctrlSetTooltip (_def getOrDefault ["tooltip", ""]);
+    _input ctrlSetTooltip _tooltip;
     _input ctrlCommit 0;
 
     _input setVariable [QGVAR(row), [_active, _entry, _def, _label, _text, _reset]];

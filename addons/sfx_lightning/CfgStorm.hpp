@@ -27,6 +27,8 @@ class CfgStorm_Effects {
             ENTRY_NUMBER(damage,0,10,0.1,"");
             ENTRY_NUMBER(damageVehicle,0,10,0.05,"");
             ENTRY_NUMBER(damageRadius,0,200,1,"m");
+            ENTRY_NUMBER(fire,0,600,5,"s");
+            ENTRY_NUMBER(mark,0,3600,10,"s");
         };
     };
 };
@@ -67,6 +69,11 @@ class CfgStorm_EffectPresets {
         damage = 0;
         damageVehicle = 0;
         damageRadius = 10;
+
+        // Seconds a strike burns: flames in the grass, embers in the crown of a tree. Less in the rain, 0 for none. Harms nothing
+        fire = 180;
+        // seconds that a burnt spot stays on the ground, 0 for none
+        mark = 600;
     };
 
     class GVAR(NonLethal): GVAR(base) {

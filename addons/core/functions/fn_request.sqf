@@ -5,6 +5,9 @@
 * Starts a storm or changes the running one. Presets cross-fade, and a request during a transition continues from the current intensity.
 * Can be called on any machine. The server validates the request and writes a log line if it is rejected.
 *
+* Notes:
+* - Also possible in init.sqf and initServer.sqf: the storm starts as soon as the mission runs.
+*
 * Arguments:
 * 0: Storm preset, not case-sensitive <STRING>
 * 1: Duration of the transition in seconds, 0 for at once <NUMBER>

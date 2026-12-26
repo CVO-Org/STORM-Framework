@@ -5,7 +5,7 @@
 * A single lightning strike at a position, with or without a storm. Everyone sees it. It is harmless unless the preset says otherwise.
 *
 * Notes:
-* - Only damage, damageVehicle and damageRadius of the preset are used. The strike hits exactly the given position.
+* - Only damage, damageVehicle, damageRadius and fire of the preset are used. The strike hits exactly the given position.
 *
 * Arguments:
 * 0: Position ASL <ARRAY>

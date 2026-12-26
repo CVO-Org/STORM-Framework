@@ -14,6 +14,7 @@
 * - Values the preset of the mod doesn't have, and fixed values, can't be changed in the editor and are left out. So the
 *   fallback prefers a preset with the same fixed values (cloudlet, sounds, type of post-processing).
 * - Only presets and storms of a mod with scope 2: the editor doesn't use base classes.
+* - In multiplayer only the server can write to the clipboard. On a client, copy the return value from the debug console.
 * - Each preset of a mod at most once per effect: two stackable presets from the same parent would share their values in the
 *   editor. The second one gets the next nearest preset.
 *
@@ -151,7 +152,9 @@ _changed sort true;
 private _name = _preset getOrDefault ["displayname", ""];
 if ( _name isEqualTo "" ) then { _name = _storm };
 private _text = str [LIBRARY_VERSION, _name, _base, _effects, _changed, ""];
-if ( _copy ) then {
+if ( _copy && isServer ) then {
+    // without it, umlauts arrive as other characters
+    forceUnicode 1;
     copyToClipboard _text;
     systemChat format [LLSTRING(exportPreset_copied), _storm];
 };

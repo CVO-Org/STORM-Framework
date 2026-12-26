@@ -69,7 +69,7 @@ class CfgVehicles {
         };
     };
 
-    // Zeus: place it on a tree. Placing it again on the same tree takes the leaves away
+    // Zeus: place it on a tree. Deleting it, or placing another one on the same tree, takes the leaves away
     class GVAR(Tree_Breeze): Module_F {
         author = ECSTRING(main,author);
         scope = 1;

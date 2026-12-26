@@ -38,6 +38,7 @@
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_storm_sfx_blink_set_cat_main">
                 <English>storm - SFX Blink</English>
+                <German>storm - SFX Blink</German>
             </Key>
         </Container>
         <Container name="Entries">

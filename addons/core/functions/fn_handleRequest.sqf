@@ -53,6 +53,6 @@ if ( count _slots isEqualTo 0 ) then {
 [_preset get "classname", _duration, _intensity, _slots] call FUNC(sendState);
 
 // the storm starts anyway, a dialog that asks first belongs to the modules
-[_preset get "classname", _duration, _intensity, _effectPresets] call FUNC(logWarnings);
+[_preset get "classname", _duration, _intensity, _slots] call FUNC(logWarnings);
 
 true

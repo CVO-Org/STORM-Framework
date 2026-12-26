@@ -20,14 +20,45 @@
     };
 
 
-    // a hot day without clouds: clear, bright, with hard shadows and only a bit warmer
+    // a hot day without clouds: clear, bright, with hard shadows and golden light
     class GVAR(CC_Heat): GVAR(CC_base) {
         scope = 2;
-        brightness = 1.04;
-        contrast = 1.15;
-        offset = -0.02;
-        blending_rgba[] = {1, 0.85, 0.55, 0.03};
-        colorization_rgba[] = {1.05, 1, 0.9, 1.05};
+        contrast = 1.1;
+        blending_rgba[] = {1, 0.75, 0.4, 0.1};
+        colorization_rgba[] = {1.1, 1, 0.78, 0.7};
+    };
+
+
+    // more sand colours. Unlike CC_Mars_Storm, everything else keeps a bit of its own colour
+    class GVAR(CC_Sand_Red): GVAR(CC_base) {
+        scope = 2;
+        brightness = 0.85;
+        contrast = 0.95;
+        colorization_rgba[] = {1.15, 0.55, 0.3, 0.2};
+    };
+    class GVAR(CC_Sand_Yellow): GVAR(CC_base) {
+        scope = 2;
+        brightness = 0.95;
+        contrast = 0.9;
+        offset = 0.02;
+        blending_rgba[] = {0.8, 0.65, 0.3, 0.15};
+        colorization_rgba[] = {1.12, 0.95, 0.55, 0.3};
+    };
+    class GVAR(CC_Sand_Brown): GVAR(CC_base) {
+        scope = 2;
+        brightness = 0.65;
+        contrast = 0.95;
+        blending_rgba[] = {0.3, 0.2, 0.1, 0.15};
+        colorization_rgba[] = {1.15, 0.88, 0.6, 0.35};
+    };
+
+
+    // very cold air: pale, with a touch of blue
+    class GVAR(CC_IceFog): GVAR(CC_base) {
+        scope = 2;
+        brightness = 1.05;
+        blending_rgba[] = {0.7, 0.85, 1, 0.08};
+        colorization_rgba[] = {0.88, 1, 1.15, 0.4};
     };
 
 

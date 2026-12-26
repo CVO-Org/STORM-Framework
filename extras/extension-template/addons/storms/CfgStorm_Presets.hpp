@@ -3,6 +3,7 @@ class CfgStorm_Presets {
     class mytag_storm_RedDust {
         scope = 2;                              // 2: can be used, 0: only a base for other classes
         displayName = "Red dust storm";         // name in the lists of the Zeus and Eden modules
+        description = "Red dust with dry lightning. You see about 100 m.";      // tooltip there, what the storm is like
 
         // One class per effect:
         // presets[]  own presets from the folder "effects", presets of STORM, or both
@@ -21,6 +22,7 @@ class CfgStorm_Presets {
     // A second storm, made from the first one. Only write down what is different
     class mytag_storm_RedDust_Light: mytag_storm_RedDust {
         displayName = "Red dust storm, light";
+        description = "Less dust than in the red dust storm, and no lightning.";
 
         class fog: fog             { coef = 0.5; };
         class post: post           { presets[] = {"mytag_post_RedDust"}; };

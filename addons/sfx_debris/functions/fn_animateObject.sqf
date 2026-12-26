@@ -3,6 +3,9 @@
 // seconds at the end in which an object sinks into the ground
 #define SINK_TIME 3
 
+// seconds on the ground until the light goes out. Many rocks burn at once, and the game only shows a few lights
+#define LIGHT_TIME 8
+
 /*
 * Author: Zorn
 * Client: moves one object to where it is now. It flies, falls down if it has hit a wall, lies on the ground and sinks into it.
@@ -45,11 +48,13 @@ switch ( _entry get "phase" ) do {
         private _left = (_entry get "end") - CBA_missionTime;
         if ( _left <= 0 ) exitWith { [_entry] call FUNC(deleteObject) };
 
-        // it has cooled down
-        if ( _left < (_flight get "lifetime") / 2 && { (_entry get "sources") isNotEqualTo [] || { !isNull (_entry get "light") } } ) then {
+        // it cools down
+        private _onGround = (_flight get "lifetime") - _left;
+        private _burnTime = _flight get "burntime";
+        if ( _onGround > (_burnTime min LIGHT_TIME) && { !isNull (_entry get "light") } ) then { deleteVehicle (_entry get "light") };
+        if ( _onGround > _burnTime && { (_entry get "sources") isNotEqualTo [] } ) then {
             { deleteVehicle _x } forEach (_entry get "sources");
             _entry set ["sources", []];
-            deleteVehicle (_entry get "light");
         };
 
         if ( _left < SINK_TIME ) then {

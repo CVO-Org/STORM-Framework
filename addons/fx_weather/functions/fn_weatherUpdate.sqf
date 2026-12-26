@@ -2,6 +2,8 @@
 
 // the forecast shows the target of overcast
 #define TOLERANCE 0.01
+// seconds that the switch of the rain parameters waits for the answer of a client
+#define ANSWER_TIME 3
 
 /*
 * Author: Zorn
@@ -46,12 +48,16 @@ private _step = _remaining min 1;
 private _rainParams = GVAR(transition) get "rainParams";
 private _activeParams = GVAR(transition) get "activeParams";
 
-// as long as the clients still have the parameters from before the storm
+// As long as the clients still have the parameters from before the storm. With a short transition, the switch would be faster than
+// the answer, and the parameters of the mission would be lost
+private _isWaiting = false;
 if ( _activeParams isEqualTo "" && { !("rainParams" in GVAR(baseline)) } ) then {
     private _players = allPlayers - entities "HeadlessClient_F";
-    if ( _players isNotEqualTo [] ) then { [QGVAR(askRainParams), [], _players select 0] call CBA_fnc_targetEvent };
+    if ( _players isEqualTo [] ) exitWith {};
+    [QGVAR(askRainParams), [], _players select 0] call CBA_fnc_targetEvent;
+    _isWaiting = CBA_missionTime < _timeStart + ANSWER_TIME;
 };
 
-if ( _rainParams isNotEqualTo _activeParams && { CBA_missionTime >= (_timeStart + _timeEnd) / 2 } ) then {
+if ( _rainParams isNotEqualTo _activeParams && { !_isWaiting && { CBA_missionTime >= (_timeStart + _timeEnd) / 2 } } ) then {
     [_rainParams] call FUNC(switchRainParams);
 };

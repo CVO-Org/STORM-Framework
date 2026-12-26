@@ -20,10 +20,7 @@ params ["_rainParams"];
 
 GVAR(transition) set ["activeParams", _rainParams];
 
-private _isBaseline = _rainParams isEqualTo "";
-
 // without an answer from a client, [] goes back to the default of the terrain
-private _values = if ( _isBaseline ) then { GVAR(baseline) getOrDefault ["rainParams", []] } else { _rainParams };
-private _isStormSnow = !_isBaseline && { _values select 15 };
+if ( _rainParams isEqualTo "" ) then { _rainParams = GVAR(baseline) getOrDefault ["rainParams", []] };
 
-[QGVAR(rainParams), [_values, _isStormSnow], QGVAR(rainParams)] call CBA_fnc_globalEventJIP;
+[QGVAR(rainParams), [_rainParams], QGVAR(rainParams)] call CBA_fnc_globalEventJIP;

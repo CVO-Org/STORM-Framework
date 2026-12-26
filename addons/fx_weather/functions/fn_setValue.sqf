@@ -9,9 +9,9 @@
 * - Waves and lightnings only have a visible effect with "Manual Override" in the Eden intel settings.
 *
 * Arguments:
-* 0: "rain", "gusts", "waves", "lightnings" or "wind" <STRING>
+* 0: "rain", "gusts", "waves", "lightnings", "humidity" or "wind" <STRING>
 * 1: Value, see storm_fx_weather_fnc_getCurrent <NUMBER, ARRAY>
-* 2: Duration in seconds. Not for wind, which the engine always moves at its own speed <NUMBER>
+* 2: Duration in seconds. Not for humidity, which changes at once, and wind, which the engine always moves at its own speed <NUMBER>
 *
 * Return Value:
 * None
@@ -29,6 +29,7 @@ switch ( _key ) do {
     case "gusts":      { _duration setGusts      _value };
     case "waves":      { _duration setWaves      _value };
     case "lightnings": { _duration setLightnings _value };
+    case "humidity":   { setHumidity _value };
     // locked, otherwise the engine changes it again
     case "wind":       { setWind [_value select 0, _value select 1, true] };
 };

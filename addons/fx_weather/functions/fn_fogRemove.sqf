@@ -2,6 +2,8 @@
 
 // seconds
 #define QUIET_TIME 3600
+// seconds that the baseline is kept for a storm that starts right after this one, see storm_fx_weather_fnc_fogApply
+#define KEEP_TIME 5
 
 /*
 * Author: Zorn
@@ -31,4 +33,11 @@ if ( isNil QGVAR(fog) ) exitWith {};
 QUIET_TIME setFog GVAR(fogBaseline);
 
 GVAR(fog) = nil;
-GVAR(fogBaseline) = nil;
+
+// another storm may start and end before that, then its own end counts
+GVAR(fogEnds) = (missionNamespace getVariable [QGVAR(fogEnds), 0]) + 1;
+[{
+    if ( !isNil QGVAR(fog) || { GVAR(fogEnds) isNotEqualTo (_this select 0) } ) exitWith {};
+    GVAR(fogBaseline) = nil;
+    GVAR(fogEnds) = nil;
+}, [GVAR(fogEnds)], KEEP_TIME] call CBA_fnc_waitAndExecute;

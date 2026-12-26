@@ -69,14 +69,16 @@ class CfgCloudlets {
         particleFSFrameCount = 13;
         particleFSLoop = 0;
 
-        lifeTime = 30;
-        lifeTimeVar = 10;
+        lifeTime = 12;
+        lifeTimeVar = 3;
 
         // 2 to 6 m above the ground. Before, about two thirds started below it
         position[] = {0, 2, 0};
         positionVar[] = {10, 2, 10};
+        // They start nearly at rest, then the wind takes them along, see rubbing. With 5 m/s in any direction and hardly any
+        // rubbing, they flew crisscross and collected around a player who stood still
         moveVelocity[] = {0, 0, 0};
-        moveVelocityVar[] = {5, 0.5, 5};
+        moveVelocityVar[] = {1, 0.3, 1};
         circleRadius = 35;
         circleVelocity[] = {0, 0, 0};
 
@@ -84,14 +86,13 @@ class CfgCloudlets {
         angleVar = 360;
         rotationVelocity = 3;
         rotationVelocityVar = 1;
-        randomDirectionPeriod = 1;
 
-        weight = 1.3;
+        weight = 1.28;
         volume = 1;
-        rubbing = 0.013;
+        rubbing = 0.5;
         bounceOnSurface = 1;
 
-        size[] = {0, 1, 3, 5, 7, 5, 2};
+        size[] = {1, 3, 4.5, 5.5, 6.5, 7, 7};
         color[] = {
             {0.65, 0.5,  0.5, 0.01},
             {0.65, 0.6,  0.5, 0.05},
@@ -209,4 +210,5 @@ class CfgCloudlets {
     #include "CfgCloudlets_More.hpp"
     #include "CfgCloudlets_Sand.hpp"
     #include "CfgCloudlets_Own.hpp"
+    #include "CfgCloudlets_Inside.hpp"
 };

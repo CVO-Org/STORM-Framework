@@ -292,6 +292,80 @@
         [] call autotest_helper_fnc_checkClean;
     }],
 
+    ["Requests before the mission runs", {
+        // like in init.sqf: the event handlers only collect them
+        storm_core_early = [];
+        autotest_calls = [];
+        ["fake_Sand", 0, 1] call storm_core_fnc_request;
+        ["fake_Snow", 0, 0.5] call storm_core_fnc_request;
+        uiSleep 1;
+        ["they wait", count storm_core_early isEqualTo 2 && { isNil "storm_core_state" }, storm_core_early] call autotest_fnc_check;
+
+        isNil { [] call storm_core_fnc_handleEarly };
+        ["then the last one counts", (missionNamespace getVariable ["storm_core_state", createHashMap]) getOrDefault ["preset", ""], "fake_Snow"] call autotest_fnc_checkEqual;
+        ["the list is gone", isNil "storm_core_early"] call autotest_fnc_check;
+
+        ["fake_Sand", 0, 1] call storm_core_fnc_request;
+        ["from now on they start at once", storm_core_state get "preset", "fake_Sand"] call autotest_fnc_checkEqual;
+
+        // a stop before the mission runs belongs to the storm before it
+        storm_core_early = [];
+        [0] call storm_core_fnc_stop;
+        uiSleep 1;
+        ["a stop waits as well", !isNil "storm_core_state"] call autotest_fnc_check;
+        isNil { [] call storm_core_fnc_handleEarly };
+        [] call autotest_helper_fnc_checkClean;
+    }],
+
+    ["Damage", {
+        // without ACE medical a unit only has the damage of the game, and setDamage sets every part to the same value
+        private _medical = !isNil "ace_medical_fnc_addDamageToUnit";
+        [["ACE medical is not loaded", "with ACE medical"] select _medical] call autotest_fnc_log;
+        private _fnc_state = {
+            params ["_object"];
+            private _wounds = 0;
+            { _wounds = _wounds + _x } forEach (_object getVariable ["ace_medical_bodyPartDamage", []]);
+            [alive _object, damage _object, +((getAllHitPointsDamage _object) param [2, []]), _wounds]
+        };
+        private _unit = createGroup civilian createUnit ["C_man_1", autotest_base vectorAdd [20, 20, 0], [], 0, "CAN_COLLIDE"];
+        _unit disableAI "all";
+        private _car = createVehicle ["C_Offroad_01_F", autotest_base vectorAdd [30, 20, 0], [], 0, "CAN_COLLIDE"];
+        uiSleep 2;
+
+        {
+            _x allowDamage false;
+            private _before = [_x] call _fnc_state;
+            [_x, 0.5] call storm_core_fnc_addDamage;
+            uiSleep 0.5;
+            [format ["%1: invulnerable", typeOf _x], [_x] call _fnc_state, _before] call autotest_fnc_checkEqual;
+            _x allowDamage true;
+        } forEach [_unit, _car];
+
+        [_unit, 0.2] call storm_core_fnc_addDamage;
+        uiSleep 0.5;
+        private _state = [_unit] call _fnc_state;
+        private _wounds = [_state select 1, _state select 3] select _medical;
+        ["the unit is injured and lives", (_state select 0) && { _wounds > 0.1 && { _wounds < 0.4 } }, _state] call autotest_fnc_check;
+        if ( !_medical ) then {
+            // a leg that is worse off must not heal
+            private _leg = (getAllHitPointsDamage _unit select 0) findIf { _x == "HitLegs" };
+            _unit setHitIndex [_leg, 0.7];
+            [_unit, 0.1] call storm_core_fnc_addDamage;
+            ["a part that is worse off stays like that", (getAllHitPointsDamage _unit select 2 select _leg) > 0.65, getAllHitPointsDamage _unit] call autotest_fnc_check;
+        };
+        [_unit, 1] call storm_core_fnc_addDamage;
+        ["damage 1 kills", [{ !alive _this }, 10, _unit] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        for "_i" from 1 to 5 do { [_car, 0.5] call storm_core_fnc_addDamage };
+        uiSleep 1;
+        ["less than 1 never destroys a vehicle", alive _car && { selectMax (getAllHitPointsDamage _car select 2) > 0.8 }, [_car] call _fnc_state] call autotest_fnc_check;
+        [_car, 1] call storm_core_fnc_addDamage;
+        ["damage 1 does", !alive _car] call autotest_fnc_check;
+
+        deleteVehicle _unit;
+        deleteVehicle _car;
+    }, 40],
+
     ["State as a late joiner gets it", {
         // started 6 s ago, ends in 4 s
         private _fnc_receive = {

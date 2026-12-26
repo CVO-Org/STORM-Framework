@@ -5,6 +5,7 @@ import storm_fx_weather_SnowStorm from CfgStorm_EffectPresets;
 
 class weathertest_fx_Rain: storm_fx_weather_Sandstorm {
     rain = 0.8;
+    humidity = "";
     wind = 4;
     class RainParticles {};
 };

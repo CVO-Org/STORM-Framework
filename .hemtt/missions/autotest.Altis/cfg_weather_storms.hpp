@@ -13,4 +13,5 @@ class weathertest_Warm     { scope = 2; class weather { presets[] = {"weathertes
 // fog suite (tests\fn_fog.sqf)
 class fogtest_Static       { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_70"}; }; };
 class fogtest_Dynamic      { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Dynamic_40"}; }; };
+class fogtest_Late         { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Dynamic_30"}; }; };
 class fogtest_Both         { scope = 2; class weather { presets[] = {"storm_fx_weather_Sandstorm"}; }; class fog { presets[] = {"storm_fx_weather_fog_Static_70"}; }; };

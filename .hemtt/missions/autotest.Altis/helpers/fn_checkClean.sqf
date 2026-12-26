@@ -18,6 +18,9 @@ params [ ["_timeout", 3, [0]] ];
 
 ["storm has ended", [{ isNil "storm_core_state" }, _timeout] call autotest_fnc_waitFor] call autotest_fnc_check;
 
+// the marks on the ground stay for a while on purpose
+call storm_core_fnc_clearMarks;
+
 // the revision stays on purpose, see DESIGN.md. The class cache belongs to the preset loader. Settings always exist
 private _variables = allVariables missionNamespace select {
     (_x select [0, 11]) == "storm_core_" && { !("_fnc_" in toLowerANSI _x) } && { (_x select [0, 15]) != "storm_core_set_" } && { !isNil { missionNamespace getVariable _x } }

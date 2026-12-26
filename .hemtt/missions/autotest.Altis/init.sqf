@@ -10,6 +10,26 @@ autotest_base = [14420, 17060, 0];
 // for the lightning: nothing within 130 m, land all around, and further from the start than a strike can be (600 m)
 autotest_site = [13820, 16700, 0];
 
+// A Zeus is never a target, so one that no test has made lets the tests of lightning and debris fail. This tells who made it:
+// ACE and Zeus Enhanced keep theirs in a variable of the mission
+[] spawn {
+    private _known = [];
+    while { true } do {
+        {
+            private _curator = _x;
+            private _variables = allVariables missionNamespace select {
+                private _value = missionNamespace getVariable [_x, 0];
+                _value isEqualType objNull && { _value isEqualTo _curator }
+            };
+            diag_log text format ["[ AUTOTEST ]     new Zeus during %1: %2, unit %3, variables %4, owner %5, interface open: %6",
+                missionNamespace getVariable ["autotest_currentId", "-"], _curator, getAssignedCuratorUnit _curator,
+                _variables, _curator getVariable ["owner", ""], !isNull findDisplay 312];
+        } forEach (allCurators - _known);
+        _known = allCurators;
+        uiSleep 0.5;
+    };
+};
+
 [] spawn {
     // let the mission and other mods settle (CBA settings, postInit)
     if ( isClass (configFile >> "CfgPatches" >> "cba_settings") ) then {

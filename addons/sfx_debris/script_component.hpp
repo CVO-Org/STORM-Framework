@@ -8,6 +8,9 @@
 #include "\zrn\storm\addons\main\script_mod.hpp"
 #include "\zrn\storm\addons\main\script_macros.hpp"
 
+// Metres. Smaller objects like hailstones are only shown close by, and sound quiet and bright
+#define SMALL_SIZE 0.2
+
 // What an object does right now, see storm_sfx_debris_fnc_animateObject
 #define PHASE_FLIGHT 0
 #define PHASE_FALL 1

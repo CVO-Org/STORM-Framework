@@ -4,16 +4,20 @@ class CfgFunctions {
 
             file = PATH_TO_FUNC;
 
+            class addDamage {};
             class addEffectPreset {};
             class addStormPreset {};
             class callEffect {};
             class checkEntry {};
             class canRunEffect {};
+            class clearMarks {};
+            class getBurnTime {};
             class getFollowObject {};
             class getIntensity {};
             class getPreset {};
             class getStormSlots {};
             class getWarnings {};
+            class handleEarly {};
             class handleRequest {};
             class handleStop {};
             class handleUpdate {};
@@ -27,6 +31,7 @@ class CfgFunctions {
             class logWarnings {};
             class loop {};
             class mergeSlots {};
+            class placeMark {};
             class readClass {};
             class readValue {};
             class request {};

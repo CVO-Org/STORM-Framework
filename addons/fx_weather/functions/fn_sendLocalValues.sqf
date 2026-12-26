@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Server: sends the targets of gusts, waves and lightnings to every client, also to those that join later.
+* Server: sends the targets of gusts, waves, lightnings and humidity to every client, also to those that join later.
 *
 * Arguments:
 * 0: Values at the end, other values in it are ignored <HASHMAP>
@@ -23,7 +23,7 @@ params ["_values", "_timeEnd", "_isEnd"];
 private _local = createHashMap;
 {
     if ( _x in _values ) then { _local set [_x, _values get _x] };
-} forEach ["gusts", "waves", "lightnings"];
+} forEach ["gusts", "waves", "lightnings", "humidity"];
 
 if ( count _local isEqualTo 0 ) exitWith {};
 

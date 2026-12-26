@@ -139,6 +139,8 @@ autotest_fog_sample = {
         ["static", [_static get "value", _static get "decay", _static get "dynamic"], [0.7, 0, 0]] call autotest_fnc_checkEqual;
         private _dynamic = ["CfgStorm_EffectPresets", "storm_fx_weather_fog_Dynamic_40"] call storm_core_fnc_getPreset;
         ["dynamic, inherited", [_dynamic get "value", _dynamic get "decay", _dynamic get "base", _dynamic get "dynamic"], [0.4, 0.0157, 180, 1]] call autotest_fnc_checkEqual;
+        private _ground = ["CfgStorm_EffectPresets", "storm_fx_weather_fog_Ground_70"] call storm_core_fnc_getPreset;
+        ["on the ground, inherited", [_ground get "value", _ground get "decay", _ground get "base", _ground get "dynamic"], [0.7, 0.0393, 0, 1]] call autotest_fnc_checkEqual;
         private _altitude = [] call storm_fx_weather_fnc_getPlayerAltitude;
         ["altitude of the player", abs (_altitude - getTerrainHeightASL getPosASL player) < 0.1, _altitude] call autotest_fnc_check;
     }],
@@ -223,6 +225,23 @@ autotest_fog_sample = {
         [0] call storm_core_fnc_stop;
         uiSleep 2;
         ["fog of the mission at once", fogParams, BEFORE] call autotest_fog_same;
+        [] call autotest_helper_fnc_checkClean;
+    }, 30],
+
+    ["A curve: less fog at low intensity, the same at full intensity", {
+        // the storm before has ended with the fog BEFORE, and its baseline is kept for some seconds
+        private _altitude = ([] call storm_fx_weather_fnc_getPlayerAltitude) max 0;
+        private _preset = [0.3, 0.0157, 180 + _altitude];
+        {
+            _x params ["_intensity", "_part"];
+            ["fogtest_Late", 0, _intensity] call storm_core_fnc_request;
+            uiSleep 2;
+            private _expected = [storm_fx_weather_fogBaseline, _preset, _part] call storm_fx_weather_fnc_mixFog;
+            [format ["intensity %1", _intensity], fogParams, _expected] call autotest_fog_same;
+        } forEach [ [0.2, 0.145], [0.5, 0.435], [1, 1] ];
+        [0] call storm_core_fnc_stop;
+        uiSleep 2;
+        ["fog of the mission", fogParams, BEFORE] call autotest_fog_same;
         [] call autotest_helper_fnc_checkClean;
     }, 30],
 

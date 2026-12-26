@@ -198,6 +198,15 @@ autotest_helper_fnc_checkNoLeaves = {
 
         ([_tree] call storm_sfx_leaves_fnc_getCrown) params ["_center", "_size"];
         ["the crown is at the plant", _center distance (getPosASL _tree) < 5, _center] call autotest_fnc_check;
+        // the leaves start in a box, and none of its corners may be outside of the plant
+        {
+            _x params ["_plant"];
+            (0 boundingBoxReal _plant) params ["_min", "_max"];
+            private _narrow = (((_max select 0) - (_min select 0)) min ((_max select 1) - (_min select 1))) / 2;
+            ([_plant] call storm_sfx_leaves_fnc_getCrown) params ["", "_crown"];
+            private _corner = ((_crown select 0) min (_crown select 1)) * 0.7 * sqrt 2;
+            [format ["%1: well inside", (getModelInfo _plant) select 0], _corner < _narrow * 0.55, [_corner, _narrow]] call autotest_fnc_check;
+        } forEach (_plants select [0, 5]);
         ["the crown has a size", _size isEqualTypeArray [0, 0, 0], _size] call autotest_fnc_check;
 
         // the cache of the kinds goes with the loop of the server, which doesn't run here
@@ -297,6 +306,36 @@ autotest_helper_fnc_checkNoLeaves = {
         ["Zeus: and once more gives them back", count storm_sfx_leaves_fixed, 1] call autotest_fnc_checkEqual;
         ["until the mission ends", storm_sfx_leaves_fixed select 0 select 3, -1] call autotest_fnc_checkEqual;
         [_tree] call storm_sfx_leaves_fnc_removeTree;
+        call autotest_helper_fnc_checkNoLeaves;
+
+        // the module of a Zeus stays as a helper
+        private _fnc_module = {
+            private _module = objNull;
+            isNil {
+                _module = createGroup sideLogic createUnit ["storm_sfx_leaves_Tree_Breeze", getPosATL _tree, [], 0, "CAN_COLLIDE"];
+                _module setVariable ["BIS_fnc_initModules_disableAutoActivation", true];
+            };
+            autotest_leavesObjects pushBack _module;
+            _module
+        };
+        private _helper = call _fnc_module;
+        [_tree, "storm_sfx_leaves_Breeze", _helper] call storm_sfx_leaves_fnc_toggleTree;
+        uiSleep 3;
+        ["Zeus: the module stays", !isNull _helper && { count storm_sfx_leaves_fixed isEqualTo 1 }] call autotest_fnc_check;
+        deleteVehicle _helper;
+        ["Zeus: without it, the leaves stop", [{ isNil "storm_sfx_leaves_fixed" }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+        call autotest_helper_fnc_checkNoLeaves;
+
+        _helper = call _fnc_module;
+        private _second = call _fnc_module;
+        [_tree, "storm_sfx_leaves_Breeze", _helper] call storm_sfx_leaves_fnc_toggleTree;
+        [_tree, "storm_sfx_leaves_Breeze", _second] call storm_sfx_leaves_fnc_toggleTree;
+        ["Zeus: a second one takes both away", [{ _this findIf { !isNull _x } < 0 }, 3, [_helper, _second]] call autotest_fnc_waitFor] call autotest_fnc_check;
+        call autotest_helper_fnc_checkNoLeaves;
+
+        _helper = call _fnc_module;
+        [_tree, "storm_sfx_leaves_Breeze", 1, 2, _helper] call storm_sfx_leaves_fnc_addTree;
+        ["the helper goes when the time is up", [{ isNull _this }, 8, _helper] call autotest_fnc_waitFor] call autotest_fnc_check;
         call autotest_helper_fnc_checkNoLeaves;
 
         [_tree, "storm_sfx_leaves_Breeze", 1, 2] call storm_sfx_leaves_fnc_addTree;

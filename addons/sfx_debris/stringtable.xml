@@ -7,16 +7,33 @@
                 <German>Schaden durch Trümmer</German>
             </Key>
             <Key ID="STR_storm_sfx_debris_set_damage_desc">
-                <English>How much falling rocks and flying debris harm units and vehicles, if the storm uses a dangerous preset. 0 % makes all of them harmless. The storms of the mod are always harmless. Also works while a storm is running.</English>
-                <German>Wie stark herabfallende Steine und umherfliegende Trümmer Einheiten und Fahrzeuge verletzen, wenn der Sturm ein gefährliches Preset benutzt. Bei 0 % sind alle harmlos. Die Stürme der Mod sind immer harmlos. Wirkt auch während eines laufenden Sturms.</German>
+                <English>How much falling rocks, large hailstones and flying debris harm units and vehicles, if the storm uses a dangerous preset. 0 % makes all of them harmless. Of the storms of the mod, only the dangerous hailstorm does damage. Also works while a storm is running.</English>
+                <German>Wie stark herabfallende Steine, große Hagelkörner und umherfliegende Trümmer Einheiten und Fahrzeuge verletzen, wenn der Sturm ein gefährliches Preset benutzt. Bei 0 % sind alle harmlos. Von den Stürmen der Mod macht nur der gefährliche Hagelsturm Schaden. Wirkt auch während eines laufenden Sturms.</German>
             </Key>
         </Container>
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_storm_sfx_debris_set_cat_main">
                 <English>storm - SFX Debris</English>
+                <German>storm - SFX Debris</German>
             </Key>
         </Container>
         <Container name="Entries">
+            <Key ID="STR_storm_sfx_debris_entry_burnTime">
+                <English>Burning time</English>
+                <German>Brenndauer</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_burnTime_desc">
+                <English>Seconds on the ground until fire and smoke of the trail go out. Less in the rain.</English>
+                <German>Sekunden am Boden, bis Feuer und Rauch der Spur ausgehen. Bei Regen kürzer.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_crater">
+                <English>Crater</English>
+                <German>Krater</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_crater_desc">
+                <English>A crater instead of a burnt spot. On roads it is always a burnt spot.</English>
+                <German>Ein Krater statt eines Brandflecks. Auf Straßen immer ein Brandfleck.</German>
+            </Key>
             <Key ID="STR_storm_sfx_debris_entry_damage">
                 <English>Damage to units</English>
                 <German>Schaden an Einheiten</German>
@@ -89,6 +106,14 @@
                 <English>Height above the ground at which an object appears.</English>
                 <German>Höhe über dem Boden, in der ein Objekt erscheint.</German>
             </Key>
+            <Key ID="STR_storm_sfx_debris_entry_intensityStart">
+                <English>Starts at intensity</English>
+                <German>Beginnt ab Intensität</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_intensityStart_desc">
+                <English>Nothing falls below this intensity of the storm.</English>
+                <German>Unter dieser Intensität des Sturms fällt nichts.</German>
+            </Key>
             <Key ID="STR_storm_sfx_debris_entry_intervalMax">
                 <English>Pause when weak</English>
                 <German>Pause bei geringer Stärke</German>
@@ -112,6 +137,14 @@
             <Key ID="STR_storm_sfx_debris_entry_lifeTime_desc">
                 <English>An object disappears after this time on the ground.</English>
                 <German>Ein Objekt verschwindet nach dieser Zeit am Boden.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_mark">
+                <English>Burnt spot</English>
+                <German>Brandfleck</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_mark_desc">
+                <English>Seconds that a burnt spot or a crater stays on the ground. 0 for none.</English>
+                <German>Sekunden, die ein Brandfleck oder Krater am Boden bleibt. 0 für keinen.</German>
             </Key>
             <Key ID="STR_storm_sfx_debris_entry_number">
                 <English>Objects per shower</English>

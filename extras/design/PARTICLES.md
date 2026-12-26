@@ -323,6 +323,7 @@ Corrections of the old classes:
 | Leaves (new) | As `Branches`, with `leaf_damage_small_green.p3d` and size 0.8 |
 | `Embers` | `position[] = {0, 2, 0}`, `positionVar[] = {30, 4, 30}`, `moveVelocity[] = {0, 0.3, 0}`, `moveVelocityVar[] = {1, 0.5, 1}` |
 | `HeatShimmer` | `position[] = {0, 0.8, 0}`, `positionVar[] = {60, 0.5, 60}`, `moveVelocity[] = {0, 0.2, 0}` |
+| `Dust`, `SnowBurst`, `Smoke` | `weight = 1.28`, `rubbing = 0.5`, `moveVelocityVar[] = {1, 0.3, 1}`, `lifeTime = 12`, sources 4 s upwind. With `rubbing` 0.013 and up to 5 m/s in any direction, they flew crisscross and collected around a player who stood still |
 
 ### Would own textures help?
 
@@ -340,6 +341,11 @@ Own work has no licence problem. Pictures from the internet need a licence that 
 **Done (#175, 2026-12-22):** two own sheets, made by script in `extras\textures` (texture, model and preview), classes in `addons\fx_particle\CfgCloudlets_Own.hpp`:
 - `Dust_Cloud_Own` 1 to 4: soft clouds without painted light, one row of the sheet per class. `Sandstorm_Drift` uses them instead of `SandHaze` and `SandLow`. At night, lit by the lamps, they look like soft dust, which the `smoke` picture of `SandLow` couldn't do. `SandHaze` and `SandLow` stay in the mod for missions.
 - `Sand_Band_Own` 1 to 4: long, thin, torn streaks, drawn out by the wind like `SandBands`. One streak alone looks right, but many of them still merge into soft patches on the ground, and at night they can't be seen. No storm uses them yet.
+- Pictures of 2026-12-25 (**M**):
+  - A source that stands still for about a second only makes a lump, also with a long life. `SandBands` therefore stays for 2.5 s at a place, 25 m of a band in a wind of 10 m/s.
+  - Snow patches that lie on the ground (`UniversalOnSurface`, `keepOnSurface`) weren't visible at all. Removed again.
+  - Ice crystals of 14 mm can't be seen, neither by day nor at night.
+  - One source makes at most 1,000 particles per second. For splashes that live 0.2 s, that is only enough for an area of about 8 m around the player.
 - The game shows one picture of the sheet per class (checked close up). For now each class takes the first picture of one row and a preset uses four classes. Whether one class can show other or random pictures is not tested yet.
 
 ### Test plan

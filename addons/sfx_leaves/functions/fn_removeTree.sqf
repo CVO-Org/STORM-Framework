@@ -22,4 +22,5 @@ params [ ["_tree", objNull, [objNull]] ];
 if ( !isServer ) exitWith { [QGVAR(removeTree), _this] call CBA_fnc_serverEvent };
 if ( isNil QGVAR(fixed) ) exitWith {};
 
+{ if ( (_x select 0) isEqualTo _tree ) then { [_x] call FUNC(removeHelper) } } forEach GVAR(fixed);
 GVAR(fixed) = GVAR(fixed) select { (_x select 0) isNotEqualTo _tree };
