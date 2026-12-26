@@ -21,3 +21,6 @@ meta.cpp
 
 # feedback.Altis: switches the mission to a short self test (tools\autotest.ps1 -Mission feedback), only for that run
 /.hemtt/missions/feedback.Altis/selftest.txt
+
+# tools\aibattle.ps1: the options of one run, deleted after it
+/.hemtt/missions/aibattle.VR/options.txt

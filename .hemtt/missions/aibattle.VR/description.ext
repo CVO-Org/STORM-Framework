@@ -1,0 +1,50 @@
+// AI battle mission:  .\tools\aibattle.ps1
+// Squads of the AI fight each other in the same battle again and again, only the storm changes. How well do they see and hit?
+// Measured without storm, with the skills of the effect "ai_skill" only, with the fog of the sandstorm only, and with both.
+// Runs without anyone at the PC. Every battle goes to the RPT, .\tools\aibattle-report.ps1 makes a table of them.
+// Nothing of this mission ships in the mod.
+
+author = "Zorn";
+onLoadName = "STORM: AI battles";
+
+enableDebugConsole = 1;
+debriefing = 0;
+respawn = "NONE";
+
+class CfgFunctions {
+    class aibattle {
+        class main {
+            file = "functions";
+            class battleOver {};
+            class check {};
+            class createBattle {};
+            class createSquad {};
+            class fired {};
+            class log {};
+            class options {};
+            class out {};
+            class pass {};
+            class run {};
+        };
+    };
+};
+
+// The effects of storm_presets_Sandstorm that change how the AI fights, alone and together. No wind and no particles
+class CfgStorm_Presets {
+    import storm_presets_base from CfgStorm_Presets;
+
+    class aibattle_skill: storm_presets_base {
+        scope = 2;
+        displayName = "AI battle: skills only";
+        class ai_skill: ai_skill { presets[] = {"storm_sfx_skill_reducedVisibility"}; coef = 1; };
+    };
+    class aibattle_fog: storm_presets_base {
+        scope = 2;
+        displayName = "AI battle: fog only";
+        class fog: fog { presets[] = {"storm_fx_weather_fog_Dynamic_40"}; };
+    };
+    class aibattle_both: aibattle_fog {
+        displayName = "AI battle: fog and skills";
+        class ai_skill: ai_skill { presets[] = {"storm_sfx_skill_reducedVisibility"}; coef = 1; };
+    };
+};
