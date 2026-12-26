@@ -2,7 +2,8 @@
 * Author: Zorn
 * Finds the places the player can switch between, around the largest town near the middle of the map:
 *   field    open land, with vehicles in 25, 50, 100, 200 and 400 m to see how far one can see
-*   car      the same place, in the driver's seat of a car
+*   car      a road near the field, in the driver's seat of a car
+*   heli     above the field, next to the pilot of a hovering helicopter
 *   town     a road in the town, between houses
 *   forest   among trees
 *   hill     a hill with a view over the land
@@ -47,7 +48,7 @@ private _fnc_best = {
     [_position select 0, _position select 1, 0]
 };
 
-// --- field, and the car on it. The view goes away from the town
+// --- field, the view goes away from the town
 private _field = ["meadow - houses - forest - trees"] call _fnc_best;
 private _fieldDir = _townPos getDir _field;
 {
@@ -56,6 +57,21 @@ private _fieldDir = _townPos getDir _field;
     _vehicle allowDamage false;
     _vehicle lock true;
 } forEach [ [25, "C_Offroad_01_red_F"], [50, "C_Offroad_01_blue_F"], [100, "B_MRAP_01_F"], [200, "B_Truck_01_covered_F"], [400, "B_Truck_01_covered_F"] ];
+
+// --- car: the nearest road for cars, the view along it. Beside a road, bushes and fences stop the car
+private _car = _field getPos [10, _fieldDir - 90];
+private _carDir = _fieldDir;
+private _carRoads = (_field nearRoads 1000) select {
+    (getRoadInfo _x) params ["_type", "", "_isPedestrian", "", "", "", "", "", "_isBridge"];
+    _type in ["ROAD", "MAIN ROAD", "TRACK"] && { !_isPedestrian } && { !_isBridge } && { count roadsConnectedTo _x > 1 }
+};
+if ( _carRoads isNotEqualTo [] ) then {
+    _carRoads = [_carRoads, [_field], { _x distance2D _input0 }, "ASCEND"] call BIS_fnc_sortBy;
+    private _road = _carRoads select 0;
+    _car = getPosATL _road;
+    _car set [2, 0];
+    _carDir = _road getDir ((roadsConnectedTo _road) select 0);
+};
 
 // --- town: the road with the most houses around it, the view along the road to the side with more houses
 private _roads = _townPos nearRoads 250;
@@ -85,11 +101,12 @@ private _hill = ["hills - houses - forest"] call _fnc_best;
 
 feedback_spots = [
     ["field", _field, _fieldDir],
-    ["car", _field getPos [10, _fieldDir - 90], _fieldDir],
+    ["car", _car, _carDir],
+    ["heli", [_field select 0, _field select 1, 80], _fieldDir],
     ["town", _town, _townDir],
     ["forest", _forest, _townPos getDir _forest],
     ["hill", _hill, _townPos getDir _hill]
 ];
-feedback_car = objNull;
+feedback_vehicle = objNull;
 
 ["spots", feedback_round, (feedback_spots apply { (_x select 0) + " " + str ((_x select 1) apply { round _x }) }) joinString ", "] call feedback_fnc_log;

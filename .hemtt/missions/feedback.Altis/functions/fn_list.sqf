@@ -1,14 +1,15 @@
 /*
 * Author: Zorn
 * The storm list: which storm to play next, how fast, and what was said about it before.
-* "Auto" plays all storms, or those without a rating, one after the other. "Change the rating" opens the rating without the storm.
+* "Auto" plays storms one after the other: all of them, those without a rating, or the selected one and all below it, to go on
+* with a round that was interrupted. "Change the rating" opens the rating without the storm.
 * Escape closes the list to look around, the scroll menu opens it again.
 *
 * Arguments:
 * None
 *
 * Return Value:
-* [action, index of the storm]. Action: "play", "autoAll", "autoOpen", "edit", "end" or "close" <ARRAY>
+* [action, index of the storm]. Action: "play", "autoAll", "autoOpen", "autoFrom", "edit", "end" or "close" <ARRAY>
 *
 * Example:
 * (call feedback_fnc_list) params ["_action", "_index"];
@@ -96,7 +97,7 @@ _y = _y + ROW_H + GAP;
     private _button = ["RscButton", _column, _y, _cw, localize ("STR_feedback_list_" + _action)] call _fnc_ctrl;
     _button setVariable ["feedback_action", _action];
     _button ctrlAddEventHandler ["ButtonClick", { [(_this select 0) getVariable "feedback_action"] call feedback_fnc_listResult }];
-} forEach [ ["play", 0.02, 0.2], ["edit", 0.24, 0.18], ["autoOpen", 0.44, 0.2], ["autoAll", 0.66, 0.16], ["end", 0.84, 0.14] ];
+} forEach [ ["play", 0.02, 0.13], ["edit", 0.16, 0.17], ["autoFrom", 0.34, 0.18], ["autoOpen", 0.53, 0.18], ["autoAll", 0.72, 0.13], ["end", 0.86, 0.12] ];
 
 _list lbSetCurSel feedback_listIndex;
 ctrlSetFocus _list;

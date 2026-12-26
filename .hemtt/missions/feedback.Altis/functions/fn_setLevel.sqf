@@ -1,6 +1,7 @@
 /*
 * Author: Zorn
 * Changes the intensity of the storm behind the rating dialog, so the steps can be compared while rating.
+* 0 ends the storm. From there it rises slowly, to see its beginning again.
 * The rating keeps the highest intensity as the one that was reached.
 *
 * Arguments:
@@ -17,10 +18,13 @@
 
 // seconds until the new intensity is there
 #define TRANSITION 2
+// the same without a storm
+#define TRANSITION_START 10
 
 params ["_level"];
 
 feedback_dialogInfo params ["_name", "", "", "_reached"];
-[_name, TRANSITION, _level] call storm_core_fnc_request;
+private _isStart = call feedback_fnc_getLevel < 0.01;
+[_name, [TRANSITION, TRANSITION_START] select _isStart, _level] call storm_core_fnc_request;
 feedback_status set ["level", _level];
 feedback_dialogInfo set [3, _reached max _level];

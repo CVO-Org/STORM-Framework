@@ -26,6 +26,10 @@
             <English>In the car</English>
             <German>Im Auto</German>
         </Key>
+        <Key ID="STR_feedback_view_heli">
+            <English>In the helicopter</English>
+            <German>Im Hubschrauber</German>
+        </Key>
         <Key ID="STR_feedback_view_town">
             <English>Town</English>
             <German>Ort</German>
@@ -125,6 +129,10 @@
             <English>Auto: without a rating</English>
             <German>Auto: unbewertete</German>
         </Key>
+        <Key ID="STR_feedback_list_autoFrom">
+            <English>Auto: from here on</English>
+            <German>Auto: ab hier</German>
+        </Key>
         <Key ID="STR_feedback_list_autoAll">
             <English>Auto: all</English>
             <German>Auto: alle</German>
@@ -150,8 +158,8 @@
             <German>Bewertet am %1, Version %2</German>
         </Key>
         <Key ID="STR_feedback_speed_direct">
-            <English>Straight at 100 %, 30 s</English>
-            <German>Direkt 100 %, 30 s</German>
+            <English>To 100 % in 15 s, then 30 s</English>
+            <German>In 15 s auf 100 %, dann 30 s</German>
         </Key>
         <Key ID="STR_feedback_speed_fast">
             <English>5 steps of 6 s</English>
@@ -202,6 +210,10 @@
             <English>Car</English>
             <German>Auto</German>
         </Key>
+        <Key ID="STR_feedback_place_heli">
+            <English>Helicopter</English>
+            <German>Hubschrauber</German>
+        </Key>
         <Key ID="STR_feedback_place_town">
             <English>Town</English>
             <German>Ortschaft</German>
@@ -245,6 +257,10 @@
         <Key ID="STR_feedback_dialog_note">
             <English>Note</English>
             <German>Notiz</German>
+        </Key>
+        <Key ID="STR_feedback_dialog_start">
+            <English>Start, from 0 %</English>
+            <German>Anfang, ab 0 %</German>
         </Key>
         <Key ID="STR_feedback_dialog_notes">
             <English>Anything else</English>

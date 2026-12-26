@@ -1,6 +1,6 @@
 /*
 * Author: Zorn
-* Puts the player at one of the places of fn_spots.sqf. The car only exists while the player uses that place.
+* Puts the player at one of the places of fn_spots.sqf. The car and the helicopter only exist while the player uses that place.
 *
 * Arguments:
 * 0: Index in feedback_spots <NUMBER>
@@ -25,16 +25,43 @@ if ( !isNull objectParent player ) then {
     private _end = diag_tickTime + 3;
     waitUntil { isNull objectParent player || { diag_tickTime > _end } };
 };
-if ( !isNull feedback_car ) then { deleteVehicle feedback_car };
+if ( !isNull feedback_vehicle ) then {
+    deleteVehicleCrew feedback_vehicle;
+    deleteVehicle feedback_vehicle;
+};
 
-if ( _key isEqualTo "car" ) then {
-    feedback_car = createVehicle ["C_Offroad_01_F", _position, [], 0, "CAN_COLLIDE"];
-    feedback_car setDir _dir;
-    feedback_car allowDamage false;
-    player moveInDriver feedback_car;
-} else {
-    player setPosATL _position;
-    player setDir _dir;
+switch ( _key ) do {
+    case "car": {
+        feedback_vehicle = createVehicle ["C_Offroad_01_F", _position, [], 0, "CAN_COLLIDE"];
+        feedback_vehicle setDir _dir;
+        feedback_vehicle setVectorUp surfaceNormal _position;
+        feedback_vehicle allowDamage false;
+        player moveInDriver feedback_vehicle;
+    };
+    // The AI flies, so the hands are free for the rating. The player sits next to it and can take the controls (scroll menu)
+    case "heli": {
+        feedback_vehicle = createVehicle ["C_Heli_Light_01_civil_F", _position, [], 0, "FLY"];
+        feedback_vehicle setDir _dir;
+        feedback_vehicle setPosATL _position;
+        feedback_vehicle setVelocity [0, 0, 0];
+        feedback_vehicle allowDamage false;
+
+        private _group = createGroup [civilian, true];
+        private _pilot = _group createUnit ["C_man_pilot_F", _position, [], 0, "NONE"];
+        _pilot moveInDriver feedback_vehicle;
+        _pilot allowDamage false;
+        _pilot setBehaviour "CARELESS";
+        feedback_vehicle flyInHeight [_position select 2, true];
+
+        feedback_vehicle enableCopilot true;
+        player moveInTurret [feedback_vehicle, [0]];
+    };
+    default {
+        player setPosATL _position;
+        player setDir _dir;
+        // out of a helicopter: not the pose of a fall
+        player switchMove "";
+    };
 };
 player setVelocity [0, 0, 0];
 

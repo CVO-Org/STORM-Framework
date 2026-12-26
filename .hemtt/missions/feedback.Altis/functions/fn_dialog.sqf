@@ -2,7 +2,7 @@
 * Author: Zorn
 * The rating dialog after a storm. The storm keeps running behind it at the intensity it reached.
 *   overall rating 1..5, from which step it was too much, then per effect type a rating 1..5, too weak / fits / too strong
-*   and a short note, and at the end a free text.
+*   and a short note, and at the end a note about how the storm begins and a free text.
 * The buttons on top change the intensity of the storm behind the dialog and the place, to compare them.
 * It is a display and not a dialog, so the player can walk while it is open. The title moves it, "Look around" closes it for a
 * while and keeps the answers, the scroll menu opens it again.
@@ -23,7 +23,6 @@
 * Public: No
 */
 
-#define ROW_H 0.045
 #define GAP 0.008
 
 params ["_name", "_displayName", ["_edit", false]];
@@ -45,18 +44,20 @@ _display displayAddEventHandler ["Unload", { if ( feedback_dialogResult isEqualT
 // Escape would close the dialog without an answer
 _display displayAddEventHandler ["KeyDown", { (_this select 1) isEqualTo 1 }];
 
-// --- layout: 4 rows on top, one per effect, a header, the free text and the buttons
+// --- layout: 4 rows on top, one per effect, a header, two texts and the buttons
 // two more for the intensity and the place, which need the storm
-private _rows = ([8, 6] select _edit) + count _effects;
+private _rows = ([9, 7] select _edit) + count _effects;
+// lower rows on a small screen, so all of them fit
+private _rowH = 0.045 min ((safeZoneH - 0.12) / _rows - GAP);
 private _w = safeZoneW * 0.7;
-private _h = 0.06 + _rows * (ROW_H + GAP) + 0.02;
+private _h = 0.06 + _rows * (_rowH + GAP) + 0.02;
 private _x0 = safeZoneX + (safeZoneW - _w) / 2 + (feedback_dialogOffset select 0);
 // at the bottom of the screen, so the storm stays visible above it
 private _top = safeZoneY + safeZoneH - _h - 0.02;
 private _y0 = _top + (feedback_dialogOffset select 1);
 
 private _fnc_ctrl = {
-    params ["_class", "_cx", "_cy", "_cw", ["_text", ""], ["_ch", ROW_H]];
+    params ["_class", "_cx", "_cy", "_cw", ["_text", ""], ["_ch", _rowH]];
     private _ctrl = _display ctrlCreate [_class, -1];
     _ctrl ctrlSetPosition [_x0 + _cx * _w, _cy, _cw * _w, _ch];
     _ctrl ctrlCommit 0;
@@ -111,7 +112,7 @@ _display displayAddEventHandler ["MouseMoving", { [_this select 0, "move"] call 
 _y = _y + 0.05 + GAP;
 
 if !( _edit ) then {
-    private _levels = [0.2, 0.4, 0.6, 0.8, 1];
+    private _levels = [0, 0.2, 0.4, 0.6, 0.8, 1];
     ["RscText", 0.02, _y, 0.23, localize "STR_feedback_dialog_level"] call _fnc_ctrl;
     private _buttons = [0.25, _y, 0.41, _levels apply { format ["%1 %2", round (_x * 100), "%"] }] call _fnc_choice;
     {
@@ -136,20 +137,20 @@ if !( _edit ) then {
             uiSleep 0.05;
         };
     };
-    _y = _y + ROW_H + GAP;
+    _y = _y + _rowH + GAP;
 
     ["RscText", 0.02, _y, 0.23, localize "STR_feedback_dialog_place"] call _fnc_ctrl;
     private _places = [0.25, _y, 0.73, feedback_spots apply { localize ("STR_feedback_place_" + (_x select 0)) }] call _fnc_choice;
     { _x ctrlAddEventHandler ["ButtonClick", { [(_this select 0) getVariable "feedback_index"] spawn feedback_fnc_setView }] } forEach _places;
     [_places, feedback_viewIndex] call feedback_fnc_setChoice;
-    _y = _y + ROW_H + GAP * 2;
+    _y = _y + _rowH + GAP * 2;
 };
 
 ["RscText", 0.02, _y, 0.23, localize "STR_feedback_dialog_overall"] call _fnc_ctrl;
 private _overall = [0.25, _y, 0.21, _ratings] call _fnc_choice;
 ["RscText", 0.5, _y, 0.3, localize "STR_feedback_dialog_tooMuch"] call _fnc_ctrl;
 private _tooMuch = [0.8, _y, 0.18, ["-", localize "STR_feedback_never", "20 %", "40 %", "60 %", "80 %", "100 %"]] call _fnc_combo;
-_y = _y + ROW_H + GAP * 2;
+_y = _y + _rowH + GAP * 2;
 
 {
     _x params ["_column", "_cw", "_text"];
@@ -161,7 +162,7 @@ _y = _y + ROW_H + GAP * 2;
     [0.47, 0.31, localize "STR_feedback_dialog_impression"],
     [0.79, 0.19, localize "STR_feedback_dialog_note"]
 ];
-_y = _y + ROW_H + GAP;
+_y = _y + _rowH + GAP;
 
 private _effectCtrls = _effects apply {
     _x params ["_effect", "_text"];
@@ -172,14 +173,17 @@ private _effectCtrls = _effects apply {
         [0.47, _y, 0.31, _impressions, 0.35] call _fnc_choice,
         ["RscEdit", 0.79, _y, 0.19] call _fnc_ctrl
     ];
-    _y = _y + ROW_H + GAP;
+    _y = _y + _rowH + GAP;
     _row
 };
 
 _y = _y + GAP;
+["RscText", 0.02, _y, 0.23, localize "STR_feedback_dialog_start"] call _fnc_ctrl;
+private _start = ["RscEdit", 0.25, _y, 0.73] call _fnc_ctrl;
+_y = _y + _rowH + GAP;
 ["RscText", 0.02, _y, 0.23, localize "STR_feedback_dialog_notes"] call _fnc_ctrl;
 private _notes = ["RscEdit", 0.25, _y, 0.73] call _fnc_ctrl;
-_y = _y + ROW_H + GAP * 3;
+_y = _y + _rowH + GAP * 3;
 
 {
     _x params ["_action", "_column", "_cw"];
@@ -192,13 +196,14 @@ _y = _y + ROW_H + GAP * 3;
 ] select _edit);
 
 feedback_dialogCtrls = createHashMapFromArray [
-    ["overall", _overall], ["tooMuch", _tooMuch], ["effects", _effectCtrls], ["notes", _notes]
+    ["overall", _overall], ["tooMuch", _tooMuch], ["effects", _effectCtrls], ["start", _start], ["notes", _notes]
 ];
 
 // the answers of the last time
 private _lastEffects = [_last, "effects", createHashMap] call feedback_fnc_getValue;
 [_overall, [_last, "overall", -1] call feedback_fnc_getValue] call feedback_fnc_setChoice;
 _tooMuch lbSetCurSel (([0, 20, 40, 60, 80, 100] find ([_last, "tooMuchFrom", -1] call feedback_fnc_getValue)) + 1);
+_start ctrlSetText ([_last, "start", ""] call feedback_fnc_getValue);
 _notes ctrlSetText ([_last, "notes", ""] call feedback_fnc_getValue);
 {
     _x params ["_effect", "_rating", "_impression", "_note"];
@@ -211,7 +216,7 @@ _notes ctrlSetText ([_last, "notes", ""] call feedback_fnc_getValue);
 // self test, second time: the answers of the first time must be back
 if ( feedback_selftest && _edit ) then {
     uiSleep 1;
-    private _same = ((_overall select 0) getVariable "feedback_choice") isEqualTo 4 && { lbCurSel _tooMuch isEqualTo 5 } && { (ctrlText _notes) select [0, 10] isEqualTo "self test:" };
+    private _same = ((_overall select 0) getVariable "feedback_choice") isEqualTo 4 && { lbCurSel _tooMuch isEqualTo 5 } && { ctrlText _start isEqualTo "self test: start" } && { (ctrlText _notes) select [0, 10] isEqualTo "self test:" };
     { _same = _same && { (((_x select 1) select 0) getVariable "feedback_choice") isEqualTo 5 } && { (((_x select 2) select 0) getVariable "feedback_choice") isEqualTo 2 } && { ctrlText (_x select 3) isEqualTo "self test, ""quoted"" | piped" } } forEach _effectCtrls;
     [_same, "the last rating is back in the dialog"] call feedback_fnc_selftestCheck;
     ["save"] call feedback_fnc_dialogResult;
@@ -248,6 +253,7 @@ if ( feedback_selftest && !_edit ) then {
         // long enough to see whether the RPT cuts long lines
         private _long = "self test: ä ö ü ß.";
         for "_i" from 1 to 80 do { _long = _long + " 0123456789" };
+        _start ctrlSetText "self test: start";
         _notes ctrlSetText _long;
         ["save"] call feedback_fnc_dialogResult;
     };
