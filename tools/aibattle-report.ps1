@@ -5,8 +5,10 @@
 .DESCRIPTION
     The mission writes one line per battle:
       [storm][aibattle] battle|{"run":"B20261225T010203","condition":"both","intensity":0.5,"outcome":"undecided",...}
-    This script reads every RPT given (default: all RPTs in %LOCALAPPDATA%\Arma 3) and takes the newest run. -Run or -All put
-    several runs together. Each row is one condition at one intensity:
+    This script reads every RPT given (default: the ones tools\aibattle.ps1 has saved in .hemttout\aibattle\rpt, and all in
+    %LOCALAPPDATA%\Arma 3) and takes the newest run. -Run or -All put several runs together.
+    The battles of a pass that was stopped are left out: only its quickest ones got to their end.
+    Each row is one condition at one intensity:
       Undecided   battles stopped by the time limit or because nobody fired. They count in every other column too
       Noticed     median time and distance at which a side noticed the enemy, and how many sides ever did
       FirstShot   median time until a side fired
@@ -23,20 +25,22 @@
     .\tools\aibattle-report.ps1 C:\rpts\arma3_x64_2026-12-25_01-02-03.rpt
 #>
 param(
-    # RPT files or folders (all *.rpt inside). Default: %LOCALAPPDATA%\Arma 3.
+    # RPT files or folders (all *.rpt inside). Default: .hemttout\aibattle\rpt and %LOCALAPPDATA%\Arma 3.
     [Parameter(Position = 0, ValueFromRemainingArguments = $true)]
     [string[]] $Path = @(),
     # Only these runs, put together (the id in the lines, e.g. B20261225T010203).
     [string[]] $Run = @(),
     # All runs put together instead of the newest.
     [switch] $All,
+    # No report, only the finished passes as objects, for tools\aibattle.ps1.
+    [switch] $ListPasses,
     # Where to write the files. Default: .hemttout\aibattle in the repository.
     [string] $OutDir = ''
 )
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
-if (-not $Path) { $Path = @(Join-Path $env:LOCALAPPDATA 'Arma 3') }
+if (-not $Path) { $Path = @((Join-Path $repo '.hemttout\aibattle\rpt'), (Join-Path $env:LOCALAPPDATA 'Arma 3')) | Where-Object { Test-Path $_ } }
 if (-not $OutDir) { $OutDir = Join-Path $repo '.hemttout\aibattle' }
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
 
@@ -45,17 +49,27 @@ $files = foreach ($p in $Path) {
     elseif (Test-Path $p) { Get-Item $p }
     else { Write-Warning "Not found: $p" }
 }
+# a saved RPT can still be in the folder of the game too
+$files = @($files | Group-Object Name | ForEach-Object { $_.Group[0] })
 if (-not $files) { Write-Host 'No RPT found.' -ForegroundColor Red; exit 1 }
+
+function Read-Lines([string] $file) {
+    # the game may still be writing this file
+    $stream = [System.IO.File]::Open($file, 'Open', 'Read', 'ReadWrite')
+    $reader = New-Object System.IO.StreamReader($stream, [System.Text.Encoding]::UTF8)
+    try { while ($null -ne ($line = $reader.ReadLine())) { $line } } finally { $reader.Dispose() }
+}
 
 $prefix = '[storm][aibattle] '
 $battles = New-Object System.Collections.Generic.List[object]
 $notes = New-Object System.Collections.Generic.List[object]
 $starts = @{}
+$passInfo = [ordered]@{}
 $finished = @{}
 $broken = 0
 
 foreach ($file in $files) {
-    foreach ($line in [System.IO.File]::ReadLines($file.FullName, [System.Text.Encoding]::UTF8)) {
+    foreach ($line in (Read-Lines $file.FullName)) {
         $at = $line.IndexOf($prefix)
         if ($at -lt 0) { continue }
         $kind, $rest = $line.Substring($at + $prefix.Length) -split '\|', 2
@@ -69,9 +83,24 @@ foreach ($file in $files) {
             'start' { $starts[$id] = $text -split '\|' }
             'done' { $finished[$id] = $true }
             { $_ -in 'warning', 'pass', 'passDone' } { $notes.Add([pscustomobject]@{ run = $id; kind = $kind; text = $text }) }
+            'pass' {
+                $values = $text -split '\|'
+                $passInfo["$id|$($values[0])"] = [pscustomobject]@{
+                    run = $id; pass = [int]$values[0]; condition = $values[1]; intensity = [double]::Parse(($values[2] -replace '^intensity '), $inv)
+                    battles = 0; finished = $false; rules = ''; preset = ($values | Select-Object -Skip 3) -join ', '
+                }
+            }
+            'passDone' {
+                $key = "$id|$(($text -split '\|')[0])"
+                if ($passInfo.Contains($key)) { $passInfo[$key].finished = $true }
+            }
         }
     }
 }
+function Get-Rules($id) { if ($starts[$id]) { ($starts[$id] | Where-Object { $_ -match '^(timeLimit|silence|skill|classes|ace) ' }) -join ', ' } }
+foreach ($b in $battles) { $key = "$($b.run)|$($b.pass)"; if ($passInfo.Contains($key)) { $passInfo[$key].battles++ } }
+foreach ($p in $passInfo.Values) { $p.rules = Get-Rules $p.run }
+if ($ListPasses) { $passInfo.Values | Where-Object finished; exit 0 }
 
 # the ids are times, so the last one is the newest
 if ($Run) { $runs = $Run }
@@ -80,10 +109,13 @@ else {
     if (-not $All) { $runs = @($runs | Select-Object -Last 1) }
 }
 $list = @($battles | Where-Object { $runs -contains $_.run })
-if (-not $list) { Write-Host "No battles found in $(@($files).Count) RPT(s)." -ForegroundColor Yellow; exit 1 }
+$isFinished = { $key = "$($_.run)|$($_.pass)"; $passInfo.Contains($key) -and $passInfo[$key].finished }
+$stopped = @($list | Where-Object { -not (& $isFinished) })
+$list = @($list | Where-Object $isFinished)
+if (-not $list) { Write-Host "No battles of a finished pass found in $($files.Count) RPT(s)." -ForegroundColor Yellow; exit 1 }
 
 # runs with other rules can't be compared
-$rules = @($runs | Where-Object { $starts[$_] } | ForEach-Object { ($starts[$_] | Where-Object { $_ -match '^(timeLimit|silence|skill|classes|ace) ' }) -join ', ' } | Sort-Object -Unique)
+$rules = @($runs | ForEach-Object { Get-Rules $_ } | Where-Object { $_ } | Sort-Object -Unique)
 if ($rules.Count -gt 1) { Write-Warning "These runs had different rules: $($rules -join ' / ')" }
 $classes = @(25, 50, 100, 200)
 $classLine = $runs | Where-Object { $starts[$_] } | ForEach-Object { $starts[$_] } | Where-Object { $_ -match '^classes \[(.*)\]$' } | Select-Object -Last 1
@@ -175,7 +207,16 @@ $north = @($list | Where-Object { ($_.outcome -eq 'east' -and -not $_.swapped) -
 $fairness = "Won from the south: $south, from the north: $north. Hits on the own side: $(Get-Sum ($list | ForEach-Object { $_.friendlyHits }))."
 
 $warnings = @($notes | Where-Object { $_.kind -eq 'warning' -and $runs -contains $_.run } | ForEach-Object { "$($_.run): $($_.text)" })
-foreach ($r in $runs) { if (-not $finished[$r]) { $warnings += "${r}: the run did not finish, passes are missing or not complete" } }
+foreach ($r in $runs) { if (-not $finished[$r]) { $warnings += "${r}: the run did not finish, passes are missing" } }
+foreach ($group in ($stopped | Group-Object run, pass)) {
+    $first = $group.Group[0]
+    $warnings += "$($first.run): pass $($first.pass) ($($titles[$first.condition]) $(Format-Number (100 * $first.intensity)) %) was stopped, its $($group.Count) finished battle(s) are left out"
+}
+# the skills and the fog of a pass come from the presets of the mod
+foreach ($group in ($passInfo.Values | Where-Object { $_.finished -and $runs -contains $_.run } | Group-Object condition, intensity)) {
+    $presets = @($group.Group | ForEach-Object { $_.preset } | Sort-Object -Unique)
+    if ($presets.Count -gt 1) { $warnings += "$($titles[$group.Group[0].condition]) $(Format-Number (100 * $group.Group[0].intensity)) %: the presets have changed between the runs: $($presets -join ' / ')" }
+}
 
 # --- console
 $rows | Format-Table -Property * -AutoSize | Out-String -Width 220 | Write-Host
