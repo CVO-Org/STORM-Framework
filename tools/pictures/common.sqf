@@ -93,15 +93,18 @@ pictures_fnc_runway = {
     [_position, _direction]
 };
 
-// The same day for all pictures, with the fullest moon of June: HashMap with "day" (10:00), "dusk" (shortly before sunset) and
-// "night" (midnight)
+// The same day for all pictures, with the fullest moon of June: HashMap with "morning" (shortly after sunrise), "day" (10:00),
+// "dusk" (shortly before sunset) and "night" (midnight)
 pictures_fnc_dates = {
     private _moons = [];
     for "_day" from 1 to 28 do { _moons pushBack [moonPhase [2035, 6, _day, 0, 0], _day] };
     _moons sort false;
     private _day = (_moons select 0) select 1;
-    private _sunset = (([2035, 6, _day, 12, 0] call BIS_fnc_sunriseSunsetTime) select 1) - 0.15;
+    ([2035, 6, _day, 12, 0] call BIS_fnc_sunriseSunsetTime) params ["_sunrise", "_sunset"];
+    _sunrise = _sunrise + 0.5;
+    _sunset = _sunset - 0.15;
     createHashMapFromArray [
+        ["morning", [2035, 6, _day, floor _sunrise, floor ((_sunrise mod 1) * 60)]],
         ["day",   [2035, 6, _day, 10, 0]],
         ["dusk",  [2035, 6, _day, floor _sunset, floor ((_sunset mod 1) * 60)]],
         ["night", [2035, 6, _day, 0, 0]]
