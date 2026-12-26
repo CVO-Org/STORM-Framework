@@ -324,6 +324,50 @@ autotest_helper_fnc_logRoof = {
         uiSleep 1;
     }, 60],
 
+    // the positions of a moving vehicle and of the people in it are not from the same moment, so the line can miss the roof
+    ["Inside and outside while driving", {
+        player allowDamage false;
+        {
+            _x params ["_name", "_class", "_getIn", "_expected"];
+            private _vehicle = createVehicle [_class, autotest_base, [], 0, "NONE"];
+            _vehicle allowDamage false;
+            _vehicle setDir 130;
+            [player, _vehicle] call _getIn;
+            uiSleep 1;
+            [_name + ": the player is in it", vehicle player isEqualTo _vehicle] call autotest_fnc_check;
+            autotest_driving = [_vehicle, _expected, 0, 0];
+            private _handle = addMissionEventHandler ["EachFrame", {
+                autotest_driving params ["_vehicle", "_expected", "_frames", "_wrong"];
+                _vehicle setVelocityModelSpace [0, 25, (velocityModelSpace _vehicle) select 2];
+                autotest_driving set [2, _frames + 1];
+                if ( ([player] call storm_core_fnc_isOutside) isNotEqualTo _expected ) then { autotest_driving set [3, _wrong + 1] };
+            }];
+            uiSleep 2.5;
+            removeMissionEventHandler ["EachFrame", _handle];
+            autotest_driving params ["", "", "_frames", "_wrong"];
+            [_name + ": condition: enough frames", _frames > 20, _frames] call autotest_fnc_check;
+            [_name + format [": wrong frames of %1 at 25 m/s", _frames], _wrong, 0] call autotest_fnc_checkEqual;
+            isNil {
+                moveOut player;
+                player setPosATL autotest_base;
+                player setVelocity [0, 0, 0];
+            };
+            deleteVehicle _vehicle;
+            uiSleep 0.5;
+        } forEach [
+            ["car, driver",         "C_Hatchback_01_F", { (_this select 0) moveInDriver (_this select 1) },     false],
+            ["MRAP, driver",        "B_MRAP_01_F",      { (_this select 0) moveInDriver (_this select 1) },     false],
+            ["pickup, driver",      "C_Offroad_01_F",   { (_this select 0) moveInDriver (_this select 1) },     false],
+            ["pickup, on the back", "C_Offroad_01_F",   { (_this select 0) moveInTurret [_this select 1, [0]] }, true ]
+        ];
+        autotest_driving = nil;
+        player allowDamage true;
+        // on both feet with the rifle in the hands, as before: a later test aims
+        player switchMove "";
+        player selectWeapon primaryWeapon player;
+        uiSleep 1;
+    }, 60],
+
     ["Irritation, squinting and series of blinks", {
         ["the setting is 100 % by default", storm_sfx_blink_set_strength, 1] call autotest_fnc_checkEqual;
         ["condition: the player can blink", [] call storm_sfx_blink_fnc_canBlink] call autotest_fnc_check;
@@ -399,6 +443,7 @@ autotest_helper_fnc_logRoof = {
         ["fresh eyes have no tears", ppEffectEnabled storm_sfx_blink_tearsHandle, false] call autotest_fnc_checkEqual;
 
         private _view = cameraView;
+        [format ["before aiming: weapon '%1' of '%2', lowered %3, animation %4, view %5, on %6, focus %7", currentWeapon player, primaryWeapon player, weaponLowered player, animationState player, _view, cameraOn, isGameFocused]] call autotest_fnc_log;
         player switchCamera "GUNNER";
         ["condition: the player aims", [{ [] call storm_sfx_blink_fnc_isAiming }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
         // the shortest pause between two series is over
