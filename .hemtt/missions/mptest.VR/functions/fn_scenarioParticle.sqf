@@ -19,11 +19,16 @@
 */
 
 #define JOIN_TIMEOUT 180
-// presets of the storm, and all of their sources: 8 bands, 2 veils, 2 high groups and 4 presets with a single one
-#define PRESETS 7
-#define SOURCES 16
-// haze, bands, veils and three groups. The grains are the same at night
-#define WITH_NIGHT 6
+#define STORM "storm_presets_Sandstorm_Drift"
+
+// what the config says: presets of the storm, all of their sources, and presets that look different at night
+private _names = getArray (configFile >> "CfgStorm_Presets" >> STORM >> "particle" >> "presets");
+private _values = _names apply { ["CfgStorm_EffectPresets", _x] call storm_core_fnc_getPreset };
+private _wantedPresets = count _names;
+private _wantedSources = 0;
+{ _wantedSources = _wantedSources + (_x get "sources") } forEach _values;
+private _wantedNight = { isClass (configFile >> "CfgCloudlets" >> (_x get "cloudletnight")) } count _values;
+["P01", _wantedPresets > 0 && { _wantedNight > 0 }, format ["the storm has particles | %1 presets, %2 sources, %3 with a night version", _wantedPresets, _wantedSources, _wantedNight]] call _fnc_check;
 
 // the sources of a client, after it had time to get the date of the server
 private _fnc_particles = {
@@ -31,13 +36,13 @@ private _fnc_particles = {
     private _answer = [_unit, "particles", [_night], 60] call _fnc_ask;
     _answer params [["_presets", -1], ["_sources", -1], ["_changed", -1], ["_isNight", !_night], ["_far", -1]];
     [_test, _isNight isEqualTo _night, format ["%1 time of day | night %2, expected %3", _name, _isNight, _night]] call _fnc_check;
-    [_test, _presets == PRESETS && { _sources == SOURCES }, format ["%1 sources | %2 presets, %3 sources", _name, _presets, _sources]] call _fnc_check;
-    [_test, _changed == ([0, WITH_NIGHT] select _night), format ["%1 particles of the night | %2 presets", _name, _changed]] call _fnc_check;
+    [_test, _presets == _wantedPresets && { _sources == _wantedSources }, format ["%1 sources | %2 presets, %3 sources", _name, _presets, _sources]] call _fnc_check;
+    [_test, _changed == ([0, _wantedNight] select _night), format ["%1 particles of the night | %2 presets", _name, _changed]] call _fnc_check;
     [_test, _far == 0, format ["%1 places around the player | %2 too far away", _name, _far]] call _fnc_check;
 };
 
 setDate [2035, 6, 21, 12, 0];
-["storm_presets_Sandstorm_Drift", 10, 1] call storm_core_fnc_request;
+[STORM, 10, 1] call storm_core_fnc_request;
 uiSleep 15;
 ["P01", isNil "storm_fx_particle_sources", "no sources on the server |"] call _fnc_check;
 [_player1, "P01", "client 1 by day", false] call _fnc_particles;

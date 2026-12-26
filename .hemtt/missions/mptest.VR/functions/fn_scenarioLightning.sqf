@@ -50,12 +50,13 @@ uiSleep 11;
 [{ isNil "storm_core_state" }, 5] call _fnc_waitFor;
 uiSleep 2;
 
+private _allMarks = [];
 private _strikes = (["read"] call mptest_fnc_lightningClient) select 0;
 // both players are in one group: together they get one strike per second, not two
 ["L01", count _strikes >= 6 && { count _strikes <= 13 }, format ["strikes in 11 s | %1", count _strikes]] call _fnc_check;
 {
     _x params ["_unit", "_name"];
-    ([_unit, "lightning", ["read"]] call _fnc_ask) params [["_got", []], "", ["_objects", -1]];
+    ([_unit, "lightning", ["read"]] call _fnc_ask) params [["_got", []], "", ["_objects", -1], ["_marks", []]];
 
     private _same = count _got isEqualTo count _strikes && {
         _got findIf {
@@ -67,8 +68,13 @@ private _strikes = (["read"] call mptest_fnc_lightningClient) select 0;
         } isEqualTo -1
     };
     ["L01", _same, format ["%1 got the same strikes | %2 of %3", _name, count _got, count _strikes]] call _fnc_check;
-    ["L01", _objects isEqualTo 0, format ["%1 no bolt or light left | %2", _name, _objects]] call _fnc_check;
+    ["L01", _objects isEqualTo 0, format ["%1 no bolt or light left, except for fires | %2", _name, _objects]] call _fnc_check;
+    // every client places them on its own. Only strikes on the ground leave one
+    private _wrong = _marks select { private _mark = _x; _strikes findIf { (_x select 0) distance2D _mark < 0.5 } < 0 };
+    _allMarks pushBack _marks;
+    ["L01", _marks isNotEqualTo [] && { _wrong isEqualTo [] }, format ["%1 burnt spots at the strikes | %2, wrong: %3", _name, count _marks, _wrong]] call _fnc_check;
 } forEach _clients;
+["L01", count (_allMarks select 0) isEqualTo count (_allMarks select 1), format ["both clients have the same number of burnt spots | %1", _allMarks apply { count _x }]] call _fnc_check;
 
 private _stored = allVariables cba_events_eventNamespaceJIP select { "lightning" in toLowerANSI _x };
 ["L01", _stored isEqualTo [], format ["nothing stored for late joiners | %1", _stored]] call _fnc_check;

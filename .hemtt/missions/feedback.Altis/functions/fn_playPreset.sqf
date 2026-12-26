@@ -33,6 +33,8 @@ feedback_command = "";
 feedback_hold = false;
 feedback_playing = true;
 [_name] call feedback_fnc_clouds;
+// burnt spots and craters of the last storm would stay for minutes
+[] call storm_core_fnc_clearMarks;
 // dry ground for every storm: after rain the steps sound wet for a long time, also in the next storm
 private _humidity = humidity;
 setHumidity 0;

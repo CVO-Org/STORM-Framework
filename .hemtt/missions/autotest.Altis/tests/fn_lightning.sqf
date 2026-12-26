@@ -471,6 +471,8 @@ autotest_helper_fnc_checkNoLightning = {
         uiSleep 4.5;
         ["the flames go out first", _sources apply { isNull _x }, [false, false, true]] call autotest_fnc_checkEqual;
         ["then all of it", [{ isNil "storm_sfx_lightning_fires" }, 4] call autotest_fnc_waitFor] call autotest_fnc_check;
+        // deleted objects are still listed until the end of the frame
+        [{ (allMissionObjects "#particlesource" + allMissionObjects "#lightpoint") isEqualTo [] }, 1] call autotest_fnc_waitFor;
         ["no source and no light left", allMissionObjects "#particlesource" + allMissionObjects "#lightpoint", []] call autotest_fnc_checkEqual;
 
         [_near, FIRE_TREE, 30] call storm_sfx_lightning_fnc_burn;

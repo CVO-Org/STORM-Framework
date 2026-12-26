@@ -53,4 +53,8 @@ autotest_site = [13820, 16700, 0];
     uiSleep 10;
     diag_log text "[ AUTOTEST ]     mission still running 10 s after endMission - forcing the end";
     forceEnd;
+
+    // rarely the end still waits for a click (26 December 2026: 98 minutes). The open displays show what for
+    uiSleep 5;
+    diag_log text format ["[ AUTOTEST ]     still here 5 s after forceEnd - displays %1, paused %2, focus %3", allDisplays, isGamePaused, isGameFocused];
 };

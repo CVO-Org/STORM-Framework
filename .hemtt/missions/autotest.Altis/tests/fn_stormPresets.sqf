@@ -163,6 +163,8 @@ autotest_presets_fnc_checkClean = {
     [{ call (_this select 0) isEqualTo [] }, 25, [_fnc_left]] call autotest_fnc_waitFor;
     ["no effect has left a variable", call _fnc_left, []] call autotest_fnc_checkEqual;
 
+    // a deleted source is still listed until the end of the frame, and the variables go in the same one
+    [{ allMissionObjects "#particlesource" isEqualTo [] }, 1] call autotest_fnc_waitFor;
     ["no particle source left", allMissionObjects "#particlesource", []] call autotest_fnc_checkEqual;
     ["no debris left", allSimpleObjects [] select { _x getVariable ["storm_sfx_debris_isDebris", false] }, []] call autotest_fnc_checkEqual;
     // the thunder of the last strike is still heard after the storm: up to 29 s late and 55 s long
