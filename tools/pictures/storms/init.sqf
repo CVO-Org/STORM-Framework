@@ -2,7 +2,7 @@
 //   none-...                      the same views without a storm
 //   view: foot (standing on the runway), across and along (the wind blows from left to right, or away from the camera), car (54 km/h), inside (the same from the driver's seat),
 //         air (helicopter, 120 m above the ground), town, forest, hill (standing, places that the mission looks for)
-//   time: morning (shortly after sunrise), day (10:00), dusk (shortly before sunset), night (full moon)
+//   time: morning (half an hour after sunrise), day (10:00), dusk (half an hour before sunset), night (full moon)
 //
 // The clouds are those from the mission start, because they need up to an hour to change. The script starts the game once
 // for every intensity, with the clouds that the storm has then: see New-Round in tools\pictures.ps1.
@@ -19,6 +19,7 @@ if !( hasInterface ) exitWith {};
 storms_fnc_setTime = {
     params ["_time"];
     setDate (storms_dates get _time);
+    if ( !isNil "storms_lamp" ) then { storms_lamp hideObject (_time isNotEqualTo "night") };
     // eyes, lamps and the light of the sky
     uiSleep 3;
 };
@@ -119,18 +120,25 @@ storms_fnc_findPlaces = {
     };
 
     if ( "hill" in _views ) then {
-        // higher than 95 % of the terrain, with a free view
+        // higher than 95 % of the terrain, with a free view. Where the hills are full of trees, like on Livonia, also a lower one
         private _heights = _grid apply { _x select 2 };
         _heights sort true;
-        private _limit = _heights param [floor (0.95 * count _heights), 0];
+        private _longest = 100;
         {
-            _x params ["", "_position", "_altitude"];
-            if ( _altitude >= _limit && { nearestTerrainObjects [_position, [], 15, false] isEqualTo [] } ) then {
-                ([_position, 1000] call storms_fnc_bestView) params ["_direction", "_free"];
-                if ( _free > 600 ) then { storms_places set ["hill", [_position, _direction]] };
-            };
-            if ( "hill" in storms_places ) exitWith {};
-        } forEach _grid;
+            private _limit = _heights param [floor (_x * count _heights), 0];
+            {
+                _x params ["", "_position", "_altitude"];
+                if ( _altitude >= _limit && { nearestTerrainObjects [_position, [], 15, false] isEqualTo [] } ) then {
+                    ([_position, 1000] call storms_fnc_bestView) params ["_direction", "_free"];
+                    if ( _free > _longest ) then {
+                        _longest = _free;
+                        storms_places set ["hill", [_position, _direction]];
+                    };
+                };
+                if ( _longest > 600 ) exitWith {};
+            } forEach _grid;
+            if ( _longest > 600 ) exitWith {};
+        } forEach [0.95, 0.8, 0.6];
     };
 
     {
@@ -144,9 +152,15 @@ storms_fnc_findPlaces = {
 storms_fnc_atPlace = {
     params ["_storm", "_view", "_intensity", "_dusty"];
     ["step", _storm, _view] call pictures_fnc_log;
-    (storms_places get _view) call storms_fnc_toSpot;
+    private _place = storms_places get _view;
+    _place call storms_fnc_toSpot;
+    // under the clouds of a storm the night is black. Only seen at night, the lamp of a town would be off by day anyway
+    _place params ["_spot", "_dir"];
+    storms_lamp = createVehicle ["Land_LampStreet_F", _spot getPos [14, _dir - 25], [], 0, "CAN_COLLIDE"];
+    storms_lamp setDir (_dir + 90);
     uiSleep (if ( _storm isEqualTo "none" ) then { 6 } else { [FILL_SNOW, FILL_DUST] select _dusty });
     [_storm, _view, _intensity] call storms_fnc_times;
+    deleteVehicle storms_lamp;
     [] call storms_fnc_toSpot;
 };
 
