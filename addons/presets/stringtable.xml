@@ -98,6 +98,22 @@
                 <English>Purple light and many strikes. Some can kill, and they leave fires on the ground and in trees. Compass, radios and devices fail.</English>
                 <German>Violettes Licht und viele Einschläge. Einige können töten, und sie hinterlassen Feuer am Boden und in Bäumen. Kompass, Funk und Geräte fallen aus.</German>
             </Key>
+            <Key ID="STR_storm_presets_MeteorShower">
+                <English>Meteor shower</English>
+                <German>Meteoritenschauer</German>
+            </Key>
+            <Key ID="STR_storm_presets_MeteorShower_Severe">
+                <English>Meteor shower (dangerous)</English>
+                <German>Meteoritenschauer (gefährlich)</German>
+            </Key>
+            <Key ID="STR_storm_presets_MeteorShower_Severe_desc">
+                <English>The meteor shower with impacts close to the players. They kill and destroy vehicles. A roof protects.</English>
+                <German>Der Meteoritenschauer mit Einschlägen nahe bei den Spielern. Sie töten und zerstören Fahrzeuge. Ein Dach schützt.</German>
+            </Key>
+            <Key ID="STR_storm_presets_MeteorShower_desc">
+                <English>Meteors with long trails of fire cross a clear sky and hit the ground with a flash and a bang. Best at night. They are harmless.</English>
+                <German>Meteoriten mit langen Feuerschweifen ziehen über einen klaren Himmel und schlagen mit Blitz und Knall ein. Am besten bei Nacht. Sie sind harmlos.</German>
+            </Key>
             <Key ID="STR_storm_presets_Monsoon">
                 <English>Monsoon</English>
                 <German>Monsun</German>

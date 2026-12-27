@@ -24,6 +24,7 @@
 *   "impact": position ASL of the impact
 *   "rest", "restnormal": position ASL where it stays, and the direction of the surface there
 *   "water": it stays in the water
+*   "building": what it has hit, objNull for the ground
 *
 * Arguments:
 * 0: Flight from storm_sfx_debris_fnc_aimFlight, is changed <HASHMAP>
@@ -60,6 +61,7 @@ while { _time < TIME_LONGEST } do {
 if ( _hit isEqualTo [] ) exitWith { false };
 
 private _impact = _hit select 0;
+_flight set ["building", _hit select 3];
 
 if ( (_hit select 1 select 2) < WALL && { !(_hit select 2) } ) then {
     (_flight get "velocity") params ["_velocityX", "_velocityY"];

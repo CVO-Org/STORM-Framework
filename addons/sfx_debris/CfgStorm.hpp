@@ -5,8 +5,10 @@
 #define ROCK(var1) QPATHTOF(data\var1.p3d)
 #define THING(var1) QUOTE(a3\structures_f\var1.p3d)
 #define HIT_SOUND(var1) QUOTE(a3\sounds_f\weapons\hits\var1.wss)
+#define EXPLOSION(var1) QUOTE(a3\sounds_f\weapons\explosion\var1.wss)
 
 #define SOUNDS_ROCK {HIT_SOUND(hard_ground_1), HIT_SOUND(hard_ground_4), HIT_SOUND(hard_ground_6), HIT_SOUND(hard_ground_7), HIT_SOUND(concrete_4), HIT_SOUND(concrete_6)}
+#define SOUNDS_EXPLOSION {EXPLOSION(expl_big_1), EXPLOSION(expl_big_2), EXPLOSION(expl_big_3), EXPLOSION(explosion_satchel1), EXPLOSION(explosion_satchel2), EXPLOSION(explosion_satchel3)}
 #define SOUNDS_WOOD {HIT_SOUND(wood_2), HIT_SOUND(wood_3), HIT_SOUND(wood_6), HIT_SOUND(wood_8)}
 #define SOUNDS_METAL {HIT_SOUND(metal_plate_1), HIT_SOUND(metal_plate_3), HIT_SOUND(metal_plate_5)}
 #define SOUNDS_PLASTIC {HIT_SOUND(plastic_4), HIT_SOUND(plastic_5), HIT_SOUND(plastic_6)}
@@ -48,18 +50,24 @@ class CfgStorm_Effects {
                 values[] = {"ABOVE", "WIND"};
                 ENTRY_TEXTS(direction);
             };
+            ENTRY_ARRAY(tilt,2,0,85,1);
+            ENTRY_NUMBER(spread,0,180,5,"°");
             ENTRY_NUMBER(height,1,500,1,"m");
             ENTRY_NUMBER(flightDistance,1,500,5,"m");
-            ENTRY_NUMBER(speed,1,200,1,"m/s");
+            ENTRY_NUMBER(speed,1,400,1,"m/s");
+            ENTRY_NUMBER(drag,0,1,0.01,"1/s");
             ENTRY_NUMBER(spin,0,1080,10,"°/s");
             ENTRY_ARRAY(size,2,0,5,0.05);
-            ENTRY_NUMBER(glow,0,2,0.05,"");
-            ENTRY_NUMBER(lifeTime,1,120,1,"s");
+            ENTRY_NUMBER(glow,0,20,0.05,"");
+            ENTRY_NUMBER(flash,0,300,5,"");
+            ENTRY_NUMBER(hearingDistance,10,5000,10,"m");
+            ENTRY_NUMBER(lifeTime,1,3600,1,"s");
             ENTRY_NUMBER(burnTime,0,120,1,"s");
             ENTRY_NUMBER(mark,0,3600,10,"s");
             ENTRY_BOOL(crater);
             ENTRY_NUMBER(damage,0,10,0.01,"");
             ENTRY_NUMBER(damageVehicle,0,10,0.05,"");
+            ENTRY_NUMBER(damageBuilding,0,10,0.05,"");
             ENTRY_NUMBER(damageRadius,0,50,0.5,"m");
         };
     };
@@ -90,9 +98,14 @@ class CfgStorm_EffectPresets {
 
         // "ABOVE": falls from the sky, "WIND": flies with the wind in a flat arc
         direction = "ABOVE";
+        tilt[] = {0, 25};           // smallest and largest angle from the vertical in degrees, at the start, only for "ABOVE"
+        spread = 180;               // most degrees from the common direction of the storm, 180 for any. Only for "ABOVE"
         height = 150;               // metres above the ground at the start
         flightDistance = 60;        // metres to the impact, only for "WIND"
         speed = 45;                 // m/s
+        // Only for "ABOVE": how much the air slows it down. 0 for a straight line at the same speed. Otherwise it gets closer to a
+        // free fall with 9.81 / drag m/s, so the way bends down
+        drag = 0;
         spin = 180;                 // most degrees per second
 
         // metres of the longest side, smallest and largest. {0, 0} for the size of the model
@@ -102,6 +115,10 @@ class CfgStorm_EffectPresets {
         trail[] = {};
         dust[] = {QGVAR(Dust)};
         glow = 0;                   // brightness of an orange light, 0 for none
+        flash = 0;                  // brightness of a flash at the impact, 0 for none
+
+        // metres in which the impact can be heard. The sound needs its time to get there
+        hearingDistance = 250;
 
         // seconds on the ground
         lifeTime = 12;
@@ -113,9 +130,10 @@ class CfgStorm_EffectPresets {
         crater = 0;
 
         // Damage right at the impact, going down to 0 at damageRadius metres. 1 or more kills a unit or destroys a vehicle.
-        // With 0 for both, an impact harms nothing at all
+        // With 0 for all, an impact harms nothing at all
         damage = 0;
         damageVehicle = 0;
+        damageBuilding = 0;         // from 1 on it collapses, and its roof doesn't protect anyone inside
         damageRadius = 3;
     };
 
@@ -169,6 +187,82 @@ class CfgStorm_EffectPresets {
         damageVehicle = 0.4;        // breaks parts, but never destroys a vehicle that was intact
     };
 
+    // Rocks from space: fast and flat, all from about the same direction, with a long trail of fire. They burst with a flash and a bang and leave a crater
+    class GVAR(Meteors): GVAR(base) {
+        scope = 2;
+
+        objects[] = {
+            {ROCK(rock_1), SOUNDS_EXPLOSION},
+            {ROCK(rock_2), SOUNDS_EXPLOSION},
+            {ROCK(rock_3), SOUNDS_EXPLOSION},
+            {ROCK(rock_4), SOUNDS_EXPLOSION}
+        };
+
+        intervalMin = 4;
+        intervalMax = 60;
+        number = 2;
+        distanceMin = 60;
+        distanceMax = 800;
+
+        // very fast and flat, then the air slows them down: they hit the ground with about 100 m/s, at 35 to 60 degrees
+        tilt[] = {70, 78};
+        spread = 8;
+        height = 500;               // about 8 seconds in the air
+        speed = 250;
+        drag = 0.15;
+        spin = 360;
+
+        size[] = {1, 1.6};
+        trail[] = {QGVAR(TrailFire_Meteor), QGVAR(TrailSmoke_Meteor)};
+        dust[] = {QGVAR(Fireball), QGVAR(Dust_Meteor), QGVAR(Sparks_Meteor)};
+        glow = 10;
+        flash = 60;
+        hearingDistance = 1500;
+
+        lifeTime = 1;               // nothing is left of it but the crater
+        burnTime = 0;
+        mark = 600;
+        crater = 1;
+    };
+
+    // Close to the players. In the open, one comes down within 15 m of a player every 2 to 3 minutes at full
+    // intensity, and within the deadly 5 m every 7 to 8 minutes
+    class GVAR(Meteors_Dangerous): GVAR(Meteors) {
+        intervalMin = 15;
+        intervalMax = 150;
+        number = 1;
+        distanceMin = 0;
+        distanceMax = 150;
+
+        damage = 1.5;
+        damageVehicle = 1.5;
+        damageRadius = 15;
+    };
+
+    // A single one for the Zeus modules and scripts, see storm_sfx_debris_fnc_meteor. No storm uses it
+    class GVAR(Meteor_Large): GVAR(Meteors) {
+        number = 1;
+        distanceMin = 100;
+
+        size[] = {2.2, 2.8};
+        trail[] = {QGVAR(TrailFire_Meteor_Large), QGVAR(TrailSmoke_Meteor_Large)};
+        dust[] = {QGVAR(Fireball_Large), QGVAR(Dust_Meteor_Large), QGVAR(Sparks_Meteor)};
+        glow = 20;
+        flash = 200;
+        hearingDistance = 4000;
+
+        lifeTime = 600;             // it stays in its crater
+        burnTime = 40;
+    };
+
+    class GVAR(Meteor_Large_Dangerous): GVAR(Meteor_Large) {
+        distanceMin = 0;
+        damage = 3;                 // deadly within 27 m
+        damageVehicle = 3;
+        damageBuilding = 1.3;       // collapses within 9 m
+        damageRadius = 40;
+    };
+
     // loose things in a strong wind
     class GVAR(Debris): GVAR(base) {
         scope = 2;
@@ -215,6 +309,7 @@ class CfgStorm_EffectPresets {
         spin = 720;
         size[] = {0.05, 0.1};
         dust[] = {QGVAR(Ice)};
+        hearingDistance = 60;
         lifeTime = 3;           // so many come down that they would push each other out of the limit
 
         damage = 0.12;

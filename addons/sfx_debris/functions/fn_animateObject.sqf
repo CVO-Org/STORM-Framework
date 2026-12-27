@@ -68,3 +68,14 @@ if ( (_entry get "bursts") isNotEqualTo [] && { CBA_missionTime >= (_entry get "
     deleteVehicle (_entry get "bursts");
     _entry set ["bursts", []];
 };
+
+private _flash = _entry get "flash";
+if ( !isNull _flash ) then {
+    private _part = ((_entry get "flashend") - CBA_missionTime) / FLASH_TIME;
+    if ( _part > 0 ) then {
+        _flash setLightBrightness ((_flight get "flash") * _part * _part);
+    } else {
+        deleteVehicle _flash;
+        _entry set ["flash", objNull];
+    };
+};

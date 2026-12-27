@@ -19,6 +19,7 @@
 * Arguments:
 * 0: Unit or vehicle <OBJECT>
 * 1: Damage to add, 1 or more kills or destroys it <NUMBER>
+* 2: A roof doesn't protect it, because the building collapses <BOOL> (default: false)
 *
 * Return Value:
 * None
@@ -29,12 +30,12 @@
 * Public: No
 */
 
-params ["_object", "_damage"];
+params ["_object", "_damage", ["_ignoreRoof", false]];
 
 private _isUnit = _object isKindOf "CAManBase";
-if ( _isUnit && { insideBuilding _object > SHELTER } ) exitWith {};
+if ( !_ignoreRoof && { _isUnit } && { insideBuilding _object > SHELTER } ) exitWith {};
 
 private _head = if ( _isUnit ) then { eyePos _object } else { getPosWorld _object };
-if ( [_head, _head vectorAdd [0, 0, ROOF_HEIGHT]] call FUNC(traceLine) isNotEqualTo [] ) exitWith {};
+if ( !_ignoreRoof && { [_head, _head vectorAdd [0, 0, ROOF_HEIGHT]] call FUNC(traceLine) isNotEqualTo [] } ) exitWith {};
 
 [_object, _damage, "punch"] call EFUNC(core,addDamage);

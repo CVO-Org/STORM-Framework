@@ -352,6 +352,8 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 | `Monsoon` | `Monsoon` | `Static_50` | `RainSplash` | `CC_Monsoon`, `DB_05` | | `Distant`, 0.5 | 0.8 |
 | `Hurricane` | `Hurricane` | `Static_70` | `Branches`, `Leaves`, `RainSplash` | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `Wind` | `Approaching`, `NonLethal_Frequent` | 1 |
 | `AshRain` (#118) | `AshRain` | `Static_70` | `Ash` | `CC_Ash`, `FG_Storm` | `Sand` | `Distant`, 0.5 | 1 |
+| `MeteorShower` | `ClearSky` | Unchanged | | | | | Unchanged |
+| `MeteorShower_Severe` | As `MeteorShower`, with impacts that kill, see [Meteors](#meteors) | | | | | | |
 | `NuclearFallout` (#51) | `NuclearFallout` | `Static_50` | `Ash_Light` | `CC_Fallout`, `FG_Storm` | `Sand`, 0.5 | | 0.8 |
 | `IonStorm` | `Sandstorm` | `Static_50` | | `CC_Frosted_Blue_Purple`, `FG_Storm_02` | | `NonLethal_Frequent`, `Lethal`, `Distant` | 0.8 |
 | `WildfireSmoke` | `WildfireSmoke` | `Static_70` | `Smoke_50`, `Smoke_100`, `Embers` | `CC_Wildfire`, `FG_Basic` | `Sand` | | 1 |
@@ -363,6 +365,8 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 |---|---|
 | Loose debris (`storm_sfx_debris_Debris`), [harmless](#debris) | `Hurricane` 1, `Gale` 0.5, `Sandstorm` 0.3, `Thunderstorm` 0.2, `Sandstorm_Light` 0.15 |
 | Glowing rocks (`storm_sfx_debris_Rocks`), harmless | `AshRain` 1 |
+| Meteors (`storm_sfx_debris_Meteors`), harmless | `MeteorShower` and `MeteorShower_Severe` 1 |
+| Meteors that kill (`storm_sfx_debris_Meteors_Dangerous`) | `MeteorShower_Severe` 1 |
 | Large hailstones (`storm_sfx_debris_Hailstones`), they injure from 80 % on | `Hailstorm_Severe` 1 |
 | Leaves from the trees (`storm_sfx_leaves_Storm`) | `Hurricane`, `Gale` and `Thunderstorm` 1, `Monsoon` and `Hailstorm` 0.6, `Sandstorm` and `IonStorm` 0.5, `Sandstorm_Light` 0.3 |
 | A few leaves (`storm_sfx_leaves_Breeze`) | `WildfireSmoke` 1 |
@@ -841,17 +845,23 @@ Objects that fall from the sky or fly with the wind and hit the ground near the 
 | `intervalMin`, `intervalMax` | Average seconds between two showers at intensity 1 and near 0, for every group of players. At least 1 | 6, 60 | 8, 60 | 1, 5 |
 | `number` | Most objects in a shower at intensity 1. Near 0 it is one | 3 | 2 | 4 |
 | `distanceMin`, `distanceMax` | Metres from a player | 20, 200 | 15, 120 | 0, 15 |
-| `direction` | `"ABOVE"`: from the sky, up to 25° from the vertical. `"WIND"`: with the wind, in a flat arc | `ABOVE` | `WIND` | `ABOVE` |
+| `direction` | `"ABOVE"`: from the sky. `"WIND"`: with the wind, in a flat arc | `ABOVE` | `WIND` | `ABOVE` |
 | `height`, `speed` | Metres above the ground at the start, m/s | 150, 45 | 8, 20 | 60, 32 |
+| `tilt` | Smallest and largest angle from the vertical at the start in degrees, only for `"ABOVE"` | 0, 25 | | 0, 25 |
+| `spread` | Most degrees from the common direction of the storm, 180 for any. Only for `"ABOVE"` | 180 | | 180 |
+| `drag` | How much the air slows it down, only for `"ABOVE"`. The speed gets closer to a free fall with 9.81 / `drag` m/s. 0 for a straight line | 0 | | 0 |
 | `flightDistance` | Metres from the start to the impact, only for `"WIND"` | | 60 | |
 | `spin` | Most degrees per second | 180 | 360 | 720 |
 | `size` | Smallest and largest length of the longest side in metres, `{0, 0}` for the size of the model | 0.2 to 0.35 | `{0, 0}` | 0.05 to 0.1 |
 | `trail`, `dust` | `CfgCloudlets` classes for the flight, and for a moment at the impact | Fire and smoke, dust and sparks | None, dust | None, bits of ice |
 | `glow` | Brightness of an orange light, 0 for none | 0.2 | 0 | 0 |
+| `flash` | Brightness of a flash at the impact, 0 for none | 0 | 0 | 0 |
+| `hearingDistance` | Metres in which the impact can be heard. The sound needs its time to get there | 250 | 250 | 60 |
 | `lifeTime` | Seconds on the ground | 50 | 12 | 3 |
 | `burnTime` | Seconds on the ground until the trail goes out, 70 % less in full rain. The light is off after 8 seconds at the latest | 40 | | |
 | `mark`, `crater` | Seconds that a [mark on the ground](#marks-on-the-ground) stays, and whether it is a crater | 180, no | 0 | 0 |
 | `damage`, `damageVehicle`, `damageRadius` | As for the strikes | 0 | 0 | 0.12, 0, within 0.5 m |
+| `damageBuilding` | The same for buildings, from 1 on they collapse | 0 | 0 | 0 |
 
 `Rocks_Large` is one rock of 0.5 to 1 m per minute at full intensity, on top of `Rocks` in `AshRain`. It leaves a crater for 10 minutes.
 
@@ -859,8 +869,26 @@ The names start with `storm_sfx_debris_`. `Rocks_Dangerous` and `Debris_Dangerou
 
 `Hailstones` are for `Hailstorm_Severe`, on top of its small hail. By calculation, someone in the open is hit about every 7 seconds at full intensity: bruises first, and after about two minutes it gets deadly. A roof or a vehicle protects.
 
+### Meteors
+
+`Meteors` are fast and flat, unlike the rocks of a volcano. They start with about 250 m/s, 70 to 78° from the vertical. The air slows them down to about 100 m/s, so their way bends, and they hit the ground at 35 to 60°. That takes about 8 seconds, with about 200 m of flames behind them. They come down 60 to 800 m from a player, burst with a flash and a bang, and only leave a crater in a burnt spot for 10 minutes. The bang can be heard for 1,500 m and arrives after the flash.
+
+All of them come from the same direction, with up to 8° difference (`spread`). The server chooses it by chance when a storm starts the first debris, and it stays until the last one ends.
+
+`Meteors_Dangerous` comes down within 150 m, every 15 seconds at full intensity. It does 1.5 damage to units and vehicles, going down to 0 at 15 m, so it is deadly within 5 m. By calculation, someone in the open has one within 15 m every 2 to 3 minutes, and within 5 m every 7 to 8 minutes. As with the other debris, a roof protects.
+
+A **single large meteor** with 5 to 8 small ones within 250 m around it, all from the same direction:
+
+- For Zeus: the modules `storm_sfx_debris_Module_Meteor` (harmless) and `..._Module_Meteor_Dangerous`, where they are placed or at the object they are placed on.
+- In a script: `[getPosASL myCar, true] call storm_sfx_debris_fnc_meteor`, `true` for the dangerous one. It works with and without a storm.
+- The large one is 2.2 to 2.8 m (`Meteor_Large`). It can be seen for 5 km and heard for 4 km, and stays in its crater for 10 minutes. It is only for the eyes: one can walk through it. `Meteor_Large_Dangerous` is deadly within 27 m and does damage up to 40 m.
+- **Buildings:** only `Meteor_Large_Dangerous` harms them (`damageBuilding` 1.3). A building within 9 m of the impact collapses, one within 40 m gets damage. Nobody inside a building that collapses is protected, and the meteor lies in its ruin. Buildings that are invulnerable, hidden or that the game has no ruin for stay as they are. Ruins stay after the storm, like after any other explosion.
+- A hill on the way can stop a flat flight. So a single object tries 10 ways, and takes the first that ends within 5 m, or the closest one.
+
+### How it works
+
 - **Time and groups** work as for the strikes. The number of showers is proportional to the intensity.
-- **Flight:** a start, a velocity and a gravity. The server follows this way in lines until something stops it, and sends the flight with the impact in one event. Every client calculates the same way from it, so all see the impact at the same place.
+- **Flight:** a start, a velocity, a gravity and a drag. The server follows this way in lines until something stops it, and sends the flight with the impact in one event. Every client calculates the same way from it, so all see the impact at the same place.
 - **What stops an object:** the ground, roofs, walls, trunks and the sea. At a wall it falls down. Crowns of trees, units and vehicles don't stop it.
 - **`distanceMin`** counts for every player and for the whole way, so a harmless object never flies through a player.
 - **On the client** an object is a local simple object without collision, so it can't push a player or stop a car. A roadway LOD would stay solid, so only models without one are used. A trail goes on for `burnTime`, with a fifth of the particles, and at the end of `lifeTime` the object sinks into the ground. One per-frame handler moves all objects and ends with the last one.
@@ -873,13 +901,13 @@ The names start with `storm_sfx_debris_`. `Rocks_Dangerous` and `Debris_Dangerou
 
 - Only with a preset that has damage, and only as much as the CBA setting "Damage from debris" (`storm_sfx_debris_set_damage`, server, global) allows. 0 % makes every preset harmless.
 - The server finds units and vehicles at the moment of the impact, and sends each one its damage, so it counts once. With ACE medical a unit gets one wound like from a blow (`punch`). `storm_core_fnc_addDamage` does this for the strikes too.
-- **Roofs protect** units and vehicles: everything that would stop an object does. Crowns of trees and other debris don't. That is why `storm_core_fnc_isOutside` isn't used here.
+- **Roofs protect** units and vehicles, as long as the building doesn't collapse: everything that would stop an object does. Crowns of trees and other debris don't. That is why `storm_core_fnc_isOutside` isn't used here.
 - Below a wall, the damage comes when the object reaches the ground.
-- **Never harmed:** Zeus players, spectators, headless clients, everything invulnerable or hidden, the crew of a vehicle that isn't destroyed, buildings, mines and explosives.
+- **Never harmed:** Zeus players, spectators, headless clients, everything invulnerable or hidden, the crew of a vehicle that isn't destroyed, mines and explosives. Buildings only with `damageBuilding`, see [Meteors](#meteors).
 
 ### Limit
 
-At most 40 objects at once on a client. For a new one, the oldest disappears. Objects that come down further than 1,500 m from the camera aren't created at all, objects below 20 cm like hailstones not further than 40 m. The damage doesn't depend on it. At intensity 1, `Rocks` has about 20 live objects per group of players, `Debris` about 4 and `Hailstones` about 20. Objects below 20 cm also sound different: quieter, with their own recordings of hail, and only heard within 60 m.
+At most 40 objects at once on a client. For a new one, the oldest disappears. Objects that come down further than 1,500 m from the camera aren't created at all, a large meteor not further than 5 km, objects below 20 cm like hailstones not further than 40 m. The damage doesn't depend on it. At intensity 1, `Rocks` has about 20 live objects per group of players, `Debris` about 4 and `Hailstones` about 20. Objects below 20 cm also sound different: quieter, with their own recordings of hail, and their preset is only heard within 60 m.
 
 Measured in the suite `debris`, rocks with both trails and a light, script time per frame: 0.25 ms for 10 objects, 0.48 ms for 20 and 0.87 ms for 40. The game stayed at 100 FPS each time, which seems to be its cap there, so the frame rate shows no difference.
 
@@ -888,7 +916,7 @@ Measured in the suite `debris`, rocks with both trails and a light, script time 
 `storm_core_fnc_placeMark` leaves a burnt spot or a crater where a lightning or a glowing rock came down. Every client creates it on its own from the event of the impact, so nothing is synchronized. The direction and the size come from the position or the flight, so all players see the same.
 
 - Models of the game: `decal_scorchmark_01_small_f` and `shellcrater_01_f`, as simple objects without collision, scaled and tilted with the slope. The crater is raised a bit, or the ground would hide its pit.
-- The model of the crater has a roadway LOD, which stays solid without collision: one walks over its rim. So a crater is at most 2.4 m wide. The rim then lifts a unit by up to 8 cm. Units and cars aren't slowed down. At 3.6 m it was 18 cm.
+- The model of the crater has a roadway LOD, which stays solid without collision: one walks over its rim. So a crater is at most 2.4 m wide, and a larger impact gets a burnt spot of its full size around it. The rim then lifts a unit by up to 8 cm. Units and cars aren't slowed down. At 3.6 m it was 18 cm.
 - The grass on a mark is gone as long as the mark is there (`Land_ClutterCutter_...`), otherwise it would hide the mark.
 - Only on the terrain: not on water, roofs and in trees. On a road it is always a burnt spot.
 - At most 60 at once, the oldest makes room. They stay after the storm until their time is over. Late joiners don't see the ones from before.

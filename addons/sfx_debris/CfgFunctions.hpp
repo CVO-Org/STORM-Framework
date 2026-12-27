@@ -8,6 +8,7 @@ class CfgFunctions {
             class animate {};
             class animateObject {};
             class apply {};
+            class canCollapse {};
             class clear {};
             class createSources {};
             class damageArea {};
@@ -21,10 +22,13 @@ class CfgFunctions {
             class getValues {};
             class groupTargets {};
             class handleDrop {};
+            class handleMeteor {};
             class hit {};
             class impact {};
             class isTarget {};
             class launch {};
+            class meteor {};
+            class moduleMeteor {};
             class move {};
             class remove {};
             class rest {};

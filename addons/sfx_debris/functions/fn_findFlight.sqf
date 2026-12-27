@@ -3,7 +3,7 @@
 // a place or the way there can be too close to a player, then the next one is tried
 #define ATTEMPTS 5
 
-// points of the way that are compared with the players
+// Fewest points of the way that are compared with the players. A long way has more: they are never further apart than distanceMin
 #define WAY_POINTS 10
 
 // metres beyond distanceMax in which other players can still be close to the way
@@ -47,8 +47,9 @@ for "_i" from 1 to ATTEMPTS do {
     if ( _min > 0 ) then {
         private _impact = _flight get "impact";
         private _time = _flight get "time";
+        private _points = WAY_POINTS max ceil ((_impact vectorDistance (_flight get "start")) / _min);
         private _way = [];
-        for "_j" from 0 to WAY_POINTS do { _way pushBack ([_flight, _time * _j / WAY_POINTS] call FUNC(getPoint)) };
+        for "_j" from 0 to _points do { _way pushBack ([_flight, _time * _j / _points] call FUNC(getPoint)) };
 
         private _close = _near findIf {
             private _position = getPosASL _x;

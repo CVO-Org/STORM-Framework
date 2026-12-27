@@ -11,6 +11,9 @@
 // Metres. Smaller objects like hailstones are only shown close by, and sound quiet and bright
 #define SMALL_SIZE 0.2
 
+// Seconds until the flash of an impact has faded
+#define FLASH_TIME 0.6
+
 // What an object does right now, see storm_sfx_debris_fnc_animateObject
 #define PHASE_FLIGHT 0
 #define PHASE_FALL 1

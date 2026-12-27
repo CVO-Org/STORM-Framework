@@ -214,6 +214,23 @@
         class interference       { presets[] = {QEGVAR(sfx_interference,Light)}; coef = 0.3; };
     };
 
+    // no clouds and no fog, so the trails can be seen from far away. Best at night
+    class GVAR(MeteorShower): GVAR(base) {
+        scope = 2;
+        displayName = CSTRING(MeteorShower);
+        description = CSTRING(MeteorShower_desc);
+
+        class weather: weather   { presets[] = {QEGVAR(fx_weather,ClearSky)}; };
+        class debris             { presets[] = {QEGVAR(sfx_debris,Meteors)}; coef = 1; };
+    };
+
+    // the same, and some come down close to the players
+    class GVAR(MeteorShower_Severe): GVAR(MeteorShower) {
+        displayName = CSTRING(MeteorShower_Severe);
+        description = CSTRING(MeteorShower_Severe_desc);
+        class debris             { presets[] = {QEGVAR(sfx_debris,Meteors), QEGVAR(sfx_debris,Meteors_Dangerous)}; coef = 1; };
+    };
+
     class GVAR(NuclearFallout): GVAR(base) {
         scope = 2;
         displayName = CSTRING(NuclearFallout);

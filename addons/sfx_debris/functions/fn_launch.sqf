@@ -33,16 +33,32 @@ _flight set ["spin", (_values get "spin") * (0.4 + random 0.6)];
 _flight set ["trail", _values get "trail"];
 _flight set ["dust", _values get "dust"];
 _flight set ["glow", _values get "glow"];
+_flight set ["flash", _values get "flash"];
+_flight set ["hearingdistance", _values get "hearingdistance"];
 _flight set ["lifetime", _values get "lifetime"];
 _flight set ["burntime", ([_values get "burntime"] call EFUNC(core,getBurnTime)) min (_values get "lifetime")];
 _flight set ["mark", _values get "mark"];
 _flight set ["crater", (_values get "crater") isEqualTo 1];
 
+// what everyone sees doesn't need it
+private _building = _flight deleteAt "building";
+private _impact = _flight get "impact";
+private _collapses = (_values get "damagebuilding") * SET(damage) >= 1 && { !isNil "_building" } && { [_building] call FUNC(canCollapse) };
+// no roof is left for it to lie on
+if ( _collapses ) then {
+    private _ground = getTerrainHeightASL _impact;
+    if ( (_flight get "rest" select 2) > _ground ) then {
+        _flight set ["rest", [_impact select 0, _impact select 1, _ground]];
+        _flight set ["restnormal", surfaceNormal _impact];
+    };
+};
+
 [QGVAR(show), [_flight]] call CBA_fnc_globalEvent;
 
-if ( (_values get "damage") > 0 || { (_values get "damagevehicle") > 0 } ) then {
-    // below a wall it is still falling down for a moment, see storm_sfx_debris_fnc_animateObject
-    private _fall = ((_flight get "impact" select 2) - (_flight get "rest" select 2)) max 0;
+if ( (_values get "damage") > 0 || { (_values get "damagevehicle") > 0 } || { (_values get "damagebuilding") > 0 } ) then {
+    // below a wall it is still falling down for a moment, see storm_sfx_debris_fnc_animateObject. A building collapses right at the
+    // explosion
+    private _fall = if ( _collapses ) then { 0 } else { ((_impact select 2) - (_flight get "rest" select 2)) max 0 };
     private _storm = GETMGVAR(slots,createHashMap) getOrDefault [_slot, []] param [2, -1];
     [FUNC(impact), [_flight, _values, _slot, _storm], (_flight get "time") + sqrt (2 * _fall / 9.81)] call CBA_fnc_waitAndExecute;
 };
