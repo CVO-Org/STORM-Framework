@@ -14,11 +14,11 @@
 #define EDITOR_ROWS 19
 // grid of the dialog, like the game's own dialogs. It depends on the UI size of the player: with the largest one, the dialog would be
 // wider than the screen
-#define EDITOR_SIZE ((safezoneW / safezoneH) min 1.2 min (safezoneW * 40 / EDITOR_COLUMNS))
+#define EDITOR_SIZE ((safeZoneW / safeZoneH) min 1.2 min (safeZoneW * 40 / EDITOR_COLUMNS))
 #define EDITOR_W(num) (num * (EDITOR_SIZE / 40))
 #define EDITOR_H(num) (num * ((EDITOR_SIZE / 1.2) / 25))
-#define EDITOR_X(num) (safezoneX + (safezoneW - EDITOR_W(EDITOR_COLUMNS)) / 2 + EDITOR_W(num))
-#define EDITOR_Y(num) (safezoneY + (safezoneH - EDITOR_H(EDITOR_ROWS)) / 2 + EDITOR_H(num))
+#define EDITOR_X(num) (safeZoneX + (safeZoneW - EDITOR_W(EDITOR_COLUMNS)) / 2 + EDITOR_W(num))
+#define EDITOR_Y(num) (safeZoneY + (safeZoneH - EDITOR_H(EDITOR_ROWS)) / 2 + EDITOR_H(num))
 
 #define IDD_EDITOR 58200
 #define IDC_EDITOR_BASE 58201

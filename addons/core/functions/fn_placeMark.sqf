@@ -84,7 +84,7 @@ if ( !_isRoad ) then {
 };
 
 if ( isNil QGVAR(marks) ) then { GVAR(marks) = [] };
-if ( count GVAR(marks) >= MARK_LIMIT ) then { { deleteVehicle _x } forEach (GVAR(marks) deleteAt 0) };
+if ( count GVAR(marks) >= MARK_LIMIT ) then { deleteVehicle (GVAR(marks) deleteAt 0) };
 GVAR(marks) pushBack [_mark, _cutter];
 
 [{
@@ -92,7 +92,7 @@ GVAR(marks) pushBack [_mark, _cutter];
     // the limit or storm_core_fnc_clearMarks was faster
     private _index = GETMGVAR(marks,[]) findIf { (_x select 0) isEqualTo _mark };
     if ( isNull _mark || { _index < 0 } ) exitWith {};
-    { deleteVehicle _x } forEach (GVAR(marks) deleteAt _index);
+    deleteVehicle (GVAR(marks) deleteAt _index);
     if ( GVAR(marks) isEqualTo [] ) then { GVAR(marks) = nil };
 }, [_mark], _seconds] call CBA_fnc_waitAndExecute;
 

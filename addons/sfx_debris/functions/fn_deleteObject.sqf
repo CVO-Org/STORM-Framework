@@ -20,7 +20,7 @@ params ["_entry"];
 
 deleteVehicle (_entry get "object");
 deleteVehicle (_entry get "light");
-{ deleteVehicle _x } forEach ((_entry get "sources") + (_entry get "bursts"));
+deleteVehicle ((_entry get "sources") + (_entry get "bursts"));
 _entry set ["sources", []];
 _entry set ["bursts", []];
 _entry set ["phase", PHASE_DONE];

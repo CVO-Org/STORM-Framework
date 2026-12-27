@@ -28,7 +28,7 @@ if ( !_isEnd ) exitWith {
     _light setLightBrightness 0.05;
 };
 
-{ deleteVehicle _x } forEach _sources;
+deleteVehicle _sources;
 deleteVehicle _light;
 GVAR(fires) deleteAt _index;
 if ( GVAR(fires) isEqualTo [] ) then { GVAR(fires) = nil };

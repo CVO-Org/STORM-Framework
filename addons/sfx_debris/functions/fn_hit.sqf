@@ -56,7 +56,7 @@ _entry set ["bursts", [[_flight get "dust", [QGVAR(Splash)]] select _isWater, _i
 _entry set ["burstend", CBA_missionTime + BURST_TIME];
 
 if ( _isWater ) exitWith {
-    { deleteVehicle _x } forEach (_entry get "sources");
+    deleteVehicle (_entry get "sources");
     _entry set ["sources", []];
     deleteVehicle (_entry get "light");
     (_entry get "object") hideObject true;
