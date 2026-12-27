@@ -134,6 +134,96 @@ class CfgCloudlets {
         animationSpeed[] = {1000};
     };
 
+    // Trail of a meteor: about 200 m of flames, about 160 at once. Not added to the sky like the other flames, because that turns pink
+    // by day. They glow by their emissive colour instead
+    class GVAR(TrailFire_Meteor): GVAR(TrailFire_Large) {
+        interval = 0.01;
+        lifeTime = 1.6;
+        lifeTimeVar = 0.3;
+        positionVar[] = {0.3, 0.3, 0.3};
+        size[] = {4, 2.8, 1};
+        color[] = {{1, 0.6, 0.25, 1}, {1, 0.45, 0.15, 0.9}, {1, 0.3, 0.1, 0}};
+        emissiveColor[] = {{30, 14, 4, 1}, {25, 9, 2, 1}, {10, 2, 0.5, 0}};
+    };
+
+    class GVAR(TrailFire_Meteor_Large): GVAR(TrailFire_Meteor) {
+        lifeTime = 2.4;
+        lifeTimeVar = 0.5;
+        positionVar[] = {0.8, 0.8, 0.8};
+        size[] = {8, 5.5, 2};
+    };
+
+    // and a line of smoke that stays in the sky for a while, about 300 at once
+    class GVAR(TrailSmoke_Meteor): GVAR(TrailSmoke_Large) {
+        interval = 0.02;
+        lifeTime = 6;
+        lifeTimeVar = 1;
+        size[] = {1.2, 2.5, 4, 5};
+    };
+
+    class GVAR(TrailSmoke_Meteor_Large): GVAR(TrailSmoke_Meteor) {
+        interval = 0.025;
+        lifeTime = 12;
+        lifeTimeVar = 2;
+        size[] = {3, 7, 11, 14};
+    };
+
+    // Impact of a meteor
+    class GVAR(Fireball): GVAR(TrailFire_Large) {
+        interval = 0.006;
+        particleFSLoop = 0;
+        lifeTime = 0.9;
+        lifeTimeVar = 0.3;
+        positionVar[] = {1, 0.5, 1};
+        moveVelocity[] = {0, 5, 0};
+        moveVelocityVar[] = {5, 4, 5};
+        rubbing = 0.3;
+        size[] = {2, 5, 6};
+        sizeVar = 0.3;
+        color[] = {{1, 0.6, 0.25, 1}, {1, 0.45, 0.15, 0.9}, {1, 0.3, 0.1, 0}};
+        emissiveColor[] = {{30, 14, 4, 1}, {25, 9, 2, 1}, {10, 2, 0.5, 0}};
+    };
+
+    class GVAR(Fireball_Large): GVAR(Fireball) {
+        interval = 0.004;
+        lifeTime = 1.8;
+        lifeTimeVar = 0.6;
+        positionVar[] = {2.5, 1, 2.5};
+        moveVelocity[] = {0, 11, 0};
+        moveVelocityVar[] = {11, 8, 11};
+        size[] = {5, 12, 15};
+    };
+
+    class GVAR(Dust_Meteor): GVAR(Dust) {
+        interval = 0.005;
+        lifeTime = 6;
+        lifeTimeVar = 2;
+        positionVar[] = {1, 0.3, 1};
+        moveVelocity[] = {0, 7, 0};
+        moveVelocityVar[] = {6, 5, 6};
+        size[] = {1.5, 5, 8, 10};
+    };
+
+    class GVAR(Dust_Meteor_Large): GVAR(Dust_Meteor) {
+        interval = 0.003;
+        lifeTime = 14;
+        lifeTimeVar = 4;
+        positionVar[] = {2.5, 0.5, 2.5};
+        moveVelocity[] = {0, 14, 0};
+        moveVelocityVar[] = {13, 10, 13};
+        size[] = {4, 12, 20, 26};
+    };
+
+    class GVAR(Sparks_Meteor): GVAR(Sparks) {
+        interval = 0.002;
+        lifeTime = 2.5;
+        lifeTimeVar = 1;
+        moveVelocity[] = {0, 14, 0};
+        moveVelocityVar[] = {12, 8, 12};
+        size[] = {0.16, 0.12, 0};
+        sizeVar = 0.06;
+    };
+
     // bits of a hailstone
     class GVAR(Ice): GVAR(Sparks) {
         lifeTime = 0.5;

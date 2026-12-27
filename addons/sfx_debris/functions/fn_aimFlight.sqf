@@ -1,7 +1,10 @@
 #include "..\script_component.hpp"
 
-// "ABOVE": most degrees from the vertical
-#define TILT 25
+// m/s^2, only with drag. Without it, "ABOVE" flies in a straight line
+#define GRAVITY_AIR 9.81
+// seconds, longer than any flight. The search for the time of the impact halves it this many times
+#define TIME_LONGEST 120
+#define SEARCH_STEPS 20
 
 // "WIND": the wind carries things, so they fall slower than normal (m/s^2)
 #define GRAVITY_WIND 4
@@ -20,9 +23,10 @@
 * Arguments:
 * 0: Values of the effect preset <HASHMAP>
 * 1: Position ASL <ARRAY>
+* 2: "ABOVE": the direction it comes from in degrees <NUMBER> (default: that of the storm, or any)
 *
 * Return Value:
-* Flight with "start", "velocity" and "gravity" <HASHMAP>
+* Flight with "start", "velocity", "gravity" and "drag" <HASHMAP>
 *
 * Example:
 * [_values, getPosASL player] call storm_sfx_debris_fnc_aimFlight
@@ -30,20 +34,33 @@
 * Public: No
 */
 
-params ["_values", "_target"];
+params ["_values", "_target", ["_heading", GETMGVAR(heading,random 360)]];
 
 private _speed = ((_values get "speed") max 1) * (0.85 + random 0.3);
 private _height = (_values get "height") * (0.8 + random 0.4);
 
 if ( (_values get "direction") != "WIND" ) exitWith {
-    private _direction = random 360;
-    private _offset = _height * tan random TILT;
-    private _start = _target vectorAdd [_offset * sin _direction, _offset * cos _direction, _height];
-    createHashMapFromArray [
-        ["start", _start],
-        ["velocity", (_start vectorFromTo _target) vectorMultiply _speed],
-        ["gravity", 0]
-    ]
+    private _spread = _values get "spread";
+    private _direction = _heading - _spread + random (2 * _spread);
+    (_values get "tilt") params ["_tiltMin", "_tiltMax"];
+    private _tilt = _tiltMin + random (_tiltMax - _tiltMin);
+    private _drag = _values get "drag";
+    private _flight = createHashMapFromArray [
+        ["start", [0, 0, 0]],
+        ["velocity", [-_speed * sin _tilt * sin _direction, -_speed * sin _tilt * cos _direction, -_speed * cos _tilt]],
+        ["gravity", [0, GRAVITY_AIR] select (_drag > 0)],
+        ["drag", _drag]
+    ];
+
+    // The time it needs to come down by the height. It only ever goes down, so halving finds it, also with drag
+    private _early = 0;
+    private _late = TIME_LONGEST;
+    for "_i" from 1 to SEARCH_STEPS do {
+        private _middle = (_early + _late) / 2;
+        if ( ([_flight, _middle] call FUNC(getPoint)) select 2 > -_height ) then { _early = _middle } else { _late = _middle };
+    };
+    _flight set ["start", _target vectorDiff ([_flight, _late] call FUNC(getPoint))];
+    _flight
 };
 
 wind params ["_windX", "_windY"];
@@ -65,5 +82,6 @@ private _climb = GRAVITY_WIND * _time / 2 - ((_start select 2) - (_target select
 createHashMapFromArray [
     ["start", _start],
     ["velocity", [_speed * sin _direction, _speed * cos _direction, _climb]],
-    ["gravity", GRAVITY_WIND]
+    ["gravity", GRAVITY_WIND],
+    ["drag", 0]
 ]

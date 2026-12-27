@@ -18,13 +18,14 @@ class CfgPatches {
 
         // Required addons, used for setting load order.
         // When any of the addons is missing, pop-up warning will appear when launching the game.
-        requiredAddons[] = {QPVAR(core), "cba_main"};
+        // modules: the category of the modules. The last one: Module_F and the icons
+        requiredAddons[] = {QPVAR(core), QPVAR(modules), "cba_main", "A3_Modules_F_Curator"};
 
         // Optional. If this is 1, if any of requiredAddons[] entry is missing in your game the entire config will be ignored and return no error (but in rpt) so useful to make a compat Mod (Since Arma 3 2.14)
         skipWhenMissingDependencies = 1;
 
         // List of objects (CfgVehicles classes) contained in the addon. Important also for Zeus content (units and groups)
-        units[] = {};
+        units[] = {QGVAR(Module_Meteor), QGVAR(Module_Meteor_Dangerous)};
 
         // List of weapons (CfgWeapons classes) contained in the addon.
         weapons[] = {};
@@ -34,5 +35,6 @@ class CfgPatches {
 
 #include "CfgFunctions.hpp"
 #include "XEH\CfgXEH.hpp"
+#include "CfgVehicles.hpp"
 #include "CfgCloudlets.hpp"
 #include "CfgStorm.hpp"

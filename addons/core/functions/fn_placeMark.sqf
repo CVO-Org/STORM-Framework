@@ -25,6 +25,7 @@
 *
 * Notes:
 * - The direction comes from the position, so all players see the same mark without sending it.
+* - A crater that should be wider than it can be lies in a burnt spot of the full size.
 * - Nothing on water, roofs and in trees. On a road there is a burnt spot instead of a crater.
 * - The grass on it is gone as long as the mark is there, otherwise it would hide the mark.
 * - storm_core_marks holds [mark, object that removes the grass] for each, the oldest first. It only exists while there is one. A mark stays after the storm.
@@ -53,7 +54,10 @@ if ( _ground <= 0 || { abs ((_position select 2) - _ground) > GROUND_HEIGHT } ) 
 
 private _isRoad = isOnRoad ASLToAGL _position;
 if ( _isRoad ) then { _isCrater = false };
-if ( _isCrater ) then { _size = _size min CRATER_MAX };
+if ( _isCrater && { _size > CRATER_MAX } ) then {
+    [_position, _size, _seconds] call FUNC(placeMark);
+    _size = CRATER_MAX;
+};
 
 _position = [_position select 0, _position select 1, _ground];
 private _model = [SCORCH, CRATER] select _isCrater;

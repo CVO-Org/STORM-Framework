@@ -2,7 +2,10 @@
 
 // metres from the camera to the impact. Further away there is nothing to see
 #define VISIBLE_DISTANCE 1500
-// the same for objects that are smaller than SMALL_SIZE, like hailstones. Those around other players would only take up the limit below
+// the same for those from LARGE_SIZE on, like a large meteor
+#define VISIBLE_DISTANCE_LARGE 5000
+#define LARGE_SIZE 2
+// and for objects that are smaller than SMALL_SIZE, like hailstones. Those around other players would only take up the limit below
 #define VISIBLE_DISTANCE_SMALL 40
 
 // most objects at once on a client, the oldest one makes room. See "Debris" in DESIGN.md
@@ -33,7 +36,11 @@ params ["_flight"];
 
 // the camera, so it is also right for Zeus and spectators
 private _size = _flight get "size";
-private _visible = [VISIBLE_DISTANCE, VISIBLE_DISTANCE_SMALL] select (_size > 0 && { _size < SMALL_SIZE });
+private _visible = switch ( true ) do {
+    case ( _size >= LARGE_SIZE ): { VISIBLE_DISTANCE_LARGE };
+    case ( _size > 0 && { _size < SMALL_SIZE } ): { VISIBLE_DISTANCE_SMALL };
+    default { VISIBLE_DISTANCE };
+};
 if ( (AGLToASL positionCameraToWorld [0, 0, 0]) vectorDistance (_flight get "impact") > _visible ) exitWith {};
 
 private _start = _flight get "start";
@@ -65,6 +72,7 @@ private _entry = createHashMapFromArray [
     ["corner", _corner],
     ["opposite", _opposite],
     ["light", _light],
+    ["flash", objNull],
     ["sources", [_flight get "trail", _start] call FUNC(createSources)],
     ["bursts", []]
 ];
