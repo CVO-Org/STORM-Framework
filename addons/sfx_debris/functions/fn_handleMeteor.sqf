@@ -29,14 +29,14 @@
 
 params ["_position", "_isDangerous"];
 
-private _heading = GETMGVAR(heading,random 360);
+private _axis = [] call FUNC(getAxis);
 private _fnc_ground = { [_this select 0, _this select 1, (getTerrainHeightASL _this) max 0] };
 private _large = [QGVAR(Meteor_Large), QGVAR(Meteor_Large_Dangerous)] select _isDangerous;
 private _small = [QGVAR(Meteors), QGVAR(Meteors_Dangerous)] select _isDangerous;
 
-[FUNC(handleDrop), [_position call _fnc_ground, _large, _heading], DELAY_LARGE] call CBA_fnc_waitAndExecute;
+[FUNC(handleDrop), [_position call _fnc_ground, _large, _axis], DELAY_LARGE] call CBA_fnc_waitAndExecute;
 
 for "_i" from 1 to (SMALL_MIN + floor random (SMALL_MORE + 1)) do {
     private _target = _position getPos [DISTANCE_MIN + random (DISTANCE_MAX - DISTANCE_MIN), random 360];
-    [FUNC(handleDrop), [_target call _fnc_ground, _small, _heading], random DURATION] call CBA_fnc_waitAndExecute;
+    [FUNC(handleDrop), [_target call _fnc_ground, _small, _axis], random DURATION] call CBA_fnc_waitAndExecute;
 };

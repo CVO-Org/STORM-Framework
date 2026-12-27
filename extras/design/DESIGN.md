@@ -848,7 +848,7 @@ Objects that fall from the sky or fly with the wind and hit the ground near the 
 | `direction` | `"ABOVE"`: from the sky. `"WIND"`: with the wind, in a flat arc | `ABOVE` | `WIND` | `ABOVE` |
 | `height`, `speed` | Metres above the ground at the start, m/s | 150, 45 | 8, 20 | 60, 32 |
 | `tilt` | Smallest and largest angle from the vertical at the start in degrees, only for `"ABOVE"` | 0, 25 | | 0, 25 |
-| `spread` | Most degrees from the common direction of the storm, 180 for any. Only for `"ABOVE"` | 180 | | 180 |
+| `spread` | 0: all objects of a storm fly side by side. Above: most degrees from their common direction, 180 for any. Only for `"ABOVE"` | 180 | | 180 |
 | `drag` | How much the air slows it down, only for `"ABOVE"`. The speed gets closer to a free fall with 9.81 / `drag` m/s. 0 for a straight line | 0 | | 0 |
 | `flightDistance` | Metres from the start to the impact, only for `"WIND"` | | 60 | |
 | `spin` | Most degrees per second | 180 | 360 | 720 |
@@ -873,7 +873,7 @@ The names start with `storm_sfx_debris_`. `Rocks_Dangerous` and `Debris_Dangerou
 
 `Meteors` are fast and flat, unlike the rocks of a volcano. They start with about 250 m/s, 70 to 78° from the vertical. The air slows them down to about 100 m/s, so their way bends, and they hit the ground at 35 to 60°. That takes about 8 seconds, with about 200 m of flames behind them. They come down 60 to 800 m from a player, burst with a flash and a bang, and only leave a crater in a burnt spot for 10 minutes. The bang can be heard for 1,500 m and arrives after the flash.
 
-All of them come from the same direction, with up to 8° difference (`spread`). The server chooses it by chance when a storm starts the first debris, and it stays until the last one ends.
+All meteors of a storm fly side by side (`spread` 0): the same direction, angle, speed and height, only moved to another place. So their ways never cross, and seen from the ground they seem to come from one point far away, like real meteors. The server chooses this axis by chance when a storm starts the first debris, and it stays until the last one ends.
 
 `Meteors_Dangerous` comes down within 150 m, every 15 seconds at full intensity. It does 1.5 damage to units and vehicles, going down to 0 at 15 m, so it is deadly within 5 m. By calculation, someone in the open has one within 15 m every 2 to 3 minutes, and within 5 m every 7 to 8 minutes. As with the other debris, a roof protects.
 
@@ -883,7 +883,7 @@ A **single large meteor** with 5 to 8 small ones within 250 m around it, all fro
 - In a script: `[getPosASL myCar, true] call storm_sfx_debris_fnc_meteor`, `true` for the dangerous one. It works with and without a storm.
 - The large one is 2.2 to 2.8 m (`Meteor_Large`). It can be seen for 5 km and heard for 4 km, and stays in its crater for 10 minutes. It is only for the eyes: one can walk through it. `Meteor_Large_Dangerous` is deadly within 27 m and does damage up to 40 m.
 - **Buildings:** only `Meteor_Large_Dangerous` harms them (`damageBuilding` 1.3). A building within 9 m of the impact collapses, one within 40 m gets damage. Nobody inside a building that collapses is protected, and the meteor lies in its ruin. Buildings that are invulnerable, hidden or that the game has no ruin for stay as they are. Ruins stay after the storm, like after any other explosion.
-- A hill on the way can stop a flat flight. So a single object tries 10 ways, and takes the first that ends within 5 m, or the closest one.
+- A hill on the way can stop a flat flight. So a single object tries up to 10 ways, first other angles and then other directions, and takes the first that ends within 5 m, or the closest one.
 
 ### How it works
 

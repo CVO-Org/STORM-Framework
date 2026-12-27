@@ -274,11 +274,22 @@ autotest_helper_fnc_checkNoDebris = {
         };
         ["autotest_slot", "storm_sfx_debris_Meteors"] call storm_sfx_debris_fnc_apply;
         private _spread = ["storm_sfx_debris_Meteors"] call _fnc_spread;
-        ["all meteors of a storm come from the same direction", _spread <= 16.1, _spread] call autotest_fnc_check;
+        ["all meteors of a storm come from the same direction", _spread < 0.1, _spread] call autotest_fnc_check;
+        // the same way, only moved to another place: so two of them never cross
+        private _meteors = ["storm_sfx_debris_Meteors"] call storm_sfx_debris_fnc_getValues;
+        private _ways = [];
+        for "_i" from 1 to 10 do { _ways pushBack ([_meteors, _target vectorAdd [random 500, random 500, 0]] call storm_sfx_debris_fnc_aimFlight) };
+        private _gaps = [0, 3, 6] apply {
+            private _time = _x;
+            private _first = [_ways select 0, _time] call storm_sfx_debris_fnc_getPoint;
+            _ways apply { ([_x, _time] call storm_sfx_debris_fnc_getPoint) vectorDiff _first }
+        };
+        private _moved = (_gaps select 0) apply { selectMax [((_gaps select 1) select _forEachIndex) vectorDistance _x, ((_gaps select 2) select _forEachIndex) vectorDistance _x] };
+        ["they fly side by side", selectMax _moved < 0.5, selectMax _moved] call autotest_fnc_check;
         private _spreadRocks = ["storm_sfx_debris_Rocks"] call _fnc_spread;
         ["rocks come from everywhere", _spreadRocks > 60, _spreadRocks] call autotest_fnc_check;
         ["autotest_slot"] call storm_sfx_debris_fnc_remove;
-        ["the direction ends with the storm", isNil "storm_sfx_debris_heading"] call autotest_fnc_check;
+        ["the direction ends with the storm", isNil "storm_sfx_debris_axis"] call autotest_fnc_check;
 
         private _windBefore = wind;
         setWind [10, 0, true];

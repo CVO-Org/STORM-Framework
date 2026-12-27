@@ -16,6 +16,7 @@ class CfgFunctions {
             class deleteObject {};
             class drop {};
             class findFlight {};
+            class getAxis {};
             class getInterval {};
             class getPoint {};
             class getTargets {};
