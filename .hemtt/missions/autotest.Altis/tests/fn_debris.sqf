@@ -233,8 +233,14 @@ autotest_helper_fnc_checkNoDebris = {
 
             private _ends = _flights select { ([_x, _x get "time"] call storm_sfx_debris_fnc_getPoint) vectorDistance (_x get "impact") > 0.3 };
             [_name + ": the way ends at the impact", count _ends, 0] call autotest_fnc_checkEqual;
-            private _floating = _flights select { !(_x get "water") && { nearestObjects [ASLToAGL (_x get "rest"), ["House"], 30] isEqualTo [] } && { abs ((ASLToATL (_x get "rest")) select 2) > 0.5 } };
-            [_name + ": they stay on the ground", count _floating, 0] call autotest_fnc_checkEqual;
+            // the ground, a roof or a rock is right below it
+            private _floating = _flights select {
+                private _rest = _x get "rest";
+                !(_x get "water") && { ([_rest vectorAdd [0, 0, 0.3], _rest vectorDiff [0, 0, 0.3]] call storm_sfx_debris_fnc_traceLine) isEqualTo [] }
+            };
+            [_name + ": none of them floats", _floating apply { [_x get "impact", _x get "rest", typeOf (_x get "building"), str (_x get "building")] }, []] call autotest_fnc_checkEqual;
+            private _above = _flights select { !(_x get "water") && { (ASLToATL (_x get "rest")) select 2 > 0.5 } } apply { str (_x get "building") };
+            [format ["%1: %2 of %3 lie on something above the ground: %4", _name, count _above, count _flights, _above]] call autotest_fnc_log;
         } forEach ["storm_sfx_debris_Rocks", "storm_sfx_debris_Debris", "storm_sfx_debris_Meteors"];
 
         // from above and with the wind
