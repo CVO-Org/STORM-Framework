@@ -908,6 +908,7 @@ Meteors that break through dark clouds, for the storm `Armageddon`: larger and f
 - **Fire by day:** an emissive colour has a limit in the game and looks dull in daylight. So there is a second class with `_Day` at the end for the flames, with colours far above 1. `storm_sfx_debris_fnc_createSources` takes it when the aperture of the game is above 30.
 - **Haze** only on the ground (`fog_Ground_30`): the same everywhere, it hides the meteors.
 - **`Armageddon_Severe`** adds impacts within 150 m of the players every 10 seconds, and a large one within 400 m every minute that lets buildings collapse.
+- **Frame rate:** measured on 2026-12-27 at full intensity with a limit of about 60: 58 with and without the storm, by day, at dusk and at night. In an earlier version without a limit: 87, 85 and 77 with the storm, 91, 98 and 94 without.
 
 ### How it works
 

@@ -235,7 +235,7 @@ class CfgCloudlets {
     };
 
     class GVAR(TrailFire_Armageddon_Day): GVAR(TrailFire_Armageddon) {
-        color[] = {{45, 15, 3, 1}, {36, 9, 1.5, 0.9}, {20, 4, 0.6, 0}};
+        color[] = {{120, 42, 8, 1}, {95, 25, 4, 0.9}, {45, 9, 1.2, 0}};
         emissiveColor[] = {{0, 0, 0, 0}};
     };
 
@@ -243,7 +243,7 @@ class CfgCloudlets {
         emissiveColor[] = {{120, 50, 12, 1}, {90, 28, 5, 1}, {20, 4, 0.8, 0}};
     };
     class GVAR(TrailFire_Armageddon_Large_Day): GVAR(TrailFire_Armageddon_Large) {
-        color[] = {{45, 15, 3, 1}, {36, 9, 1.5, 0.9}, {20, 4, 0.6, 0}};
+        color[] = {{120, 42, 8, 1}, {95, 25, 4, 0.9}, {45, 9, 1.2, 0}};
         emissiveColor[] = {{0, 0, 0, 0}};
     };
 
@@ -266,7 +266,7 @@ class CfgCloudlets {
     };
 
     class GVAR(Fireball_Armageddon_Day): GVAR(Fireball_Armageddon) {
-        color[] = {{45, 15, 3, 1}, {36, 9, 1.5, 0.9}, {20, 4, 0.6, 0}};
+        color[] = {{120, 42, 8, 1}, {95, 25, 4, 0.9}, {45, 9, 1.2, 0}};
         emissiveColor[] = {{0, 0, 0, 0}};
     };
 
@@ -274,7 +274,7 @@ class CfgCloudlets {
         emissiveColor[] = {{120, 50, 12, 1}, {90, 28, 5, 1}, {20, 4, 0.8, 0}};
     };
     class GVAR(Fireball_Armageddon_Large_Day): GVAR(Fireball_Armageddon_Large) {
-        color[] = {{45, 15, 3, 1}, {36, 9, 1.5, 0.9}, {20, 4, 0.6, 0}};
+        color[] = {{120, 42, 8, 1}, {95, 25, 4, 0.9}, {45, 9, 1.2, 0}};
         emissiveColor[] = {{0, 0, 0, 0}};
     };
 
@@ -338,11 +338,11 @@ class CfgCloudlets {
     };
 
     class GVAR(CloudGlow_Day): GVAR(CloudGlow) {
-        color[] = {{30, 10, 2, 0.35}, {20, 5, 0.8, 0.2}, {8, 1.5, 0.2, 0}};
+        color[] = {{70, 24, 4, 0.35}, {45, 12, 1.8, 0.2}, {18, 3.5, 0.4, 0}};
         emissiveColor[] = {{0, 0, 0, 0}};
     };
     class GVAR(CloudGlow_Large_Day): GVAR(CloudGlow_Large) {
-        color[] = {{30, 10, 2, 0.35}, {20, 5, 0.8, 0.2}, {8, 1.5, 0.2, 0}};
+        color[] = {{70, 24, 4, 0.35}, {45, 12, 1.8, 0.2}, {18, 3.5, 0.4, 0}};
         emissiveColor[] = {{0, 0, 0, 0}};
     };
 
