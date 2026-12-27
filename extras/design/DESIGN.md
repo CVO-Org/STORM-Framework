@@ -836,7 +836,7 @@ Objects that fall from the sky or fly with the wind and hit the ground near the 
 
 | Entry of a preset | Meaning | `Rocks` | `Debris` | `Hailstones` |
 |---|---|---|---|---|
-| `objects` | List of `{model, {sounds}}`, one is chosen for each object | 4 rocks | Pallet, crates, chairs, basket, canister, bucket | A ball of ice |
+| `objects` | List of `{model, {sounds}}`, one is chosen for each object | 4 lumps of lava | Pallet, crates, chairs, basket, canister, bucket | A ball of ice |
 | `intensityStart` | Nothing falls below this intensity. The values for intensity 0 and 1 count from here on | 0 | 0 | 0.8 |
 | `intervalMin`, `intervalMax` | Average seconds between two showers at intensity 1 and near 0, for every group of players. At least 1 | 6, 60 | 8, 60 | 1, 5 |
 | `number` | Most objects in a shower at intensity 1. Near 0 it is one | 3 | 2 | 4 |
@@ -853,7 +853,7 @@ Objects that fall from the sky or fly with the wind and hit the ground near the 
 | `mark`, `crater` | Seconds that a [mark on the ground](#marks-on-the-ground) stays, and whether it is a crater | 180, no | 0 | 0 |
 | `damage`, `damageVehicle`, `damageRadius` | As for the strikes | 0 | 0 | 0.12, 0, within 0.5 m |
 
-`Rocks_Large` is one rock of 0.6 to 0.9 m per minute at full intensity, on top of `Rocks` in `AshRain`. It leaves a crater for 10 minutes.
+`Rocks_Large` is one rock of 0.5 to 1 m per minute at full intensity, on top of `Rocks` in `AshRain`. It leaves a crater for 10 minutes.
 
 The names start with `storm_sfx_debris_`. `Rocks_Dangerous` and `Debris_Dangerous` do damage (1.5 and 0.7 for units, 0.4 and 0.15 for vehicles, within 3 m) and have no `distanceMin`. No storm of the mod uses them.
 
@@ -865,7 +865,9 @@ The names start with `storm_sfx_debris_`. `Rocks_Dangerous` and `Debris_Dangerou
 - **`distanceMin`** counts for every player and for the whole way, so a harmless object never flies through a player.
 - **On the client** an object is a local simple object without collision, so it can't push a player or stop a car. A roadway LOD would stay solid, so only models without one are used. A trail goes on for `burnTime`, with a fifth of the particles, and at the end of `lifeTime` the object sinks into the ground. One per-frame handler moves all objects and ends with the last one.
 - **End of the storm:** all objects of the slot disappear at once, also those in the air. Those can't harm anything any more.
-- **Models and sounds** are from the base game (`a3\rocks_f`, `a3\structures_f`, `a3\sounds_f\weapons\hits`). Only the hailstone is our own, made by `extras/models/make_hailstone.py`: the game has no small ball of ice.
+- **Models and sounds** are from the base game (`a3\structures_f`, `a3\sounds_f\weapons\hits`), except for:
+  - The hailstone, made by `extras/models/make_hailstone.py`: the game has no small ball of ice.
+  - The rocks, made by `extras/models/make_rocks.py` with the lava texture of the game. The rocks of the game are groups of boulders, 5 to 12 m wide, which look odd when they are scaled down. Nearly all of its small stones have a roadway LOD, or moss on one side.
 
 ### Damage
 
