@@ -1,8 +1,8 @@
 #include "\zrn\storm\addons\core\script_entries.hpp"
 
-// Models and sounds are from the base game: a3\rocks_f, a3\structures_f and a3\sounds_f. Only the hailstone and its sounds are our own
+// Models and sounds are from the base game: a3\structures_f and a3\sounds_f. The rocks, the hailstone and its sounds are our own
 // No model with a roadway LOD: setPhysicsCollisionFlag doesn't turn it off, so it could lift a unit. The autotest checks this
-#define ROCK(var1) QUOTE(a3\rocks_f\var1.p3d)
+#define ROCK(var1) QPATHTOF(data\var1.p3d)
 #define THING(var1) QUOTE(a3\structures_f\var1.p3d)
 #define HIT_SOUND(var1) QUOTE(a3\sounds_f\weapons\hits\var1.wss)
 
@@ -124,10 +124,10 @@ class CfgStorm_EffectPresets {
         scope = 2;
 
         objects[] = {
-            {ROCK(Stone_small_F), SOUNDS_ROCK},
-            {ROCK(Stone_medium_F), SOUNDS_ROCK},
-            {ROCK(StoneSharp_small), SOUNDS_ROCK},
-            {ROCK(StoneSharp_medium), SOUNDS_ROCK}
+            {ROCK(rock_1), SOUNDS_ROCK},
+            {ROCK(rock_2), SOUNDS_ROCK},
+            {ROCK(rock_3), SOUNDS_ROCK},
+            {ROCK(rock_4), SOUNDS_ROCK}
         };
 
         intervalMin = 6;
@@ -154,7 +154,7 @@ class CfgStorm_EffectPresets {
         number = 1;
         distanceMin = 30;
 
-        size[] = {0.6, 0.9};
+        size[] = {0.5, 1};
         trail[] = {QGVAR(TrailFire_Large), QGVAR(TrailSmoke_Large)};
         dust[] = {QGVAR(Dust), QGVAR(Sparks)};
         glow = 0.4;
