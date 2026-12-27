@@ -224,6 +224,128 @@ class CfgCloudlets {
         sizeVar = 0.06;
     };
 
+    // Armageddon: larger and brighter flames, about 130 at once, and dark smoke, about 130. See storm_sfx_debris_fnc_createSources
+    // for "_Day": an emissive colour has a limit and looks dull by day. A colour above 1 gets brighter with the daylight
+    class GVAR(TrailFire_Armageddon): GVAR(TrailFire_Meteor) {
+        interval = 0.015;
+        lifeTime = 2;
+        positionVar[] = {0.6, 0.6, 0.6};
+        size[] = {7, 5, 1.8};
+        emissiveColor[] = {{120, 50, 12, 1}, {90, 28, 5, 1}, {20, 4, 0.8, 0}};
+    };
+
+    class GVAR(TrailFire_Armageddon_Day): GVAR(TrailFire_Armageddon) {
+        color[] = {{45, 15, 3, 1}, {36, 9, 1.5, 0.9}, {20, 4, 0.6, 0}};
+        emissiveColor[] = {{0, 0, 0, 0}};
+    };
+
+    class GVAR(TrailFire_Armageddon_Large): GVAR(TrailFire_Meteor_Large) {
+        emissiveColor[] = {{120, 50, 12, 1}, {90, 28, 5, 1}, {20, 4, 0.8, 0}};
+    };
+    class GVAR(TrailFire_Armageddon_Large_Day): GVAR(TrailFire_Armageddon_Large) {
+        color[] = {{45, 15, 3, 1}, {36, 9, 1.5, 0.9}, {20, 4, 0.6, 0}};
+        emissiveColor[] = {{0, 0, 0, 0}};
+    };
+
+    class GVAR(TrailSmoke_Armageddon): GVAR(TrailSmoke_Meteor) {
+        interval = 0.045;
+        lifeTime = 6;
+        size[] = {8, 12, 15, 18};
+        color[] = {{0.07, 0.06, 0.05, 0.45}, {0.09, 0.08, 0.07, 0.35}, {0.12, 0.1, 0.09, 0.15}, {0.12, 0.1, 0.09, 0}};
+    };
+
+    class GVAR(Fireball_Armageddon): GVAR(Fireball) {
+        interval = 0.005;
+        lifeTime = 1.4;
+        lifeTimeVar = 0.5;
+        positionVar[] = {1.8, 0.8, 1.8};
+        moveVelocity[] = {0, 8, 0};
+        moveVelocityVar[] = {8, 6, 8};
+        size[] = {3.5, 9, 11};
+        emissiveColor[] = {{120, 50, 12, 1}, {90, 28, 5, 1}, {20, 4, 0.8, 0}};
+    };
+
+    class GVAR(Fireball_Armageddon_Day): GVAR(Fireball_Armageddon) {
+        color[] = {{45, 15, 3, 1}, {36, 9, 1.5, 0.9}, {20, 4, 0.6, 0}};
+        emissiveColor[] = {{0, 0, 0, 0}};
+    };
+
+    class GVAR(Fireball_Armageddon_Large): GVAR(Fireball_Large) {
+        emissiveColor[] = {{120, 50, 12, 1}, {90, 28, 5, 1}, {20, 4, 0.8, 0}};
+    };
+    class GVAR(Fireball_Armageddon_Large_Day): GVAR(Fireball_Armageddon_Large) {
+        color[] = {{45, 15, 3, 1}, {36, 9, 1.5, 0.9}, {20, 4, 0.6, 0}};
+        emissiveColor[] = {{0, 0, 0, 0}};
+    };
+
+    // a dark cloud that stays above the impact
+    class GVAR(Smoke_Armageddon): GVAR(Dust_Meteor) {
+        interval = 0.012;
+        lifeTime = 11;
+        lifeTimeVar = 3;
+        moveVelocity[] = {0, 10, 0};
+        moveVelocityVar[] = {8, 7, 8};
+        size[] = {3, 9, 14, 18};
+        color[] = {{0.1, 0.08, 0.07, 0.7}, {0.1, 0.09, 0.08, 0.5}, {0.13, 0.12, 0.11, 0.25}, {0.13, 0.12, 0.11, 0}};
+    };
+
+    class GVAR(Smoke_Armageddon_Large): GVAR(Smoke_Armageddon) {
+        interval = 0.007;
+        lifeTime = 18;
+        positionVar[] = {2.5, 0.5, 2.5};
+        moveVelocity[] = {0, 16, 0};
+        moveVelocityVar[] = {14, 11, 14};
+        size[] = {5, 15, 25, 34};
+    };
+
+    // Where a meteor comes out of the clouds: they light up from behind and are torn open. It also hides that its way starts there
+    class GVAR(CloudGlow): GVAR(base) {
+        interval = 0.025;
+        lifeTime = 2.2;
+        lifeTimeVar = 0.6;
+        positionVar[] = {18, 8, 18};
+        moveVelocityVar[] = {3, 1, 3};
+        weight = 1.27;
+        size[] = {25, 60, 80};
+        sizeVar = 0.4;
+        color[] = {{1, 0.5, 0.2, 0.35}, {1, 0.4, 0.15, 0.2}, {1, 0.25, 0.1, 0}};
+        emissiveColor[] = {{40, 15, 3, 1}, {20, 6, 1, 1}, {3, 0.5, 0, 0}};
+    };
+
+    class GVAR(CloudTear): GVAR(CloudGlow) {
+        interval = 0.05;
+        lifeTime = 7;
+        lifeTimeVar = 2;
+        positionVar[] = {25, 8, 25};
+        moveVelocityVar[] = {6, 2, 6};
+        size[] = {30, 60, 85, 100};
+        color[] = {{0.15, 0.12, 0.11, 0}, {0.15, 0.12, 0.11, 0.35}, {0.15, 0.13, 0.12, 0.2}, {0.15, 0.13, 0.12, 0}};
+        emissiveColor[] = {{0, 0, 0, 0}};
+    };
+
+    class GVAR(CloudGlow_Large): GVAR(CloudGlow) {
+        interval = 0.015;
+        lifeTime = 3.5;
+        positionVar[] = {40, 15, 40};
+        size[] = {50, 120, 160};
+    };
+
+    class GVAR(CloudTear_Large): GVAR(CloudTear) {
+        interval = 0.02;
+        lifeTime = 14;
+        positionVar[] = {50, 15, 50};
+        size[] = {60, 120, 170, 200};
+    };
+
+    class GVAR(CloudGlow_Day): GVAR(CloudGlow) {
+        color[] = {{30, 10, 2, 0.35}, {20, 5, 0.8, 0.2}, {8, 1.5, 0.2, 0}};
+        emissiveColor[] = {{0, 0, 0, 0}};
+    };
+    class GVAR(CloudGlow_Large_Day): GVAR(CloudGlow_Large) {
+        color[] = {{30, 10, 2, 0.35}, {20, 5, 0.8, 0.2}, {8, 1.5, 0.2, 0}};
+        emissiveColor[] = {{0, 0, 0, 0}};
+    };
+
     // bits of a hailstone
     class GVAR(Ice): GVAR(Sparks) {
         lifeTime = 0.5;

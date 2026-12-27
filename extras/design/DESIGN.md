@@ -352,6 +352,8 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 | `Monsoon` | `Monsoon` | `Static_50` | `RainSplash` | `CC_Monsoon`, `DB_05` | | `Distant`, 0.5 | 0.8 |
 | `Hurricane` | `Hurricane` | `Static_70` | `Branches`, `Leaves`, `RainSplash` | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `Wind` | `Approaching`, `NonLethal_Frequent` | 1 |
 | `AshRain` (#118) | `AshRain` | `Static_70` | `Ash` | `CC_Ash`, `FG_Storm` | `Sand` | `Distant`, 0.5 | 1 |
+| `Armageddon` | `Armageddon` | `Ground_30` | `Ash`, `Embers` | `CC_Armageddon`, `FG_Storm`, darker by [`Exposure_Dark`](#exposure) | `Sand`, 0.25 | `Distant`, `NonLethal_Frequent` | 0.5 |
+| `Armageddon_Severe` | As `Armageddon`, with impacts that kill, see [Armageddon](#armageddon) | | | | | | |
 | `MeteorShower` | `ClearSky` | Unchanged | | | | | Unchanged |
 | `MeteorShower_Severe` | As `MeteorShower`, with impacts that kill, see [Meteors](#meteors) | | | | | | |
 | `NuclearFallout` (#51) | `NuclearFallout` | `Static_50` | `Ash_Light` | `CC_Fallout`, `FG_Storm` | `Sand`, 0.5 | | 0.8 |
@@ -365,6 +367,8 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 |---|---|
 | Loose debris (`storm_sfx_debris_Debris`), [harmless](#debris) | `Hurricane` 1, `Gale` 0.5, `Sandstorm` 0.3, `Thunderstorm` 0.2, `Sandstorm_Light` 0.15 |
 | Glowing rocks (`storm_sfx_debris_Rocks`), harmless | `AshRain` 1 |
+| Burning meteors out of the clouds (`storm_sfx_debris_Armageddon`, `..._Large`), harmless | `Armageddon` and `Armageddon_Severe` 1 |
+| The same, and they kill (`..._Dangerous`, `..._Large_Dangerous`) | `Armageddon_Severe` 1 |
 | Meteors (`storm_sfx_debris_Meteors`), harmless | `MeteorShower` and `MeteorShower_Severe` 1 |
 | Meteors that kill (`storm_sfx_debris_Meteors_Dangerous`) | `MeteorShower_Severe` 1 |
 | Large hailstones (`storm_sfx_debris_Hailstones`), they injure from 80 % on | `Hailstorm_Severe` 1 |
@@ -638,6 +642,15 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
   - **Late joiners** get the strength of the moment at once and blend over the remaining time. Two cases are only close, because the state doesn't hold what was before the last request: during a change between two looks they start with the new look, and if a request came in the middle of a transition below the minimum, they start at the minimum.
   - **Second layer:** a preset with its own `slot`, for example `post_ColorCorrections_1`, is shown on top of the others.
 
+### Exposure
+
+Effect `exposure` in `fx_post`: makes the day darker like a camera, with `setAperture`. The sky gets dark, but fire and lightning stay bright. Colour corrections can't do this, they darken everything.
+
+- `darken`: how many times darker a bright day gets at intensity 1. `Exposure_Dark` has 4.
+- It follows the aperture that the game would choose, every frame. From 20 on (day) it has the full effect, about a third at dusk (7.7), and none below 5 (night).
+- Off with night vision and thermal sights. At the end the game chooses alone again.
+- Another script that uses `setAperture` at the same time would be overwritten.
+
 ### Object to follow
 
 `storm_core_fnc_getFollowObject` returns what the player sees the world from:
@@ -856,6 +869,8 @@ Objects that fall from the sky or fly with the wind and hit the ground near the 
 | `trail`, `dust` | `CfgCloudlets` classes for the flight, and for a moment at the impact | Fire and smoke, dust and sparks | None, dust | None, bits of ice |
 | `glow` | Brightness of an orange light, 0 for none | 0.2 | 0 | 0 |
 | `flash` | Brightness of a flash at the impact, 0 for none | 0 | 0 | 0 |
+| `begin` | `CfgCloudlets` classes for a moment at the start in the sky | None | None | None |
+| `shake` | How much the ground shakes at the impact. It can be felt for 100 m times this value | 0 | 0 | 0 |
 | `hearingDistance` | Metres in which the impact can be heard. The sound needs its time to get there | 250 | 250 | 60 |
 | `lifeTime` | Seconds on the ground | 50 | 12 | 3 |
 | `burnTime` | Seconds on the ground until the trail goes out, 70 % less in full rain. The light is off after 8 seconds at the latest | 40 | | |
@@ -884,6 +899,15 @@ A **single large meteor** with 5 to 8 small ones within 250 m around it, all fro
 - The large one is 2.2 to 2.8 m (`Meteor_Large`). It can be seen for 5 km and heard for 4 km, and stays in its crater for 10 minutes. It is only for the eyes: one can walk through it. `Meteor_Large_Dangerous` is deadly within 27 m and does damage up to 40 m.
 - **Buildings:** only `Meteor_Large_Dangerous` harms them (`damageBuilding` 1.3). A building within 9 m of the impact collapses, one within 40 m gets damage. Nobody inside a building that collapses is protected, and the meteor lies in its ruin. Buildings that are invulnerable, hidden or that the game has no ruin for stay as they are. Ruins stay after the storm, like after any other explosion.
 - A hill on the way can stop a flat flight. So a single object tries up to 10 ways, first other angles and then other directions, and takes the first that ends within 5 m, or the closest one.
+
+### Armageddon
+
+Meteors that break through dark clouds, for the storm `Armageddon`: larger and faster than `Meteors`, with black smoke. On average two per second at full intensity, and a large one every 25 seconds (`Armageddon_Large`).
+
+- **Out of the clouds:** the game draws the trails in front of its clouds, so they would begin in the middle of the sky. A glow and a torn cloud at the start hide that (`begin`).
+- **Fire by day:** an emissive colour has a limit in the game and looks dull in daylight. So there is a second class with `_Day` at the end for the flames, with colours far above 1. `storm_sfx_debris_fnc_createSources` takes it when the aperture of the game is above 30.
+- **Haze** only on the ground (`fog_Ground_30`): the same everywhere, it hides the meteors.
+- **`Armageddon_Severe`** adds impacts within 150 m of the players every 10 seconds, and a large one within 400 m every minute that lets buildings collapse.
 
 ### How it works
 

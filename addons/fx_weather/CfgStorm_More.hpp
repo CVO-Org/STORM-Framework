@@ -104,6 +104,12 @@
         humidity = 0;       // ash covers wet ground
     };
 
+    class GVAR(Armageddon): GVAR(AshRain) {
+        wind = 6;
+        gusts = 0.5;
+        waves = 0.5;
+    };
+
     class GVAR(NuclearFallout): GVAR(AshRain) {
         overcast = 0.8;
         wind = 2;

@@ -31,7 +31,7 @@ The mod has to be loaded on the server and on all clients. There is one storm at
 - **Addon options:** particle amount, volume of the wind, falling leaves, blinking and more. If your frame rate drops in a storm, lower the particle amount first.
 
 ## Storms
-There are 32 storms. Zeus, the Eden editor and the STORM Editor show these texts too, when you hold the mouse over a storm in the list.
+There are 34 storms. Zeus, the Eden editor and the STORM Editor show these texts too, when you hold the mouse over a storm in the list.
 
 <!-- storms: the texts are those of addons/presets/stringtable.xml, change both together -->
 
@@ -81,6 +81,8 @@ There are 32 storms. Zeus, the Eden editor and the STORM Editor show these texts
 | Storm | What it is like | Class name |
 |---|---|---|
 | Volcanic ash rain | Ash falls from a dark sky, with distant lightning and glowing rocks that fly past. The rocks are harmless. | `storm_presets_AshRain` |
+| Armageddon | Burning meteors break through dark clouds in a rain of ash and embers. The ground shakes and lightning strikes. Nobody is harmed. | `storm_presets_Armageddon` |
+| Armageddon (dangerous) | Armageddon with impacts close to the players. They kill, destroy vehicles and let buildings collapse. | `storm_presets_Armageddon_Severe` |
 | Meteor shower | Meteors with long trails of fire cross a clear sky and hit the ground with a flash and a bang. Best at night. They are harmless. | `storm_presets_MeteorShower` |
 | Meteor shower (dangerous) | The meteor shower with impacts close to the players. They kill and destroy vehicles. A roof protects. | `storm_presets_MeteorShower_Severe` |
 | Nuclear fallout | Fine ash in sickly light. Compass and radios have problems. There is no radiation damage. | `storm_presets_NuclearFallout` |

@@ -186,6 +186,14 @@
                 <English>Most objects in one shower at intensity 1. Near intensity 0 it is always one.</English>
                 <German>Höchste Zahl der Objekte in einem Schauer bei Intensität 1. Nahe Intensität 0 ist es immer eins.</German>
             </Key>
+            <Key ID="STR_storm_sfx_debris_entry_shake">
+                <English>Ground shaking</English>
+                <German>Bodenbeben</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_entry_shake_desc">
+                <English>How much the ground shakes at the impact. It can be felt for 100 m times this value. 0 for none.</English>
+                <German>Wie stark der Boden beim Einschlag bebt. Spürbar bis 100 m mal diesem Wert. 0 für gar nicht.</German>
+            </Key>
             <Key ID="STR_storm_sfx_debris_entry_size">
                 <English>Size</English>
                 <German>Größe</German>
@@ -215,8 +223,8 @@
                 <German>Streuung der Richtung</German>
             </Key>
             <Key ID="STR_storm_sfx_debris_entry_spread_desc">
-                <English>All objects of a storm come from the same direction, with at most this difference. 180 for any direction. Only for objects that fall from the sky.</English>
-                <German>Alle Objekte eines Sturms kommen aus derselben Richtung, mit höchstens dieser Abweichung. 180 für jede Richtung. Nur für Objekte, die vom Himmel fallen.</German>
+                <English>0: all objects of a storm fly side by side. Above, their directions differ by at most this many degrees. 180 for any direction. Only for objects that fall from the sky.</English>
+                <German>0: Alle Objekte eines Sturms fliegen nebeneinander. Darüber weichen ihre Richtungen um höchstens so viel Grad ab. 180 für jede Richtung. Nur für Objekte, die vom Himmel fallen.</German>
             </Key>
             <Key ID="STR_storm_sfx_debris_entry_tilt">
                 <English>Angle</English>

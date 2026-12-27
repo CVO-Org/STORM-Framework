@@ -58,6 +58,8 @@ autotest_presets_expected = [
     ["Hailstorm_Severe",   "Hailstorm",      1,   0.4, 8,   0.3, ["Hail", "Hail_Large"],                  1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["AmbienceHail", "WindBursts"],             1,   [["Wind", 1]], [["Approaching", 0.3]], [], [["Hailstones", 1]]],
     ["Monsoon",            "Monsoon",        1,   1,   2,   0.5, ["RainSplash"],                          0,   ["CC_Monsoon", "", "DB_05"],     0.8, [],                         1,   [], [["Distant", 0.5]]],
     ["AshRain",            "AshRain",        1,   0,   3,   0.7, ["Ash"],                                 0.3, ["CC_Ash", "FG_Storm", ""],                 1,   ["WindLong"],               1,   [["Sand", 1]], [["Distant", 0.5]], [["Light", 0.3]], [["Rocks", 1], ["Rocks_Large", 1]]],
+    ["Armageddon",         "Armageddon",     1,   0,   6,   [0.3, 0.0393], ["Ash", "Embers"],             0.5, ["CC_Armageddon", "FG_Storm", ""],          0.5, ["WindBursts", "WindLong"], 1,   [["Sand", 0.25]], [["Distant", 1], ["NonLethal_Frequent", 1]], [["Light", 0.5]], [["Armageddon", 1], ["Armageddon_Large", 1]]],
+    ["Armageddon_Severe",  "Armageddon",     1,   0,   6,   [0.3, 0.0393], ["Ash", "Embers"],             0.5, ["CC_Armageddon", "FG_Storm", ""],          0.5, ["WindBursts", "WindLong"], 1,   [["Sand", 0.25]], [["Distant", 1], ["NonLethal_Frequent", 1]], [["Light", 0.5]], [["Armageddon", 1], ["Armageddon_Dangerous", 1], ["Armageddon_Large", 1], ["Armageddon_Large_Dangerous", 1]]],
     ["MeteorShower",       "ClearSky",       0,   0,   0,   "",  [],                                      0,   ["", "", ""],                               0,   [],                         1,   [], [], [], [["Meteors", 1]]],
     ["MeteorShower_Severe", "ClearSky",      0,   0,   0,   "",  [],                                      0,   ["", "", ""],                               0,   [],                         1,   [], [], [], [["Meteors", 1], ["Meteors_Dangerous", 1]]],
     ["NuclearFallout",     "NuclearFallout", 0.8, 0,   2,   0.5, ["Ash_Light"],                           0,   ["CC_Fallout", "FG_Storm", ""],             0.8, [],                         1,   [["Sand", 0.5]], [], [["Light", 0.5]]],
@@ -236,7 +238,7 @@ autotest_presets_fnc_checkValues = {
 
     // storms that cover the ground: no wet footsteps, also if it was raining before
     private _humidity = createHashMapFromArray [
-        ["Heatwave", 0], ["Sandstorm", 0], ["AshRain", 0], ["NuclearFallout", 0], ["WildfireSmoke", 0],
+        ["Heatwave", 0], ["Sandstorm", 0], ["AshRain", 0], ["Armageddon", 0], ["NuclearFallout", 0], ["WildfireSmoke", 0],
         ["SnowStorm", 0.25], ["SnowStorm_Calm", 0.25], ["GroundBlizzard", 0.25], ["IceFog", 0.25]
     ] getOrDefault [_weather, -1];
     if ( _humidity >= 0 ) then {

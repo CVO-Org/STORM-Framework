@@ -42,6 +42,14 @@
                 <English>1 changes nothing.</English>
                 <German>1 ändert nichts.</German>
             </Key>
+            <Key ID="STR_storm_fx_post_entry_darken">
+                <English>Darker by</English>
+                <German>Dunkler um</German>
+            </Key>
+            <Key ID="STR_storm_fx_post_entry_darken_desc">
+                <English>How many times darker a bright day gets. Less at dusk, and nothing at night. Fire and lights stay bright.</English>
+                <German>Um welchen Faktor ein heller Tag dunkler wird. In der Dämmerung weniger, nachts gar nicht. Feuer und Lichter bleiben hell.</German>
+            </Key>
             <Key ID="STR_storm_fx_post_entry_desaturation_rgb0">
                 <English>Desaturation weights</English>
                 <German>Gewichte für Schwarzweiß</German>

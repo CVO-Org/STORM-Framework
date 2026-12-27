@@ -186,6 +186,9 @@ class CfgStorm_EffectPresets {
     class GVAR(fog_Ground_70): GVAR(fog_Ground_50) {
         value = 0.7;
     };
+    class GVAR(fog_Ground_30): GVAR(fog_Ground_50) {
+        value = 0.3;
+    };
 
     #include "CfgStorm_More.hpp"
 };

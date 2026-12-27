@@ -1,6 +1,20 @@
 #include "\zrn\storm\addons\core\script_entries.hpp"
 
 class CfgStorm_Effects {
+    // Darkens the picture like a camera: the sky gets dark, but fire stays bright. Only by day, a night isn't changed.
+    // Colour corrections can't do this, they make everything darker
+    class exposure {
+        runOn = "client";
+        onApply = QFUNC(applyExposure);
+        onUpdate = QFUNC(applyExposure);
+        onRemove = QFUNC(removeExposure);
+        slot = "exposure";
+
+        class entries {
+            ENTRY_NUMBER(darken,1,10,0.1,"x");
+        };
+    };
+
     class post {
         runOn = "client";
         onApply = QFUNC(apply);
@@ -52,6 +66,18 @@ class CfgStorm_Effects {
 };
 
 class CfgStorm_EffectPresets {
+    class GVAR(Exposure_base) {
+        scope = 0;
+        effect = "exposure";
+
+        // how many times darker a bright day gets at intensity 1. Less at dusk, and nothing at night
+        darken = 1;
+    };
+    class GVAR(Exposure_Dark): GVAR(Exposure_base) {
+        scope = 2;
+        darken = 4;
+    };
+
     class GVAR(base) {
         scope = 0;
         effect = "post";
