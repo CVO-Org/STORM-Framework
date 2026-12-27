@@ -10,7 +10,7 @@
 
 
 // the grid of the game's own Zeus dialogs. It depends on the UI size of the player
-#define ZEUS_SIZE ((safezoneW / safezoneH) min 1.2)
+#define ZEUS_SIZE ((safeZoneW / safeZoneH) min 1.2)
 #define ZEUS_W(num) (num * (ZEUS_SIZE / 40))
 #define ZEUS_H(num) (num * ((ZEUS_SIZE / 1.2) / 25))
 

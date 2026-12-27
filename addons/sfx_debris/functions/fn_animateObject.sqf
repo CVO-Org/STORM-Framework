@@ -53,7 +53,7 @@ switch ( _entry get "phase" ) do {
         private _burnTime = _flight get "burntime";
         if ( _onGround > (_burnTime min LIGHT_TIME) && { !isNull (_entry get "light") } ) then { deleteVehicle (_entry get "light") };
         if ( _onGround > _burnTime && { (_entry get "sources") isNotEqualTo [] } ) then {
-            { deleteVehicle _x } forEach (_entry get "sources");
+            deleteVehicle (_entry get "sources");
             _entry set ["sources", []];
         };
 
@@ -65,6 +65,6 @@ switch ( _entry get "phase" ) do {
 };
 
 if ( (_entry get "bursts") isNotEqualTo [] && { CBA_missionTime >= (_entry get "burstend") } ) then {
-    { deleteVehicle _x } forEach (_entry get "bursts");
+    deleteVehicle (_entry get "bursts");
     _entry set ["bursts", []];
 };

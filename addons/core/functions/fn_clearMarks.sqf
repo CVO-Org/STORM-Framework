@@ -16,5 +16,5 @@
 * Public: No
 */
 
-{ { deleteVehicle _x } forEach _x } forEach GETMGVAR(marks,[]);
+deleteVehicle flatten GETMGVAR(marks,[]);
 GVAR(marks) = nil;
