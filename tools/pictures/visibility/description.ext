@@ -12,5 +12,6 @@ class CfgStorm_Presets {
     class shots_Static_70  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_70"}; }; };
     class shots_Static_90  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_90"}; }; };
     class shots_Dynamic_20 { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Dynamic_20"}; }; };
+    class shots_Dynamic_30 { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Dynamic_30"}; }; };
     class shots_Dynamic_40 { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Dynamic_40"}; }; };
 };

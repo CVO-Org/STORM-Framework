@@ -81,7 +81,7 @@ param(
     [string[]] $View = @('foot', 'car', 'air'),
     # storms: day, dusk, night
     [string[]] $Time = @('day'),
-    # altis, stratis, livonia, lythium. One game start for each
+    # altis, stratis, livonia, lythium, malden, tanoa. One game start for each
     [string[]] $Terrain = @('altis'),
     # the other series: only these presets, for example Dust_35. Default: all
     [string[]] $Preset = @(),
@@ -123,7 +123,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $missions = Join-Path $root '.hemtt\missions'
 $rptDir = Join-Path $env:LOCALAPPDATA 'Arma 3'
-$worlds = @{ altis = 'Altis'; stratis = 'Stratis'; livonia = 'Enoch'; lythium = 'lythium' }
+$worlds = @{ altis = 'Altis'; stratis = 'Stratis'; livonia = 'Enoch'; lythium = 'lythium'; malden = 'Malden'; tanoa = 'Tanoa' }
 $invariant = [Globalization.CultureInfo]::InvariantCulture
 
 function Stop-BeforeStart([string] $reason) {
@@ -185,7 +185,7 @@ function New-Round([string] $world, [int[]] $intensities, [double] $clouds) {
         # lightning about 23 strikes, blink 2 storms
         'moments' { $(if (-not $Preset -or $Preset -contains 'lightning') { 440 } else { 20 }) + $(if (-not $Preset -or $Preset -contains 'blink') { 190 } else { 0 }) }
         'ai' { 20 + $(if ($Preset) { $Preset.Count } else { 15 }) * (20 + $Repeats * 80) }
-        'visibility' { 20 + $(if ($Places) { 4 } else { 1 }) * $(if ($Preset) { 20 + 8 * $Preset.Count } else { 180 }) }
+        'visibility' { 20 + $(if ($Places) { 4 } else { 1 }) * $(if ($Preset) { 20 + 40 * $Preset.Count } else { 560 }) }
         'fog' { if ($Preset) { 60 + 25 * $Preset.Count } else { 180 } }
     }
     [pscustomobject]@{ Terrain = $world; Intensities = $intensities; Overcast = $clouds; Seconds = [int] $seconds }

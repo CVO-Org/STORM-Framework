@@ -1,16 +1,31 @@
 // How far can one see in a fog? tools\pictures.ps1 visibility runs it.
-// Black and grey plates stand at known distances, all at the altitude of the camera, 30 m above the ground. The fog between them and
-// the camera takes away their contrast. The script reads it from every picture, writes it to visibility.csv, and compares terrains.
+// Black and grey plates stand at known distances: every metre up to 50 m, every 10 m up to 200 m, every 50 m up to 500 m, then up to
+// 2 km. The fog between them and the camera takes away their contrast. The script reads it from every picture, writes it to
+// visibility.csv, and compares terrains. All plates look equally large, side by side, the furthest ones in the middle.
 //
-// With -Places also at a low, a middle and a high place, not only over the runway: runway_..., low_..., middle_... and high_...
+// The camera is at the height of the eyes over the runway. Three kinds of pictures: the fog presets, the engine itself, and whole storms
+// with their particles and colours.
+//
+// With -Places the camera is 30 m above the ground, also at a low, a middle and a high place, not only over the runway: runway_..., low_..., middle_... and high_...
 //
 // RPT: plate|<distance>|<black or grey>|<x>|<y>    where a plate is in the picture, 0 to 1
 
 call compile preprocessFileLineNumbers "common.sqf";
 if !( hasInterface ) exitWith {};
 
-#define DISTANCES [10, 20, 35, 60, 100, 170, 300, 500, 800, 1300]
-#define HEIGHT 30
+#define HEIGHT_PLACES 30
+#define HEIGHT_EYES 1.7
+// degrees: how large every plate looks, and from one distance to the next
+#define PLATE_ANGLE 0.55
+#define PLATE_STEP 0.78
+// pictures of each storm: its particles never look the same twice
+#define STORM_SHOTS 6
+
+visibility_distances = [];
+for "_i" from 1 to 50 do { visibility_distances pushBack _i };
+for "_i" from 60 to 200 step 10 do { visibility_distances pushBack _i };
+for "_i" from 250 to 500 step 50 do { visibility_distances pushBack _i };
+visibility_distances append [600, 700, 800, 1000, 1300, 1600, 2000];
 
 // nothing between the camera and the plates
 visibility_fnc_isFree = {
@@ -27,16 +42,19 @@ visibility_fnc_isFree = {
 // all pictures at one place. [start of the names, position, direction to try first]
 visibility_fnc_place = {
     params ["_prefix", "_spot", "_dir"];
-    private _altitude = (getTerrainHeightASL _spot) + HEIGHT;
+    private _isHigh = pictures_run getOrDefault ["places", false];
+    private _altitude = (getTerrainHeightASL _spot) + ([HEIGHT_EYES, HEIGHT_PLACES] select _isHigh);
     private _eye = [_spot select 0, _spot select 1, _altitude];
     private _bearings = [];
     for "_i" from 0 to 35 do { _bearings pushBack (_dir + 10 * _i) };
-    private _free = _bearings select { [_eye, _x] call visibility_fnc_isFree };
+    // at the height of the eyes only the runway is free
+    private _free = if ( _isHigh ) then { _bearings select { [_eye, _x] call visibility_fnc_isFree } } else { [_dir] };
     if ( _free isEqualTo [] ) then { ["ERROR", "no free view", _prefix] call pictures_fnc_log; _free = [_dir] };
     private _bearing = _free select 0;
     ["check", "camera", _prefix + "altitude " + str _altitude, "direction " + str _bearing] call pictures_fnc_log;
 
-    player setPosASL (_spot getPos [30, _bearing + 180] select [0, 2]) + [getTerrainHeightASL _spot];
+    // close to the camera: the particles of a storm follow the player
+    player setPosASL (_spot getPos [1, _bearing + 180] select [0, 2]) + [getTerrainHeightASL _spot];
     // not before: the player starts in the sea on some terrains, and would be out of breath in all pictures
     uiSleep 1;
     player enableSimulation false;
@@ -46,31 +64,35 @@ visibility_fnc_place = {
     ["place", _prefix] call pictures_fnc_log;
     setApertureNew [-1];
 
-    // --- the plates, side by side so none is behind another one
-    private _angle = -31;
+    // --- the plates, side by side so none is behind another one: the furthest in the middle, then to the right and left in turn
     private _plates = [];
     private _objects = [];
+    private _sorted = +visibility_distances;
+    _sorted sort false;
     {
         private _distance = _x;
-        private _size = [10, 1] select (_distance < 50);
-        private _width = _size / _distance * 57.3;
-        _angle = _angle + _width / 2;
+        private _side = _bearing + PLATE_STEP * ceil (_forEachIndex / 2) * ([1, -1] select (_forEachIndex mod 2 == 1));
+        private _size = _distance * tan PLATE_ANGLE;
         {
-            _x params ["_name", "_colour", "_up"];
-            private _position = _eye getPos [_distance, _bearing + _angle];
-            _position set [2, _altitude + _up * _size];
+            _x params ["_name", "_colour", "_elevation"];
+            private _position = _eye getPos [_distance, _side];
+            _position set [2, _altitude + _distance * tan _elevation];
             // two of them back to back: only one side has the texture
             {
-                private _plate = createVehicleLocal [["UserTexture10m_F", "UserTexture1m_F"] select (_distance < 50), [0, 0, 0], [], 0, "CAN_COLLIDE"];
+                private _class = ["UserTexture1m_F", "UserTexture10m_F"] select (_distance > 100);
+                private _plate = createSimpleObject [_class, [0, 0, 0], true];
                 _objects pushBack _plate;
-                _plate setDir (_bearing + _angle + _x);
-                _plate setPosASL (_position getPos [_x / 9000, _bearing + _angle] select [0, 2]) + [_position select 2];
+                _plate setDir (_side + _x);
+                _plate setPosASL (_position getPos [_x / 180 * 0.002 * _distance, _side] select [0, 2]) + [_position select 2];
                 _plate setObjectTexture [0, format ["#(argb,8,8,3)color(%1,%1,%1,1,co)", _colour]];
+                // last, because a new direction resets it
+                _plate setObjectScale (_size / ([1, 10] select (_distance > 100)));
             } forEach [0, 180];
             _plates pushBack [_distance, _name, _position];
-        } forEach [["black", 0, 0.5], ["grey", 0.5, -0.5]];
-        _angle = _angle + _width / 2 + 2;
-    } forEach DISTANCES;
+
+            if ( terrainIntersectASL [_eye, _position] ) then { ["check", "behind the ground", str _distance, _name] call pictures_fnc_log };
+        } forEach [["black", 0, 0.4], ["grey", 0.5, 1.05]];
+    } forEach _sorted;
     uiSleep 5;
 
     {
@@ -96,13 +118,13 @@ visibility_fnc_place = {
     {
         _x params ["_storm", "_intensity"];
         ["shots_" + _storm, 0, _intensity] call storm_core_fnc_request;
-        uiSleep 1.5;
-        [_prefix + format ["%1_%2", _storm, _intensity * 100], ["fogParams " + str fogParams]] call pictures_fnc_shot;
+        uiSleep 2.5;
+        [_prefix + format ["%1_%2", _storm, _intensity * 100], ["fogParams " + str fogParams, "sight " + str ([_altitude] call storm_core_fnc_getVisibility)]] call pictures_fnc_shot;
         [0] call storm_core_fnc_stop;
         waitUntil { isNil "storm_core_state" };
         uiSleep 1;
     } forEach ([[
-        ["Static_30", 1], ["Static_50", 1], ["Static_70", 1], ["Static_90", 1], ["Dynamic_20", 1], ["Dynamic_40", 1], ["Dynamic_40", 0.5]
+        ["Static_30", 1], ["Static_50", 1], ["Static_70", 1], ["Static_90", 1], ["Dynamic_20", 1], ["Dynamic_30", 1], ["Dynamic_40", 1], ["Dynamic_40", 0.5]
     ], { format ["%1_%2", _x select 0, 100 * (_x select 1)] }] call pictures_fnc_only);
 
     // the engine itself: [density, decay, base above the camera]
@@ -110,9 +132,13 @@ visibility_fnc_place = {
         _x params ["_value", "_decay", "_above"];
         0 setFog [_value, _decay, _altitude + _above];
         uiSleep 1;
-        [_prefix + format ["%1_%2_%3", _value toFixed 2, _decay toFixed 4, _above], ["fogParams " + str fogParams]] call pictures_fnc_shot;
+        [_prefix + format ["%1_%2_%3", _value toFixed 2, _decay toFixed 4, _above], ["fogParams " + str fogParams, "sight " + str ([_altitude] call storm_core_fnc_getVisibility)]] call pictures_fnc_shot;
     } forEach ([[
-        [0.1, 0, 0], [0.2, 0, 0], [0.3, 0, 0], [0.5, 0, 0], [0.7, 0, 0], [0.9, 0, 0], [1, 0, 0],
+        // the same everywhere
+        [0.1, 0, 0], [0.2, 0, 0], [0.3, 0, 0], [0.4, 0, 0], [0.5, 0, 0], [0.6, 0, 0], [0.7, 0, 0], [0.8, 0, 0], [0.9, 0, 0], [1, 0, 0],
+        // thinner with altitude: as dense as possible, for a sight of a few metres
+        [1, 0.0157, 0], [1, 0.0157, 50], [1, 0.0157, 100], [1, 0.0157, 150], [1, 0.0157, 200], [1, 0.0157, 250],
+        [0.7, 0.0157, 0], [0.7, 0.0157, 100], [0.7, 0.0157, 200],
         [0.4, 0.0157, 0], [0.4, 0.0157, 50], [0.4, 0.0157, 100], [0.4, 0.0157, 150], [0.4, 0.0157, 300], [0.4, 0.0157, 500], [0.4, 0.0157, 700],
         [0.2, 0.0157, 150], [0.2, 0.0157, 300],
         [0.5, 0.0079, 0], [0.5, 0.0079, 150], [0.5, 0.0079, 300], [0.5, 0.0079, 600], [0.5, 0.0079, 1000],
@@ -120,6 +146,25 @@ visibility_fnc_place = {
     ], { format ["%1_%2_%3", (_x select 0) toFixed 2, (_x select 1) toFixed 4, _x select 2] }] call pictures_fnc_only);
 
     0 setFog 0;
+    uiSleep 1;
+
+    // whole storms, as players see them
+    {
+        _x params ["_storm", "_intensity"];
+        ["storm_presets_" + _storm, 0, _intensity] call storm_core_fnc_request;
+        // until the particles are there
+        uiSleep 20;
+        for "_i" from 1 to STORM_SHOTS do {
+            [_prefix + format ["%1_%2_%3", _storm, _intensity * 100, _i], ["fogParams " + str fogParams]] call pictures_fnc_shot;
+        };
+        [0] call storm_core_fnc_stop;
+        waitUntil { isNil "storm_core_state" };
+        0 setFog 0;
+        uiSleep 12;
+    } forEach ([[
+        ["Sandstorm", 1], ["Sandstorm_Light", 1], ["SnowStorm", 1], ["SnowStorm_lessFog", 1], ["SnowStorm_Bleak", 1]
+    ], { format ["%1_%2", _x select 0, 100 * (_x select 1)] }] call pictures_fnc_only);
+
     { deleteVehicle _x } forEach _objects;
 };
 
@@ -146,7 +191,7 @@ visibility_fnc_places = {
         private _found = [];
         {
             private _position = _x select 1;
-            private _eye = _position + [getTerrainHeightASL _position + HEIGHT];
+            private _eye = _position + [getTerrainHeightASL _position + HEIGHT_PLACES];
             for "_bearing" from 0 to 350 step 10 do {
                 if ( [_eye, _bearing] call visibility_fnc_isFree ) exitWith { _found = [_prefix, _position, _bearing] };
             };
@@ -163,6 +208,8 @@ visibility_fnc_places = {
 [] spawn {
     call pictures_fnc_ready;
     player hideObject true;
+    // no lids in front of the camera
+    storm_sfx_blink_set_strength = 0;
 
     setDate [2035, 6, 21, 10, 0];
     0 setFog 0;
