@@ -2,6 +2,22 @@
 <Project name="storm">
     <Package name="presets">
         <Container name="Storms">
+            <Key ID="STR_storm_presets_Armageddon">
+                <English>Armageddon</English>
+                <German>Armageddon</German>
+            </Key>
+            <Key ID="STR_storm_presets_Armageddon_Severe">
+                <English>Armageddon (dangerous)</English>
+                <German>Armageddon (gefährlich)</German>
+            </Key>
+            <Key ID="STR_storm_presets_Armageddon_Severe_desc">
+                <English>Armageddon with impacts close to the players. They kill, destroy vehicles and let buildings collapse.</English>
+                <German>Armageddon mit Einschlägen nahe bei den Spielern. Sie töten, zerstören Fahrzeuge und lassen Gebäude einstürzen.</German>
+            </Key>
+            <Key ID="STR_storm_presets_Armageddon_desc">
+                <English>Burning meteors break through dark clouds in a rain of ash and embers. The ground shakes and lightning strikes. Nobody is harmed.</English>
+                <German>Brennende Meteoriten brechen in einem Regen aus Asche und Glut durch dunkle Wolken. Der Boden bebt und Blitze schlagen ein. Niemand wird verletzt.</German>
+            </Key>
             <Key ID="STR_storm_presets_AshRain">
                 <English>Volcanic ash rain</English>
                 <German>Vulkanischer Ascheregen</German>

@@ -73,7 +73,7 @@ autotest_helper_fnc_checkValues = {
 
         private _names = "getText (_x >> 'effect') == 'post' && { getNumber (_x >> 'scope') == 2 }" configClasses (configFile >> "CfgStorm_EffectPresets");
         _names = _names apply { configName _x };
-        ["all presets", count _names, 28] call autotest_fnc_checkEqual;
+        ["all presets", count _names, 29] call autotest_fnc_checkEqual;
 
         {
             private _name = _x;
@@ -442,6 +442,28 @@ autotest_helper_fnc_checkValues = {
         // later suites load everything from config again
         storm_core_classCache = nil;
     }],
+
+    ["Exposure", {
+        ["the game chooses alone", apertureParams select 1, false] call autotest_fnc_checkEqual;
+        // how many times darker than the game would make it
+        private _fnc_factor = { (apertureParams select 0) / ((apertureParams select 2) max 0.01) };
+        private _estimated = apertureParams select 2;
+        // a bright day gets the full effect, see NIGHT and DAY in fn_tickExposure.sqf
+        private _light = linearConversion [ln 5, ln 20, ln (_estimated max 0.01), 0, 1, true];
+        {
+            _x params ["_intensity", "_most"];
+            ["autotest_exposure", "storm_fx_post_Exposure_Dark", _intensity] call storm_fx_post_fnc_applyExposure;
+            private _expected = 1 + (_most - 1) * _light;
+            [format ["intensity %1, aperture of the game %2", _intensity, _estimated]] call autotest_fnc_log;
+            uiSleep 5;
+            private _got = call _fnc_factor;
+            [format ["intensity %1: %2 times darker", _intensity, _expected], abs (_got - _expected) < 0.15 * _expected, _got] call autotest_fnc_check;
+        } forEach [ [1, 4], [0.5, 2.5] ];
+
+        ["autotest_exposure"] call storm_fx_post_fnc_removeExposure;
+        ["the game chooses alone again", [{ !(apertureParams select 1) }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["no variables left", [isNil "storm_fx_post_exposures", isNil "storm_fx_post_exposure"], [true, true]] call autotest_fnc_checkEqual;
+    }, 30],
 
     ["Numbers of handles in the game", {
         // storm_fx_post_fnc_createHandle relies on this

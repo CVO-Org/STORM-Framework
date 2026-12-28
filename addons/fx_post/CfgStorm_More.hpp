@@ -9,6 +9,17 @@
         colorization_rgba[] = {1.2, 0.9, 0.75, 0.4};
     };
 
+    // the end of the world: dark and hard, lit by fire
+    class GVAR(CC_Armageddon): GVAR(CC_base) {
+        scope = 2;
+        brightness = 0.9;
+        contrast = 1.2;
+        offset = -0.02;
+        blending_rgba[] = {0.6, 0.15, 0.02, 0.07};
+        // the flames keep their colour, so only a little of the picture turns grey
+        colorization_rgba[] = {1.4, 0.85, 0.55, 0.75};
+    };
+
     // washed out, with a sickly yellow green
     class GVAR(CC_Fallout): GVAR(CC_base) {
         scope = 2;

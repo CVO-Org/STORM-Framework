@@ -129,16 +129,16 @@ autotest_helper_fnc_checkNoDebris = {
         private _names = "getText (_x >> 'effect') == 'debris' && { getNumber (_x >> 'scope') == 2 }" configClasses (configFile >> "CfgStorm_EffectPresets");
         _names = _names apply { configName _x };
         _names sort true;
-        ["all presets", _names, ["storm_sfx_debris_Debris", "storm_sfx_debris_Debris_Dangerous", "storm_sfx_debris_Hailstones", "storm_sfx_debris_Meteor_Large", "storm_sfx_debris_Meteor_Large_Dangerous", "storm_sfx_debris_Meteors", "storm_sfx_debris_Meteors_Dangerous", "storm_sfx_debris_Rocks", "storm_sfx_debris_Rocks_Dangerous", "storm_sfx_debris_Rocks_Large"]] call autotest_fnc_checkEqual;
+        ["all presets", _names, ["storm_sfx_debris_Armageddon", "storm_sfx_debris_Armageddon_Dangerous", "storm_sfx_debris_Armageddon_Large", "storm_sfx_debris_Armageddon_Large_Dangerous", "storm_sfx_debris_Debris", "storm_sfx_debris_Debris_Dangerous", "storm_sfx_debris_Hailstones", "storm_sfx_debris_Meteor_Large", "storm_sfx_debris_Meteor_Large_Dangerous", "storm_sfx_debris_Meteors", "storm_sfx_debris_Meteors_Dangerous", "storm_sfx_debris_Rocks", "storm_sfx_debris_Rocks_Dangerous", "storm_sfx_debris_Rocks_Large"]] call autotest_fnc_checkEqual;
 
-        private _keys = ["intervalmin", "intervalmax", "number", "distancemin", "distancemax", "height", "flightdistance", "speed", "spin", "glow", "lifetime", "damage", "damagevehicle", "damagebuilding", "damageradius", "intensitystart", "burntime", "mark", "crater", "flash", "hearingdistance", "drag", "spread"];
+        private _keys = ["intervalmin", "intervalmax", "number", "distancemin", "distancemax", "height", "flightdistance", "speed", "spin", "glow", "lifetime", "damage", "damagevehicle", "damagebuilding", "damageradius", "intensitystart", "burntime", "mark", "crater", "flash", "hearingdistance", "drag", "spread", "shake"];
         {
             private _name = _x;
             private _values = [_name] call storm_sfx_debris_fnc_getValues;
             [_name + ": all values are numbers", _keys select { !((_values getOrDefault [_x, ""]) isEqualType 0) }, []] call autotest_fnc_checkEqual;
             [_name + ": a known direction", (_values get "direction") in ["ABOVE", "WIND"]] call autotest_fnc_check;
 
-            private _missing = (_values get "trail") + (_values get "dust") select { !isClass (configFile >> "CfgCloudlets" >> _x) };
+            private _missing = (_values get "trail") + (_values get "dust") + (_values get "begin") select { !isClass (configFile >> "CfgCloudlets" >> _x) };
             [_name + ": all particle classes exist", _missing, []] call autotest_fnc_checkEqual;
 
             private _files = [];
@@ -274,11 +274,26 @@ autotest_helper_fnc_checkNoDebris = {
         };
         ["autotest_slot", "storm_sfx_debris_Meteors"] call storm_sfx_debris_fnc_apply;
         private _spread = ["storm_sfx_debris_Meteors"] call _fnc_spread;
-        ["all meteors of a storm come from the same direction", _spread <= 16.1, _spread] call autotest_fnc_check;
+        ["all meteors of a storm come from the same direction", _spread < 0.1, _spread] call autotest_fnc_check;
+        // the same way, only moved to another place: so two of them never cross
+        private _meteors = ["storm_sfx_debris_Meteors"] call storm_sfx_debris_fnc_getValues;
+        private _ways = [];
+        for "_i" from 1 to 10 do { _ways pushBack ([_meteors, _target vectorAdd [random 500, random 500, 0]] call storm_sfx_debris_fnc_aimFlight) };
+        private _gaps = [0, 3, 6] apply {
+            private _time = _x;
+            private _first = [_ways select 0, _time] call storm_sfx_debris_fnc_getPoint;
+            _ways apply { ([_x, _time] call storm_sfx_debris_fnc_getPoint) vectorDiff _first }
+        };
+        private _moved = [];
+        {
+            _moved pushBack (_x vectorDistance ((_gaps select 1) select _forEachIndex));
+            _moved pushBack (_x vectorDistance ((_gaps select 2) select _forEachIndex));
+        } forEach (_gaps select 0);
+        ["they fly side by side", selectMax _moved < 0.5, selectMax _moved] call autotest_fnc_check;
         private _spreadRocks = ["storm_sfx_debris_Rocks"] call _fnc_spread;
         ["rocks come from everywhere", _spreadRocks > 60, _spreadRocks] call autotest_fnc_check;
         ["autotest_slot"] call storm_sfx_debris_fnc_remove;
-        ["the direction ends with the storm", isNil "storm_sfx_debris_heading"] call autotest_fnc_check;
+        ["the direction ends with the storm", isNil "storm_sfx_debris_axis"] call autotest_fnc_check;
 
         private _windBefore = wind;
         setWind [10, 0, true];
@@ -428,6 +443,15 @@ autotest_helper_fnc_checkNoDebris = {
         private _models = (missionNamespace getVariable ["storm_core_marks", []]) apply { toLowerANSI ((getModelInfo (_x select 0)) select 0) };
         _models sort true;
         ["it leaves a crater in a burnt spot", _models, ["decal_scorchmark_01_small_f.p3d", "shellcrater_01_f.p3d"]] call autotest_fnc_checkEqual;
+
+        // breaks through the clouds
+        [_position, "storm_sfx_debris_Armageddon"] call storm_sfx_debris_fnc_drop;
+        _entry = (missionNamespace getVariable ["storm_sfx_debris_objects", []]) param [0, createHashMap];
+        ["Armageddon: glow and cloud at the start", count (_entry getOrDefault ["bursts", []]), 2] call autotest_fnc_checkEqual;
+        ["they end", [{ (_this get "bursts") isEqualTo [] }, 1, _entry] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["and it still flies", _entry get "phase", 0] call autotest_fnc_checkEqual;
+        ["it arrives", [{ (_this get "phase") > 0 }, 25, _entry] call autotest_fnc_waitFor] call autotest_fnc_check;
+        [4] call autotest_helper_fnc_checkNoDebris;
         call storm_core_fnc_clearMarks;
     }, 60],
 

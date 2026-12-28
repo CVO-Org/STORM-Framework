@@ -231,6 +231,32 @@
         class debris             { presets[] = {QEGVAR(sfx_debris,Meteors), QEGVAR(sfx_debris,Meteors_Dangerous)}; coef = 1; };
     };
 
+    // Haze only on the ground, or it would hide the meteors. About 7,000 particles, and up to 6,000 of the meteors on top
+    class GVAR(Armageddon): GVAR(base) {
+        scope = 2;
+        displayName = CSTRING(Armageddon);
+        description = CSTRING(Armageddon_desc);
+
+        class weather: weather   { presets[] = {QEGVAR(fx_weather,Armageddon)}; };
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Ground_30)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Ash), QEGVAR(fx_particle,Embers)}; };
+        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindLong), QEGVAR(fx_sound,WindBursts)}; coef = 0.5; };
+        class post: post         { presets[] = {QEGVAR(fx_post,CC_Armageddon), QEGVAR(fx_post,FG_Storm)}; };
+        class exposure           { presets[] = {QEGVAR(fx_post,Exposure_Dark)}; coef = 1; };
+        class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 0.5; };
+        class blink              { presets[] = {QEGVAR(sfx_blink,Sand)}; coef = 0.25; };
+        class debris             { presets[] = {QEGVAR(sfx_debris,Armageddon), QEGVAR(sfx_debris,Armageddon_Large)}; coef = 1; };
+        class lightning          { presets[] = {QEGVAR(sfx_lightning,Distant), QEGVAR(sfx_lightning,NonLethal_Frequent)}; coef = 1; };
+        class interference       { presets[] = {QEGVAR(sfx_interference,Light)}; coef = 0.5; };
+    };
+
+    // the same, and nobody is safe
+    class GVAR(Armageddon_Severe): GVAR(Armageddon) {
+        displayName = CSTRING(Armageddon_Severe);
+        description = CSTRING(Armageddon_Severe_desc);
+        class debris             { presets[] = {QEGVAR(sfx_debris,Armageddon), QEGVAR(sfx_debris,Armageddon_Large), QEGVAR(sfx_debris,Armageddon_Dangerous), QEGVAR(sfx_debris,Armageddon_Large_Dangerous)}; coef = 1; };
+    };
+
     class GVAR(NuclearFallout): GVAR(base) {
         scope = 2;
         displayName = CSTRING(NuclearFallout);

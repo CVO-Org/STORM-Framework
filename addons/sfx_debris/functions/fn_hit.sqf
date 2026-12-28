@@ -1,8 +1,5 @@
 #include "..\script_component.hpp"
 
-// seconds in which an impact throws up dust
-#define BURST_TIME 0.2
-
 // a trail has this many times fewer particles once the object has stopped
 #define SMOULDER 5
 
@@ -17,6 +14,11 @@
 #define PITCH_MAX_SMALL 1.15
 
 #define SPEED_OF_SOUND 343
+
+// metres for each unit of "shake" in which the ground shakes
+#define SHAKE_DISTANCE 100
+#define SHAKE_TIME 2
+#define SHAKE_FREQUENCY 15
 
 // metres above the impact, so the ground is lit too
 #define FLASH_HEIGHT 3
@@ -58,8 +60,15 @@ if ( _sound isNotEqualTo "" ) then {
     [{ playSound3D _this }, [_sound, objNull, false, _impact, _volume, _pitch, _flight get "hearingdistance", 0, true], _delay] call CBA_fnc_waitAndExecute;
 };
 
+deleteVehicle (_entry get "bursts");
 _entry set ["bursts", [[_flight get "dust", [QGVAR(Splash)]] select _isWater, _impact] call FUNC(createSources)];
 _entry set ["burstend", CBA_missionTime + BURST_TIME];
+
+private _shake = _flight get "shake";
+if ( _shake > 0 ) then {
+    private _part = 1 - ((AGLToASL positionCameraToWorld [0, 0, 0]) vectorDistance _impact) / (_shake * SHAKE_DISTANCE);
+    if ( _part > 0 ) then { addCamShake [_shake * _part, SHAKE_TIME, SHAKE_FREQUENCY] };
+};
 
 private _brightness = _flight get "flash";
 if ( _brightness > 0 ) then {

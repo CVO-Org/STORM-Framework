@@ -34,6 +34,8 @@ _flight set ["trail", _values get "trail"];
 _flight set ["dust", _values get "dust"];
 _flight set ["glow", _values get "glow"];
 _flight set ["flash", _values get "flash"];
+_flight set ["begin", _values get "begin"];
+_flight set ["shake", _values get "shake"];
 _flight set ["hearingdistance", _values get "hearingdistance"];
 _flight set ["lifetime", _values get "lifetime"];
 _flight set ["burntime", ([_values get "burntime"] call EFUNC(core,getBurnTime)) min (_values get "lifetime")];

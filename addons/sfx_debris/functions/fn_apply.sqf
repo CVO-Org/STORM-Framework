@@ -5,7 +5,7 @@
 * onApply of the effect "debris": stores the values of the slot. The objects come from storm_sfx_debris_fnc_update.
 *
 * Notes:
-* - storm_sfx_debris_heading is where the objects of a storm come from in degrees, the same for all of its presets. See the entry "spread".
+* - storm_sfx_debris_axis is the way that all objects of a storm have in common, see storm_sfx_debris_fnc_getAxis.
 * - storm_sfx_debris_slots holds slot ID -> [values of the effect preset, CBA_missionTime of the last update, CBA_missionTime of the start].
 *
 * Arguments:
@@ -28,7 +28,7 @@ if ( count _values isEqualTo 0 ) exitWith {};
 
 if ( isNil QGVAR(slots) ) then {
     GVAR(slots) = createHashMap;
-    GVAR(heading) = random 360;
+    GVAR(axis) = [random 360, random 1, random 1, random 1];
 };
 
 // the time goes on for a slot that is already there

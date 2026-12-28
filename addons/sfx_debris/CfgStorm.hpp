@@ -38,6 +38,7 @@ class CfgStorm_Effects {
                 fixed = 1;
             };
             class dust: trail {};
+            class begin: trail {};
 
             ENTRY_NUMBER(intervalMin,1,3600,1,"s");
             ENTRY_NUMBER(intervalMax,1,3600,1,"s");
@@ -60,6 +61,7 @@ class CfgStorm_Effects {
             ENTRY_ARRAY(size,2,0,5,0.05);
             ENTRY_NUMBER(glow,0,20,0.05,"");
             ENTRY_NUMBER(flash,0,300,5,"");
+            ENTRY_NUMBER(shake,0,20,1,"");
             ENTRY_NUMBER(hearingDistance,10,5000,10,"m");
             ENTRY_NUMBER(lifeTime,1,3600,1,"s");
             ENTRY_NUMBER(burnTime,0,120,1,"s");
@@ -99,7 +101,8 @@ class CfgStorm_EffectPresets {
         // "ABOVE": falls from the sky, "WIND": flies with the wind in a flat arc
         direction = "ABOVE";
         tilt[] = {0, 25};           // smallest and largest angle from the vertical in degrees, at the start, only for "ABOVE"
-        spread = 180;               // most degrees from the common direction of the storm, 180 for any. Only for "ABOVE"
+        spread = 180;               // 0: all of a storm fly side by side. Up to 180: most degrees from their common
+                                    // direction, at 180 each has its own angle and speed too. Only for "ABOVE"
         height = 150;               // metres above the ground at the start
         flightDistance = 60;        // metres to the impact, only for "WIND"
         speed = 45;                 // m/s
@@ -111,11 +114,13 @@ class CfgStorm_EffectPresets {
         // metres of the longest side, smallest and largest. {0, 0} for the size of the model
         size[] = {0, 0};
 
-        // CfgCloudlets classes: during the flight, and for a moment at the impact
+        // CfgCloudlets classes: during the flight, and for a moment at the impact and at the start in the sky
         trail[] = {};
+        begin[] = {};
         dust[] = {QGVAR(Dust)};
         glow = 0;                   // brightness of an orange light, 0 for none
         flash = 0;                  // brightness of a flash at the impact, 0 for none
+        shake = 0;                  // how much the ground shakes at the impact. It can be felt for 100 m times this value
 
         // metres in which the impact can be heard. The sound needs its time to get there
         hearingDistance = 250;
@@ -206,7 +211,7 @@ class CfgStorm_EffectPresets {
 
         // very fast and flat, then the air slows them down: they hit the ground with about 100 m/s, at 35 to 60 degrees
         tilt[] = {70, 78};
-        spread = 8;
+        spread = 0;
         height = 500;               // about 8 seconds in the air
         speed = 250;
         drag = 0.15;
@@ -217,6 +222,7 @@ class CfgStorm_EffectPresets {
         dust[] = {QGVAR(Fireball), QGVAR(Dust_Meteor), QGVAR(Sparks_Meteor)};
         glow = 10;
         flash = 60;
+        shake = 2;
         hearingDistance = 1500;
 
         lifeTime = 1;               // nothing is left of it but the crater
@@ -239,6 +245,73 @@ class CfgStorm_EffectPresets {
         damageRadius = 15;
     };
 
+    // They break through dark clouds, many at once. Larger flames and dark smoke
+    class GVAR(Armageddon): GVAR(Meteors) {
+        intervalMin = 2;
+        intervalMax = 40;
+        number = 4;
+        distanceMin = 80;
+        distanceMax = 1000;
+
+        tilt[] = {55, 68};
+        height = 900;               // about 9 seconds in the air
+        speed = 300;
+        drag = 0.1;
+
+        size[] = {1.2, 2};
+        begin[] = {QGVAR(CloudGlow), QGVAR(CloudTear)};
+        trail[] = {QGVAR(TrailFire_Armageddon), QGVAR(TrailSmoke_Armageddon)};
+        dust[] = {QGVAR(Fireball_Armageddon), QGVAR(Smoke_Armageddon), QGVAR(Sparks_Meteor)};
+        flash = 50;
+        shake = 4;
+        hearingDistance = 2500;
+    };
+
+    class GVAR(Armageddon_Large): GVAR(Armageddon) {
+        intervalMin = 25;
+        intervalMax = 300;
+        number = 1;
+        distanceMin = 200;
+
+        size[] = {2.5, 3.5};
+        begin[] = {QGVAR(CloudGlow_Large), QGVAR(CloudTear_Large)};
+        trail[] = {QGVAR(TrailFire_Armageddon_Large), QGVAR(TrailSmoke_Meteor_Large)};
+        dust[] = {QGVAR(Fireball_Armageddon_Large), QGVAR(Smoke_Armageddon_Large), QGVAR(Sparks_Meteor)};
+        glow = 20;
+        flash = 120;
+        shake = 10;
+        hearingDistance = 5000;
+
+        lifeTime = 60;
+        burnTime = 20;
+    };
+
+    // Close to the players, like Meteors_Dangerous but more often
+    class GVAR(Armageddon_Dangerous): GVAR(Armageddon) {
+        intervalMin = 10;
+        intervalMax = 150;
+        number = 1;
+        distanceMin = 0;
+        distanceMax = 150;
+
+        damage = 1.5;
+        damageVehicle = 1.5;
+        damageRadius = 15;
+    };
+
+    // Now and then a building collapses
+    class GVAR(Armageddon_Large_Dangerous): GVAR(Armageddon_Large) {
+        intervalMin = 60;
+        intervalMax = 900;
+        distanceMin = 0;
+        distanceMax = 400;
+
+        damage = 3;
+        damageVehicle = 3;
+        damageBuilding = 1.3;
+        damageRadius = 40;
+    };
+
     // A single one for the Zeus modules and scripts, see storm_sfx_debris_fnc_meteor. No storm uses it
     class GVAR(Meteor_Large): GVAR(Meteors) {
         number = 1;
@@ -249,6 +322,7 @@ class CfgStorm_EffectPresets {
         dust[] = {QGVAR(Fireball_Large), QGVAR(Dust_Meteor_Large), QGVAR(Sparks_Meteor)};
         glow = 20;
         flash = 200;
+        shake = 8;
         hearingDistance = 4000;
 
         lifeTime = 600;             // it stays in its crater

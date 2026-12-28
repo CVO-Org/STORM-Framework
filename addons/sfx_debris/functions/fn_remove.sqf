@@ -24,7 +24,7 @@ if ( isNil QGVAR(slots) ) exitWith {};
 GVAR(slots) deleteAt _slot;
 if ( count GVAR(slots) isEqualTo 0 ) then {
     GVAR(slots) = nil;
-    GVAR(heading) = nil;
+    GVAR(axis) = nil;
 };
 
 [QGVAR(clear), [_slot]] call CBA_fnc_globalEvent;

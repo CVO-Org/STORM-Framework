@@ -23,7 +23,7 @@
 * Arguments:
 * 0: Values of the effect preset <HASHMAP>
 * 1: Position ASL <ARRAY>
-* 2: "ABOVE": the direction it comes from in degrees <NUMBER> (default: that of the storm, or any)
+* 2: The way that all objects have in common <ARRAY> (default: that of the storm, see storm_sfx_debris_fnc_getAxis)
 *
 * Return Value:
 * Flight with "start", "velocity", "gravity" and "drag" <HASHMAP>
@@ -34,16 +34,20 @@
 * Public: No
 */
 
-params ["_values", "_target", ["_heading", GETMGVAR(heading,random 360)]];
+params ["_values", "_target", ["_axis", [] call FUNC(getAxis)]];
 
-private _speed = ((_values get "speed") max 1) * (0.85 + random 0.3);
-private _height = (_values get "height") * (0.8 + random 0.4);
+// each one has its own way if they come from everywhere, or with the wind
+private _spread = _values get "spread";
+if ( _spread >= 180 || { (_values get "direction") == "WIND" } ) then { _axis = [random 360, random 1, random 1, random 1] };
+_axis params ["_heading", "_tiltPart", "_speedPart", "_heightPart"];
+
+private _speed = ((_values get "speed") max 1) * (0.85 + 0.3 * _speedPart);
+private _height = (_values get "height") * (0.8 + 0.4 * _heightPart);
 
 if ( (_values get "direction") != "WIND" ) exitWith {
-    private _spread = _values get "spread";
     private _direction = _heading - _spread + random (2 * _spread);
     (_values get "tilt") params ["_tiltMin", "_tiltMax"];
-    private _tilt = _tiltMin + random (_tiltMax - _tiltMin);
+    private _tilt = _tiltMin + (_tiltMax - _tiltMin) * _tiltPart;
     private _drag = _values get "drag";
     private _flight = createHashMapFromArray [
         ["start", [0, 0, 0]],

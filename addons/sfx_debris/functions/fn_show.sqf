@@ -74,7 +74,8 @@ private _entry = createHashMapFromArray [
     ["light", _light],
     ["flash", objNull],
     ["sources", [_flight get "trail", _start] call FUNC(createSources)],
-    ["bursts", []]
+    ["bursts", [_flight get "begin", _start] call FUNC(createSources)],
+    ["burstend", CBA_missionTime + BURST_TIME]
 ];
 
 if ( isNil QGVAR(objects) ) then {

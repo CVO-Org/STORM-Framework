@@ -11,6 +11,9 @@
 // Metres. Smaller objects like hailstones are only shown close by, and sound quiet and bright
 #define SMALL_SIZE 0.2
 
+// Seconds in which the start and the impact throw out their particles
+#define BURST_TIME 0.2
+
 // Seconds until the flash of an impact has faded
 #define FLASH_TIME 0.6
 
