@@ -1,8 +1,9 @@
 #include "\zrn\storm\addons\core\script_entries.hpp"
 
-// Models and sounds are from the base game: a3\structures_f and a3\sounds_f. The rocks, the hailstone and its sounds are our own
+// Models and sounds are from the base game: a3\structures_f and a3\sounds_f. The rocks, the wreckage, the hailstone and its sounds are our own
 // No model with a roadway LOD: setPhysicsCollisionFlag doesn't turn it off, so it could lift a unit. The autotest checks this
 #define ROCK(var1) QPATHTOF(data\var1.p3d)
+#define WRECK(var1) QPATHTOF(data\var1.p3d)
 #define THING(var1) QUOTE(a3\structures_f\var1.p3d)
 #define HIT_SOUND(var1) QUOTE(a3\sounds_f\weapons\hits\var1.wss)
 #define EXPLOSION(var1) QUOTE(a3\sounds_f\weapons\explosion\var1.wss)
@@ -11,6 +12,7 @@
 #define SOUNDS_EXPLOSION {EXPLOSION(expl_big_1), EXPLOSION(expl_big_2), EXPLOSION(expl_big_3), EXPLOSION(explosion_satchel1), EXPLOSION(explosion_satchel2), EXPLOSION(explosion_satchel3)}
 #define SOUNDS_WOOD {HIT_SOUND(wood_2), HIT_SOUND(wood_3), HIT_SOUND(wood_6), HIT_SOUND(wood_8)}
 #define SOUNDS_METAL {HIT_SOUND(metal_plate_1), HIT_SOUND(metal_plate_3), HIT_SOUND(metal_plate_5)}
+#define SOUNDS_CRASH {EXPLOSION(explosion_satchel1), EXPLOSION(explosion_satchel2), EXPLOSION(explosion_satchel3)}
 #define SOUNDS_PLASTIC {HIT_SOUND(plastic_4), HIT_SOUND(plastic_5), HIT_SOUND(plastic_6)}
 #define HAIL_SOUND(var1) QPATHTOF(data\var1.ogg)
 #define SOUNDS_ICE {HAIL_SOUND(hail_hit_1), HAIL_SOUND(hail_hit_2), HAIL_SOUND(hail_hit_3), HAIL_SOUND(hail_hit_4), HAIL_SOUND(hail_hit_5), HAIL_SOUND(hail_hit_6), HAIL_SOUND(hail_hit_7), HAIL_SOUND(hail_hit_8)}
@@ -53,12 +55,12 @@ class CfgStorm_Effects {
             };
             ENTRY_ARRAY(tilt,2,0,85,1);
             ENTRY_NUMBER(spread,0,180,5,"°");
-            ENTRY_NUMBER(height,1,500,1,"m");
+            ENTRY_NUMBER(height,1,1000,1,"m");
             ENTRY_NUMBER(flightDistance,1,500,5,"m");
             ENTRY_NUMBER(speed,1,400,1,"m/s");
             ENTRY_NUMBER(drag,0,1,0.01,"1/s");
             ENTRY_NUMBER(spin,0,1080,10,"°/s");
-            ENTRY_ARRAY(size,2,0,5,0.05);
+            ENTRY_ARRAY(size,2,0,20,0.05);
             ENTRY_NUMBER(glow,0,20,0.05,"");
             ENTRY_NUMBER(flash,0,300,5,"");
             ENTRY_NUMBER(shake,0,20,1,"");
@@ -335,6 +337,121 @@ class CfgStorm_EffectPresets {
         damageVehicle = 3;
         damageBuilding = 1.3;       // collapses within 9 m
         damageRadius = 40;
+    };
+
+    // Burning wreckage of a station or a rocket. In a storm single parts come down, for a whole one that breaks up in the sky see
+    // storm_sfx_debris_fnc_spaceDebris. Other than a meteor, it doesn't burst: it stays there and burns for a while
+    class GVAR(SpaceDebris): GVAR(base) {
+        scope = 2;
+
+        objects[] = {
+            {WRECK(wreck_1), SOUNDS_CRASH},
+            {WRECK(wreck_2), SOUNDS_CRASH},
+            {WRECK(wreck_3), SOUNDS_CRASH},
+            {WRECK(wreck_4), SOUNDS_CRASH},
+            {WRECK(wreck_5), SOUNDS_CRASH}
+        };
+
+        intervalMin = 20;
+        intervalMax = 200;
+        number = 2;
+        distanceMin = 60;
+        distanceMax = 600;
+
+        // fast and flat, then the air slows it down: it hits the ground with about 85 m/s
+        tilt[] = {74, 80};
+        spread = 0;
+        height = 600;               // about 10 seconds in the air
+        speed = 230;
+        drag = 0.14;
+        spin = 270;
+
+        size[] = {1.2, 2.4};
+        trail[] = {QGVAR(TrailFire_Wreck), QGVAR(TrailSmoke_Wreck)};
+        dust[] = {QGVAR(Fireball), QGVAR(Dust_Meteor), QGVAR(Sparks_Meteor)};
+        glow = 4;
+        flash = 15;
+        shake = 1;
+        hearingDistance = 1500;
+
+        lifeTime = 240;             // in a storm about 25 lie there at once, with the large ones 35
+        burnTime = 90;
+        mark = 600;
+    };
+
+    class GVAR(SpaceDebris_Large): GVAR(SpaceDebris) {
+        objects[] = {
+            {WRECK(wreck_2), SOUNDS_EXPLOSION},
+            {WRECK(wreck_4), SOUNDS_EXPLOSION},
+            {WRECK(wreck_6), SOUNDS_EXPLOSION},
+            {WRECK(wreck_6), SOUNDS_EXPLOSION}
+        };
+
+        intervalMin = 90;
+        intervalMax = 900;
+        number = 1;
+        distanceMin = 100;
+
+        drag = 0.1;
+        spin = 120;
+
+        size[] = {3.2, 4.8};
+        trail[] = {QGVAR(TrailFire_Wreck_Large), QGVAR(TrailSmoke_Wreck_Large)};
+        dust[] = {QGVAR(Fireball_Large), QGVAR(Dust_Meteor_Large), QGVAR(Sparks_Meteor)};
+        glow = 10;
+        flash = 80;
+        shake = 6;
+        hearingDistance = 4000;
+
+        lifeTime = 900;
+        burnTime = 120;
+        crater = 1;
+        mark = 900;
+    };
+
+    class GVAR(SpaceDebris_Dangerous): GVAR(SpaceDebris) {
+        distanceMin = 0;
+        damage = 1.5;
+        damageVehicle = 1.2;
+        damageRadius = 8;
+    };
+
+    class GVAR(SpaceDebris_Large_Dangerous): GVAR(SpaceDebris_Large) {
+        distanceMin = 0;
+        damage = 2;                 // deadly within 12 m
+        damageVehicle = 2;
+        damageBuilding = 1.3;       // collapses within 6 m
+        damageRadius = 25;
+    };
+
+    // The whole station or rocket before it breaks up, and small parts that never reach the ground. Only for the event
+    class GVAR(SpaceDebris_Whole): GVAR(SpaceDebris_Large) {
+        scope = 0;
+        objects[] = {
+            {WRECK(wreck_station), SOUNDS_EXPLOSION},
+            {WRECK(wreck_rocket), SOUNDS_EXPLOSION}
+        };
+        spin = 25;
+        size[] = {17, 20};
+        trail[] = {QGVAR(TrailFire_Whole), QGVAR(TrailSmoke_Wreck_Large)};
+        dust[] = {QGVAR(BreakUp), QGVAR(BreakUp_Sparks), QGVAR(BreakUp_Smoke)};
+        glow = 20;
+        flash = 300;
+        shake = 0;
+        hearingDistance = 5000;
+        mark = 0;
+        crater = 0;
+    };
+    class GVAR(SpaceDebris_Burning): GVAR(SpaceDebris) {
+        scope = 0;
+        objects[] = { {WRECK(wreck_1), {}}, {WRECK(wreck_3), {}} };
+        size[] = {0.6, 1};
+        trail[] = {QGVAR(TrailFire_Burning)};
+        dust[] = {};
+        glow = 0;
+        flash = 0;
+        shake = 0;
+        mark = 0;
     };
 
     // loose things in a strong wind

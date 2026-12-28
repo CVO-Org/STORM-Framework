@@ -346,6 +346,103 @@ class CfgCloudlets {
         emissiveColor[] = {{0, 0, 0, 0}};
     };
 
+    // Burning wreckage: a hot white head and an orange tail, about 110 flames at once, and grey smoke, about 160. See above for "_Day"
+    class GVAR(TrailFire_Wreck): GVAR(TrailFire_Meteor) {
+        interval = 0.015;
+        lifeTime = 1.6;
+        positionVar[] = {0.4, 0.4, 0.4};
+        size[] = {3.5, 2.6, 0.9};
+        color[] = {{1, 0.8, 0.5, 1}, {1, 0.5, 0.18, 0.9}, {1, 0.3, 0.1, 0}};
+        emissiveColor[] = {{120, 80, 35, 1}, {90, 32, 7, 1}, {20, 4, 0.8, 0}};
+    };
+    class GVAR(TrailFire_Wreck_Day): GVAR(TrailFire_Wreck) {
+        color[] = {{120, 75, 30, 1}, {95, 30, 6, 0.9}, {45, 9, 1.2, 0}};
+        emissiveColor[] = {{0, 0, 0, 0}};
+    };
+
+    class GVAR(TrailFire_Wreck_Large): GVAR(TrailFire_Wreck) {
+        lifeTime = 2.4;
+        lifeTimeVar = 0.5;
+        positionVar[] = {0.9, 0.9, 0.9};
+        size[] = {7, 5, 1.8};
+    };
+    class GVAR(TrailFire_Wreck_Large_Day): GVAR(TrailFire_Wreck_Large) {
+        color[] = {{120, 75, 30, 1}, {95, 30, 6, 0.9}, {45, 9, 1.2, 0}};
+        emissiveColor[] = {{0, 0, 0, 0}};
+    };
+
+    // around the whole station or rocket, about 300 at once
+    class GVAR(TrailFire_Whole): GVAR(TrailFire_Wreck_Large) {
+        interval = 0.01;
+        lifeTime = 3.2;
+        positionVar[] = {4, 4, 4};
+        size[] = {16, 11, 3};
+    };
+    class GVAR(TrailFire_Whole_Day): GVAR(TrailFire_Whole) {
+        color[] = {{120, 75, 30, 1}, {95, 30, 6, 0.9}, {45, 9, 1.2, 0}};
+        emissiveColor[] = {{0, 0, 0, 0}};
+    };
+
+    // small parts that burn up in the air
+    class GVAR(TrailFire_Burning): GVAR(TrailFire_Wreck) {
+        interval = 0.02;
+        lifeTime = 1;
+        positionVar[] = {0.2, 0.2, 0.2};
+        size[] = {2.4, 1.6, 0.5};
+    };
+    class GVAR(TrailFire_Burning_Day): GVAR(TrailFire_Burning) {
+        color[] = {{120, 75, 30, 1}, {95, 30, 6, 0.9}, {45, 9, 1.2, 0}};
+        emissiveColor[] = {{0, 0, 0, 0}};
+    };
+
+    class GVAR(TrailSmoke_Wreck): GVAR(TrailSmoke_Meteor) {
+        interval = 0.05;
+        lifeTime = 8;
+        size[] = {1.5, 3.5, 5.5, 7};
+        color[] = {{0.3, 0.29, 0.28, 0.45}, {0.35, 0.34, 0.33, 0.3}, {0.4, 0.39, 0.38, 0.12}, {0.4, 0.39, 0.38, 0}};
+    };
+    class GVAR(TrailSmoke_Wreck_Large): GVAR(TrailSmoke_Wreck) {
+        lifeTime = 14;
+        lifeTimeVar = 2;
+        size[] = {4, 8, 12, 15};
+    };
+
+    // the break-up in the sky, in all directions
+    class GVAR(BreakUp): GVAR(Fireball_Large) {
+        interval = 0.004;
+        lifeTime = 2.4;
+        lifeTimeVar = 0.8;
+        positionVar[] = {8, 8, 8};
+        moveVelocity[] = {0, 0, 0};
+        moveVelocityVar[] = {26, 26, 26};
+        rubbing = 0.2;
+        size[] = {14, 32, 40};
+        color[] = {{1, 0.8, 0.5, 1}, {1, 0.5, 0.18, 0.9}, {1, 0.3, 0.1, 0}};
+        emissiveColor[] = {{120, 80, 35, 1}, {90, 32, 7, 1}, {20, 4, 0.8, 0}};
+    };
+    class GVAR(BreakUp_Day): GVAR(BreakUp) {
+        color[] = {{120, 75, 30, 1}, {95, 30, 6, 0.9}, {45, 9, 1.2, 0}};
+        emissiveColor[] = {{0, 0, 0, 0}};
+    };
+    class GVAR(BreakUp_Sparks): GVAR(Sparks_Meteor) {
+        lifeTime = 5;
+        lifeTimeVar = 2;
+        positionVar[] = {6, 6, 6};
+        moveVelocity[] = {0, 0, 0};
+        moveVelocityVar[] = {55, 40, 55};
+        size[] = {1.6, 1.2, 0};
+        sizeVar = 0.5;
+    };
+    class GVAR(BreakUp_Smoke): GVAR(TrailSmoke_Wreck_Large) {
+        interval = 0.008;
+        lifeTime = 18;
+        lifeTimeVar = 4;
+        positionVar[] = {10, 10, 10};
+        moveVelocityVar[] = {14, 10, 14};
+        rubbing = 0.2;
+        size[] = {15, 35, 50, 60};
+    };
+
     // bits of a hailstone
     class GVAR(Ice): GVAR(Sparks) {
         lifeTime = 0.5;

@@ -17,6 +17,9 @@
 // Seconds until the flash of an impact has faded
 #define FLASH_TIME 0.6
 
+// Metres in which everything of a break-up can be seen, also the small parts: it happens far away in the sky
+#define VISIBLE_DISTANCE_SKY 6000
+
 // What an object does right now, see storm_sfx_debris_fnc_animateObject
 #define PHASE_FLIGHT 0
 #define PHASE_FALL 1

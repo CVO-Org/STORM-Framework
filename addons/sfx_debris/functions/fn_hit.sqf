@@ -27,7 +27,8 @@
 
 /*
 * Author: Zorn
-* Client: an object has arrived. Dust, a flash, sound, and then it falls down to where it stays. In the sea it is gone at once.
+* Client: an object has arrived. Dust, a flash, sound, and then it falls down to where it stays. It is gone at once in the sea, or if it
+* breaks up in the air ("vanishes" in the flight).
 *
 * Arguments:
 * 0: Object, one of storm_sfx_debris_objects <HASHMAP>
@@ -82,13 +83,13 @@ if ( _brightness > 0 ) then {
     _entry set ["flashend", CBA_missionTime + FLASH_TIME];
 };
 
-if ( _isWater ) exitWith {
+if ( _isWater || { _flight getOrDefault ["vanishes", false] } ) exitWith {
     deleteVehicle (_entry get "sources");
     _entry set ["sources", []];
     deleteVehicle (_entry get "light");
     (_entry get "object") hideObject true;
 
-    // only for the splash and the flash
+    // only for the splash or the fireball, and the flash
     _entry set ["position", _impact];
     _entry set ["direction", [0, 1, 0]];
     _entry set ["up", [0, 0, 1]];
