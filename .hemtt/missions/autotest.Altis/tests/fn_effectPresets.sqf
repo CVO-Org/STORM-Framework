@@ -84,7 +84,7 @@ autotest_presets_entries = {
             [_class + " attributes", _wrong, []] call autotest_fnc_checkEqual;
             [_class + " number of values", _entries, _count] call autotest_fnc_checkEqual;
         } forEach [
-            ["storm_modules_Preset_Weather", "weather",  7],
+            ["storm_modules_Preset_Weather", "weather",  9],
             ["storm_modules_Preset_Fog",     "fog",      4],
             ["storm_modules_Preset_AiSkill", "ai_skill", 9],
             ["storm_modules_Preset_Lightning", "lightning", 14]
