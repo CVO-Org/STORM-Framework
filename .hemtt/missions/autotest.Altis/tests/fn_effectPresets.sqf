@@ -84,7 +84,7 @@ autotest_presets_entries = {
             [_class + " attributes", _wrong, []] call autotest_fnc_checkEqual;
             [_class + " number of values", _entries, _count] call autotest_fnc_checkEqual;
         } forEach [
-            ["storm_modules_Preset_Weather", "weather",  7],
+            ["storm_modules_Preset_Weather", "weather",  9],
             ["storm_modules_Preset_Fog",     "fog",      3],
             ["storm_modules_Preset_AiSkill", "ai_skill", 9],
             ["storm_modules_Preset_Lightning", "lightning", 14]
@@ -192,7 +192,7 @@ autotest_presets_entries = {
             { _storm setVariable [_x select 0, _x select 1, true] } forEach [["Weather", ""], ["Fog", "autotest_fog"], ["AiSkill", "autotest_skill"]];
             _logics = [
                 _storm,
-                ["Fog", [["Name", "autotest_fog"], ["Density", "0.35"]]] call autotest_helper_fnc_createPreset,
+                ["Fog", [["Name", "autotest_fog"], ["Visibility", "35.5"]]] call autotest_helper_fnc_createPreset,
                 ["AiSkill", [["Name", "autotest_skill"], ["StartFrom", SKILL], ["General", "0.5"]]] call autotest_helper_fnc_createPreset
             ];
         };
@@ -201,7 +201,7 @@ autotest_presets_entries = {
         ["effect presets", call autotest_presets_used, ["autotest_fog", "autotest_skill"]] call autotest_fnc_checkEqual;
         ["values are in the state", call autotest_presets_sent, ["autotest_fog", "autotest_skill"]] call autotest_fnc_checkEqual;
 
-        ["fog of the module", [{ abs ((fogParams select 0) - 0.35) < 0.02 }, 10] call autotest_fnc_waitFor, fogParams] call autotest_fnc_check;
+        ["fog of the module", [{ abs (([storm_fx_weather_fog get "altitude"] call storm_core_fnc_getVisibility) - 35.5) < 2 }, 10] call autotest_fnc_waitFor, fogParams] call autotest_fnc_check;
         private _fnc_general = { ((missionNamespace getVariable ["storm_sfx_skill_factors", []]) param [0, -1]) };
         ["skill of the module", [{ abs ((call (_this select 0)) - 0.5) < 0.01 }, 5, [_fnc_general]] call autotest_fnc_waitFor, call _fnc_general] call autotest_fnc_check;
         ["skill of the preset it starts from", abs ((storm_sfx_skill_factors param [1, -1]) - 0.3) < 0.01, storm_sfx_skill_factors] call autotest_fnc_check;

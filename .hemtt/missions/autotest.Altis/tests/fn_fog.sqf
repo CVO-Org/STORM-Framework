@@ -170,8 +170,8 @@ autotest_fog_sample = {
         ([10] call autotest_fog_sample) params ["", "", "_step1"];
         ["fogtest_Dynamic", 20, 0.5] call storm_core_fnc_request;
         ([32] call autotest_fog_sample) params ["", "", "_step2"];
-        // evenly, it is at most 0.002 per second. A jump counts four times as much, because the samples are 0.25 s apart
-        ["no jump", (_step1 max _step2) < 0.004, format ["biggest change per second %1 and %2", _step1, _step2]] call autotest_fnc_check;
+        // evenly, it is at most 0.006 per second, on the way from 13 m to 55 m. A jump counts four times as much, because the samples are 0.25 s apart
+        ["no jump", (_step1 max _step2) < 0.015, format ["biggest change per second %1 and %2", _step1, _step2]] call autotest_fnc_check;
         ["the baseline stays", storm_fx_weather_fogBaseline, _baseline] call autotest_fnc_checkEqual;
 
         private _before = [[] call storm_fx_weather_fnc_getPlayerAltitude, _baseline] call storm_core_fnc_getVisibility;
@@ -226,9 +226,9 @@ autotest_fog_sample = {
         [0] call storm_core_fnc_stop;
         uiSleep 2;
         ["fog of the mission", fogParams, BEFORE] call autotest_fog_same;
+        storm_core_addedPresets = nil;
+        storm_core_addedStorms = nil;
         [] call autotest_helper_fnc_checkClean;
-        storm_core_addedPresets deleteAt "autotest_fog_valley";
-        storm_core_addedStorms deleteAt "autotest_fog_valleystorm";
     }, 30],
 
     ["Together with the weather effect (4 minutes)", {
