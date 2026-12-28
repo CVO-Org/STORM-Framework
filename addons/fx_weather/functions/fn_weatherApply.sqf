@@ -46,7 +46,7 @@ private _rainParams = if ( _to > 0 ) then { [_preset] call FUNC(getRainParams) }
 private _always = if ( _running ) then { keys (GVAR(transition) get "target") } else { [] };
 if ( _rainParams isNotEqualTo "" ) then { _always pushBackUnique "rain" };
 
-private _target = [_preset, _to, _baseline, _always] call FUNC(getTargets);
+private _target = [_preset, _to, _baseline, _always, [] call FUNC(getNaturalTemperature)] call FUNC(getTargets);
 
 // from sand or snow to rain: held at the value from before the storm, the ground would stay dry in the rain
 private _hasNumber = { (_preset getOrDefault [_this, ""]) isEqualType 0 };
@@ -80,7 +80,11 @@ GVAR(transition) = createHashMapFromArray [
     ["switchRain",   _rainParams isNotEqualTo _activeParams],
     ["gustStart",    _gustStart],
     ["gustTarget",   _ownGusts],
-    ["gustPause",    _gustPause]
+    ["gustPause",    _gustPause],
+    // for storm_fx_weather_fnc_updateTemperature
+    ["preset",           _preset],
+    ["intensity",        _to],
+    ["temperatureCheck", CBA_missionTime + 60]
 ];
 
 [_target, CBA_missionTime + _remaining, false] call FUNC(sendLocalValues);

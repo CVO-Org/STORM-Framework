@@ -45,6 +45,8 @@ private _step = _remaining min 1;
     [_x, [_x, CBA_missionTime + _step] call FUNC(getValue), _step] call FUNC(setValue);
 } forEach _target;
 
+if ( "temperature" in _target ) then { [] call FUNC(updateTemperature) };
+
 private _rainParams = GVAR(transition) get "rainParams";
 private _activeParams = GVAR(transition) get "activeParams";
 

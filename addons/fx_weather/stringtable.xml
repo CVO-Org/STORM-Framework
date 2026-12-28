@@ -110,6 +110,22 @@
                 <English>Temperature change</English>
                 <German>Temperaturänderung</German>
             </Key>
+            <Key ID="STR_storm_fx_weather_entry_temperatureMax">
+                <English>Highest temperature</English>
+                <German>Höchste Temperatur</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_temperatureMax_desc">
+                <English>It is never warmer than this during the storm, at any strength. Needs the weather of ACE.</English>
+                <German>Wärmer als das wird es während des Sturms nicht, bei jeder Stärke. Braucht das Wetter von ACE.</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_temperatureMin">
+                <English>Lowest temperature</English>
+                <German>Niedrigste Temperatur</German>
+            </Key>
+            <Key ID="STR_storm_fx_weather_entry_temperatureMin_desc">
+                <English>It is never colder than this during the storm, at any strength. Needs the weather of ACE.</English>
+                <German>Kälter als das wird es während des Sturms nicht, bei jeder Stärke. Braucht das Wetter von ACE.</German>
+            </Key>
             <Key ID="STR_storm_fx_weather_entry_temperature_desc">
                 <English>On top of the temperature of ACE. -15 is 15 degrees colder.</English>
                 <German>Zusätzlich zur Temperatur von ACE. -15 ist 15 Grad kälter.</German>

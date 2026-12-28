@@ -366,6 +366,22 @@
                 <English>Temperature change (°C)</English>
                 <German>Temperaturänderung (°C)</German>
             </Key>
+            <Key ID="STR_storm_modules_value_TemperatureMax">
+                <English>Highest temperature (°C)</English>
+                <German>Höchste Temperatur (°C)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_TemperatureMax_desc">
+                <English>-60 to 60. It is never warmer than this during the storm. Empty: no limit.</English>
+                <German>-60 bis 60. Wärmer als das wird es während des Sturms nicht. Leer: keine Grenze.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_TemperatureMin">
+                <English>Lowest temperature (°C)</English>
+                <German>Niedrigste Temperatur (°C)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_TemperatureMin_desc">
+                <English>-60 to 60. It is never colder than this during the storm. Empty: no limit.</English>
+                <German>-60 bis 60. Kälter als das wird es während des Sturms nicht. Leer: keine Grenze.</German>
+            </Key>
             <Key ID="STR_storm_modules_value_Temperature_desc">
                 <English>-40 to 40, on top of the temperature of ACE. -15 is 15 degrees colder.</English>
                 <German>-40 bis 40, zusätzlich zur Temperatur von ACE. -15 ist 15 Grad kälter.</German>

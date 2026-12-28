@@ -19,6 +19,8 @@ class CfgStorm_Effects {
             ENTRY_NUMBER_EMPTY(waves,0,1,0.01,"");
             ENTRY_NUMBER_EMPTY(lightnings,0,1,0.01,"");
             ENTRY_NUMBER_EMPTY(temperature,-40,40,0.5,"°C");
+            ENTRY_NUMBER_EMPTY(temperatureMax,-60,60,0.5,"°C");
+            ENTRY_NUMBER_EMPTY(temperatureMin,-60,60,0.5,"°C");
             ENTRY_NUMBER_EMPTY(humidity,0,1,0.05,"");
             ENTRY_FIXED(RainParticles,"class");
         };
@@ -56,6 +58,10 @@ class CfgStorm_EffectPresets {
         waves = "";         // 0..1. Only visible with "Manual Override" in the Eden intel settings
         lightnings = "";    // 0..1. Same, and never with snow
         temperature = "";   // change in degrees Celsius, on top of the temperature of ACE. -15 is 15 degrees colder
+        // Limits in degrees Celsius for the temperature with this change: never warmer than Max, never colder than Min. Both with the
+        // same number: a fixed temperature. They count fully at any intensity, or weak snow would fall in the heat
+        temperatureMax = "";
+        temperatureMin = "";
         humidity = "";      // 0..1, how wet the ground is: from about 0.5 footsteps splash. The same at every intensity. With "", the engine makes it wet in the rain and dries it slowly
 
         // Optional, how a drop or flake looks and moves. Without this class, rain stays rain and snow stays snow. Missing values are those of normal rain
@@ -94,6 +100,7 @@ class CfgStorm_EffectPresets {
         waves = 0.5;
         lightnings = 0;
         temperature = -15;
+        temperatureMax = -2;
         // the engine doesn't change it while it snows: after rain, steps would sound wet for the whole storm
         humidity = 0.25;
 

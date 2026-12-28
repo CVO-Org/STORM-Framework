@@ -65,6 +65,8 @@
             PRESET_VALUE(Preset_Weather,Waves,waves);
             PRESET_VALUE(Preset_Weather,Lightnings,lightnings);
             PRESET_VALUE(Preset_Weather,Temperature,temperature);
+            PRESET_VALUE(Preset_Weather,TemperatureMax,temperatureMax);
+            PRESET_VALUE(Preset_Weather,TemperatureMin,temperatureMin);
             class ModuleDescription: ModuleDescription {};
         };
 
