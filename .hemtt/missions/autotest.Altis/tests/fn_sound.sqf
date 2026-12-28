@@ -79,12 +79,12 @@ autotest_helper_fnc_soundStorm = {
             ["the sound exists: " + _name, fileExists ((getArray (configFile >> "CfgSounds" >> _name >> "sound") select 0) trim ["\", 1])] call autotest_fnc_check;
         } forEach ["storm_fx_sound_AmbienceWind1", "storm_fx_sound_AmbienceHurricane3", "storm_fx_sound_WindGust1", "storm_fx_sound_WindGust8"];
 
-        private _fnc_count = { { soundParams _x isNotEqualTo [] } count (storm_fx_sound_wind get "playing") };
+        private _fnc_playing = { (storm_fx_sound_wind get "playing") findIf { soundParams _x isNotEqualTo [] } > -1 };
         0 setGusts 0;
         setWind [0, 10, true];
         storm_fx_sound_wind set ["average", 10];
         storm_fx_sound_wind set ["next", 0];
-        ["steady wind", [_fnc_count, 3] call autotest_fnc_waitFor, storm_fx_sound_wind] call autotest_fnc_check;
+        ["steady wind", [_fnc_playing, 3] call autotest_fnc_waitFor, storm_fx_sound_wind] call autotest_fnc_check;
 
         private _nextGust = storm_fx_sound_wind get "nextGust";
         setWind [0, 14, true];
