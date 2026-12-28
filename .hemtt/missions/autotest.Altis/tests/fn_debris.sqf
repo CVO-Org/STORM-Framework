@@ -284,7 +284,11 @@ autotest_helper_fnc_checkNoDebris = {
             private _first = [_ways select 0, _time] call storm_sfx_debris_fnc_getPoint;
             _ways apply { ([_x, _time] call storm_sfx_debris_fnc_getPoint) vectorDiff _first }
         };
-        private _moved = (_gaps select 0) apply { selectMax [((_gaps select 1) select _forEachIndex) vectorDistance _x, ((_gaps select 2) select _forEachIndex) vectorDistance _x] };
+        private _moved = [];
+        {
+            _moved pushBack (_x vectorDistance ((_gaps select 1) select _forEachIndex));
+            _moved pushBack (_x vectorDistance ((_gaps select 2) select _forEachIndex));
+        } forEach (_gaps select 0);
         ["they fly side by side", selectMax _moved < 0.5, selectMax _moved] call autotest_fnc_check;
         private _spreadRocks = ["storm_sfx_debris_Rocks"] call _fnc_spread;
         ["rocks come from everywhere", _spreadRocks > 60, _spreadRocks] call autotest_fnc_check;
