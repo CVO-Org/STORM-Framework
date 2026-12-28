@@ -314,7 +314,7 @@ All in the addon `presets`, taken over from the old beta. Zorn played and rated 
 
 | `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur (`storm_fx_post_`) | Differences |
 |---|---|---|---|---|---|
-| `Sandstorm` | `Sandstorm` | `Dynamic_40` | `Branches_Light`, `Dust_35`, `Dust_100` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
+| `Sandstorm` | `Sandstorm` | `Dynamic_40` | `Dust_35`, `SandBands`, `SandGrains` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
 | `Sandstorm_Red`, `_Yellow`, `_Brown` | Same | Same | Same | `CC_Sand_Red`, `_Yellow` or `_Brown`, `FG_Storm`, `DB_20` | |
 | `Sandstorm_Light` | Same | `Dynamic_30` | Same | `CC_01`, `FG_Storm`, `DB_20` | Less fog, most of all at low intensity |
 | `Duststorm_Green` | Same | `Dynamic_40` | Same | `CC_Alias`, `FG_Storm`, `DB_20` | |
@@ -327,7 +327,7 @@ All in the addon `presets`, taken over from the old beta. Zorn played and rated 
 - The fog is the dynamic one, with nearly the values of the old beta, see [Fog](#fog).
 - Players without eye protection blink: `Sand` in the sandstorms (0.6 in the light one), `Snow` in the snowstorms (0.3 in the calm ones).
 - All use the sounds `WindLong`, `WindBursts` and `Gusts`, and `reducedVisibility` for the AI with `coef` 1, because their fog is the densest one.
-- A sandstorm has about 3,300 live particles, a snowstorm 7,700, the calm ones 6,000 (see [Particle limit](#particle-limit)).
+- A sandstorm has about 3,500 live particles, a snowstorm 7,700, the calm ones 6,000 (see [Particle limit](#particle-limit)).
 - The autotest suite `stormPresets` starts every one of them with all effects.
 
 #### More storms
@@ -574,7 +574,20 @@ The server reads the setting whenever a storm starts or changes, so a change cou
 
 ### Temperature
 
-A preset gives the change in degrees Celsius (`temperature = -15`), on top of ACE's temperature. How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
+A preset gives the change in degrees Celsius (`temperature = -15`), on top of ACE's temperature. Two optional limits (Zorn, 2026-12-28) keep it plausible: 15 degrees less in the summer of Altis are still 11 °C, and snow would fall.
+
+| Entry | Meaning | Presets |
+|---|---|---|
+| `temperature` | Change, times the intensity | `SnowStorm` -15, `GroundBlizzard` -10, `IceFog` -20, `Heatwave` 12 and others |
+| `temperatureMax` | Never warmer than this | `SnowStorm` -2, `GroundBlizzard` -3, `IceFog` -10 |
+| `temperatureMin` | Never colder than this | `Heatwave` 32 |
+
+- Both limits with the same number are a fixed temperature.
+- They count fully at any intensity, or weak snow would fall in the heat. The change of the preset grows with the intensity.
+- The server checks once a minute, because the temperature also follows the time of day and the clouds.
+- They need the weather simulation of ACE. Without it there is no temperature at all.
+
+How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
 
 - STORM uses `ace_weather_fnc_setTemperatureShift` with one fixed id of its own. It never reads or changes the shift of ACE or of other mods, so its baseline is always 0.
 - ACE updates the temperature once per interval, 60 seconds by default, so it moves in steps.
@@ -713,7 +726,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `Dust_35`, `Dust_50`, `Dust_100`, each | 1,500 |
 | `SnowBurst_35`, `SnowBurst_50`, `SnowBurst_75`, each | 1,500 |
 | `Branches` | 540 |
-| `Branches_Light`, half of them for the sandstorms | 270 |
+| `Branches_Light`, half of them. No storm of the mod uses it | 270 |
 | `Snow`, `Snow_25`, each | 6,000 |
 | `Ash` | 6,000 |
 | `Ash_Light` | 2,000 |
@@ -732,11 +745,13 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `Sand_Band_Own` 1 to 4 together, STORM's own streaks, not used by a storm | About 730 |
 | All of `Sandstorm_Drift` together | About 3,000 by day, 3,100 at night |
 
+**In dense fog there are fewer** (Zorn, 2026-12-28): the particles start only as far away as one can see (`storm_core_fnc_getVisibility`, at least 15 m), and their number goes down as much as the radius. So it stays as dense where one can see. This counts for presets with a `circleRadius` or with places. The numbers above are those without fog: at 15 m of sight or less, `Dust_100` has 225 instead of 1,500.
+
 **Keep a storm at 15,000 or less.** In the measurement, 12,000 flakes plus a snow burst left a smoke of 20 seconds alone. With 15,000 flakes and about 450 other particles it was gone after about 14 seconds, so in practice the limit comes earlier than 18,000.
 
 | Storm of the old beta | Presets | Live particles | Now |
 |---|---|---|---|
-| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | 3,270, half the branches (`Branches_Light`), and dust that flies with the wind and lives for 12 seconds instead of 30 |
+| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | 3,500: `Dust_35`, `SandBands` and `SandGrains`. The sand flies close to the player: in this fog nothing can be seen of `Dust_100`. No branches (they only come from [trees](#falling-leaves) now, Zorn, 2026-12-28), and dust that flies with the wind and lives for 12 seconds instead of 30 |
 | SnowStorm | `Snow` | 30,000, far over the limit | 6,000, because the flakes live for 6 seconds instead of 30 |
 
 The vectors of a class in `CfgCloudlets` are `{x, up, y}`, not `{x, y, up}`. In the wrong order, the height was swapped with one of the horizontal directions. All classes of STORM have the right order now.
@@ -964,6 +979,7 @@ Leaves and branches fall from trees near the players and sail away with the wind
 - **The server picks the trees,** every 2 seconds, so all players see the leaves on the same tree. The particles are local and not identical, which is fine. The list goes to every client as a JIP event and is only sent when it changes; the intensity in it moves in steps of 0.1.
 - **Around whom:** every player's unit and every unit a Zeus remote-controls. A Zeus who is only a camera counts as nobody. Not dead, hidden, headless clients, Zeus and spectator logics, ACE spectators.
 - **Groups:** players within `radius` of each other share their trees. A tree stays for a random time between `lifeMin` and `lifeMax`, then another one takes over, which reads like single gusts. A tree is also dropped when it is destroyed, when no player is within `radius`, or when the intensity goes down.
+- **In fog** (Zorn, 2026-12-28) only trees that can be seen drop leaves: `radius` ends where the sight ends (`storm_core_fnc_getVisibility`), but at least 15 m. In a full sandstorm the sight is about 13 m. Plus trees in a second place upwind of it, up to about twice as far away. Nobody sees those, but the wind carries their leaves past the player. The view distance of the video settings doesn't matter, it is always further than `radius`.
 - **Plants:** trees and bushes of the terrain (`nearestTerrainObjects`), not destroyed or hidden. Only a few random ones are looked at closely, so a forest costs no more than a field. Placed trees only through a module.
 - **Groups next to each other** never take trees from each other: the groups are formed the same way every time, and every tree belongs to the group whose first player is nearest.
 - **Kind of plant:** a class per model in `CfgStorm_Trees` (`kind`, and the crown box `center` and `size`), otherwise words in the model name (`pinus`, `fir` ... are needles; palms, cacti and dead trees drop nothing), otherwise leaves, a bush small leaves. Without a class, the crown is the upper part of the bounding box (55 to 85 % of the height, 50 % of the width), and the leaves start in a box whose corners stay inside it. The classes for the models of the game come later from a config session in game, like the ACRE relays.
@@ -984,7 +1000,7 @@ Wind and storms irritate the eyes of players who are outside without eye protect
 | Entry of a preset | Meaning | `Sand` | `Snow` | `Wind` |
 |---|---|---|---|---|
 | `irritation` | Points per second at intensity 1 while the player is exposed (scale 0 to 100) | 3 | 1.5 | 0.5 |
-| `darkness` | How dark a blink gets, 0 not at all, 1 black | 0.95 | 0.7 | 0.7 |
+| `darkness` | How dark the lids are, for squinting and for a blink. 0 not at all, 1 black | 0.95 | 0.85 | 0.85 |
 | `blur` | Strength of the blur of a blink, 0 for none | 2 | 1 | 1 |
 | `gogglesDust` | With visible ACE goggles: points per second at intensity 1, one stage of dust per 100. 0 for none | 1.2 | 0 | 0 |
 | `windMin`, `windMax` | Background only: wind in m/s for 0 and the full `irritation` | 6, 15 | 6, 15 | 6, 15 |
@@ -996,8 +1012,8 @@ A value from 0 to 100, kept locally on every client for its own player. Nothing 
 - **Rises** while the player is exposed (`storm_core_fnc_isExposed`): the rate of the preset times the intensity of the slot, or, with the background setting, times the wind between `windMin` and `windMax`. With both, the stronger rate counts, nothing is added up. There is only one timer for both layers.
 - **Falls** by 2 points per second in a building, a closed vehicle or with eye protection while the storm or the wind goes on, and by 10 points per second once nothing irritates the eyes any more, both only down to the grit (after the storm, wind below `windMin`). The timer runs until the eyes have recovered, then ends by itself.
 - **Reset** on death, respawn and a change of unit. **Frozen** while the player can't blink (Zeus, spectator, map, unconscious), as long as something still irritates the eyes; otherwise they recover there too, at 10 points per second.
-- **Squinting:** from 20 on the lids close with the value, fast at first: at about 45 the upper and lower edge of the screen are dark, at 100 about half of its height is left. The more sand is in the eyes (grit), the less they open again.
-- **Series:** from 70 on the player blinks. Every blink takes 5 to 20 points off, the series ends below 40. During a series the eyes get irritated half as fast, so that a dense storm doesn't keep the player blinking forever. A bit of steady blinking can stay in a dense storm: it is a clear sign for "goggles on or get inside".
+- **Squinting:** from 20 on the lids close with the value, fast at first: at about 45 the upper and lower edge of the screen are dark, at 100 about 40 % of its height is left. The more sand is in the eyes (grit), the less they open again.
+- **Series:** from 70 on the player blinks. Every blink takes 5 to 20 points off, the series ends below 40. After a blink the eyes are calm for a while: only 10 % of the irritation counts at first, and all of it again after 4 to 14 seconds, random each time (`storm_sfx_blink_fnc_getCalm`). So a dense storm doesn't keep the player blinking forever. A bit of steady blinking can stay in a dense storm: it is a clear sign for "goggles on or get inside".
 - **Tears:** from 40 on the picture gets soft and swims a bit (`WetDistortion`), most at 100 and more at the lower lid. Every blink makes it better, because it takes irritation away.
 - **Grit:** above 50, sand and dirt stay in the eyes: a quarter of what irritates them, at most 55 points. Neither blinks nor cover bring the irritation below the grit, and a series ends there, so the player blinks again soon. In cover or with eye protection it loses 0.5 points per second, after the storm 2.
 - **Rubbing the eyes** takes the grit out at once, and 40 points of irritation. The eyes are closed for a second. By key (Ctrl + Shift + T, the same as "Wipe Goggles" of ACE) or with the ACE self interaction under Equipment, only without eye protection and at most every 5 seconds.
@@ -1005,7 +1021,7 @@ A value from 0 to 100, kept locally on every client for its own player. Nothing 
 - **Every blink** is rolled on its own: 0.15 to 0.5 seconds; mostly fully closed, one in five only a flutter (40 to 70 % of what squinting leaves open).
 - **Timing inside a series:** random gaps of 0.3 to 1.2 seconds, in real time. One blink in four is the first of a double blink: the lids only open to 25 to 50 % closed, and the next one follows after 0.1 to 0.2 seconds. Never two double blinks in a row, so never more than two fast blinks.
 - **No flicker:** at least 3 seconds between two series, in real time, also with accelerated time. No preset, intensity or setting can change that. A storm never begins with a blink.
-- **Key:** Ctrl + Shift + B blinks on purpose and takes 10 to 25 points off. Not during a blink or a series, and at most once per second, so tapping the key can't make the screen flicker. KAT uses Ctrl + Shift + F for its own.
+- **Key:** Ctrl + Shift + B blinks on purpose: 2 to 4 blinks in a row, each one different like those of a series, and each takes 4 to 8 points off. Not during a blink or a series, and only a second after the last one, so tapping the key can't make the screen flicker. KAT uses Ctrl + Shift + F for its own.
 - All these numbers are starting values in `script_component.hpp` and get tuned in game.
 
 ### Settings
@@ -1015,9 +1031,17 @@ A value from 0 to 100, kept locally on every client for its own player. Nothing 
 
 ### Lids
 
-Two pictures, one from the top and one from the bottom, in a layer of their own (`cutRsc`). They are black with a soft, curved edge, so the open part has the shape of an eye. Both keep their size and slide in; the upper one comes further down. They start and stop softly. Squinting keeps them partly closed, a blink closes them; at 1 they meet. Squinting lids have a darkness of 0.9; while a blink closes them further, their darkness moves to that of the blink (preset times the setting). In the short gap of a double blink they stay half closed.
+One post process effect draws both lids: `ColorCorrections` with less brightness and contrast outside of an ellipse, and a soft change up to its edge (`storm_sfx_blink_fnc_getLids`, look by Zorn). The more the lids close, the lower the ellipse, and it moves down a bit: the upper lid comes further down. The interface of the game stays in front of it.
 
-**The picture always gets clear again.** The game removes the layer 2 seconds after it was last shown. Every blink frame and every run of the timer shows it again while it is needed, so the lids never stay if a script error stops either of them. The blur is a `ppEffect` that is turned off outside of a blink, and the timer ends a blink that doesn't end by itself. A blink ends at once, and with it its series, if the player dies, faints, changes the unit or the view, or opens the map or the pause menu.
+- **One effect, not two pictures** (Zorn, 2026-12-28): two pictures overlapped at the left and right of the screen, and were darker there.
+- **Squinting** keeps the lids partly closed. The timer gives them a new value every 0.5 seconds, and the game moves them there in the meantime (`ppEffectCommit`), so they never jump.
+- **The more the lids close**, the narrower the ellipse gets, and the softer its edge.
+- **They are never quite still:** every 2 to 6 seconds on average they go to another place, at most 5 % of the way away, with a random strength and speed. More often with badly irritated eyes.
+- **Blur** grows with the irritation from 20 on, up to 0.8 at 100. A blink adds its own.
+- **A blink** closes what squinting leaves open, and opens to there again. Each one takes a random part of its time for closing and for staying closed, and opens fast at first, then slower. One in seven is a heavy one, 0.3 seconds longer. In the short gap of a double blink the lids stay half closed.
+- **Darkness** is the same for squinting and blinks (preset times the setting), so nothing gets brighter while the eyes close.
+
+**The picture always gets clear again.** The lids have a timer of their own: it takes them away 2 seconds after they were last shown. Every blink frame and every run of the timer of the irritation shows them again while they are needed, so they never stay if a script error stops either of those. The blur is a `ppEffect` that is turned off outside of a blink, and the timer ends a blink that doesn't end by itself. A blink ends at once, and with it its series, if the player dies, faints, changes the unit or the view, or opens the map or the pause menu.
 
 **Who blinks:** the player, while they see the world through the eyes of their own unit. Not Zeus, also not while controlling a unit, not spectators, the dead and the unconscious, not in the arsenal and not while the map is open. Scripted cameras only count if they are registered with `CBA_fnc_registerFeatureCamera`.
 
