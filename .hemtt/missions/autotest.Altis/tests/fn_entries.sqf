@@ -89,18 +89,18 @@
             [format ["%1 %2 = %3", _effect, _entry, _value], _problem isEqualTo "", _fits] call autotest_fnc_checkEqual;
         } forEach [
             // number, limits and "" where it means "not set"
-            ["fog",          "value",          0.4,                     true ],
-            ["fog",          "VALUE",          1,                       true ],
-            ["fog",          "value",          1.01,                    false],
-            ["fog",          "value",          -0.1,                    false],
-            ["fog",          "value",          "",                      false],
-            ["fog",          "value",          "0.4",                   false],
-            ["fog",          "value",          1e39,                    false],
+            ["fog",          "visibility",     200,                     true ],
+            ["fog",          "VISIBILITY",     5000,                    true ],
+            ["fog",          "visibility",     5001,                    false],
+            ["fog",          "visibility",     0,                       false],
+            ["fog",          "visibility",     "",                      false],
+            ["fog",          "visibility",     "200",                   false],
+            ["fog",          "visibility",     1e39,                    false],
             ["weather",      "wind",           "",                      true ],
             ["weather",      "wind",           61,                      false],
             // bool
-            ["fog",          "dynamic",        1,                       true ],
-            ["fog",          "dynamic",        0.5,                     false],
+            ["particle",     "needsRain",      1,                       true ],
+            ["particle",     "needsRain",      0.5,                     false],
             // enum, with a number in its limits
             ["sound",        "type",           "Corner",                true ],
             ["sound",        "type",           "autotest",              false],

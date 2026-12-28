@@ -20,6 +20,18 @@
         ENTRY_TEXTS(NAME); \
     }
 
+// the same, for a range from tiny to huge: the slider of the editor has fine steps for small numbers and large ones for large numbers
+#define ENTRY_NUMBER_LOG(NAME,MIN,MAX,STEP,UNIT) \
+    class NAME { \
+        type = "number"; \
+        min = MIN; \
+        max = MAX; \
+        step = STEP; \
+        unit = UNIT; \
+        scale = "log"; \
+        ENTRY_TEXTS(NAME); \
+    }
+
 // the same, and "" for "not set"
 #define ENTRY_NUMBER_EMPTY(NAME,MIN,MAX,STEP,UNIT) \
     class NAME { \

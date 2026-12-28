@@ -26,25 +26,28 @@ autotest_fog_same = {
     [_name, _ok, format ["got %1, expected %2", _got, _expected]] call autotest_fnc_check;
 };
 
-// samples the density for some seconds: [lowest, highest, biggest change per second]
+// how far one can see on the ground of the players, in metres
+autotest_fog_sight = { [[] call storm_fx_weather_fnc_getPlayerAltitude] call storm_core_fnc_getVisibility };
+
+// samples the sight for some seconds: [shortest, longest, biggest change of 1 / sight per second]
 autotest_fog_sample = {
     params ["_seconds"];
-    private _lowest = 10;
-    private _highest = -10;
+    private _shortest = 1e6;
+    private _longest = 0;
     private _step = 0;
-    private _last = fogParams select 0;
+    private _last = 1 / call autotest_fog_sight;
     private _lastTime = CBA_missionTime;
     private _end = CBA_missionTime + _seconds;
     while { CBA_missionTime < _end } do {
         uiSleep 0.25;
-        private _value = fogParams select 0;
-        _lowest = _lowest min _value;
-        _highest = _highest max _value;
-        _step = _step max (abs (_value - _last) / ((CBA_missionTime - _lastTime) max 0.1));
-        _last = _value;
+        private _sight = call autotest_fog_sight;
+        _shortest = _shortest min _sight;
+        _longest = _longest max _sight;
+        _step = _step max (abs (1 / _sight - _last) / ((CBA_missionTime - _lastTime) max 0.1));
+        _last = 1 / _sight;
         _lastTime = CBA_missionTime;
     };
-    [_lowest, _highest, _step]
+    [_shortest, _longest, _step]
 };
 
 [
@@ -60,103 +63,63 @@ autotest_fog_sample = {
         ];
 
         if ( isClass (configFile >> "CfgWorlds" >> "Enoch") ) then {
-            ["on Livonia the same fog lets one see ten times as far", round ([0, [1, 0, 0], "Enoch"] call storm_core_fnc_getVisibility), 160] call autotest_fnc_checkEqual;
+            ["on Livonia the same fog lets one see much further", round ([0, [1, 0, 0], "Enoch"] call storm_core_fnc_getVisibility), 200] call autotest_fnc_checkEqual;
         };
     }],
 
-    ["Mix of two fogs", {
+    ["Fog for a sight in metres", {
+        private _worlds = ["Altis", "Enoch"] select { isClass (configFile >> "CfgWorlds" >> _x) };
+        {
+            private _world = _x;
+            {
+                _x params ["_sight", "_decay"];
+                private _fog = [_sight, _decay, 100, _world] call storm_core_fnc_getFogParams;
+                private _got = [100, _fog, _world] call storm_core_fnc_getVisibility;
+                [format ["%1: %2 m, decay %3", _world, _sight, _decay], abs (_got - _sight) < 0.01 * _sight, format ["%1 m with %2", _got, _fog]] call autotest_fnc_check;
+                ["the value is possible in multiplayer", (_fog select 0) >= 0 && { (_fog select 0) <= 1 }, _fog] call autotest_fnc_check;
+            } forEach [[0.5, 0], [5, 0.0157], [13, 0.0157], [55, 0], [55, 0.0393], [350, 0], [5000, 0]];
+        } forEach _worlds;
+
+        ["no fog", [20000, 0.0157, 100] call storm_core_fnc_getFogParams, [0, 0.0157, 100]] call autotest_fnc_checkEqual;
+        // on Altis, the simple fog reaches 16 m
+        ["a sight that needs no decay gets none", ([25, 0, 100, "Altis"] call storm_core_fnc_getFogParams) select 1, 0] call autotest_fnc_checkEqual;
+        ["a shorter one gets the lowest", ([5, 0, 100, "Altis"] call storm_core_fnc_getFogParams) select 1, 0.0078] call autotest_fnc_checkEqual;
+    }],
+
+    ["Sight between two others", {
         {
             _x params ["_name", "_from", "_to", "_part", "_expected"];
-            private _got = [_from, _to, _part] call storm_fx_weather_fnc_mixFog;
-            private _ok = abs ((_got select 0) - (_expected select 0)) < 0.001 && { abs ((_got select 1) - (_expected select 1)) < 0.0001 } && { abs ((_got select 2) - (_expected select 2)) < 0.1 };
-            [_name, _ok, format ["got %1, expected %2", _got, _expected]] call autotest_fnc_check;
+            private _got = [_from, _to, _part] call storm_fx_weather_fnc_mixVisibility;
+            [_name, abs (_got - _expected) < 0.01 * _expected, format ["got %1, expected %2", _got, _expected]] call autotest_fnc_check;
         } forEach [
-            ["part 0",                                        [0.1, 0.02, 10], [0.4, 0.013, 900], 0,   [0.1,  0.02,   10 ]],
-            ["part 1",                                        [0.1, 0.02, 10], [0.4, 0.013, 900], 1,   [0.4,  0.013,  900]],
-            ["no fog before: decay and base at once",         [0,   0.02, 10], [0.4, 0.013, 900], 0.1, [0.04, 0.013,  900]],
-            ["no fog at the end: decay and base stay",        [0.4, 0.013, 900], [0, 0.02, 10],   0.9, [0.04, 0.013,  900]],
-            ["fog on both sides: the denser one counts more", [0.1, 0.02, 100], [0.3, 0, 500],    0.5, [0.2,  0.005,  400]],
-            ["no fog at all",                                 [0,   0.02, 100], [0, 0, 200],      0.5, [0,    0.01,   150]]
-        ];
-    }],
-
-    ["Terrains with thin fog", {
-        ["factor of Altis", [] call storm_fx_weather_fnc_getFogFactor, 1] call autotest_fnc_checkEqual;
-        // the config of Livonia comes with the game, but not without its data
-        if ( isClass (configFile >> "CfgWorlds" >> "Enoch") ) then {
-            private _factor = ["Enoch"] call storm_fx_weather_fnc_getFogFactor;
-            ["factor of Livonia", abs (_factor - 10) < 0.01, _factor] call autotest_fnc_check;
-        };
-        ["terrain without values", ["NoSuchTerrain"] call storm_fx_weather_fnc_getFogFactor, 1] call autotest_fnc_checkEqual;
-
-        // the density that was measured in pictures, see WEATHER-ENGINE.md
-        private _fnc_density = {
-            params ["_fog", "_altitude"];
-            _fog params ["_value", "_decay", "_base"];
-            (exp (4 * _value) - 1) * exp (_decay * (_base - _altitude))
-        };
-        {
-            _x params ["_name", "_fog", "_expected"];
-            private _got = [_fog, 10, 100] call storm_fx_weather_fnc_correctFog;
-            private _ratio = ([_got, 100] call _fnc_density) / ([_fog, 100] call _fnc_density);
-            [_name + ": ten times as dense", abs (_ratio - 10) < 0.05, _ratio] call autotest_fnc_check;
-            [_name, _got, _expected, 0.005] call autotest_fog_same;
-        } forEach [
-            ["thin, the value is enough",      [0.3, 0, 0],        [0.797, 0, 100]],
-            ["low decay, the value is enough", [0.3, 0.004, 0],    [0.702, 0.004, 100]],
-            ["dynamic, the value is enough",   [0.4, 0.0157, 280], [0.926, 0.0157, 280]],
-            ["static, base above the players", [0.7, 0, 0],        [1, 0.0078, 235.7]],
-            ["dynamic, base higher",           [0.7, 0.0157, 280], [1, 0.0157, 347.3]]
+            ["part 0",                          20000, 13,    0,   20000],
+            ["part 1",                          20000, 13,    1,   13   ],
+            ["halfway from clear air to 13 m",  20000, 13,    0.5, 88.4 ],
+            ["halfway back",                    13,    20000, 0.5, 88.4 ],
+            ["by the same share in fog",        200,   50,    0.5, 100  ],
+            ["thin fog",                        20000, 1000,  0.5, 2000 ],
+            ["no fog at all",                   20000, 20000, 0.5, 20000]
         ];
 
-        // while a static fog gets denser, its base must not jump when the value reaches 1
-        {
-            private _decay = _x;
-            private _last = -1;
-            private _step = 0;
-            for "_value" from 0.4 to 0.6 step 0.001 do {
-                private _base = ([[_value, _decay, 0], 10, 300] call storm_fx_weather_fnc_correctFog) select 2;
-                if ( _last >= 0 ) then { _step = _step max abs (_base - _last) };
-                _last = _base;
-            };
-            [format ["the base doesn't jump, decay %1", _decay], _step < 1, format ["biggest step %1 m", _step]] call autotest_fnc_check;
-        } forEach [0, 0.0005];
+        // the whole way: always a shorter sight, without a jump
+        private _last = 20000;
+        private _wrong = [];
+        for "_part" from 0.02 to 1 step 0.02 do {
+            private _sight = [20000, 13, _part] call storm_fx_weather_fnc_mixVisibility;
+            if ( _sight >= _last || { _part > 0.2 && { _sight < 0.8 * _last } } ) then { _wrong pushBack [_part, _last, _sight] };
+            _last = _sight;
+        };
+        ["it gets shorter evenly", _wrong, []] call autotest_fnc_checkEqual;
 
-        ["no fog stays no fog", [[0, 0.02, 20], 10, 100] call storm_fx_weather_fnc_correctFog, [0, 0.02, 20]] call autotest_fnc_checkEqual;
-        ["there and back", [[BEFORE, 0.1] call storm_fx_weather_fnc_correctFog, 10, 100] call storm_fx_weather_fnc_correctFog, BEFORE, 0.001] call autotest_fog_same;
+        ["decays that clients can get", [ln 2 / 44, ln 2 / 18, 0, -0.0157] apply { [_x] call storm_fx_weather_fnc_getDecay }, [0.0157, 0.0393, 0, -0.0157]] call autotest_fnc_checkEqual;
     }],
-
-    ["A storm on a terrain with thin fog", {
-        0 setFog BEFORE;
-        uiSleep 2;
-        ["fogtest_Static", 10, 1] call storm_core_fnc_request;
-        uiSleep 0.5;
-        // as if this were Livonia
-        storm_fx_weather_fog set ["factor", 10];
-        storm_fx_weather_fog set ["start", [fogParams, 0.1] call storm_fx_weather_fnc_correctFog];
-        uiSleep 25;
-        private _ground = [] call storm_fx_weather_fnc_getPlayerAltitude;
-        ["denser than value 1", fogParams, [1, 0.0078, _ground + 135.7]] call autotest_fog_same;
-
-        // the way back is corrected too: halfway it is about 0.35 on a normal terrain, and up to 0.87 here. Not exact, because the
-        // fog moves in even pieces of several seconds
-        [20] call storm_core_fnc_stop;
-        uiSleep 10;
-        ["factor during the way back", storm_fx_weather_fog get "factor", 10] call autotest_fnc_checkEqual;
-        private _half = fogParams;
-        ["halfway back it is still corrected", (_half select 0) > 0.5, _half] call autotest_fnc_check;
-        uiSleep 11;
-        [6] call autotest_helper_fnc_checkClean;
-        ["the fog of the mission isn't changed", fogParams, BEFORE] call autotest_fog_same;
-    }, 80],
 
     ["Presets", {
-        private _static = ["CfgStorm_EffectPresets", "storm_fx_weather_fog_Static_70"] call storm_core_fnc_getPreset;
-        ["static", [_static get "value", _static get "decay", _static get "dynamic"], [0.7, 0, 0]] call autotest_fnc_checkEqual;
-        private _dynamic = ["CfgStorm_EffectPresets", "storm_fx_weather_fog_Dynamic_40"] call storm_core_fnc_getPreset;
-        ["dynamic, inherited", [_dynamic get "value", _dynamic get "decay", _dynamic get "base", _dynamic get "dynamic"], [0.4, 0.0157, 180, 1]] call autotest_fnc_checkEqual;
-        private _ground = ["CfgStorm_EffectPresets", "storm_fx_weather_fog_Ground_70"] call storm_core_fnc_getPreset;
-        ["on the ground, inherited", [_ground get "value", _ground get "decay", _ground get "base", _ground get "dynamic"], [0.7, 0.0393, 0, 1]] call autotest_fnc_checkEqual;
+        {
+            _x params ["_name", "_visibility", "_halfHeight"];
+            private _preset = ["CfgStorm_EffectPresets", "storm_fx_weather_fog_" + _name] call storm_core_fnc_getPreset;
+            [_name, ["visibility", "halfheight", "altitude"] apply { _preset get _x }, [_visibility, _halfHeight, ""]] call autotest_fnc_checkEqual;
+        } forEach [["Even_350", 350, 0], ["Even_55", 55, 0], ["Layer_45", 45, 44], ["Layer_13", 13, 44], ["Ground_55", 55, 18]];
         private _altitude = [] call storm_fx_weather_fnc_getPlayerAltitude;
         ["altitude of the player", abs (_altitude - getTerrainHeightASL getPosASL player) < 0.1, _altitude] call autotest_fnc_check;
     }],
@@ -172,17 +135,19 @@ autotest_fog_sample = {
         uiSleep 0.5;
         ["baseline", storm_fx_weather_fogBaseline, _before] call autotest_fog_same;
         uiSleep 9.5;
-        private _half = fogParams;
-        ["halfway", abs ((_half select 0) - 0.225) < 0.04, _half] call autotest_fnc_check;
+        private _altitude = [] call storm_fx_weather_fnc_getPlayerAltitude;
+        private _expectedHalf = [[_altitude, _before] call storm_core_fnc_getVisibility, 13, 0.5] call storm_fx_weather_fnc_mixVisibility;
+        private _half = call autotest_fog_sight;
+        ["halfway", abs (_half - _expectedHalf) < 0.25 * _expectedHalf, format ["%1 m, expected %2 m", _half, _expectedHalf]] call autotest_fnc_check;
         // the fog lands within about 9 s after the end of the transition
         uiSleep 20;
-        private _expected = [0.4, 0.0157, 180 + ([] call storm_fx_weather_fnc_getPlayerAltitude)];
+        private _expected = [13, 0.0157, _altitude] call storm_core_fnc_getFogParams;
         ["at the target", fogParams, _expected] call autotest_fog_same;
 
         setAccTime 4;
-        ([300] call autotest_fog_sample) params ["_lowest", "_highest"];
+        ([300] call autotest_fog_sample) params ["_shortest", "_longest"];
         setAccTime 1;
-        ["holds for 5 minutes", _lowest > 0.39 && { _highest < 0.41 }, format ["between %1 and %2", _lowest, _highest]] call autotest_fnc_check;
+        ["holds for 5 minutes", _shortest > 12.5 && { _longest < 13.5 }, format ["between %1 and %2 m", _shortest, _longest]] call autotest_fnc_check;
         ["still at the target", fogParams, _expected] call autotest_fog_same;
     }, 150],
 
@@ -205,12 +170,14 @@ autotest_fog_sample = {
         ([10] call autotest_fog_sample) params ["", "", "_step1"];
         ["fogtest_Dynamic", 20, 0.5] call storm_core_fnc_request;
         ([32] call autotest_fog_sample) params ["", "", "_step2"];
-        // evenly, it is 0.015 and 0.016 per second. A jump counts four times as much, because the samples are 0.25 s apart
-        ["no jump", (_step1 max _step2) < 0.03, format ["biggest change per second %1 and %2", _step1, _step2]] call autotest_fnc_check;
+        // evenly, it is at most 0.002 per second. A jump counts four times as much, because the samples are 0.25 s apart
+        ["no jump", (_step1 max _step2) < 0.004, format ["biggest change per second %1 and %2", _step1, _step2]] call autotest_fnc_check;
         ["the baseline stays", storm_fx_weather_fogBaseline, _baseline] call autotest_fnc_checkEqual;
 
-        private _preset = [0.4, 0.0157, 180 + ([] call storm_fx_weather_fnc_getPlayerAltitude)];
-        ["half intensity", fogParams, [_baseline, _preset, 0.5] call storm_fx_weather_fnc_mixFog] call autotest_fog_same;
+        private _before = [[] call storm_fx_weather_fnc_getPlayerAltitude, _baseline] call storm_core_fnc_getVisibility;
+        private _expected = [_before, 13, 0.5] call storm_fx_weather_fnc_mixVisibility;
+        private _sight = call autotest_fog_sight;
+        ["half intensity", abs (_sight - _expected) < 0.05 * _expected, format ["%1 m, expected %2 m", _sight, _expected]] call autotest_fnc_check;
     }, 60],
 
     ["After the storm the fog is as before", {
@@ -218,7 +185,7 @@ autotest_fog_sample = {
         [20] call storm_core_fnc_stop;
         ([19] call autotest_fog_sample) params ["", "", "_step"];
         [6] call autotest_helper_fnc_checkClean;
-        ["no jump", _step < 0.06, _step] call autotest_fnc_check;
+        ["no jump", _step < 0.004, _step] call autotest_fnc_check;
         uiSleep 1;
         ["fog of the mission", fogParams, BEFORE] call autotest_fog_same;
 
@@ -235,30 +202,33 @@ autotest_fog_sample = {
     ["Duration 0", {
         ["fogtest_Static", 0, 1] call storm_core_fnc_request;
         uiSleep 2;
-        ["fog at once", fogParams, [0.7, 0, 0]] call autotest_fog_same;
+        private _expected = [55, 0, [] call storm_fx_weather_fnc_getPlayerAltitude] call storm_core_fnc_getFogParams;
+        ["fog at once", fogParams, _expected] call autotest_fog_same;
         uiSleep 10;
-        ["it stays", fogParams, [0.7, 0, 0]] call autotest_fog_same;
+        ["it stays", fogParams, _expected] call autotest_fog_same;
         [0] call storm_core_fnc_stop;
         uiSleep 2;
         ["fog of the mission at once", fogParams, BEFORE] call autotest_fog_same;
         [] call autotest_helper_fnc_checkClean;
     }, 30],
 
-    ["A curve: less fog at low intensity, the same at full intensity", {
-        // the storm before has ended with the fog BEFORE, and its baseline is kept for some seconds
-        private _altitude = ([] call storm_fx_weather_fnc_getPlayerAltitude) max 0;
-        private _preset = [0.3, 0.0157, 180 + _altitude];
-        {
-            _x params ["_intensity", "_part"];
-            ["fogtest_Late", 0, _intensity] call storm_core_fnc_request;
-            uiSleep 2;
-            private _expected = [storm_fx_weather_fogBaseline, _preset, _part] call storm_fx_weather_fnc_mixFog;
-            [format ["intensity %1", _intensity], fogParams, _expected] call autotest_fog_same;
-        } forEach [ [0.2, 0.145], [0.5, 0.435], [1, 1] ];
+    ["Fixed altitude: fog in a valley", {
+        private _altitude = [] call storm_fx_weather_fnc_getPlayerAltitude;
+        // 55 m of sight 88 m below the players: half as dense every 44 m, so they see four times as far
+        ["autotest_fog_valley", "storm_fx_weather_fog_Layer_45", createHashMapFromArray [["visibility", 55], ["altitude", _altitude - 88]]] call storm_core_fnc_addEffectPreset;
+        ["autotest_fog_valleyStorm", "fogtest_Static", createHashMapFromArray [["fog", createHashMapFromArray [["presets", ["autotest_fog_valley"]]]]]] call storm_core_fnc_addStormPreset;
+        ["autotest_fog_valleyStorm", 0, 1] call storm_core_fnc_request;
+        uiSleep 2;
+        private _sight = call autotest_fog_sight;
+        ["at the players", abs (_sight - 220) < 10, _sight] call autotest_fnc_check;
+        _sight = [_altitude - 88] call storm_core_fnc_getVisibility;
+        ["in the valley", abs (_sight - 55) < 3, _sight] call autotest_fnc_check;
         [0] call storm_core_fnc_stop;
         uiSleep 2;
         ["fog of the mission", fogParams, BEFORE] call autotest_fog_same;
         [] call autotest_helper_fnc_checkClean;
+        storm_core_addedPresets deleteAt "autotest_fog_valley";
+        storm_core_addedStorms deleteAt "autotest_fog_valleystorm";
     }, 30],
 
     ["Together with the weather effect (4 minutes)", {

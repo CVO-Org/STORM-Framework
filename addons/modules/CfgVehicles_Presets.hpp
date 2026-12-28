@@ -83,31 +83,9 @@
 
         class Attributes: AttributesBase {
             PRESET_START(Preset_Fog,StartFrom_Fog);
-            PRESET_VALUE(Preset_Fog,Density,value);
-            PRESET_VALUE(Preset_Fog,Decay,decay);
-            PRESET_VALUE(Preset_Fog,Altitude,base);
-            class Dynamic: Combo {
-                property = QGVAR(Preset_Fog_Dynamic);
-                displayName = CSTRING(value_Dynamic);
-                tooltip = CSTRING(value_Dynamic_desc);
-                typeName = "STRING";
-                defaultValue = "''";
-                GVAR(entry) = "dynamic";
-                class Values {
-                    class Keep {
-                        name = CSTRING(keep);
-                        value = "";
-                    };
-                    class No {
-                        name = CSTRING(no);
-                        value = "0";
-                    };
-                    class Yes {
-                        name = CSTRING(yes);
-                        value = "1";
-                    };
-                };
-            };
+            PRESET_VALUE(Preset_Fog,Visibility,visibility);
+            PRESET_VALUE(Preset_Fog,HalfHeight,halfHeight);
+            PRESET_VALUE(Preset_Fog,Altitude,altitude);
             class ModuleDescription: ModuleDescription {};
         };
 

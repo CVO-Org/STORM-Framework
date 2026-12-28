@@ -147,17 +147,19 @@ private _row = 0;
         case ( _type isEqualTo "number" && _hasLimits ): {
             private _slider = _display ctrlCreate ["RscXSliderH", -1, _box];
             private _step = _def getOrDefault ["step", 0.01];
-            _slider sliderSetRange [_def get "min", _def get "max"];
-            _slider sliderSetSpeed [_step, _step * 10];
-            _slider sliderSetPosition ([_def get "min", _value] select (_value isEqualType 0));
+            if ( (_def getOrDefault ["scale", ""]) == "log" ) then {
+                _slider sliderSetRange [0, 1];
+                _slider sliderSetSpeed [0.01, 0.1];
+            } else {
+                _slider sliderSetRange [_def get "min", _def get "max"];
+                _slider sliderSetSpeed [_step, _step * 10];
+            };
+            _slider sliderSetPosition ([_def, [_def get "min", _value] select (_value isEqualType 0), true] call FUNC(sliderValue));
             _slider ctrlAddEventHandler ["SliderPosChanged", {
                 params ["_control", "_position"];
-                private _step = _control getVariable QGVAR(step);
-                sliderRange _control params ["_min", "_max"];
-                // the limits aren't always a multiple of the step
-                [_control, (parseNumber (((round (_position / _step)) * _step) toFixed 6)) max _min min _max] call FUNC(setValue);
+                [_control, [_control getVariable QGVAR(definition), _position] call FUNC(sliderValue)] call FUNC(setValue);
             }];
-            _slider setVariable [QGVAR(step), _step];
+            _slider setVariable [QGVAR(definition), _def];
             _slider
         };
         case ( _type isEqualTo "bool" ): {

@@ -24,7 +24,7 @@
 *
 * Example:
 * ["myStorm", "storm_presets_Sandstorm", createHashMapFromArray [
-*     ["fog", createHashMapFromArray [["presets", ["storm_fx_weather_fog_Static_50"]]]],
+*     ["fog", createHashMapFromArray [["presets", ["storm_fx_weather_fog_Even_130"]]]],
 *     ["ai_skill", createHashMapFromArray [["coef", 0.5]]]
 * ], "My storm"] call storm_core_fnc_addStormPreset
 *
