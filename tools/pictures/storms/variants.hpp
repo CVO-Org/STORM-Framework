@@ -6,6 +6,14 @@ class CfgStorm_EffectPresets {
     import storm_fx_post_CC_Mars_Storm from CfgStorm_EffectPresets;
     import storm_fx_post_CC_ColdSnow from CfgStorm_EffectPresets;
     import storm_fx_particle_Dust_35 from CfgStorm_EffectPresets;
+    import storm_fx_particle_Snow_Band_Own from CfgStorm_EffectPresets;
+    import storm_fx_particle_Snow_Band_Own_2 from CfgStorm_EffectPresets;
+    import storm_fx_particle_Snow_Band_Own_3 from CfgStorm_EffectPresets;
+    import storm_fx_particle_Snow_Band_Own_4 from CfgStorm_EffectPresets;
+    import storm_fx_particle_Sand_Band_Own from CfgStorm_EffectPresets;
+    import storm_fx_particle_Sand_Band_Own_2 from CfgStorm_EffectPresets;
+    import storm_fx_particle_Sand_Band_Own_3 from CfgStorm_EffectPresets;
+    import storm_fx_particle_Sand_Band_Own_4 from CfgStorm_EffectPresets;
 
     // --- Sandstorm: the colour
     // half way between the original picture and the preset
@@ -37,6 +45,31 @@ class CfgStorm_EffectPresets {
 
     // --- twice as much dust: 6,000 particles instead of 3,000
     class variant_Dust_double: storm_fx_particle_Dust_35 { interval = 0.005; };
+    // --- the streaks alone, second round: many, many large ones, and large ones only close to the ground
+    class variant_Snow_many: storm_fx_particle_Snow_Band_Own { interval = 0.01; sources = 6; placeRadius = 16; };
+    class variant_Snow_big: storm_fx_particle_Snow_Band_Own { interval = 0.012; sources = 6; placeRadius = 18; cloudlet = "storm_fx_particle_Snow_Band_Own_Big"; };
+    class variant_Snow_low: storm_fx_particle_Snow_Band_Own { interval = 0.012; sources = 6; placeRadius = 18; height = 0.2; cloudlet = "storm_fx_particle_Snow_Band_Own_Big"; };
+    class variant_Snow_many_2: storm_fx_particle_Snow_Band_Own_2 { interval = 0.01; sources = 6; placeRadius = 16; };
+    class variant_Snow_big_2: storm_fx_particle_Snow_Band_Own_2 { interval = 0.012; sources = 6; placeRadius = 18; cloudlet = "storm_fx_particle_Snow_Band_Own_2_Big"; };
+    class variant_Snow_low_2: storm_fx_particle_Snow_Band_Own_2 { interval = 0.012; sources = 6; placeRadius = 18; height = 0.2; cloudlet = "storm_fx_particle_Snow_Band_Own_2_Big"; };
+    class variant_Snow_many_3: storm_fx_particle_Snow_Band_Own_3 { interval = 0.01; sources = 6; placeRadius = 16; };
+    class variant_Snow_big_3: storm_fx_particle_Snow_Band_Own_3 { interval = 0.012; sources = 6; placeRadius = 18; cloudlet = "storm_fx_particle_Snow_Band_Own_3_Big"; };
+    class variant_Snow_low_3: storm_fx_particle_Snow_Band_Own_3 { interval = 0.012; sources = 6; placeRadius = 18; height = 0.2; cloudlet = "storm_fx_particle_Snow_Band_Own_3_Big"; };
+    class variant_Snow_many_4: storm_fx_particle_Snow_Band_Own_4 { interval = 0.01; sources = 6; placeRadius = 16; };
+    class variant_Snow_big_4: storm_fx_particle_Snow_Band_Own_4 { interval = 0.012; sources = 6; placeRadius = 18; cloudlet = "storm_fx_particle_Snow_Band_Own_4_Big"; };
+    class variant_Snow_low_4: storm_fx_particle_Snow_Band_Own_4 { interval = 0.012; sources = 6; placeRadius = 18; height = 0.2; cloudlet = "storm_fx_particle_Snow_Band_Own_4_Big"; };
+    class variant_Sand_many: storm_fx_particle_Sand_Band_Own { interval = 0.01; sources = 6; placeRadius = 16; };
+    class variant_Sand_big: storm_fx_particle_Sand_Band_Own { interval = 0.012; sources = 6; placeRadius = 18; cloudlet = "storm_fx_particle_Sand_Band_Own_Big"; };
+    class variant_Sand_low: storm_fx_particle_Sand_Band_Own { interval = 0.012; sources = 6; placeRadius = 18; height = 0.2; cloudlet = "storm_fx_particle_Sand_Band_Own_Big"; };
+    class variant_Sand_many_2: storm_fx_particle_Sand_Band_Own_2 { interval = 0.01; sources = 6; placeRadius = 16; };
+    class variant_Sand_big_2: storm_fx_particle_Sand_Band_Own_2 { interval = 0.012; sources = 6; placeRadius = 18; cloudlet = "storm_fx_particle_Sand_Band_Own_2_Big"; };
+    class variant_Sand_low_2: storm_fx_particle_Sand_Band_Own_2 { interval = 0.012; sources = 6; placeRadius = 18; height = 0.2; cloudlet = "storm_fx_particle_Sand_Band_Own_2_Big"; };
+    class variant_Sand_many_3: storm_fx_particle_Sand_Band_Own_3 { interval = 0.01; sources = 6; placeRadius = 16; };
+    class variant_Sand_big_3: storm_fx_particle_Sand_Band_Own_3 { interval = 0.012; sources = 6; placeRadius = 18; cloudlet = "storm_fx_particle_Sand_Band_Own_3_Big"; };
+    class variant_Sand_low_3: storm_fx_particle_Sand_Band_Own_3 { interval = 0.012; sources = 6; placeRadius = 18; height = 0.2; cloudlet = "storm_fx_particle_Sand_Band_Own_3_Big"; };
+    class variant_Sand_many_4: storm_fx_particle_Sand_Band_Own_4 { interval = 0.01; sources = 6; placeRadius = 16; };
+    class variant_Sand_big_4: storm_fx_particle_Sand_Band_Own_4 { interval = 0.012; sources = 6; placeRadius = 18; cloudlet = "storm_fx_particle_Sand_Band_Own_4_Big"; };
+    class variant_Sand_low_4: storm_fx_particle_Sand_Band_Own_4 { interval = 0.012; sources = 6; placeRadius = 18; height = 0.2; cloudlet = "storm_fx_particle_Sand_Band_Own_4_Big"; };
 };
 
 class CfgStorm_Presets {
@@ -44,6 +77,7 @@ class CfgStorm_Presets {
     import storm_presets_SnowStorm from CfgStorm_Presets;
     import storm_presets_base from CfgStorm_Presets;
     import storm_presets_Sandstorm_Drift from CfgStorm_Presets;
+    import storm_presets_GroundBlizzard from CfgStorm_Presets;
 
     // --- Sandstorm, less of everything that covers the dust
     class storm_presets_Sandstorm_fog70: storm_presets_Sandstorm {
@@ -124,5 +158,48 @@ class CfgStorm_Presets {
     class storm_presets_ownclouds_alone: storm_presets_base {
         scope = 2;
         class particle: particle { presets[] = {"storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4"}; };
+    };
+
+    // --- the streaks after the rework of 28 December 2026, each next to the storm with the bands of the game
+    class storm_presets_GroundBlizzard_own: storm_presets_GroundBlizzard {
+        class particle: particle { presets[] = {"storm_fx_particle_SnowHaze", "storm_fx_particle_SnowPuffs", "storm_fx_particle_Snow_Band_Own", "storm_fx_particle_Snow_Band_Own_2", "storm_fx_particle_Snow_Band_Own_3", "storm_fx_particle_Snow_Band_Own_4"}; };
+    };
+    class storm_presets_SnowStorm_own: storm_presets_SnowStorm {
+        class particle: particle { presets[] = {"storm_fx_particle_Snow", "storm_fx_particle_SnowHaze", "storm_fx_particle_Snow_Band_Own", "storm_fx_particle_Snow_Band_Own_2", "storm_fx_particle_Snow_Band_Own_3", "storm_fx_particle_Snow_Band_Own_4"}; };
+    };
+    class storm_presets_Sandstorm_bands: storm_presets_Sandstorm {
+        class particle: particle { presets[] = {"storm_fx_particle_Dust_35", "storm_fx_particle_SandBands", "storm_fx_particle_SandGrains"}; };
+    };
+    class storm_presets_Sandstorm_streaks: storm_presets_Sandstorm {
+        class particle: particle { presets[] = {"storm_fx_particle_Dust_35", "storm_fx_particle_SandGrains", "storm_fx_particle_Sand_Band_Own", "storm_fx_particle_Sand_Band_Own_2", "storm_fx_particle_Sand_Band_Own_3", "storm_fx_particle_Sand_Band_Own_4"}; };
+    };
+    // alone, with the wind of the storm but without its fog, colours and other particles
+    class storm_presets_snowstreaks_alone: storm_presets_base {
+        scope = 2;
+        class weather: weather   { presets[] = {"storm_fx_weather_GroundBlizzard"}; };
+        class particle: particle { presets[] = {"storm_fx_particle_Snow_Band_Own", "storm_fx_particle_Snow_Band_Own_2", "storm_fx_particle_Snow_Band_Own_3", "storm_fx_particle_Snow_Band_Own_4"}; };
+    };
+    class storm_presets_sandstreaks_alone: storm_presets_base {
+        scope = 2;
+        class weather: weather   { presets[] = {"storm_fx_weather_Sandstorm"}; };
+        class particle: particle { presets[] = {"storm_fx_particle_Sand_Band_Own", "storm_fx_particle_Sand_Band_Own_2", "storm_fx_particle_Sand_Band_Own_3", "storm_fx_particle_Sand_Band_Own_4"}; };
+    };
+    class storm_presets_snow_many: storm_presets_snowstreaks_alone {
+        class particle: particle { presets[] = {"variant_Snow_many", "variant_Snow_many_2", "variant_Snow_many_3", "variant_Snow_many_4"}; };
+    };
+    class storm_presets_snow_big: storm_presets_snowstreaks_alone {
+        class particle: particle { presets[] = {"variant_Snow_big", "variant_Snow_big_2", "variant_Snow_big_3", "variant_Snow_big_4"}; };
+    };
+    class storm_presets_snow_low: storm_presets_snowstreaks_alone {
+        class particle: particle { presets[] = {"variant_Snow_low", "variant_Snow_low_2", "variant_Snow_low_3", "variant_Snow_low_4"}; };
+    };
+    class storm_presets_sand_many: storm_presets_sandstreaks_alone {
+        class particle: particle { presets[] = {"variant_Sand_many", "variant_Sand_many_2", "variant_Sand_many_3", "variant_Sand_many_4"}; };
+    };
+    class storm_presets_sand_big: storm_presets_sandstreaks_alone {
+        class particle: particle { presets[] = {"variant_Sand_big", "variant_Sand_big_2", "variant_Sand_big_3", "variant_Sand_big_4"}; };
+    };
+    class storm_presets_sand_low: storm_presets_sandstreaks_alone {
+        class particle: particle { presets[] = {"variant_Sand_low", "variant_Sand_low_2", "variant_Sand_low_3", "variant_Sand_low_4"}; };
     };
 };

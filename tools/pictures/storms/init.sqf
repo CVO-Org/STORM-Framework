@@ -1,6 +1,6 @@
 // Pictures of the complete storms: <storm>-<view>-<time>-<intensity>
 //   none-...                      the same views without a storm
-//   view: foot (standing on the runway), car (54 km/h), inside (the same from the driver's seat),
+//   view: foot (standing on the runway), across and along (the wind blows from left to right, or away from the camera), car (54 km/h), inside (the same from the driver's seat),
 //         air (helicopter, 120 m above the ground)
 //   time: day (10:00), dusk (shortly before sunset), night (full moon)
 //
@@ -97,6 +97,15 @@ storms_fnc_views = {
     params ["_storm", "_intensity"];
     private _views = pictures_run get "views";
     if ( "foot" in _views ) then { [_storm, "foot", _intensity] call storms_fnc_times };
+    // the wind blows from left to right, and away from the camera. Bands and streaks look different from both sides
+    {
+        _x params ["_view", "_turn"];
+        if !( _view in _views ) then { continue };
+        private _position = (AGLToASL storms_spot) vectorAdd [0, 0, 1.7];
+        [_position, storms_dir + _turn, -3] call pictures_fnc_camera;
+        [_storm, _view, _intensity] call storms_fnc_times;
+        call storms_fnc_toSpot;
+    } forEach [["across", 0], ["along", 90]];
     if ( "car" in _views ) then { [_storm, _intensity, "car", "C_Offroad_01_F", 15, 0, 300, [9, 3.2, -6]] call storms_fnc_drive };
     if ( "inside" in _views ) then { [_storm, _intensity, "inside", "C_Offroad_01_F", 15, 0, 300, []] call storms_fnc_drive };
     if ( "air" in _views ) then { [_storm, _intensity, "air", "C_Heli_Light_01_civil_F", 40, 120, 800, [16, 5, -10]] call storms_fnc_drive };
@@ -126,6 +135,8 @@ storms_fnc_monitorTest = {
 
 [] spawn {
     call pictures_fnc_ready;
+    // no lids in front of the camera: a dense storm irritates the eyes, and they squint
+    storm_sfx_blink_set_strength = 0;
 
     storms_dates = call pictures_fnc_dates;
     ["check", "clouds at the start", "overcast " + str overcast, "dusk " + str (storms_dates get "dusk")] call pictures_fnc_log;
@@ -137,6 +148,9 @@ storms_fnc_monitorTest = {
     ([] call pictures_fnc_runway) params ["_spot", "_dir"];
     storms_spot = _spot;
     storms_dir = _dir;
+    storms_static = (pictures_run get "views") arrayIntersect ["foot", "across", "along"];
+    // a storm keeps the direction of the wind
+    if ( "across" in storms_static || { "along" in storms_static } ) then { setWind [4 * sin (_dir + 90), 4 * cos (_dir + 90), true] };
     {
         _x params ["_distance", "_class"];
         private _vehicle = createVehicle [_class, _spot getPos [_distance, _dir] getPos [7, _dir + 90], [], 0, "CAN_COLLIDE"];
@@ -169,7 +183,7 @@ storms_fnc_monitorTest = {
 
             // until the new particles are there and the dust of the last storm is gone
             private _ready = time + ([FILL_SNOW, FILL_DUST] select _dusty);
-            if ( "foot" in (pictures_run get "views") ) then { waitUntil { uiSleep 0.5; time > (_ready max _dustUntil) } };
+            if ( storms_static isNotEqualTo [] ) then { waitUntil { uiSleep 0.5; time > (_ready max _dustUntil) } };
             [_storm, _intensity] call storms_fnc_views;
             if ( _dusty ) then { _dustUntil = time + LIFE_DUST };
 

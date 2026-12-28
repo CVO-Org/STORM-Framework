@@ -14,13 +14,13 @@
         particleFSFrameCount = 1;
         particleFSLoop = 0;
 
-        lifeTime = 2.2;
-        lifeTimeVar = 0.4;
+        lifeTime = 4.5;
+        lifeTimeVar = 0.8;
 
         position[] = {0, 0, 0};
-        positionVar[] = {0.5, 0.15, 0.5};
+        positionVar[] = {0.3, 0.08, 0.3};
         moveVelocity[] = {0, 0, 0};
-        moveVelocityVar[] = {0.6, 0, 0.6};
+        moveVelocityVar[] = {0.5, 0, 0.5};
         circleRadius = 0;
         circleVelocity[] = {0, 0, 0};
 
@@ -33,13 +33,13 @@
         // as heavy as the air, and carried by the wind faster than the clouds
         weight = 1.275;
         volume = 1;
-        rubbing = 3;
+        rubbing = 5;
 
-        size[] = {2.5, 3, 3.5};
+        size[] = {1.5, 2.5, 3.2, 4, 4.5};
         sizeVar = 0.5;
-        // the texture is grey 200 with alpha up to 0.75. Darker than the ground and the haze, so the thin streaks
-        // stand out. Invisible at the start, so a new streak doesn't pop up
-        color[] = {{0.42, 0.33, 0.23, 0}, {0.42, 0.33, 0.23, 0.8}, {0.42, 0.33, 0.23, 0.7}, {0.42, 0.33, 0.23, 0}};
+        // the texture is grey 200 with alpha up to 0.75. Bright like dry sand: darker than the ground, it looked like
+        // dirty patches. Invisible at the start, so a new streak doesn't pop up
+        color[] = {{0.8, 0.68, 0.5, 0}, {0.86, 0.73, 0.53, 1}, {0.86, 0.73, 0.53, 0.9}, {0.86, 0.73, 0.53, 0.5}, {0.8, 0.68, 0.5, 0}};
         colorVar[] = {0.03, 0.03, 0.03, 0.1};
         animationSpeed[] = {1};
     };
@@ -55,7 +55,7 @@
 
     // at night: lamps light up the whole particle, so darker and fainter
     class GVAR(Sand_Band_Own_Night): GVAR(Sand_Band_Own) {
-        color[] = {{0.2, 0.16, 0.12, 0}, {0.2, 0.16, 0.12, 0.5}, {0.2, 0.16, 0.12, 0.4}, {0.2, 0.16, 0.12, 0}};
+        color[] = {{0.3, 0.25, 0.18, 0}, {0.36, 0.3, 0.21, 0.9}, {0.36, 0.3, 0.21, 0.75}, {0.36, 0.3, 0.21, 0.4}, {0.3, 0.25, 0.18, 0}};
         colorVar[] = {0.02, 0.02, 0.02, 0.05};
     };
     class GVAR(Sand_Band_Own_2_Night): GVAR(Sand_Band_Own_Night) {
@@ -66,6 +66,66 @@
     };
     class GVAR(Sand_Band_Own_4_Night): GVAR(Sand_Band_Own_Night) {
         particleFSIndex = 3;
+    };
+
+    // the same in white, for blown snow
+    class GVAR(Snow_Band_Own): GVAR(Sand_Band_Own) {
+        color[] = {{0.93, 0.96, 1, 0}, {0.97, 0.99, 1, 1}, {0.97, 0.99, 1, 0.9}, {0.97, 0.99, 1, 0.5}, {0.93, 0.96, 1, 0}};
+    };
+    class GVAR(Snow_Band_Own_2): GVAR(Sand_Band_Own_2) {
+        color[] = {{0.93, 0.96, 1, 0}, {0.97, 0.99, 1, 1}, {0.97, 0.99, 1, 0.9}, {0.97, 0.99, 1, 0.5}, {0.93, 0.96, 1, 0}};
+    };
+    class GVAR(Snow_Band_Own_3): GVAR(Sand_Band_Own_3) {
+        color[] = {{0.93, 0.96, 1, 0}, {0.97, 0.99, 1, 1}, {0.97, 0.99, 1, 0.9}, {0.97, 0.99, 1, 0.5}, {0.93, 0.96, 1, 0}};
+    };
+    class GVAR(Snow_Band_Own_4): GVAR(Sand_Band_Own_4) {
+        color[] = {{0.93, 0.96, 1, 0}, {0.97, 0.99, 1, 1}, {0.97, 0.99, 1, 0.9}, {0.97, 0.99, 1, 0.5}, {0.93, 0.96, 1, 0}};
+    };
+    class GVAR(Snow_Band_Own_Night): GVAR(Sand_Band_Own_Night) {
+        color[] = {{0.34, 0.36, 0.4, 0}, {0.42, 0.45, 0.5, 0.9}, {0.42, 0.45, 0.5, 0.75}, {0.42, 0.45, 0.5, 0.4}, {0.34, 0.36, 0.4, 0}};
+    };
+    class GVAR(Snow_Band_Own_2_Night): GVAR(Sand_Band_Own_2_Night) {
+        color[] = {{0.34, 0.36, 0.4, 0}, {0.42, 0.45, 0.5, 0.9}, {0.42, 0.45, 0.5, 0.75}, {0.42, 0.45, 0.5, 0.4}, {0.34, 0.36, 0.4, 0}};
+    };
+    class GVAR(Snow_Band_Own_3_Night): GVAR(Sand_Band_Own_3_Night) {
+        color[] = {{0.34, 0.36, 0.4, 0}, {0.42, 0.45, 0.5, 0.9}, {0.42, 0.45, 0.5, 0.75}, {0.42, 0.45, 0.5, 0.4}, {0.34, 0.36, 0.4, 0}};
+    };
+    class GVAR(Snow_Band_Own_4_Night): GVAR(Sand_Band_Own_4_Night) {
+        color[] = {{0.34, 0.36, 0.4, 0}, {0.42, 0.45, 0.5, 0.9}, {0.42, 0.45, 0.5, 0.75}, {0.42, 0.45, 0.5, 0.4}, {0.34, 0.36, 0.4, 0}};
+    };
+
+    // TRIAL, to be removed: larger ones
+    class GVAR(Snow_Band_Own_Big): GVAR(Snow_Band_Own) {
+        size[] = {3, 5, 7, 8.5, 10};
+        sizeVar = 1;
+    };
+    class GVAR(Snow_Band_Own_2_Big): GVAR(Snow_Band_Own_2) {
+        size[] = {3, 5, 7, 8.5, 10};
+        sizeVar = 1;
+    };
+    class GVAR(Snow_Band_Own_3_Big): GVAR(Snow_Band_Own_3) {
+        size[] = {3, 5, 7, 8.5, 10};
+        sizeVar = 1;
+    };
+    class GVAR(Snow_Band_Own_4_Big): GVAR(Snow_Band_Own_4) {
+        size[] = {3, 5, 7, 8.5, 10};
+        sizeVar = 1;
+    };
+    class GVAR(Sand_Band_Own_Big): GVAR(Sand_Band_Own) {
+        size[] = {3, 5, 7, 8.5, 10};
+        sizeVar = 1;
+    };
+    class GVAR(Sand_Band_Own_2_Big): GVAR(Sand_Band_Own_2) {
+        size[] = {3, 5, 7, 8.5, 10};
+        sizeVar = 1;
+    };
+    class GVAR(Sand_Band_Own_3_Big): GVAR(Sand_Band_Own_3) {
+        size[] = {3, 5, 7, 8.5, 10};
+        sizeVar = 1;
+    };
+    class GVAR(Sand_Band_Own_4_Big): GVAR(Sand_Band_Own_4) {
+        size[] = {3, 5, 7, 8.5, 10};
+        sizeVar = 1;
     };
 
     // only for the close-up picture in tools\pictures\particles: the band class with its shape and picture
