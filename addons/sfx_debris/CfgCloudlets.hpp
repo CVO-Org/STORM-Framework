@@ -371,12 +371,12 @@ class CfgCloudlets {
         emissiveColor[] = {{0, 0, 0, 0}};
     };
 
-    // around the whole station or rocket, about 300 at once
+    // around the whole station or rocket, about 450 at once. Much larger than the object itself, which is 3 km away at first
     class GVAR(TrailFire_Whole): GVAR(TrailFire_Wreck_Large) {
         interval = 0.01;
-        lifeTime = 3.2;
-        positionVar[] = {4, 4, 4};
-        size[] = {16, 11, 3};
+        lifeTime = 4.5;
+        positionVar[] = {7, 7, 7};
+        size[] = {38, 26, 8};
     };
     class GVAR(TrailFire_Whole_Day): GVAR(TrailFire_Whole) {
         color[] = {{120, 75, 30, 1}, {95, 30, 6, 0.9}, {45, 9, 1.2, 0}};
@@ -409,14 +409,14 @@ class CfgCloudlets {
 
     // the break-up in the sky, in all directions
     class GVAR(BreakUp): GVAR(Fireball_Large) {
-        interval = 0.004;
-        lifeTime = 2.4;
-        lifeTimeVar = 0.8;
-        positionVar[] = {8, 8, 8};
+        interval = 0.002;
+        lifeTime = 3;
+        lifeTimeVar = 1;
+        positionVar[] = {14, 14, 14};
         moveVelocity[] = {0, 0, 0};
-        moveVelocityVar[] = {26, 26, 26};
+        moveVelocityVar[] = {48, 48, 48};
         rubbing = 0.2;
-        size[] = {14, 32, 40};
+        size[] = {28, 66, 85};
         color[] = {{1, 0.8, 0.5, 1}, {1, 0.5, 0.18, 0.9}, {1, 0.3, 0.1, 0}};
         emissiveColor[] = {{120, 80, 35, 1}, {90, 32, 7, 1}, {20, 4, 0.8, 0}};
     };
@@ -425,22 +425,23 @@ class CfgCloudlets {
         emissiveColor[] = {{0, 0, 0, 0}};
     };
     class GVAR(BreakUp_Sparks): GVAR(Sparks_Meteor) {
-        lifeTime = 5;
+        interval = 0.001;
+        lifeTime = 6;
         lifeTimeVar = 2;
-        positionVar[] = {6, 6, 6};
+        positionVar[] = {8, 8, 8};
         moveVelocity[] = {0, 0, 0};
-        moveVelocityVar[] = {55, 40, 55};
-        size[] = {1.6, 1.2, 0};
-        sizeVar = 0.5;
+        moveVelocityVar[] = {95, 75, 95};
+        size[] = {4, 3, 0};
+        sizeVar = 1.5;
     };
     class GVAR(BreakUp_Smoke): GVAR(TrailSmoke_Wreck_Large) {
         interval = 0.008;
         lifeTime = 18;
         lifeTimeVar = 4;
-        positionVar[] = {10, 10, 10};
-        moveVelocityVar[] = {14, 10, 14};
+        positionVar[] = {16, 16, 16};
+        moveVelocityVar[] = {24, 18, 24};
         rubbing = 0.2;
-        size[] = {15, 35, 50, 60};
+        size[] = {28, 60, 85, 100};
     };
 
     // bits of a hailstone

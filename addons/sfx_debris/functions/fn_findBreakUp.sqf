@@ -5,7 +5,7 @@
 // metres from the position that are close enough
 #define CLOSE 5
 // seconds that the whole object can be seen before it breaks up
-#define APPROACH 9
+#define APPROACH 8
 // lines to look for a hill on the way to the break-up
 #define APPROACH_LINES 4
 

@@ -1,5 +1,8 @@
 #include "..\script_component.hpp"
 
+// brightest light of an object on the ground. The bright one of its flight would turn the dust into a white wall at night
+#define GLOW_GROUND 1.5
+
 // a trail has this many times fewer particles once the object has stopped
 #define SMOULDER 5
 
@@ -101,6 +104,9 @@ if ( _isWater || { _flight getOrDefault ["vanishes", false] } ) exitWith {
 {
     _x setDropInterval (SMOULDER * getNumber (configFile >> "CfgCloudlets" >> (_flight get "trail" select _forEachIndex) >> "interval"));
 } forEach (_entry get "sources");
+
+private _light = _entry get "light";
+if ( !isNull _light ) then { _light setLightBrightness ((_flight get "glow") min GLOW_GROUND) };
 
 _entry set ["start", CBA_missionTime];
 _entry set ["phase", PHASE_FALL];

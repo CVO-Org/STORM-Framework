@@ -906,11 +906,12 @@ A space station or a rocket burns up in the atmosphere: it crosses the sky, brea
 
 - **For Zeus:** the modules `storm_sfx_debris_Module_SpaceDebris` (harmless) and `..._Module_SpaceDebris_Dangerous`.
 - **In a script:** `[getPosASL myCar, true] call storm_sfx_debris_fnc_spaceDebris`, `true` for the dangerous one.
-- **In the sky:** the whole object, 17 to 20 m, flies in a straight line for 9 seconds. About 600 m above the ground it breaks up with a flash, and the bang arrives later. For this event everything can be seen for 6 km, if the view distance allows it.
+- **In the sky:** the whole object, 17 to 20 m, flies in a straight line for 8 seconds, in a flame that is much larger than itself, because it is 3 km away at first. About 600 m above the ground it breaks up with a flash, and the bang arrives later. For this event everything can be seen for 6 km, if the view distance allows it.
 - **The parts:** 4 large ones, 10 smaller ones, and 8 that burn up in the air. All start at the same place with about the same speed, but the air slows light ones down more (`drag`). So they come down one after the other, in a strip of a few hundred metres along the way. This takes 9 to 14 seconds. One large part comes down at the chosen place.
 - **Wreckage** burns and smokes for up to 2 minutes, and lies there for 4 minutes, large parts for 15. It is only for the eyes: one can walk through it.
 - **Damage:** the large parts are deadly within 12 m, the smaller ones within 2.5 m. A building within 6 m of a large part collapses. The rest is as for the [meteors](#meteors).
 - **How:** `storm_sfx_debris_fnc_findBreakUp` looks for a free way, first with the direction of the storm. The server calculates the ways of the parts one by one while the whole object is still flying, so there is no hitch at the break-up.
+- **On the ground** the light of an object is at most 1.5 (`glow`), for meteors too. The bright one of the flight turned the dust of the impact into a white wall at night.
 - **In a storm:** no storm of the mod uses it. Missions can use the effect presets `storm_sfx_debris_SpaceDebris`, `..._Large` and their `_Dangerous` versions like the other debris: single parts, without the break-up. The presets `..._Whole` and `..._Burning` are only for the event.
 
 ### Armageddon
