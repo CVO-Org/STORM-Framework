@@ -244,6 +244,14 @@
                 <English>Large meteor, lethal</English>
                 <German>Großer Meteorit, tödlich</German>
             </Key>
+            <Key ID="STR_storm_sfx_debris_module_SpaceDebris">
+                <English>Space debris, harmless</English>
+                <German>Weltraumschrott, harmlos</German>
+            </Key>
+            <Key ID="STR_storm_sfx_debris_module_SpaceDebris_Dangerous">
+                <English>Space debris, lethal</English>
+                <German>Weltraumschrott, tödlich</German>
+            </Key>
         </Container>
     </Package>
 </Project>

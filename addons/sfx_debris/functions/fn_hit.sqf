@@ -1,5 +1,8 @@
 #include "..\script_component.hpp"
 
+// brightest light of an object on the ground. The bright one of its flight would turn the dust into a white wall at night
+#define GLOW_GROUND 1.5
+
 // a trail has this many times fewer particles once the object has stopped
 #define SMOULDER 5
 
@@ -27,7 +30,8 @@
 
 /*
 * Author: Zorn
-* Client: an object has arrived. Dust, a flash, sound, and then it falls down to where it stays. In the sea it is gone at once.
+* Client: an object has arrived. Dust, a flash, sound, and then it falls down to where it stays. It is gone at once in the sea, or if it
+* breaks up in the air ("vanishes" in the flight).
 *
 * Arguments:
 * 0: Object, one of storm_sfx_debris_objects <HASHMAP>
@@ -82,13 +86,13 @@ if ( _brightness > 0 ) then {
     _entry set ["flashend", CBA_missionTime + FLASH_TIME];
 };
 
-if ( _isWater ) exitWith {
+if ( _isWater || { _flight getOrDefault ["vanishes", false] } ) exitWith {
     deleteVehicle (_entry get "sources");
     _entry set ["sources", []];
     deleteVehicle (_entry get "light");
     (_entry get "object") hideObject true;
 
-    // only for the splash and the flash
+    // only for the splash or the fireball, and the flash
     _entry set ["position", _impact];
     _entry set ["direction", [0, 1, 0]];
     _entry set ["up", [0, 0, 1]];
@@ -100,6 +104,9 @@ if ( _isWater ) exitWith {
 {
     _x setDropInterval (SMOULDER * getNumber (configFile >> "CfgCloudlets" >> (_flight get "trail" select _forEachIndex) >> "interval"));
 } forEach (_entry get "sources");
+
+private _light = _entry get "light";
+if ( !isNull _light ) then { _light setLightBrightness ((_flight get "glow") min GLOW_GROUND) };
 
 _entry set ["start", CBA_missionTime];
 _entry set ["phase", PHASE_FALL];

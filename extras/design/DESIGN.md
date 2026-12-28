@@ -51,6 +51,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `presets` | The storm presets that ship with the mod |
 | `modules` | Storm module for Zeus and Eden |
 | `editor` | Preset editor, a scenario for mission makers (see [Preset editor](#preset-editor-141)) |
+| `feedback` | Scenario to watch and rate the storms (see [Feedback scenario](#feedback-scenario)) |
 
 Effect addons depend on `core`, never on each other. `core` does not know any effect by name. Only `presets` depends on all of them.
 
@@ -920,6 +921,20 @@ A **single large meteor** with 5 to 8 small ones within 250 m around it, all fro
 - **Buildings:** only `Meteor_Large_Dangerous` harms them (`damageBuilding` 1.3). A building within 9 m of the impact collapses, one within 40 m gets damage. Nobody inside a building that collapses is protected, and the meteor lies in its ruin. Buildings that are invulnerable, hidden or that the game has no ruin for stay as they are. Ruins stay after the storm, like after any other explosion.
 - A hill on the way can stop a flat flight. So a single object tries up to 10 ways, first other angles and then other directions, and takes the first that ends within 5 m, or the closest one.
 
+### Space debris
+
+A space station or a rocket burns up in the atmosphere: it crosses the sky, breaks up, and its parts come down. An event of its own, with and without a storm.
+
+- **For Zeus:** the modules `storm_sfx_debris_Module_SpaceDebris` (harmless) and `..._Module_SpaceDebris_Dangerous`.
+- **In a script:** `[getPosASL myCar, true] call storm_sfx_debris_fnc_spaceDebris`, `true` for the dangerous one.
+- **In the sky:** the whole object, 17 to 20 m, flies in a straight line for 8 seconds, in a flame that is much larger than itself, because it is 3 km away at first. About 600 m above the ground it breaks up with a flash, and the bang arrives later. For this event everything can be seen for 6 km, if the view distance allows it.
+- **The parts:** 4 large ones, 10 smaller ones, and 8 that burn up in the air. All start at the same place with about the same speed, but the air slows light ones down more (`drag`). So they come down one after the other, in a strip of a few hundred metres along the way. This takes 9 to 14 seconds. One large part comes down at the chosen place.
+- **Wreckage** burns and smokes for up to 2 minutes, and lies there for 4 minutes, large parts for 15. It is only for the eyes: one can walk through it.
+- **Damage:** the large parts are deadly within 12 m, the smaller ones within 2.5 m. A building within 6 m of a large part collapses. The rest is as for the [meteors](#meteors).
+- **How:** `storm_sfx_debris_fnc_findBreakUp` looks for a free way, first with the direction of the storm. The server calculates the ways of the parts one by one while the whole object is still flying, so there is no hitch at the break-up.
+- **On the ground** the light of an object is at most 1.5 (`glow`), for meteors too. The bright one of the flight turned the dust of the impact into a white wall at night.
+- **In a storm:** no storm of the mod uses it. Missions can use the effect presets `storm_sfx_debris_SpaceDebris`, `..._Large` and their `_Dangerous` versions like the other debris: single parts, without the break-up. The presets `..._Whole` and `..._Burning` are only for the event.
+
 ### Armageddon
 
 Meteors that break through dark clouds, for the storm `Armageddon`: larger and faster than `Meteors`, with black smoke. On average two per second at full intensity, and a large one every 25 seconds (`Armageddon_Large`).
@@ -940,6 +955,7 @@ Meteors that break through dark clouds, for the storm `Armageddon`: larger and f
 - **End of the storm:** all objects of the slot disappear at once, also those in the air. Those can't harm anything any more.
 - **Models and sounds** are from the base game (`a3\structures_f`, `a3\sounds_f\weapons\hits`), except for:
   - The hailstone, made by `extras/models/make_hailstone.py`: the game has no small ball of ice.
+  - The wreckage, made by `extras/models/make_wreck.py` with a metal texture of the game.
   - The rocks, made by `extras/models/make_rocks.py` with the lava texture of the game. The rocks of the game are groups of boulders, 5 to 12 m wide, which look odd when they are scaled down. Nearly all of its small stones have a roadway LOD, or moss on one side.
 
 ### Damage
@@ -952,7 +968,7 @@ Meteors that break through dark clouds, for the storm `Armageddon`: larger and f
 
 ### Limit
 
-At most 40 objects at once on a client. For a new one, the oldest disappears. Objects that come down further than 1,500 m from the camera aren't created at all, a large meteor not further than 5 km, objects below 20 cm like hailstones not further than 40 m. The damage doesn't depend on it. At intensity 1, `Rocks` has about 20 live objects per group of players, `Debris` about 4 and `Hailstones` about 20. Objects below 20 cm also sound different: quieter, with their own recordings of hail, and their preset is only heard within 60 m.
+At most 40 objects at once on a client. For a new one, the oldest disappears. Objects that come down further than 1,500 m from the camera aren't created at all, a large meteor not further than 5 km, everything of a [break-up](#space-debris) not further than 6 km, objects below 20 cm like hailstones not further than 40 m. The damage doesn't depend on it. At intensity 1, `Rocks` has about 20 live objects per group of players, `Debris` about 4 and `Hailstones` about 20. Objects below 20 cm also sound different: quieter, with their own recordings of hail, and their preset is only heard within 60 m.
 
 Measured in the suite `debris`, rocks with both trails and a light, script time per frame: 0.25 ms for 10 objects, 0.48 ms for 20 and 0.87 ms for 40. The game stayed at 100 FPS each time, which seems to be its cap there, so the frame rate shows no difference.
 
@@ -1460,6 +1476,20 @@ class CfgStorm_Presets {
 
 - `autotest`: the config export of a known change matches the expected text; editor text survives export and import unchanged; values of the wrong type or outside the limits are ignored by `storm_core_fnc_addEffectPreset`; every preset of the mod fits its definitions; library actions work on a test variable instead of the real profile entry.
 - By hand: the dialog, Live, teleports, date changes during a storm.
+
+## Feedback scenario
+
+A scenario that ships with the mod, for players and developers. A list shows every storm preset of the loaded mods with its last rating. The scenario plays one of them or all of them, and after each storm a dialog asks for a rating.
+
+- Own addon `feedback`, built like `editor`: the mission holds only the player unit, calls `storm_feedback_fnc_run` and turns on ACE Weather (`cba_settings.sqf`). All logic is in the addon. It is not part of `editor`, because the editor is a tool for mission makers and this is for everyone who plays. It uses the list of terrains of `editor`.
+- **One mission for both:** `hemtt launch feedback` opens the folder `addons/feedback/missions/StormFeedback.Altis` in the Eden editor and starts the preview by itself (`init3DEN.sqf`). The scenario from the list runs the same folder out of the PBO.
+- The storms come from `CfgStorm_Presets`, so new ones take part by themselves.
+- **Time of day and clouds** are in the list. The game has no screen for mission parameters in singleplayer. They are kept in `uiNamespace`, so they stay when another terrain is loaded.
+- **Terrain:** changes like in the editor (`playScriptedMission`). The places (field, town, forest and so on) are searched at the start, so no terrain needs config. The new mission has no `cba_settings.sqf`: with ACE Weather turned off in the settings of the player there is no temperature.
+- **Ratings** are saved in the profile (`storm_feedback_ratings`) and written to the RPT, where `tools\feedback-report.ps1` reads them.
+- **Export:** "Copy ratings" copies all ratings as Markdown for a GitHub issue: a table, the notes, and folded in the ratings as JSON. "New GitHub issue" opens the page for it in the browser. The game can't send the text itself. To get the table and the CSV, copy the text of the issue into a file and run `tools\feedback-report.ps1 <file>`. GitHub allows 65536 characters per issue; a longer export leaves out the JSON.
+
+Self test: `tools\autotest.ps1 -Mission feedback` with a file `selftest.txt` in the mission folder. The file is not in git, and `project.toml` keeps it out of the PBO. For the scenario from the PBO, set `storm_feedback_selftest` to `true` in `uiNamespace` before it starts.
 
 ## Testing
 

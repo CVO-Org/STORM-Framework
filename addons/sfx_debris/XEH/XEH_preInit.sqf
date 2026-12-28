@@ -16,4 +16,5 @@
 if ( isServer ) then {
     [QGVAR(drop), FUNC(handleDrop)] call CBA_fnc_addEventHandler;
     [QGVAR(meteor), FUNC(handleMeteor)] call CBA_fnc_addEventHandler;
+    [QGVAR(spaceDebris), FUNC(handleSpaceDebris)] call CBA_fnc_addEventHandler;
 };

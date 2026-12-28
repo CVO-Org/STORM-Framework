@@ -39,6 +39,20 @@ autotest_editor_rows = {
 };
 
 [
+    ["Scenarios", {
+        // the preset editor and the feedback scenario, as the list of scenarios sees them
+        {
+            private _scenario = configFile >> "CfgMissions" >> "Missions" >> _x;
+            [_x + " is there", isClass _scenario] call autotest_fnc_check;
+            private _folder = getText (_scenario >> "directory");
+            [_x + ": mission files", ["mission.sqm", "description.ext", "init.sqf"] select { !fileExists (_folder + "\" + _x) }, []] call autotest_fnc_checkEqual;
+            private _name = getText (_scenario >> "briefingName");
+            [_x + ": name", _name isNotEqualTo "" && { !("STR_" in _name) }, _name] call autotest_fnc_check;
+        } forEach ["storm_editor_Scenario", "storm_feedback_Scenario"];
+        private _text = getText (configFile >> "CfgMissions" >> "Missions" >> "storm_feedback_Scenario" >> "overviewText");
+        ["overview text of the feedback scenario", _text isNotEqualTo "" && { !("STR_" in _text) }, _text] call autotest_fnc_check;
+    }],
+
     ["Action and settings", {
         uiNamespace setVariable ["storm_editor_settings", nil];
         private _before = count actionIDs player;
