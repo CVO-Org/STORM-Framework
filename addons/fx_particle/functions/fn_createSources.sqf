@@ -24,6 +24,7 @@ private _sources = [];
 for "_i" from 1 to (_count max 1) do {
     private _source = "#particlesource" createVehicleLocal [0, 0, 0];
     _source setParticleClass _cloudlet;
+    [_source, _cloudlet] call FUNC(alignSource);
     _sources pushBack [_source, [], 0, -1];
 };
 

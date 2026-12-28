@@ -7,12 +7,14 @@
     // Sand streak: a long, thin, torn streak of sand that the wind carries over the ground, about knee high.
     // The source stands still for a moment (holdTime in CfgStorm_Own.hpp), so the wind draws a line of streaks
     class GVAR(Sand_Band_Own): GVAR(base) {
-        particleShape = QPATHTOF(data\sand_bands.p3d);
-        particleType = "Billboard";
-        particleFSNtieth = 4;
-        particleFSIndex = 0;
-        particleFSFrameCount = 1;
-        particleFSLoop = 0;
+        // a flat 3D object that lies along the wind. As a billboard it turned with the camera, and lay across the view of someone who
+        // looked along the wind
+        particleShape = QPATHTOF(data\streak_sand_1.p3d);
+        particleType = "SpaceObject";
+        GVAR(alongWind) = 1;        // see storm_fx_particle_fnc_alignSource
+        // colour and see-through come from the material of the model, the game ignores color[] here. The light does too, so no class for the night
+        color[] = {{1, 1, 1, 1}};
+        colorVar[] = {0, 0, 0, 0};
 
         lifeTime = 4.5;
         lifeTimeVar = 0.8;
@@ -35,97 +37,32 @@
         volume = 1;
         rubbing = 5;
 
-        size[] = {1.5, 2.5, 3.2, 4, 4.5};
-        sizeVar = 0.5;
-        // the texture is grey 200 with alpha up to 0.75. Bright like dry sand: darker than the ground, it looked like
-        // dirty patches. Invisible at the start, so a new streak doesn't pop up
-        color[] = {{0.8, 0.68, 0.5, 0}, {0.86, 0.73, 0.53, 1}, {0.86, 0.73, 0.53, 0.9}, {0.86, 0.73, 0.53, 0.5}, {0.8, 0.68, 0.5, 0}};
-        colorVar[] = {0.03, 0.03, 0.03, 0.1};
+        // metres long. It can't fade in and out, so it grows and shrinks
+        size[] = {0, 4, 6, 7, 8, 5, 0};
+        sizeVar = 0;                // more than 0, and it would pop up and vanish at that size
         animationSpeed[] = {1};
     };
     class GVAR(Sand_Band_Own_2): GVAR(Sand_Band_Own) {
-        particleFSIndex = 1;
+        particleShape = QPATHTOF(data\streak_sand_2.p3d);
     };
     class GVAR(Sand_Band_Own_3): GVAR(Sand_Band_Own) {
-        particleFSIndex = 2;
+        particleShape = QPATHTOF(data\streak_sand_3.p3d);
     };
     class GVAR(Sand_Band_Own_4): GVAR(Sand_Band_Own) {
-        particleFSIndex = 3;
+        particleShape = QPATHTOF(data\streak_sand_4.p3d);
     };
 
-    // at night: lamps light up the whole particle, so darker and fainter
-    class GVAR(Sand_Band_Own_Night): GVAR(Sand_Band_Own) {
-        color[] = {{0.3, 0.25, 0.18, 0}, {0.36, 0.3, 0.21, 0.9}, {0.36, 0.3, 0.21, 0.75}, {0.36, 0.3, 0.21, 0.4}, {0.3, 0.25, 0.18, 0}};
-        colorVar[] = {0.02, 0.02, 0.02, 0.05};
-    };
-    class GVAR(Sand_Band_Own_2_Night): GVAR(Sand_Band_Own_Night) {
-        particleFSIndex = 1;
-    };
-    class GVAR(Sand_Band_Own_3_Night): GVAR(Sand_Band_Own_Night) {
-        particleFSIndex = 2;
-    };
-    class GVAR(Sand_Band_Own_4_Night): GVAR(Sand_Band_Own_Night) {
-        particleFSIndex = 3;
-    };
-
-    // the same in white, for blown snow
     class GVAR(Snow_Band_Own): GVAR(Sand_Band_Own) {
-        color[] = {{0.93, 0.96, 1, 0}, {0.97, 0.99, 1, 1}, {0.97, 0.99, 1, 0.9}, {0.97, 0.99, 1, 0.5}, {0.93, 0.96, 1, 0}};
+        particleShape = QPATHTOF(data\streak_snow_1.p3d);
     };
-    class GVAR(Snow_Band_Own_2): GVAR(Sand_Band_Own_2) {
-        color[] = {{0.93, 0.96, 1, 0}, {0.97, 0.99, 1, 1}, {0.97, 0.99, 1, 0.9}, {0.97, 0.99, 1, 0.5}, {0.93, 0.96, 1, 0}};
+    class GVAR(Snow_Band_Own_2): GVAR(Sand_Band_Own) {
+        particleShape = QPATHTOF(data\streak_snow_2.p3d);
     };
-    class GVAR(Snow_Band_Own_3): GVAR(Sand_Band_Own_3) {
-        color[] = {{0.93, 0.96, 1, 0}, {0.97, 0.99, 1, 1}, {0.97, 0.99, 1, 0.9}, {0.97, 0.99, 1, 0.5}, {0.93, 0.96, 1, 0}};
+    class GVAR(Snow_Band_Own_3): GVAR(Sand_Band_Own) {
+        particleShape = QPATHTOF(data\streak_snow_3.p3d);
     };
-    class GVAR(Snow_Band_Own_4): GVAR(Sand_Band_Own_4) {
-        color[] = {{0.93, 0.96, 1, 0}, {0.97, 0.99, 1, 1}, {0.97, 0.99, 1, 0.9}, {0.97, 0.99, 1, 0.5}, {0.93, 0.96, 1, 0}};
-    };
-    class GVAR(Snow_Band_Own_Night): GVAR(Sand_Band_Own_Night) {
-        color[] = {{0.34, 0.36, 0.4, 0}, {0.42, 0.45, 0.5, 0.9}, {0.42, 0.45, 0.5, 0.75}, {0.42, 0.45, 0.5, 0.4}, {0.34, 0.36, 0.4, 0}};
-    };
-    class GVAR(Snow_Band_Own_2_Night): GVAR(Sand_Band_Own_2_Night) {
-        color[] = {{0.34, 0.36, 0.4, 0}, {0.42, 0.45, 0.5, 0.9}, {0.42, 0.45, 0.5, 0.75}, {0.42, 0.45, 0.5, 0.4}, {0.34, 0.36, 0.4, 0}};
-    };
-    class GVAR(Snow_Band_Own_3_Night): GVAR(Sand_Band_Own_3_Night) {
-        color[] = {{0.34, 0.36, 0.4, 0}, {0.42, 0.45, 0.5, 0.9}, {0.42, 0.45, 0.5, 0.75}, {0.42, 0.45, 0.5, 0.4}, {0.34, 0.36, 0.4, 0}};
-    };
-    class GVAR(Snow_Band_Own_4_Night): GVAR(Sand_Band_Own_4_Night) {
-        color[] = {{0.34, 0.36, 0.4, 0}, {0.42, 0.45, 0.5, 0.9}, {0.42, 0.45, 0.5, 0.75}, {0.42, 0.45, 0.5, 0.4}, {0.34, 0.36, 0.4, 0}};
-    };
-
-    // TRIAL, to be removed: larger ones
-    class GVAR(Snow_Band_Own_Big): GVAR(Snow_Band_Own) {
-        size[] = {3, 5, 7, 8.5, 10};
-        sizeVar = 1;
-    };
-    class GVAR(Snow_Band_Own_2_Big): GVAR(Snow_Band_Own_2) {
-        size[] = {3, 5, 7, 8.5, 10};
-        sizeVar = 1;
-    };
-    class GVAR(Snow_Band_Own_3_Big): GVAR(Snow_Band_Own_3) {
-        size[] = {3, 5, 7, 8.5, 10};
-        sizeVar = 1;
-    };
-    class GVAR(Snow_Band_Own_4_Big): GVAR(Snow_Band_Own_4) {
-        size[] = {3, 5, 7, 8.5, 10};
-        sizeVar = 1;
-    };
-    class GVAR(Sand_Band_Own_Big): GVAR(Sand_Band_Own) {
-        size[] = {3, 5, 7, 8.5, 10};
-        sizeVar = 1;
-    };
-    class GVAR(Sand_Band_Own_2_Big): GVAR(Sand_Band_Own_2) {
-        size[] = {3, 5, 7, 8.5, 10};
-        sizeVar = 1;
-    };
-    class GVAR(Sand_Band_Own_3_Big): GVAR(Sand_Band_Own_3) {
-        size[] = {3, 5, 7, 8.5, 10};
-        sizeVar = 1;
-    };
-    class GVAR(Sand_Band_Own_4_Big): GVAR(Sand_Band_Own_4) {
-        size[] = {3, 5, 7, 8.5, 10};
-        sizeVar = 1;
+    class GVAR(Snow_Band_Own_4): GVAR(Sand_Band_Own) {
+        particleShape = QPATHTOF(data\streak_snow_4.p3d);
     };
 
     // only for the close-up picture in tools\pictures\particles: the band class with its shape and picture

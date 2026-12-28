@@ -5,6 +5,7 @@ class CfgFunctions {
             file = PATH_TO_FUNC;
 
             class adaptAmount {};
+            class alignSource {};
             class apply {};
             class createSources {};
             class findPlace {};

@@ -54,6 +54,9 @@ if ( _inside isNotEqualTo _wasInside ) then {
 private _interval = _preset get "interval";
 if ( _night && { _preset get "intervalnight" > 0 } ) then { _interval = _preset get "intervalnight" };
 
+// the wind may have turned
+{ [_x select 0, _cloudlet] call FUNC(alignSource) } forEach _sources;
+
 // all sources together drop as many as a single one would
 _interval = ([_interval, [_preset, _intensity, _object] call FUNC(getAmount)] call FUNC(getInterval)) * count _sources;
 { (_x select 0) setDropInterval _interval } forEach _sources;
