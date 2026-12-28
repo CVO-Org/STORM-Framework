@@ -16,6 +16,7 @@ class CfgFunctions {
             class getIntensity {};
             class getPreset {};
             class getStormSlots {};
+            class getVisibility {};
             class getWarnings {};
             class handleEarly {};
             class handleRequest {};

@@ -28,7 +28,8 @@
 
 params ["_center", "_preset"];
 
-private _radius = _preset get "placeradius";
+// smaller in dense fog, see storm_fx_particle_fnc_update
+private _radius = _preset getOrDefault ["reach", _preset get "placeradius"];
 private _height = (_preset get "height") + random (_preset get "placeheight");
 private _way = wind vectorMultiply FREE_TIME;
 private _place = [_center select 0, _center select 1, -1000];

@@ -160,6 +160,23 @@ autotest_helper_fnc_checkNoLeaves = {
         [{ isNull _gone }, 2] call autotest_fnc_waitFor;
         ["a deleted tree is dropped", count ([[player], _values, 1, _picked, { [] }, 110] call storm_sfx_leaves_fnc_selectTrees), 2] call autotest_fnc_checkEqual;
 
+        // fog: 30 m of sight, and wind from the west
+        call autotest_helper_fnc_leavesDelete;
+        private _fnc_tree = { [_this] call autotest_helper_fnc_leavesTree };
+        private _seen   = [20, 0, 0] call _fnc_tree;
+        private _upwind = [-60, 0, 0] call _fnc_tree;
+        private _down   = [60, 0, 0] call _fnc_tree;
+        private _side   = [0, 60, 0] call _fnc_tree;
+        autotest_leavesStandIns = [_seen, _upwind, _down, _side];
+        private _fnc_names = { private _list = _this apply { ["seen", "upwind", "down", "side"] select (autotest_leavesStandIns find (_x select 0)) }; _list sort true; _list };
+        _values set ["maxtrees", 20];
+        ["clear air: all trees within the radius", ([[player], _values, 1, [], _find, 100, 20000, [10, 0, 0]] call storm_sfx_leaves_fnc_selectTrees) call _fnc_names, ["down", "seen", "side", "upwind"]] call autotest_fnc_checkEqual;
+        private _fog = [[player], _values, 1, [], _find, 100, 30, [10, 0, 0]] call storm_sfx_leaves_fnc_selectTrees;
+        ["fog: those that can be seen, and those upwind", _fog call _fnc_names, ["seen", "upwind"]] call autotest_fnc_checkEqual;
+        ["fog without wind: only those that can be seen", ([[player], _values, 1, [], _find, 100, 30, [0, 0, 0]] call storm_sfx_leaves_fnc_selectTrees) call _fnc_names, ["seen"]] call autotest_fnc_checkEqual;
+        ["they stay if the fog gets a bit denser", ([[player], _values, 1, _fog, { [] }, 110, 27, [10, 0, 0]] call storm_sfx_leaves_fnc_selectTrees) call _fnc_names, ["seen", "upwind"]] call autotest_fnc_checkEqual;
+        _values set ["maxtrees", 6];
+
         ["the player is a target", player in (call storm_sfx_leaves_fnc_getTargets)] call autotest_fnc_check;
 
         call autotest_helper_fnc_leavesDelete;

@@ -48,6 +48,22 @@ autotest_fog_sample = {
 };
 
 [
+    ["How far one can see", {
+        // Altis, Stratis, VR ...: fogBeta0Max 0.05. The dynamic fog of a sandstorm lets one see about 13 m
+        ["condition: a terrain with normal fog", getNumber (configFile >> "CfgWorlds" >> worldName >> "fogBeta0Max"), 0.05] call autotest_fnc_checkEqual;
+        {
+            _x params ["_fog", "_altitude", "_expected"];
+            private _got = [_altitude, _fog] call storm_core_fnc_getVisibility;
+            [format ["fog %1 at %2 m: about %3 m", _fog, _altitude, _expected], abs (_got - _expected) < 0.05 * _expected, _got] call autotest_fnc_check;
+        } forEach [
+            [[0, 0, 0], 0, 20000], [[1, 0, 0], 0, 16], [[0.7, 0, 0], 100, 55.5], [[0.4, 0.0157, 180], 0, 12.9], [[0.4, 0.0157, 180], 180, 217]
+        ];
+
+        if ( isClass (configFile >> "CfgWorlds" >> "Enoch") ) then {
+            ["on Livonia the same fog lets one see ten times as far", round ([0, [1, 0, 0], "Enoch"] call storm_core_fnc_getVisibility), 160] call autotest_fnc_checkEqual;
+        };
+    }],
+
     ["Mix of two fogs", {
         {
             _x params ["_name", "_from", "_to", "_part", "_expected"];
