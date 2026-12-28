@@ -24,13 +24,10 @@ autotest_helper_fnc_blinkHandlers = {
 };
 
 autotest_helper_fnc_blinks = { !isNil "storm_sfx_blink_blink" };
-autotest_helper_fnc_blinkDisplay = { uiNamespace getVariable ["storm_sfx_blink_display", displayNull] };
-// how much of the screen the upper lid covers, soft edge included, 0 without lids. Closed: about 0.9
+// how far the lids are closed, 0 without lids and 1 closed
 autotest_helper_fnc_lidHeight = {
-    private _display = call autotest_helper_fnc_blinkDisplay;
-    if ( isNull _display ) exitWith { 0 };
-    (ctrlPosition (_display displayCtrl 1)) params ["", "_y", "", "_h"];
-    (_y + _h - safeZoneY) / safeZoneH
+    if ( isNil "storm_sfx_blink_lidsHandle" || { !ppEffectEnabled storm_sfx_blink_lidsHandle } ) exitWith { 0 };
+    storm_sfx_blink_lids select 0
 };
 
 // nothing that runs every frame, no blur
@@ -45,9 +42,10 @@ autotest_helper_fnc_checkClear = {
 
 // the eyes have recovered and the timer has ended
 autotest_helper_fnc_checkNoBlinking = {
-    ["after the storm"] call autotest_helper_fnc_checkClear;
+    // first, because squinting blurs the picture until the eyes have recovered
     ["no timer left", [{ [storm_sfx_blink_fnc_tick] call autotest_helper_fnc_blinkHandlers isEqualTo 0 }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
-    ["no lids left", isNull (call autotest_helper_fnc_blinkDisplay)] call autotest_fnc_check;
+    ["after the storm"] call autotest_helper_fnc_checkClear;
+    ["no lids left", isNil "storm_sfx_blink_lidsHandle"] call autotest_fnc_check;
     private _variables = allVariables missionNamespace select {
         (_x select [0, 16]) == "storm_sfx_blink_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
@@ -61,6 +59,8 @@ autotest_helper_fnc_freshEyes = {
     isNil {
         if ( !isNil "storm_sfx_blink_irritation" ) then { storm_sfx_blink_irritation = 0; storm_sfx_blink_grit = 0 };
         [true] call storm_sfx_blink_fnc_endBlink;
+        storm_sfx_blink_keyLeft = nil;
+        storm_sfx_blink_calmed = nil;
         if ( !isNil "storm_sfx_blink_series" ) then { [] call storm_sfx_blink_fnc_endSeries };
     };
 };
@@ -129,7 +129,7 @@ autotest_helper_fnc_logRoof = {
                 ["classname", "storm_sfx_blink_" + _name], ["scope", 2], ["effect", "blink"]
             ] + _values)];
         } forEach [
-            // irritates fast, but a series still ends: 5 points per second during a series, 12.5 off per blink
+            // irritates fast, but a series still ends: 1 to 3 points per second during a series, 12.5 off per blink
             ["Fast",  [ ["irritation", 10], ["gogglesdust", 50] ]],
             // never irritates the eyes by itself
             ["Quiet", [ ["irritation", 0] ]],
@@ -160,14 +160,33 @@ autotest_helper_fnc_logRoof = {
 
     ["Lids and squinting", {
         private _closure = [0, 0.15, 0.3, 0.45, 0.725, 1, 2] apply { round (([_x] call storm_sfx_blink_fnc_getClosure) * 100) };
-        ["a blink begins and ends with open eyes", _closure, [0, 50, 100, 100, 50, 0, 0]] call autotest_fnc_checkEqual;
+        ["a blink begins and ends with open eyes", _closure, [0, 50, 100, 100, 33, 0, 0]] call autotest_fnc_checkEqual;
 
         // a flutter that starts half closed and stays a bit closed, like the second blink of a double blink
         _closure = [0, 0.3, 0.45, 1] apply { round (([_x, 0.6, 0.4, 0.3] call storm_sfx_blink_fnc_getClosure) * 100) };
         ["from, depth and until", _closure, [40, 60, 60, 30]] call autotest_fnc_checkEqual;
 
+        _closure = [0, 0.1, 0.2, 0.6, 1] apply { round (([_x, 1, 0, 0, 0.2, 0.6] call storm_sfx_blink_fnc_getClosure) * 100) };
+        ["closing and closed parts of a blink", _closure, [0, 50, 100, 100, 0]] call autotest_fnc_checkEqual;
+
         private _squint = [0, 20, 60, 100, 200] apply { round (([_x] call storm_sfx_blink_fnc_getSquint) * 1000) };
         ["squinting from 20 on, clearly visible at 60", _squint, [0, 0, 424, 600, 600]] call autotest_fnc_checkEqual;
+
+        // [half the width, half the height] of the ellipse
+        private _fnc_shape = { (([_this, 0.9] call storm_sfx_blink_fnc_getLids) select 6) select [0, 2] };
+        (0 call _fnc_shape) params ["_width", "_height"];
+        // the corner of the screen is at 0.5, 0.5
+        private _corner = sqrt ((0.5 / _width) ^ 2 + (0.5 / _height) ^ 2) ^ ((([0, 0.9] call storm_sfx_blink_fnc_getLids) select 6) select 6);
+        ["open eyes: the corners of the screen stay bright", _corner < 0.02, _corner] call autotest_fnc_check;
+        ["closed eyes: nothing is left open", (1 call _fnc_shape) select 1, 0] call autotest_fnc_checkEqual;
+        private _heights = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1] apply { (_x call _fnc_shape) select 1 };
+        private _sorted = +_heights;
+        _sorted sort false;
+        ["they close evenly", _heights, _sorted] call autotest_fnc_checkEqual;
+        private _widths = [0.2, 0.4, 0.6, 0.8] apply { (_x call _fnc_shape) select 0 };
+        _sorted = +_widths;
+        _sorted sort false;
+        ["and get narrower", _widths isEqualTo _sorted && { (_widths select 2) < 0.9 * (_widths select 1) }, _widths] call autotest_fnc_check;
     }],
 
     ["Storm and wind: the stronger counts", {
@@ -386,7 +405,7 @@ autotest_helper_fnc_logRoof = {
         storm_sfx_blink_irritation = 50;
         uiSleep 0.6;
         private _lid = call autotest_helper_fnc_lidHeight;
-        ["at 50 the lids are a bit closed", _lid > 0.25 && { _lid < 0.4 }, _lid] call autotest_fnc_check;
+        ["at 50 the lids are a bit closed", _lid > 0.28 && { _lid < 0.48 }, _lid] call autotest_fnc_check;
 
         // a storm never begins with a blink
         storm_sfx_blink_irritation = 69.5;
@@ -471,6 +490,34 @@ autotest_helper_fnc_logRoof = {
         ["the blink comes after aiming", [autotest_helper_fnc_blinks, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
         call autotest_helper_fnc_freshEyes;
     }, 60],
+
+    ["The lids waver, and the picture gets blurred", {
+        call autotest_helper_fnc_freshEyes;
+        private _offsets = [];
+        isNil {
+            private _before = storm_sfx_blink_irritation;
+            storm_sfx_blink_irritation = 60;
+            for "_i" from 1 to 200 do {
+                // as if every one of them was over at once
+                storm_sfx_blink_waver = [[0, 0, 0, 0], +(missionNamespace getVariable ["storm_sfx_blink_waver", [0, 0, 0, 0]])] select (_i > 1);
+                storm_sfx_blink_waver set [3, 0];
+                [] call storm_sfx_blink_fnc_updateWaver;
+                _offsets pushBack (([] call storm_sfx_blink_fnc_getSquint) - 0.4243);
+            };
+            storm_sfx_blink_irritation = _before;
+            storm_sfx_blink_waver = nil;
+        };
+        ["never more than 5 %", selectMax (_offsets apply { abs _x }) <= 0.0501, [selectMin _offsets, selectMax _offsets]] call autotest_fnc_check;
+        ["in both directions", selectMin _offsets < -0.02 && { selectMax _offsets > 0.02 }, [selectMin _offsets, selectMax _offsets]] call autotest_fnc_check;
+
+        private _blurs = [];
+        isNil {
+            private _before = storm_sfx_blink_irritation;
+            { storm_sfx_blink_irritation = _x; _blurs pushBack round (100 * ([] call storm_sfx_blink_fnc_getBlur)) } forEach [0, 20, 60, 100];
+            storm_sfx_blink_irritation = _before;
+        };
+        ["the blur grows with the irritation", _blurs, [0, 0, 28, 80]] call autotest_fnc_checkEqual;
+    }],
 
     ["Grit and rubbing the eyes", {
         call autotest_helper_fnc_freshEyes;
@@ -566,10 +613,13 @@ autotest_helper_fnc_logRoof = {
         ["storm_sfx_blink_set_strength", 1, 0, "client"] call CBA_settings_fnc_set;
 
         // closed lids have the darkness of the blink, not that of squinting
-        [1, 1, 0, 0, 0.4, 0] call storm_sfx_blink_fnc_startBlink;
+        isNil {
+            [1, 1, 0, 0, 0.4, 0] call storm_sfx_blink_fnc_startBlink;
+            storm_sfx_blink_blink set ["closed", 0.2];
+            storm_sfx_blink_blink set ["opens", 0.7];
+        };
         uiSleep 0.38;
-        private _display = call autotest_helper_fnc_blinkDisplay;
-        private _alpha = (ctrlTextColor (_display displayCtrl 1)) param [3, -1];
+        private _alpha = (missionNamespace getVariable ["storm_sfx_blink_lids", [0, -1]]) select 1;
         ["closed lids", call autotest_helper_fnc_lidHeight > 0.8, call autotest_helper_fnc_lidHeight] call autotest_fnc_check;
         ["as dark as the blink", abs (_alpha - 0.4) < 0.01, _alpha] call autotest_fnc_check;
         call autotest_helper_fnc_freshEyes;
@@ -580,17 +630,40 @@ autotest_helper_fnc_logRoof = {
         ["blink_Quiet", 0, 1] call storm_core_fnc_request;
         uiSleep 1.5;
         call autotest_helper_fnc_freshEyes;
-        storm_sfx_blink_irritation = 50;
+        storm_sfx_blink_irritation = 0;
         ["the key blinks", [] call storm_sfx_blink_fnc_keyBlink] call autotest_fnc_check;
         ["a blink runs", call autotest_helper_fnc_blinks] call autotest_fnc_check;
-        // the storm Quiet doesn't irritate: the eyes also recover by up to 5 points per run of the timer
-        ["it eases the eyes", storm_sfx_blink_irritation <= 40 && { storm_sfx_blink_irritation >= 15 }, storm_sfx_blink_irritation] call autotest_fnc_check;
         ["not during a blink", [] call storm_sfx_blink_fnc_keyBlink, false] call autotest_fnc_checkEqual;
-        ["the blink ends", [{ !(call autotest_helper_fnc_blinks) }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
+        private _blinks = [4.5] call autotest_helper_fnc_recordBlinks;
+        ["one press makes 2 to 4 blinks", count _blinks >= 2 && { count _blinks <= 4 }, count _blinks] call autotest_fnc_check;
+        ["then it is over", isNil "storm_sfx_blink_keyLeft" && { !(call autotest_helper_fnc_blinks) }] call autotest_fnc_check;
+
+        // the relief of single blinks, without the recovery by the timer in between
+        private _relief = [];
+        isNil {
+            for "_i" from 1 to 20 do {
+                storm_sfx_blink_irritation = 50;
+                storm_sfx_blink_keyLeft = 1;
+                [] call storm_sfx_blink_fnc_nextKeyBlink;
+                [] call storm_sfx_blink_fnc_endBlink;
+                _relief pushBack (50 - storm_sfx_blink_irritation);
+            };
+        };
+        ["each one eases the eyes by 4 to 8 points", selectMin _relief >= 4 && { selectMax _relief <= 8 }, [selectMin _relief, selectMax _relief]] call autotest_fnc_check;
+
+        // the irritation comes back slowly
+        private _calm = [];
+        isNil {
+            { storm_sfx_blink_calmed = [diag_tickTime - _x, 6]; _calm pushBack round (100 * ([] call storm_sfx_blink_fnc_getCalm)) } forEach [0, 3, 6, 60];
+        };
+        ["after a blink the irritation counts 10 %, and all of it when its time is over", _calm, [10, 55, 100, 100]] call autotest_fnc_checkEqual;
+
         ["not again within a second", [] call storm_sfx_blink_fnc_keyBlink, false] call autotest_fnc_checkEqual;
-        uiSleep 1;
+        uiSleep 1.1;
         ["after a second it works again", [] call storm_sfx_blink_fnc_keyBlink] call autotest_fnc_check;
-        [{ !(call autotest_helper_fnc_blinks) }, 2] call autotest_fnc_waitFor;
+        [{ isNil "storm_sfx_blink_keyLeft" }, 6] call autotest_fnc_waitFor;
+        storm_sfx_blink_irritation = 0;
+        uiSleep 0.6;
         ["key blinks have no blur", ppEffectEnabled storm_sfx_blink_blurHandle, false] call autotest_fnc_checkEqual;
         ["the key exists", !isNil { ["storm - SFX Blink", "storm_sfx_blink_key_blink"] call CBA_fnc_getKeybind }] call autotest_fnc_check;
         call autotest_helper_fnc_freshEyes;
@@ -686,8 +759,7 @@ autotest_helper_fnc_logRoof = {
         isNil {
             // as if the script had stopped with the lids fully closed
             [storm_sfx_blink_blink get "handle"] call CBA_fnc_removePerFrameHandler;
-            storm_sfx_blink_lids = [1, 1];
-            [] call storm_sfx_blink_fnc_drawLids;
+            [1, 1] call storm_sfx_blink_fnc_showLids;
         };
         private _start = diag_tickTime;
         ["the lids are gone", [{ call autotest_helper_fnc_lidHeight isEqualTo 0 }, 4] call autotest_fnc_waitFor] call autotest_fnc_check;
@@ -699,12 +771,10 @@ autotest_helper_fnc_logRoof = {
         // the timer stops as well, with the lids at their worst
         isNil {
             [storm_sfx_blink_tickHandle] call CBA_fnc_removePerFrameHandler;
-            storm_sfx_blink_lids = [1, 1];
-            storm_sfx_blink_lidsShown = diag_tickTime;
-            "storm_sfx_blink_layer" cutRsc ["storm_sfx_blink_Lids", "PLAIN", 1, false];
+            [1, 1] call storm_sfx_blink_fnc_showLids;
         };
         ["condition: the lids are closed", call autotest_helper_fnc_lidHeight > 0.8] call autotest_fnc_check;
-        ["the game removes them after 2 seconds", [{ isNull (call autotest_helper_fnc_blinkDisplay) }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["their own timer removes them after 2 seconds", [{ isNil "storm_sfx_blink_lidsHandle" }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
         storm_sfx_blink_tickHandle = [storm_sfx_blink_fnc_tick, 0.5] call CBA_fnc_addPerFrameHandler;
     }],
 

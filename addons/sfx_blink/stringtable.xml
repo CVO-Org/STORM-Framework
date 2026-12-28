@@ -55,8 +55,8 @@
                 <German>Dunkelheit</German>
             </Key>
             <Key ID="STR_storm_sfx_blink_entry_darkness_desc">
-                <English>How dark a blink gets: 0 not at all, 1 black.</English>
-                <German>Wie dunkel ein Blinzeln wird: 0 gar nicht, 1 schwarz.</German>
+                <English>How dark the lids are: 0 not at all, 1 black.</English>
+                <German>Wie dunkel die Lider sind: 0 gar nicht, 1 schwarz.</German>
             </Key>
             <Key ID="STR_storm_sfx_blink_entry_gogglesDust">
                 <English>Dust on goggles</English>

@@ -15,9 +15,11 @@ class CfgFunctions {
             class getFogFactor {};
             class getGusts {};
             class getLocalValues {};
+            class getNaturalTemperature {};
             class getPlayerAltitude {};
             class getRainParams {};
             class getTargets {};
+            class getTemperatureShift {};
             class getValue {};
             class localLoop {};
             class mixFog {};
@@ -26,6 +28,7 @@ class CfgFunctions {
             class setValue {};
             class switchRainParams {};
             class takeBaseline {};
+            class updateTemperature {};
             class weatherApply {};
             class weatherGetWarnings {};
             class weatherRemove {};

@@ -1,19 +1,17 @@
 #include "..\script_component.hpp"
 
-// seconds after which the layer is shown again, well before the game removes it (duration in RscTitles.hpp)
-#define REFRESH 1
-
 /*
 * Author: Zorn
-* Client: shows the lids. The layer is removed by the game 2 seconds after it was last shown, so the lids never stay if
-* the timer or a blink stops.
+* Client: shows the lids, or takes them away if they are open.
 *
 * Notes:
-* - storm_sfx_blink_lids holds [closure, darkness] for storm_sfx_blink_fnc_drawLids.
+* - storm_sfx_blink_lids holds [closure, darkness, closure at the start, seconds until they are there].
+* - storm_sfx_blink_lidsHandle is the post process effect. It only exists while the lids can be seen.
 *
 * Arguments:
-* 0: How far the lids are closed, 0 open .. 1 closed <NUMBER>
-* 1: Darkness of the lids, 0..1 <NUMBER>
+* 0: How far the lids are closed, 0 to 1 <NUMBER>
+* 1: How dark they are, 1 is black <NUMBER>
+* 2: Seconds until they are there. The game moves them in between, every frame <NUMBER> (default: 0)
 *
 * Return Value:
 * None
@@ -24,22 +22,23 @@
 * Public: No
 */
 
-params ["_closure", "_darkness"];
+// next to and after the colours of fx_post, or those would change the black of the lids
+#define PRIORITY 1640
 
-private _display = uiNamespace getVariable [QGVAR(display), displayNull];
+params ["_closure", "_darkness", ["_time", 0]];
 
-if ( _closure <= 0 || { _darkness <= 0 } ) exitWith {
-    GVAR(lids) = nil;
-    if ( !isNull _display ) then { QGVAR(layer) cutText ["", "PLAIN"] };
-    uiNamespace setVariable [QGVAR(display), nil];
+if ( _closure <= 0 || { _darkness <= 0 } ) exitWith { [] call FUNC(clearLids) };
+
+if ( isNil QGVAR(lidsHandle) ) then {
+    GVAR(lidsHandle) = ["ColorCorrections", PRIORITY] call FUNC(createEffect);
+    GVAR(lidsGuard)  = [FUNC(guardLids), TICK] call CBA_fnc_addPerFrameHandler;
+    // begins open
+    GVAR(lidsHandle) ppEffectAdjust ([0, _darkness] call FUNC(getLids));
+    GVAR(lidsHandle) ppEffectCommit 0;
+    GVAR(lidsHandle) ppEffectEnable true;
 };
 
-GVAR(lids) = [_closure, _darkness];
-
-if ( isNull _display || { diag_tickTime > GETMGVAR(lidsShown,0) + REFRESH } ) exitWith {
-    GVAR(lidsShown) = diag_tickTime;
-    // not on the map. The game divides the duration of the layer by the third value, so it has to be 1. Draws in onLoad
-    QGVAR(layer) cutRsc [QGVAR(Lids), "PLAIN", 1, false];
-};
-
-[] call FUNC(drawLids);
+GVAR(lids)      = [_closure, _darkness, [] call FUNC(getLidsNow), _time];
+GVAR(lidsShown) = diag_tickTime;
+GVAR(lidsHandle) ppEffectAdjust ([_closure, _darkness] call FUNC(getLids));
+GVAR(lidsHandle) ppEffectCommit _time;

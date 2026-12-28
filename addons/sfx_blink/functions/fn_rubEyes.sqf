@@ -22,10 +22,11 @@ if !( [] call FUNC(canRub) ) exitWith { false };
 GVAR(lastRub) = diag_tickTime;
 
 // the lids go on from where they are
-private _from = GETMGVAR(lids,[ARR_2(0,0)]) select 0;
+private _from = [] call FUNC(getLidsNow);
 [true] call FUNC(endBlink);
 if ( GVAR(series) ) then { [] call FUNC(endSeries) };
 
+GVAR(keyLeft) = nil;
 GVAR(grit)    = 0;
 GVAR(held)    = 0;
 GVAR(delayed) = false;
@@ -36,5 +37,10 @@ if ( !isNil "ace_common_fnc_doGesture" && { stance player isNotEqualTo "PRONE" }
     [player, "gestureWipeFace"] call ace_common_fnc_doGesture;
 };
 
-[RUB_DURATION, 1, _from min 0.9, [] call FUNC(getSquint), 1, 0] call FUNC(startBlink);
+// a blink counts from where squinting leaves the lids, and that is less now
+private _squint = [] call FUNC(getSquint);
+_from = ((_from - _squint) / (1 - _squint)) max 0;
+[RUB_DURATION, 1, _from min 0.9, 0, 1, 0] call FUNC(startBlink);
+// at once, or the eyes would be open for a frame
+[] call FUNC(blinkFrame);
 true

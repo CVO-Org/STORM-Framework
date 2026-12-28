@@ -50,6 +50,7 @@
     class GVAR(Heatwave): GVAR(ClearSky) {
         wind = 1.5;
         temperature = 12;
+        temperatureMin = 32;
     };
 
     class GVAR(Gale): GVAR(base) {
@@ -72,6 +73,7 @@
         waves = 0.5;
         lightnings = 0;
         temperature = -10;
+        temperatureMax = -3;
         humidity = 0.25;
     };
 
@@ -83,6 +85,7 @@
         waves = 0;
         lightnings = 0;
         temperature = -20;
+        temperatureMax = -10;
         humidity = 0.25;
     };
 

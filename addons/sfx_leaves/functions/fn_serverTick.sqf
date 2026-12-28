@@ -31,7 +31,11 @@ if ( _source isEqualTo [] ) then {
     GVAR(active) = nil;
 } else {
     _source params ["_name", "_values", "_intensity"];
-    GVAR(active) = [call FUNC(getTargets), _values, _intensity, GETMGVAR(active,[])] call FUNC(selectTrees);
+    private _targets = call FUNC(getTargets);
+    // the one in the densest fog: a pilot above it must not bring back the trees that nobody on the ground can see
+    private _visibility = 20000;
+    { _visibility = _visibility min ([(getPosASL _x) select 2] call EFUNC(core,getVisibility)) } forEach _targets;
+    GVAR(active) = [_targets, _values, _intensity, GETMGVAR(active,[]), FUNC(findTrees), CBA_missionTime, _visibility, wind] call FUNC(selectTrees);
 
     private _sent = (round (_intensity / INTENSITY_STEP) * INTENSITY_STEP) max INTENSITY_STEP;
     { _list pushBack [_x select 0, _name, _sent, _x select 1] } forEach GVAR(active);

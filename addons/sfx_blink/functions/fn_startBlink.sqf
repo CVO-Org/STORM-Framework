@@ -33,6 +33,7 @@ params ["_duration", "_depth", "_from", "_until", "_darkness", "_blur", ["_serie
 
 if ( !isNil QGVAR(blink) ) exitWith {};
 
+private _closed = CLOSING_MIN + random (CLOSING_MAX - CLOSING_MIN);
 GVAR(blink) = createHashMapFromArray [
     ["start",    diag_tickTime],
     ["unit",     player],
@@ -41,10 +42,14 @@ GVAR(blink) = createHashMapFromArray [
     ["depth",    _depth],
     ["from",     _from],
     ["until",    _until],
+    ["closed",   _closed],
+    ["opens",    _closed + CLOSED_MIN + random (CLOSED_MAX - CLOSED_MIN)],
     ["darkness", _darkness],
     ["blur",     _blur],
     ["series",   _series],
     ["double",   _double],
+    // the squinting changes with every blink, and the lids may still be on their way
+    ["squint",   if ( _from > 0 ) then { [] call FUNC(getSquint) } else { [] call FUNC(getLidsNow) }],
 
     ["handle",   [FUNC(blinkFrame)] call CBA_fnc_addPerFrameHandler]
 ];

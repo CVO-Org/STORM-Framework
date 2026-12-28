@@ -43,8 +43,8 @@ if ( isNil QGVAR(sources) ) then {
     GVAR(moveHandle)  = [FUNC(moveSources)] call CBA_fnc_addPerFrameHandler;
     GVAR(adaptHandle) = [{ [diag_fps] call FUNC(adaptAmount) }, 1] call CBA_fnc_addPerFrameHandler;
 };
-// at the end: with the particles for the night, with those for the inside of a building
-GVAR(sources) set [_slot, [_name, _preset, _sources, false, false]];
+// at the end: with the particles for the night, with those for the inside of a building, radius of the circle if it isn't that of the class
+GVAR(sources) set [_slot, [_name, _preset, _sources, false, false, -1]];
 
 // in the same frame, so nothing is dropped at the wrong place or with the interval of the class
 [] call FUNC(moveSources);

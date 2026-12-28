@@ -12,7 +12,7 @@
 // Limits that no preset and no setting can change, so that blinks never flicker.
 // Seconds between two series of blinks, at least, in real time
 #define MIN_PAUSE 3
-// Seconds a blink takes, at most. The duration of the layer in RscTitles.hpp has to be longer
+// Seconds a blink takes, at most. LID_TIMEOUT has to be longer
 #define MAX_DURATION 1
 
 // Seconds between two runs of the timer
@@ -27,19 +27,38 @@
 #define DECAY 2
 // points per second once nothing irritates the eyes any more (no storm, no wind): after a storm they are clear within seconds
 #define DECAY_CALM 10
-// during a series the eyes get irritated half as fast, so that a dense storm doesn't keep the player blinking forever
-#define SERIES_RATE 0.5
-// points one blink takes away, random in between. A blink on the key takes away more
+// During a blink and right after it, only this part of the irritation counts. Then it goes back to all of it within CALM_MIN
+// to CALM_MAX seconds, random after every blink.
+// So a blink helps for a while, and a dense storm doesn't keep the player blinking forever
+#define CALM_RATE 0.1
+#define CALM_MIN 4
+#define CALM_MAX 14
+// points one blink takes away, random in between. A blink on the key takes away less, but there are always several
 #define RELIEF_MIN 5
 #define RELIEF_MAX 20
-#define KEY_RELIEF_MIN 10
-#define KEY_RELIEF_MAX 25
-// seconds between two blinks on the key, at least, in real time
+#define KEY_RELIEF_MIN 4
+#define KEY_RELIEF_MAX 8
+// how many blinks one press of the key makes, and the seconds between two of them
+#define KEY_BLINKS_MIN 2
+#define KEY_BLINKS_MAX 4
+#define KEY_GAP_MIN 0.12
+#define KEY_GAP_MAX 0.5
+// seconds after the blinks of the key until it works again, in real time
 #define KEY_COOLDOWN 1
+// how dark it gets, no matter which storm
+#define KEY_DARKNESS 0.9
 
 // One blink: seconds, random in between
 #define BLINK_DURATION_MIN 0.15
 #define BLINK_DURATION_MAX 0.5
+// chance of a heavy blink, and the seconds it takes longer
+#define HEAVY_CHANCE 0.15
+#define HEAVY_DURATION 0.3
+// Every blink moves differently. Parts of its time: closing, and closed at least and at most. The rest is for opening
+#define CLOSING_MIN 0.2
+#define CLOSING_MAX 0.36
+#define CLOSED_MIN 0.08
+#define CLOSED_MAX 0.28
 // chance that a blink only flutters: the lids close to FLUTTER_MIN..FLUTTER_MAX of what squinting leaves open
 #define FLUTTER_CHANCE 0.2
 #define FLUTTER_MIN 0.4
@@ -81,19 +100,38 @@
 // seconds that make the first blink afterwards longer, after the full HOLD_MAX. Together with BLINK_DURATION_MAX at most MAX_DURATION
 #define STRAIN_DURATION 0.5
 
-// The pictures of the lids: height in parts of the screen, and the line in the picture (0 top, 1 bottom, in the middle of its width)
-// where two overlapping soft edges are about as dark as one lid. The lines meet at LID_MEET, in parts of the screen from the top
-#define LID_HEIGHT 0.9
-#define LID_LINE 0.683
-#define LID_MEET 0.58
+// The lids are a dark ellipse around the open part of the eye, see storm_sfx_blink_fnc_getLids. The look is from Zorn, made with the
+// post process editor. In parts of the screen, so 0.5 is from the middle to its side
+// Half the width of the ellipse when the lids are nearly closed, and how much wider it is when they are open: squinting narrows it from
+// the sides, too
+#define LID_WIDTH 0.32
+#define LID_WIDTH_OPEN 0.32
+// how it gets darker from the middle to the edge of the ellipse: distance ^ LID_SOFTNESS. A higher number has a harder edge
+#define LID_SOFTNESS 3
+// brightness and contrast outside of it, for a darkness of LID_DARKNESS
+#define LID_DARKNESS 0.95
+#define LID_BRIGHTNESS 0.21
+#define LID_CONTRAST 0.39
+// how far below the middle of the screen the lids meet: the upper one comes further down
+#define LID_CENTER 0.08
+// seconds after which the lids disappear if no script shows them any more. Longer than TICK and MAX_DURATION
+#define LID_TIMEOUT 2
 
-// Squinting: the lids start to close at SQUINT_START and are at SQUINT_MAX at 100. 1 would be closed. Up to about a third, only
-// their soft edge is on the screen. They close fast at first (power below 1), so they show as soon as some sand is in the eyes
+// Squinting: the lids start to close at SQUINT_START and are at SQUINT_MAX at 100. 1 would be closed. Up to about 0.1
+// nothing of them can be seen. They close fast at first (power below 1), so they show as soon as some sand is in the eyes
 #define SQUINT_START 20
 #define SQUINT_MAX 0.6
 #define SQUINT_POWER 0.5
-// how dark the lids are while squinting
-#define SQUINT_ALPHA 0.9
+// Seconds the lids take to the next value of the timer. A bit longer than TICK, so they never stand still in between
+#define SQUINT_COMMIT (1.2 * TICK)
+// The lids are never quite still: now and then they go to another place, at most this far from where they should be. Random strength
+// and speed. Seconds in between, on average: with slightly and with badly irritated eyes
+#define WAVER_MAX 0.05
+#define WAVER_PAUSE_START 6
+#define WAVER_PAUSE_END 2
+// blur of the picture while squinting, at 100. It grows slowly at first (power above 1)
+#define SQUINT_BLUR 0.8
+#define SQUINT_BLUR_POWER 1.5
 
 // goggle dust: points for one more stage of dust on the lens
 #define DUST_STAGE 100

@@ -13,6 +13,8 @@
 * - A tree is dropped when its time is up, when it is destroyed, when no player is within radius any more,
 *   or when its group has more trees than the intensity allows.
 * - New trees are never closer to a player than distanceMin.
+* - In fog the radius ends where the sight ends. Then there is a second place upwind of it: nobody sees those trees, but the wind carries
+*   their leaves past the player.
 *
 * Arguments:
 * 0: Units the trees are chosen around <ARRAY>
@@ -21,6 +23,8 @@
 * 3: Trees that drop leaves right now: [tree, kind, time when it stops] for each <ARRAY>
 * 4: Finds trees around a place: [position, radius, how many] -> [[tree, kind], ...] <CODE> (default: storm_sfx_leaves_fnc_findTrees)
 * 5: Time <NUMBER> (default: CBA_missionTime)
+* 6: How far one can see in metres <NUMBER> (default: 20000)
+* 7: Wind <ARRAY> (default: [0, 0, 0])
 *
 * Return Value:
 * The new list of trees, in the same form as argument 3 <ARRAY>
@@ -31,7 +35,7 @@
 * Public: No
 */
 
-params ["_targets", "_values", "_intensity", "_active", ["_find", FUNC(findTrees)], ["_time", CBA_missionTime]];
+params ["_targets", "_values", "_intensity", "_active", ["_find", FUNC(findTrees)], ["_time", CBA_missionTime], ["_visibility", 20000], ["_wind", [0, 0, 0]]];
 
 private _radius      = _values get "radius";
 private _distanceMin = _values get "distancemin";
@@ -39,13 +43,29 @@ private _maxTrees    = _values get "maxtrees";
 private _lifeMin     = _values get "lifemin";
 private _lifeMax     = (_values get "lifemax") max _lifeMin;
 
+// from a player to the place upwind, [] without fog or wind
+private _upwind = [];
+private _margin = 1;
+if ( _visibility < _radius ) then {
+    _radius = _radius min (_visibility max FOG_RADIUS_MIN);
+    _margin = FOG_MARGIN;
+    private _flat = [_wind select 0, _wind select 1, 0];
+    if ( vectorMagnitude _flat >= UPWIND_WIND ) then { _upwind = (vectorNormalized _flat) vectorMultiply (-UPWIND_SHIFT * _radius) };
+};
+
+private _fnc_isNear = {
+    params ["_tree", "_unit", ["_factor", 1]];
+    _unit distance2D _tree <= _radius * _factor
+    || { _upwind isNotEqualTo [] && { ((getPosATL _unit) vectorAdd _upwind) distance2D _tree <= UPWIND_SIZE * _radius * _factor } }
+};
+
 // what may stay
 private _kept = _active select {
     _x params ["_tree", "", "_timeEnd"];
     !isNull _tree
     && { damage _tree < 1 }
     && { _time < _timeEnd }
-    && { _targets findIf { _x distance2D _tree <= _radius } >= 0 }
+    && { _targets findIf { [_tree, _x, _margin] call _fnc_isNear } >= 0 }
 };
 
 // groups: the first remaining unit, everyone within radius of it, and so on
@@ -84,9 +104,14 @@ private _trees = [];
     if ( _missing <= 0 ) then { continue };
 
     // a few more than needed: some may be too close to a player, chosen already, or nearer to another group
-    private _candidates = ([getPosATL _leader, _radius, _missing * 3] call _find) select {
+    private _found = [getPosATL _leader, _radius, _missing * 3] call _find;
+    if ( _upwind isNotEqualTo [] ) then {
+        // both places overlap
+        { _found pushBackUnique _x } forEach ([(getPosATL _leader) vectorAdd _upwind, UPWIND_SIZE * _radius, _missing * 3] call _find);
+    };
+    private _candidates = _found select {
         private _tree = _x select 0;
-        _tree distance2D _leader <= _radius
+        [_tree, _leader] call _fnc_isNear
         && { _kept findIf { (_x select 0) isEqualTo _tree } < 0 }
         && { _trees findIf { (_x select 0) isEqualTo _tree } < 0 }
         && { _targets findIf { _x distance2D _tree < _distanceMin } < 0 }

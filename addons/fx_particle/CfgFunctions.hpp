@@ -11,6 +11,7 @@ class CfgFunctions {
             class findPlaceOutside {};
             class getAmount {};
             class getInterval {};
+            class getReach {};
             class isFree {};
             class isInside {};
             class moveSources {};

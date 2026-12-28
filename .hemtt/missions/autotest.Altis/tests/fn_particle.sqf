@@ -204,7 +204,8 @@ autotest_helper_fnc_sourceError = {
         private _paramsBefore = rainParams;
         0 setRain 0;
         ["condition: it is dry", [{ rain < 0.01 }, 10] call autotest_fnc_waitFor, rain] call autotest_fnc_check;
-        ["no rain, no splashes", [["needsrain", 1]], 1, 0] call _check;
+        // the engine starts rain on its own with these clouds, so it is rarely exactly 0
+        ["no rain, no splashes", [["needsrain", 1]], 1, rain] call _check;
         0 setRain 0.6;
         ["condition: it rains", [{ abs (rain - 0.6) < 0.1 }, 10] call autotest_fnc_waitFor, [rain, overcast]] call autotest_fnc_check;
         ["as much as the rain", [["needsrain", 1]], 1, rain] call _check;
@@ -217,6 +218,27 @@ autotest_helper_fnc_sourceError = {
         setRain _paramsBefore;
         0 setRain _rainBefore;
     }, 40],
+
+    ["Fewer particles, and closer, in dense fog", {
+        private _fnc_reach = {
+            params ["_name", "_visibility"];
+            private _preset = ["CfgStorm_EffectPresets", _name] call storm_core_fnc_getPreset;
+            ([_preset, _preset get "cloudlet", _visibility] call storm_fx_particle_fnc_getReach) apply { round (_x * 100) / 100 }
+        };
+        {
+            _x params ["_name", "_visibility", "_expected"];
+            [format ["%1, sight %2 m", _name, _visibility], [_name, _visibility] call _fnc_reach, _expected] call autotest_fnc_checkEqual;
+        } forEach [
+            ["storm_fx_particle_Dust_100",  20000, [100, 1]],
+            ["storm_fx_particle_Dust_100",  30,    [30, 0.3]],
+            ["storm_fx_particle_Dust_100",  2,     [15, 0.15]],
+            ["storm_fx_particle_Dust_35",   70,    [35, 1]],
+            // places
+            ["storm_fx_particle_SandBands", 15,    [15, 0.75]],
+            // doesn't spread them
+            ["storm_fx_particle_Branches",  5,     [0, 1]]
+        ];
+    }],
 
     ["In a building", {
         private _slot = "autotest_inside";
