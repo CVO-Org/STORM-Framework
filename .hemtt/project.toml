@@ -18,6 +18,7 @@ include = [         # mod.cpp, meta.cpp, LICENSE, logo_ca.paa and logo_co.paa ar
 exclude = [
     "*.psd",        # By default this list is empty
     "*.md",
+    "selftest.txt", # switches the feedback scenario to its self test
 ]
 
 [version]

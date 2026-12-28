@@ -1,13 +1,15 @@
 <#
 .SYNOPSIS
-    Makes a table of the storm ratings of the feedback mission (.hemtt\missions\feedback.Altis) from the RPT.
+    Makes a table of the storm ratings of the scenario STORM Feedback (addons\feedback) from the RPT or an exported text.
 
 .DESCRIPTION
     The mission writes every rating as JSON, split into short parts because the game cuts long lines:
       [storm][feedback] part|R20261223T010203|storm_presets_Sandstorm 2026-12-23T01:05:06Z|1|4|{"round":"R20261223T010203",...|
     When it starts, the mission also writes all ratings saved in the profile. So the newest RPT is enough: the game deletes
     the older ones and keeps only 10. Each rating counts once, no matter how often it is in the files.
-    Older versions wrote a rating in one line ("rating|{...}"). Where the game has cut such a line, only its end is lost.
+    The export of the scenario ("Copy ratings", for GitHub issues) has each rating in one line ("rating|{...}"). Copy the text
+    of the issue into a file and give that file. Older versions wrote such lines to the RPT too. Where the game has cut one,
+    only its end is lost.
     After "Reset ratings" in the mission only newer ratings count, except with -All.
     This script reads every RPT given (default: all RPTs in %LOCALAPPDATA%\Arma 3), keeps the newest rating of each storm
     preset and prints them, the worst first. Storms that were skipped or never rated are listed below the table.
@@ -20,9 +22,10 @@
     .\tools\feedback-report.ps1 -Round R20261223T010203
     .\tools\feedback-report.ps1 -All                       every rating, not only the newest per storm
     .\tools\feedback-report.ps1 C:\rpts\arma3_x64_2026-12-23_01-02-03.rpt
+    .\tools\feedback-report.ps1 C:\rpts\issue.txt          the text of an issue with exported ratings
 #>
 param(
-    # RPT files or folders (all *.rpt inside). Default: %LOCALAPPDATA%\Arma 3.
+    # RPT files, files with exported ratings, or folders (all *.rpt inside). Default: %LOCALAPPDATA%\Arma 3.
     [Parameter(Position = 0, ValueFromRemainingArguments = $true)]
     [string[]] $Path = @(),
     # Only the ratings of these rounds (the id in the lines, e.g. R20261223T010203).

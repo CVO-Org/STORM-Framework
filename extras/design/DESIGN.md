@@ -51,6 +51,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `presets` | The storm presets that ship with the mod |
 | `modules` | Storm module for Zeus and Eden |
 | `editor` | Preset editor, a scenario for mission makers (see [Preset editor](#preset-editor-141)) |
+| `feedback` | Scenario to watch and rate the storms (see [Feedback scenario](#feedback-scenario)) |
 
 Effect addons depend on `core`, never on each other. `core` does not know any effect by name. Only `presets` depends on all of them.
 
@@ -1470,6 +1471,20 @@ class CfgStorm_Presets {
 
 - `autotest`: the config export of a known change matches the expected text; editor text survives export and import unchanged; values of the wrong type or outside the limits are ignored by `storm_core_fnc_addEffectPreset`; every preset of the mod fits its definitions; library actions work on a test variable instead of the real profile entry.
 - By hand: the dialog, Live, teleports, date changes during a storm.
+
+## Feedback scenario
+
+A scenario that ships with the mod, for players and developers. A list shows every storm preset of the loaded mods with its last rating. The scenario plays one of them or all of them, and after each storm a dialog asks for a rating.
+
+- Own addon `feedback`, built like `editor`: the mission holds only the player unit, calls `storm_feedback_fnc_run` and turns on ACE Weather (`cba_settings.sqf`). All logic is in the addon. It is not part of `editor`, because the editor is a tool for mission makers and this is for everyone who plays. It uses the list of terrains of `editor`.
+- **One mission for both:** `hemtt launch feedback` opens the folder `addons/feedback/missions/StormFeedback.Altis` in the Eden editor and starts the preview by itself (`init3DEN.sqf`). The scenario from the list runs the same folder out of the PBO.
+- The storms come from `CfgStorm_Presets`, so new ones take part by themselves.
+- **Time of day and clouds** are in the list. The game has no screen for mission parameters in singleplayer. They are kept in `uiNamespace`, so they stay when another terrain is loaded.
+- **Terrain:** changes like in the editor (`playScriptedMission`). The places (field, town, forest and so on) are searched at the start, so no terrain needs config. The new mission has no `cba_settings.sqf`: with ACE Weather turned off in the settings of the player there is no temperature.
+- **Ratings** are saved in the profile (`storm_feedback_ratings`) and written to the RPT, where `tools\feedback-report.ps1` reads them.
+- **Export:** "Copy ratings" copies all ratings as Markdown for a GitHub issue: a table, the notes, and folded in the ratings as JSON. "New GitHub issue" opens the page for it in the browser. The game can't send the text itself. To get the table and the CSV, copy the text of the issue into a file and run `tools\feedback-report.ps1 <file>`. GitHub allows 65536 characters per issue; a longer export leaves out the JSON.
+
+Self test: `tools\autotest.ps1 -Mission feedback` with a file `selftest.txt` in the mission folder. The file is not in git, and `project.toml` keeps it out of the PBO. For the scenario from the PBO, set `storm_feedback_selftest` to `true` in `uiNamespace` before it starts.
 
 ## Testing
 
