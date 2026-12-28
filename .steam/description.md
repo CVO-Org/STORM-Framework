@@ -22,6 +22,7 @@ Each storm combines several effects:
 - **Zeus modules:** the same, live during the mission
 - **Single modules:** lightning strikes, harmless or lethal, and falling leaves on a tree, for Eden and Zeus
 - **STORM Editor:** a scenario in which you change a storm and see it in the game at once. Then copy it into your mission
+- **STORM Feedback:** a scenario in which you watch all storms and rate them. Copy your ratings and send them to us
 - **Own presets:** missions can bring their own storms and effect presets, and Eden modules can create them without writing config
 - Works on a dedicated server and for players who join later
 
