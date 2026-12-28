@@ -326,7 +326,7 @@ All in the addon `presets`, taken over from the old beta. Zorn played and rated 
 
 - The fog is the dynamic one, with nearly the values of the old beta, see [Fog](#fog).
 - Players without eye protection blink: `Sand` in the sandstorms (0.6 in the light one), `Snow` in the snowstorms (0.3 in the calm ones).
-- All use the sounds `WindLong`, `WindBursts` and `Gusts`, and `reducedVisibility` for the AI with `coef` 1, because their fog is the densest one.
+- All use the sound `WindBursts` on top of the wind that is always there, and `reducedVisibility` for the AI with `coef` 1, because their fog is the densest one.
 - A sandstorm has about 3,500 live particles, a snowstorm 7,700, the calm ones 6,000 (see [Particle limit](#particle-limit)).
 - The autotest suite `stormPresets` starts every one of them with all effects.
 
@@ -566,7 +566,7 @@ The server reads the setting whenever a storm starts or changes, so a change cou
 - **The engine's gusts are 0** on every machine for the whole storm, from the first frame. The baseline keeps the value from before, and it comes back when the storm ends. A gust that the engine drew before the storm stays, but it is as small as the wind was then.
 - **Our gusts** are added to the wind in the wind loop, every frame, on the server only. `setWind` is global, so clients and late joiners get the same wind. The loop runs for the whole storm, not only during the transition.
 - A gust rises and falls smoothly (sine squared) over 5 to 12 seconds, comes up to 15 degrees from the side, and has a random strength of 40 to 100 %. Between two gusts there is a pause of 0.5 to 1.5 times `gustPause`.
-- **Strength:** the strongest gust is `gusts x 0.4 x wind speed` on top of the wind. A sandstorm with 10 m/s and gusts 1 has gusts of up to 4 m/s, a hurricane with 30 m/s up to 12 m/s.
+- **Strength:** the strongest gust is `gusts x 0.4 x wind speed` on top of the wind. A sandstorm with 15 m/s and gusts 1 has gusts of up to 6 m/s, a hurricane with 30 m/s up to 12 m/s.
 - **In presets:** `gusts` (0..1) is the strength. It moves with the intensity like the other values, from what was set last to `gusts x intensity`, so at the end of a storm the gusts fade out with the transition and nothing is left. `gustPause` (seconds, optional, default 12) is how often: 6 for `Hurricane`, 8 for `Gale`, 25 for `SnowStorm_Calm`. A preset without `gusts`, or with 0 like `IceFog` and `ClearSky`, has no gusts.
 - A preset with `gusts` but without `wind` doesn't control the wind. There the engine's gusts are set as before, like with Normal.
 - `setGusts` works with and without "Manual Override" for the wind (measured on 2026-12-22), so Advanced works in every mission.
@@ -635,7 +635,12 @@ How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
 ## Client effects
 
 - **Particles:** one local source per slot, placed ahead of the player based on movement and wind. Intensity controls the drop interval. Client settings scale the amount for weaker PCs. Details: [Particles](#particles).
-- **Sound:** a steady wind in 2D, and single gusts in 3D around the player or at the corners of buildings. The entry `type` of the preset decides which:
+- **Wind sound (Zorn, 2026-12-28):** it belongs to no storm. Each client plays the wind of the game all the time (`storm_fx_sound_fnc_windTick`), so one hears as much wind as one sees, also in a mission without a storm.
+  - It starts at 2 m/s, has its full volume at 20, and from 16 m/s a deeper roar joins in. Sections of 20 seconds overlap, because a playing sound can't change its volume.
+  - When the wind rises clearly above its average of the last 15 seconds, a gust is played on top, at most one every 8 seconds. So one hears the gusts of the storm when they come.
+  - Every player has a setting for its volume, 0 turns it off.
+  - The storms only add special sounds: `WindBursts`, hail. Before, they also had `WindLong` and `Gusts`, which played at random times and were too loud for the wind one could see. Both presets still exist for own storms.
+- **Sound of a storm:** steady layers in 2D, and single gusts in 3D around the player or at the corners of buildings. The entry `type` of the preset decides which:
   - `"ambience"`: 2D with `playSoundUI`, for the atmosphere. Sections of 20 seconds overlap by 5 seconds, so there is no break. A playing sound can't change its volume, so every section gets the one for its middle. It follows the storm in steps of 15 seconds. `volume` is for intensity 1, up to `intensityStart` the layer is silent: the wind plays all the time, the hurricane joins in from 0.5. `AmbienceHail` is the patter of both hailstorms.
   - `"corner"`: 3D with `say3D`, at one of the two corners of a building nearby where the wind has to go around it. In open terrain a gust somewhere around, but only after `pauseMax`.
   - `"around"`: 3D, somewhere around the player. `direction` is `"WIND"` (from upwind), `"RAND"` or degrees. The height is that of the followed object, so aircraft hear the sounds too.
