@@ -203,8 +203,9 @@ autotest_helper_fnc_sourceError = {
         private _rainBefore = rain;
         private _paramsBefore = rainParams;
         0 setRain 0;
-        ["condition: it is dry", [{ rain isEqualTo 0 }, 20] call autotest_fnc_waitFor, rain] call autotest_fnc_check;
-        ["no rain, no splashes", [["needsrain", 1]], 1, 0] call _check;
+        ["condition: it is dry", [{ rain < 0.01 }, 10] call autotest_fnc_waitFor, rain] call autotest_fnc_check;
+        // the engine starts rain on its own with these clouds, so it is rarely exactly 0
+        ["no rain, no splashes", [["needsrain", 1]], 1, rain] call _check;
         0 setRain 0.6;
         ["condition: it rains", [{ abs (rain - 0.6) < 0.1 }, 10] call autotest_fnc_waitFor, [rain, overcast]] call autotest_fnc_check;
         ["as much as the rain", [["needsrain", 1]], 1, rain] call _check;
