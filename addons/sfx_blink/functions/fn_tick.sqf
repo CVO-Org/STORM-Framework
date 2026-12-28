@@ -56,7 +56,7 @@ if ( _canBlink ) then {
     private _strength = SET(strength);
 
     if ( _rate > 0 && { _strength > 0 } && { [player] call EFUNC(core,isExposed) } ) then {
-        if ( GVAR(series) ) then { _rate = _rate * SERIES_RATE };
+        _rate = _rate * ([] call FUNC(getCalm));
         GVAR(irritation) = (GVAR(irritation) + _rate * _strength * TICK) min IRRITATION_MAX;
         if ( GVAR(irritation) >= GRIT_START ) then { GVAR(grit) = (GVAR(grit) + _rate * _strength * GRIT_RATE * TICK) min GRIT_MAX };
     } else {
@@ -76,7 +76,7 @@ if ( _canBlink ) then {
         if !( GVAR(delayed) || GVAR(series) ) then { GVAR(held) = (GVAR(held) - TICK) max 0 };
     };
 
-    if ( !GVAR(series) && { _strength > 0 } && { isNil QGVAR(blink) } && { _isDue && !_hold } && { diag_tickTime >= GVAR(lastSeries) + MIN_PAUSE } ) then {
+    if ( !GVAR(series) && { _strength > 0 } && { isNil QGVAR(blink) } && { isNil QGVAR(keyLeft) } && { _isDue && !_hold } && { diag_tickTime >= GVAR(lastSeries) + MIN_PAUSE } ) then {
         [] call FUNC(startSeries);
     };
 };
@@ -85,7 +85,9 @@ if ( _canBlink ) then {
 
 // a blink draws the lids itself. In the gap of a double blink they stay half closed for the next one
 if ( isNil QGVAR(blink) && { !(GVAR(series) && GVAR(fastBlink)) } ) then {
-    [[0, [] call FUNC(getSquint)] select _canBlink, SQUINT_ALPHA] call FUNC(showLids);
+    [] call FUNC(updateWaver);
+    [[0, [] call FUNC(getBlur)] select _canBlink, SQUINT_COMMIT] call FUNC(showBlur);
+    [[0, [] call FUNC(getSquint)] select _canBlink, [] call FUNC(getDarkness), SQUINT_COMMIT] call FUNC(showLids);
 };
 
 if ( isNil QGVAR(slots) && { !SET(background) } && { GVAR(irritation) <= 0 } && { !GVAR(series) } && { isNil QGVAR(blink) } ) then {
