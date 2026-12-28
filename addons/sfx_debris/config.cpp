@@ -25,7 +25,7 @@ class CfgPatches {
         skipWhenMissingDependencies = 1;
 
         // List of objects (CfgVehicles classes) contained in the addon. Important also for Zeus content (units and groups)
-        units[] = {QGVAR(Module_Meteor), QGVAR(Module_Meteor_Dangerous)};
+        units[] = {QGVAR(Module_Meteor), QGVAR(Module_Meteor_Dangerous), QGVAR(Module_SpaceDebris), QGVAR(Module_SpaceDebris_Dangerous)};
 
         // List of weapons (CfgWeapons classes) contained in the addon.
         weapons[] = {};

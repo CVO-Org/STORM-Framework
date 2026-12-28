@@ -915,6 +915,20 @@ A **single large meteor** with 5 to 8 small ones within 250 m around it, all fro
 - **Buildings:** only `Meteor_Large_Dangerous` harms them (`damageBuilding` 1.3). A building within 9 m of the impact collapses, one within 40 m gets damage. Nobody inside a building that collapses is protected, and the meteor lies in its ruin. Buildings that are invulnerable, hidden or that the game has no ruin for stay as they are. Ruins stay after the storm, like after any other explosion.
 - A hill on the way can stop a flat flight. So a single object tries up to 10 ways, first other angles and then other directions, and takes the first that ends within 5 m, or the closest one.
 
+### Space debris
+
+A space station or a rocket burns up in the atmosphere: it crosses the sky, breaks up, and its parts come down. An event of its own, with and without a storm.
+
+- **For Zeus:** the modules `storm_sfx_debris_Module_SpaceDebris` (harmless) and `..._Module_SpaceDebris_Dangerous`.
+- **In a script:** `[getPosASL myCar, true] call storm_sfx_debris_fnc_spaceDebris`, `true` for the dangerous one.
+- **In the sky:** the whole object, 17 to 20 m, flies in a straight line for 8 seconds, in a flame that is much larger than itself, because it is 3 km away at first. About 600 m above the ground it breaks up with a flash, and the bang arrives later. For this event everything can be seen for 6 km, if the view distance allows it.
+- **The parts:** 4 large ones, 10 smaller ones, and 8 that burn up in the air. All start at the same place with about the same speed, but the air slows light ones down more (`drag`). So they come down one after the other, in a strip of a few hundred metres along the way. This takes 9 to 14 seconds. One large part comes down at the chosen place.
+- **Wreckage** burns and smokes for up to 2 minutes, and lies there for 4 minutes, large parts for 15. It is only for the eyes: one can walk through it.
+- **Damage:** the large parts are deadly within 12 m, the smaller ones within 2.5 m. A building within 6 m of a large part collapses. The rest is as for the [meteors](#meteors).
+- **How:** `storm_sfx_debris_fnc_findBreakUp` looks for a free way, first with the direction of the storm. The server calculates the ways of the parts one by one while the whole object is still flying, so there is no hitch at the break-up.
+- **On the ground** the light of an object is at most 1.5 (`glow`), for meteors too. The bright one of the flight turned the dust of the impact into a white wall at night.
+- **In a storm:** no storm of the mod uses it. Missions can use the effect presets `storm_sfx_debris_SpaceDebris`, `..._Large` and their `_Dangerous` versions like the other debris: single parts, without the break-up. The presets `..._Whole` and `..._Burning` are only for the event.
+
 ### Armageddon
 
 Meteors that break through dark clouds, for the storm `Armageddon`: larger and faster than `Meteors`, with black smoke. On average two per second at full intensity, and a large one every 25 seconds (`Armageddon_Large`).
@@ -935,6 +949,7 @@ Meteors that break through dark clouds, for the storm `Armageddon`: larger and f
 - **End of the storm:** all objects of the slot disappear at once, also those in the air. Those can't harm anything any more.
 - **Models and sounds** are from the base game (`a3\structures_f`, `a3\sounds_f\weapons\hits`), except for:
   - The hailstone, made by `extras/models/make_hailstone.py`: the game has no small ball of ice.
+  - The wreckage, made by `extras/models/make_wreck.py` with a metal texture of the game.
   - The rocks, made by `extras/models/make_rocks.py` with the lava texture of the game. The rocks of the game are groups of boulders, 5 to 12 m wide, which look odd when they are scaled down. Nearly all of its small stones have a roadway LOD, or moss on one side.
 
 ### Damage
@@ -947,7 +962,7 @@ Meteors that break through dark clouds, for the storm `Armageddon`: larger and f
 
 ### Limit
 
-At most 40 objects at once on a client. For a new one, the oldest disappears. Objects that come down further than 1,500 m from the camera aren't created at all, a large meteor not further than 5 km, objects below 20 cm like hailstones not further than 40 m. The damage doesn't depend on it. At intensity 1, `Rocks` has about 20 live objects per group of players, `Debris` about 4 and `Hailstones` about 20. Objects below 20 cm also sound different: quieter, with their own recordings of hail, and their preset is only heard within 60 m.
+At most 40 objects at once on a client. For a new one, the oldest disappears. Objects that come down further than 1,500 m from the camera aren't created at all, a large meteor not further than 5 km, everything of a [break-up](#space-debris) not further than 6 km, objects below 20 cm like hailstones not further than 40 m. The damage doesn't depend on it. At intensity 1, `Rocks` has about 20 live objects per group of players, `Debris` about 4 and `Hailstones` about 20. Objects below 20 cm also sound different: quieter, with their own recordings of hail, and their preset is only heard within 60 m.
 
 Measured in the suite `debris`, rocks with both trails and a light, script time per frame: 0.25 ms for 10 objects, 0.48 ms for 20 and 0.87 ms for 40. The game stayed at 100 FPS each time, which seems to be its cap there, so the frame rate shows no difference.
 
