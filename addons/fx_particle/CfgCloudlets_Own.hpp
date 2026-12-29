@@ -12,7 +12,7 @@
         particleShape = QPATHTOF(data\streak_sand_1.p3d);
         particleType = "SpaceObject";
         GVAR(alongWind) = 1;        // see storm_fx_particle_fnc_alignSource
-        // colour and see-through come from the material of the model, the game ignores color[] here. The light does too, so no class for the night
+        // colour and see-through come from the material of the model, the game ignores color[] here. The night has models with a darker one
         color[] = {{1, 1, 1, 1}};
         colorVar[] = {0, 0, 0, 0};
 
@@ -63,6 +63,31 @@
     };
     class GVAR(Snow_Band_Own_4): GVAR(Sand_Band_Own) {
         particleShape = QPATHTOF(data\streak_snow_4.p3d);
+    };
+
+    class GVAR(Sand_Band_Own_Night): GVAR(Sand_Band_Own) {
+        particleShape = QPATHTOF(data\streak_sand_night_1.p3d);
+    };
+    class GVAR(Sand_Band_Own_2_Night): GVAR(Sand_Band_Own) {
+        particleShape = QPATHTOF(data\streak_sand_night_2.p3d);
+    };
+    class GVAR(Sand_Band_Own_3_Night): GVAR(Sand_Band_Own) {
+        particleShape = QPATHTOF(data\streak_sand_night_3.p3d);
+    };
+    class GVAR(Sand_Band_Own_4_Night): GVAR(Sand_Band_Own) {
+        particleShape = QPATHTOF(data\streak_sand_night_4.p3d);
+    };
+    class GVAR(Snow_Band_Own_Night): GVAR(Sand_Band_Own) {
+        particleShape = QPATHTOF(data\streak_snow_night_1.p3d);
+    };
+    class GVAR(Snow_Band_Own_2_Night): GVAR(Sand_Band_Own) {
+        particleShape = QPATHTOF(data\streak_snow_night_2.p3d);
+    };
+    class GVAR(Snow_Band_Own_3_Night): GVAR(Sand_Band_Own) {
+        particleShape = QPATHTOF(data\streak_snow_night_3.p3d);
+    };
+    class GVAR(Snow_Band_Own_4_Night): GVAR(Sand_Band_Own) {
+        particleShape = QPATHTOF(data\streak_snow_night_4.p3d);
     };
 
     // only for the close-up picture in tools\pictures\particles: the band class with its shape and picture

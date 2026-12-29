@@ -6,6 +6,7 @@
     class GVAR(Sand_Band_Own): GVAR(base) {
         scope = 2;
         cloudlet = QGVAR(Sand_Band_Own);
+        cloudletNight = QGVAR(Sand_Band_Own_Night);
         interval = 0.15;
         leadTime = 2;
         leadTimeAir = 2;
@@ -17,30 +18,37 @@
     };
     class GVAR(Sand_Band_Own_2): GVAR(Sand_Band_Own) {
         cloudlet = QGVAR(Sand_Band_Own_2);
+        cloudletNight = QGVAR(Sand_Band_Own_2_Night);
         height = 0.4;
     };
     class GVAR(Sand_Band_Own_3): GVAR(Sand_Band_Own) {
         cloudlet = QGVAR(Sand_Band_Own_3);
+        cloudletNight = QGVAR(Sand_Band_Own_3_Night);
         height = 0.65;
     };
     class GVAR(Sand_Band_Own_4): GVAR(Sand_Band_Own) {
         cloudlet = QGVAR(Sand_Band_Own_4);
+        cloudletNight = QGVAR(Sand_Band_Own_4_Night);
         height = 1.1;
     };
     class GVAR(Snow_Band_Own): GVAR(Sand_Band_Own) {
         cloudlet = QGVAR(Snow_Band_Own);
+        cloudletNight = QGVAR(Snow_Band_Own_Night);
         height = 0.25;
     };
     class GVAR(Snow_Band_Own_2): GVAR(Snow_Band_Own) {
         cloudlet = QGVAR(Snow_Band_Own_2);
+        cloudletNight = QGVAR(Snow_Band_Own_2_Night);
         height = 0.4;
     };
     class GVAR(Snow_Band_Own_3): GVAR(Snow_Band_Own) {
         cloudlet = QGVAR(Snow_Band_Own_3);
+        cloudletNight = QGVAR(Snow_Band_Own_3_Night);
         height = 0.65;
     };
     class GVAR(Snow_Band_Own_4): GVAR(Snow_Band_Own) {
         cloudlet = QGVAR(Snow_Band_Own_4);
+        cloudletNight = QGVAR(Snow_Band_Own_4_Night);
         height = 1.1;
     };
 

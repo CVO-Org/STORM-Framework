@@ -1,5 +1,6 @@
 """Builds the models of the sand and snow streaks: addons/fx_particle/data/streak_sand_1.p3d to streak_sand_4.p3d and
-streak_snow_1.p3d to streak_snow_4.p3d. Sand and snow only differ in their material.
+streak_snow_1.p3d to streak_snow_4.p3d. The same with _night. They only differ in their
+material.
 
     python extras/textures/streaks.py
 
@@ -40,6 +41,6 @@ def build(kind, column, row):
     return dict(version=257, lods=[lod])
 
 
-for kind in ("sand", "snow"):
+for kind in ("sand", "snow", "sand_night", "snow_night"):
     for number, cell in enumerate(CELLS, 1):
         mlod.save(build(kind, *cell), os.path.join(DATA, f"streak_{kind}_{number}.p3d"))

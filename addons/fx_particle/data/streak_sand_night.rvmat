@@ -1,0 +1,12 @@
+// Streaks of sand at night: darker, because headlights and lamps make them glow otherwise. See streak_sand.rvmat. The game takes the colour and the see-through of a 3D particle only from here, never from the particle's color[]:
+// with the 0.75 of the texture, 0.25 covers a fifth of what is behind a streak
+ambient[] = {0.52, 0.424, 0.304, 0.25};
+diffuse[] = {0.066, 0.054, 0.0384, 0.25};
+forcedDiffuse[] = {0, 0, 0, 0};
+emmisive[] = {0, 0, 0, 1};
+specular[] = {0, 0, 0, 0};
+specularPower = 0;
+// a streak must not cut out the ones behind it
+renderFlags[] = {"NoZWrite"};
+PixelShaderID = "Normal";
+VertexShaderID = "Basic";
