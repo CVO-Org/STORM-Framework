@@ -9,7 +9,7 @@
 * - A tree can only have one preset. Calling it again for the same tree replaces the first call.
 * - Works for trees of the terrain and for placed trees and bushes.
 * - The tree loses its leaves when it is destroyed, its time is up or the helper object is deleted.
-* - Every Zeus can see and delete the helper object.
+* - Every Zeus can see and delete the helper object. Without one, the server creates one while there is a Zeus.
 *
 * Arguments:
 * 0: Tree <OBJECT>
@@ -49,9 +49,10 @@ private _helpers = [[_helper], []] select (isNull _helper);
 GVAR(fixed) = GVAR(fixed) select { (_x select 0) isNotEqualTo _tree };
 GVAR(fixed) pushBack [_tree, _name, _intensity max 0 min 1, _timeEnd, _kind, _helpers];
 
-if ( !isNull _helper ) then {
-    { _x addCuratorEditableObjects [[_helper], false] } forEach allCurators;
-};
+if ( !isNull _helper ) then { [[_helper]] call FUNC(shareHelper) };
+
+// asked for by name: an earlier deleted helper of this tree doesn't count any more
+GETMGVAR(blocked,createHashMap) deleteAt str getPosWorld _tree;
 
 INFO_3("Leaves on %1: preset '%2' for %3 s",_tree,_name,_duration);
 [] call FUNC(startLoop);

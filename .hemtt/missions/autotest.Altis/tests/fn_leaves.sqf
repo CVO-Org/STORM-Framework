@@ -367,6 +367,96 @@ autotest_helper_fnc_checkNoLeaves = {
         call autotest_helper_fnc_leavesDelete;
     }],
 
+    ["Helpers for Zeus", {
+        private _fnc_count = { count entities "storm_sfx_leaves_Helper" };
+        private _fnc_curator = {
+            private _curator = (createGroup [sideLogic, true]) createUnit ["ModuleCurator_F", [0, 0, 0], [], 0, "NONE"];
+            autotest_leavesObjects pushBack _curator;
+            _curator
+        };
+        private _fnc_canEdit = { params ["_helper", "_curator"]; _helper in curatorEditableObjects _curator };
+        ["condition: no Zeus yet", allCurators, []] call autotest_fnc_checkEqual;
+
+        private _tree = [[0, 25, 0]] call autotest_helper_fnc_leavesTree;
+        [_tree, "storm_sfx_leaves_Storm", 1, -1] call storm_sfx_leaves_fnc_addTree;
+        uiSleep 0.5;
+        ["no Zeus, no helper", call _fnc_count, 0] call autotest_fnc_checkEqual;
+
+        private _first = call _fnc_curator;
+        ["with a Zeus, the tree of a script gets one", [{ count entities "storm_sfx_leaves_Helper" isEqualTo 1 }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+        private _helper = (entities "storm_sfx_leaves_Helper") param [0, objNull];
+        ["named after the preset", typeOf _helper, "storm_sfx_leaves_Helper_Storm"] call autotest_fnc_checkEqual;
+        ["at the tree", _helper distance _tree < 2] call autotest_fnc_check;
+        ["the Zeus can edit it", [_helper, _first] call _fnc_canEdit] call autotest_fnc_check;
+        {
+            private _class = configFile >> "CfgVehicles" >> _x;
+            private _icon = getText (_class >> "icon");
+            [_x + ": the icon exists", "icon_storm" in _icon && { fileExists (_icon trim ["\", 1]) }, _icon] call autotest_fnc_check;
+            [_x + ": has a name", getText (_class >> "displayName") isNotEqualTo ""] call autotest_fnc_check;
+        } forEach ["storm_sfx_leaves_Helper", "storm_sfx_leaves_Helper_Breeze", "storm_sfx_leaves_Helper_Storm", "storm_sfx_leaves_Tree_Breeze", "storm_sfx_leaves_Tree_Storm"];
+
+        private _second = call _fnc_curator;
+        ["a Zeus that comes later gets it too", [_fnc_canEdit, 5, [_helper, _second]] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        // the module of a Zeus is the helper itself
+        private _moduleTree = [[10, 25, 0]] call autotest_helper_fnc_leavesTree;
+        private _module = objNull;
+        isNil {
+            _module = (createGroup [sideLogic, true]) createUnit ["storm_sfx_leaves_Tree_Breeze", getPosATL _moduleTree, [], 0, "CAN_COLLIDE"];
+            _module setVariable ["BIS_fnc_initModules_disableAutoActivation", true];
+        };
+        autotest_leavesObjects pushBack _module;
+        [_moduleTree, "storm_sfx_leaves_Breeze", _module] call storm_sfx_leaves_fnc_toggleTree;
+        ["a module: every Zeus can edit it at once", [_first, _second] select { !([_module, _x] call _fnc_canEdit) }, []] call autotest_fnc_checkEqual;
+        [] call storm_sfx_leaves_fnc_serverTick;
+        ["a module gets no second helper", call _fnc_count, 1] call autotest_fnc_checkEqual;
+        private _third = call _fnc_curator;
+        ["a module: also a Zeus that comes later", [_fnc_canEdit, 5, [_module, _third]] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        // both faster than the 2 seconds of the loop
+        [] call storm_sfx_leaves_fnc_serverTick;
+        deleteVehicle _module;
+        ["a deleted module stops the leaves at once", [{ count (missionNamespace getVariable ["storm_sfx_leaves_sent", []]) isEqualTo 1 }, 1] call autotest_fnc_waitFor] call autotest_fnc_check;
+        deleteVehicle _helper;
+        ["a deleted helper too", [{ isNil "storm_sfx_leaves_fixed" && { isNil "storm_sfx_leaves_sent" } }, 1] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["also on the client", [{ isNil "storm_sfx_leaves_sources" }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        // a storm, with the plants of the terrain
+        private _position = getPosATL player;
+        private _plants = [autotest_base, 250] call storm_sfx_leaves_fnc_findTrees;
+        player setPosATL ((getPosATL (_plants select 0 select 0)) vectorAdd [8, 0, 0]);
+        ["leaves", "storm_sfx_leaves_Storm", 1] call storm_sfx_leaves_fnc_apply;
+        private _active = +(missionNamespace getVariable ["storm_sfx_leaves_active", []]);
+        ["condition: the storm has trees", count _active > 0, count _active] call autotest_fnc_check;
+        ["every tree of the storm has a helper", count (missionNamespace getVariable ["storm_sfx_leaves_helpers", createHashMap]), count _active] call autotest_fnc_checkEqual;
+
+        autotest_leavesKey = str getPosWorld (_active select 0 select 0);
+        deleteVehicle (storm_sfx_leaves_helpers get autotest_leavesKey);
+        private _fnc_isOut = { (missionNamespace getVariable ["storm_sfx_leaves_sent", []]) findIf { (str getPosWorld (_x select 0)) isEqualTo autotest_leavesKey } < 0 };
+        ["its helper deleted: the tree is out of the list", [_fnc_isOut, 1] call autotest_fnc_waitFor] call autotest_fnc_check;
+        private _staysOut = true;
+        for "_i" from 1 to 30 do {
+            // all trees are chosen anew
+            storm_sfx_leaves_active = [];
+            [] call storm_sfx_leaves_fnc_serverTick;
+            if !( call _fnc_isOut ) then { _staysOut = false };
+        };
+        ["and stays out while the storm lasts", _staysOut] call autotest_fnc_check;
+        uiSleep 0.5;
+        ["no helper without a tree", { !(_x in values storm_sfx_leaves_helpers) } count entities "storm_sfx_leaves_Helper", 0] call autotest_fnc_checkEqual;
+        ["the trees that the server ended aren't blocked", keys storm_sfx_leaves_blocked, [autotest_leavesKey]] call autotest_fnc_checkEqual;
+
+        ["leaves"] call storm_sfx_leaves_fnc_remove;
+        ["after the storm it is free again", isNil "storm_sfx_leaves_blocked"] call autotest_fnc_check;
+        ["no helper is left", [{ entities "storm_sfx_leaves_Helper" isEqualTo [] }, 5] call autotest_fnc_waitFor,
+            (entities "storm_sfx_leaves_Helper") apply { [_x, typeOf _x, getPosATL _x, alive _x, simulationEnabled _x, local _x] }] call autotest_fnc_check;
+
+        player setPosATL _position;
+        autotest_leavesKey = nil;
+        call autotest_helper_fnc_leavesDelete;
+        call autotest_helper_fnc_checkNoLeaves;
+    }],
+
     ["Through a storm", {
         // which plants of the terrain it picks is random. This checks the chain and the cleanup
         storm_core_classCache set ["cfgstorm_presets/autotest_leaves", createHashMapFromArray [

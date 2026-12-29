@@ -103,6 +103,20 @@
                 <German>Nur für die Hintergrund-Einstellung ohne Sturm: bis zu dieser Windgeschwindigkeit fallen keine Blätter.</German>
             </Key>
         </Container>
+        <Container name="Helpers">
+            <Key ID="STR_storm_sfx_leaves_helper">
+                <English>STORM: Leaves</English>
+                <German>STORM: Blätter</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_helper_Breeze">
+                <English>STORM: Leaves (Breeze)</English>
+                <German>STORM: Blätter (Brise)</German>
+            </Key>
+            <Key ID="STR_storm_sfx_leaves_helper_Storm">
+                <English>STORM: Leaves (Storm)</English>
+                <German>STORM: Blätter (Sturm)</German>
+            </Key>
+        </Container>
         <Container name="Modules">
             <Key ID="STR_storm_sfx_leaves_module_Tree">
                 <English>Falling leaves on a tree</English>
