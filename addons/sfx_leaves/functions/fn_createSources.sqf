@@ -35,7 +35,7 @@ if ( _intensity <= 0 ) exitWith { [] };
 private _values = [_name] call FUNC(getValues);
 if ( count _values isEqualTo 0 ) exitWith { [] };
 
-([_tree] call FUNC(getCrown)) params ["_center", "_size"];
+([_tree, _kind] call FUNC(getCrown)) params ["_center", "_size"];
 _size params ["_halfX", "_halfY", "_halfZ"];
 
 // a large crown drops more, a bush less
