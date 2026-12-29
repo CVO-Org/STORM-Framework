@@ -1,8 +1,5 @@
 #include "..\script_component.hpp"
 
-// how much of the volume is left inside a building or a closed vehicle
-#define INSIDE 0.4
-
 /*
 * Author: Zorn
 * Calculates the volume of a 2D sound from intensity, client setting and shelter.

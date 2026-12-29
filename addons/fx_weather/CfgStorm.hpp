@@ -82,7 +82,7 @@ class CfgStorm_EffectPresets {
         scope = 2;
         overcast = 1;
         rain = 0;
-        wind = 10;
+        wind = 15;
         gusts = 1;
         waves = 1;
         lightnings = 0;

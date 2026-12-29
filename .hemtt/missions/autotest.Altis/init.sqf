@@ -12,6 +12,15 @@ autotest_site = [13820, 16700, 0];
 
 // A Zeus is never a target, so one that no test has made lets the tests of lightning and debris fail. This tells who made it:
 // ACE and Zeus Enhanced keep theirs in a variable of the mission
+// The tests can't go on without the player, so the RPT tells when and why they died
+player addEventHandler ["Killed", {
+    params ["_unit", "_killer", "_instigator"];
+    diag_log text format ["[ AUTOTEST ]     ERROR: the player died during %1: killer %2, instigator %3, cause (ACE) %4, thirst %5, hunger %6, field rations %7",
+        missionNamespace getVariable ["autotest_currentId", "-"], _killer, _instigator, _unit getVariable ["ace_medical_causeOfDeath", "-"],
+        _unit getVariable ["acex_field_rations_thirst", 0], _unit getVariable ["acex_field_rations_hunger", 0],
+        missionNamespace getVariable ["acex_field_rations_enabled", false]];
+}];
+
 [] spawn {
     private _known = [];
     while { true } do {
