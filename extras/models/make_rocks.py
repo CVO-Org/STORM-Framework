@@ -67,7 +67,8 @@ def shape(steps, seed, stretch, cuts):
     return result, faces
 
 
-def lod(resolution, points, faces, material, properties=()):
+def lod(resolution, points, faces, material, properties=(), textures=None, tiles=TILES):
+    """textures: one for each face, or None for the lava."""
     out = bytearray(b"P3DM" + struct.pack("<II", 0x1C, 0x100))
     out += struct.pack("<IIII", len(points), len(points), len(faces), 0)
     for p in points:
@@ -76,7 +77,7 @@ def lod(resolution, points, faces, material, properties=()):
         out += struct.pack("<fff", *(-c for c in n))
 
     uvs = struct.pack("<I", 0)
-    for face in faces:
+    for number, face in enumerate(faces):
         corners = face[::-1]
         u, v = [[points[face[i]][k] - points[face[0]][k] for k in range(3)] for i in (1, 2)]
         cross = [abs(u[1] * v[2] - u[2] * v[1]), abs(u[2] * v[0] - u[0] * v[2]), abs(u[0] * v[1] - u[1] * v[0])]
@@ -84,11 +85,11 @@ def lod(resolution, points, faces, material, properties=()):
         across, along = [(2, 1), (0, 2), (0, 1)][cross.index(max(cross))]
         out += struct.pack("<I", 3)
         for i in corners:
-            uv = (points[i][across] / TILES, points[i][along] / TILES)
+            uv = (points[i][across] / tiles, points[i][along] / tiles)
             out += struct.pack("<IIff", i, i, *uv)
             uvs += struct.pack("<ff", *uv)
         out += struct.pack("<IIff", 0, 0, 0.0, 0.0)
-        out += struct.pack("<I", 0) + asciiz(TEXTURE) + asciiz(material)
+        out += struct.pack("<I", 0) + asciiz(textures[number] if textures else TEXTURE) + asciiz(material)
     out += b"TAGG"
     for key, value in properties:
         out += tag("#Property#", key.encode().ljust(64, b"\0") + value.encode().ljust(64, b"\0"))

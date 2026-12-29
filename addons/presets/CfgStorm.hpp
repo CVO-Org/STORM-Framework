@@ -23,7 +23,7 @@ class CfgStorm_Presets {
         description = CSTRING(Sandstorm_desc);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,Sandstorm)}; };
-        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Dynamic_40)}; };
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Layer_13)}; };
         class particle: particle { presets[] = {QEGVAR(fx_particle,Dust_35), QEGVAR(fx_particle,SandBands), QEGVAR(fx_particle,SandGrains)}; };
         class sound: sound       { presets[] = {QEGVAR(fx_sound,WindBursts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_Mars_Storm), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
@@ -36,7 +36,7 @@ class CfgStorm_Presets {
     class GVAR(Sandstorm_Light): GVAR(Sandstorm) {
         displayName = CSTRING(Sandstorm_Light);
         description = CSTRING(Sandstorm_Light_desc);
-        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Dynamic_30)}; };
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Layer_25)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_01), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
         class blink: blink       { coef = 0.6; };
         class leaves: leaves     { coef = 0.3; };
@@ -76,7 +76,7 @@ class CfgStorm_Presets {
         description = CSTRING(SnowStorm_desc);
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,SnowStorm)}; };
-        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Dynamic_40)}; };
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Layer_13)}; };
         class particle: particle { presets[] = {QEGVAR(fx_particle,Snow), QEGVAR(fx_particle,SnowBands), QEGVAR(fx_particle,SnowHaze)}; };
         class sound: sound       { presets[] = {QEGVAR(fx_sound,WindBursts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow), QEGVAR(fx_post,FG_Storm_10), QEGVAR(fx_post,DB_15)}; };
@@ -87,7 +87,7 @@ class CfgStorm_Presets {
     class GVAR(SnowStorm_lessFog): GVAR(SnowStorm) {
         displayName = CSTRING(SnowStorm_lessFog);
         description = CSTRING(SnowStorm_lessFog_desc);
-        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Dynamic_20)}; };
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Layer_45)}; };
     };
 
     class GVAR(SnowStorm_Bleak): GVAR(SnowStorm) {

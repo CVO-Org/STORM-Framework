@@ -1,12 +1,5 @@
 #include "..\script_component.hpp"
 
-// fogBeta0Max of a terrain that has none
-#define BETA_DEFAULT 0.05
-// Sight = DEPTH / density. From pictures of black and grey plates (WEATHER-ENGINE.md, "Terrain and altitude"): at this distance 10 % of
-// their contrast is left
-#define DEPTH 0.8
-#define VISIBILITY_MAX 20000
-
 /*
 * Author: Zorn
 * How far one can see in the fog right now, in metres. The formula was measured in pictures, see "Fog" in extras/design/WEATHER-ENGINE.md.
@@ -33,10 +26,10 @@ params [ ["_altitude", 0, [0]], ["_fog", fogParams, [[]], 3], ["_world", worldNa
 _fog params ["_value", "_decay", "_base"];
 
 private _config = configFile >> "CfgWorlds" >> _world >> "fogBeta0Max";
-private _max = [BETA_DEFAULT, getNumber _config] select isNumber _config;
+private _max = [FOG_BETA_DEFAULT, getNumber _config] select isNumber _config;
 
 // 50: far more than any fog, and small enough for a number
-private _density = _max * (exp (4 * _value) - 1) / (exp 4 - 1) * exp ((_decay * (_base - _altitude)) min 50);
-if ( _density * VISIBILITY_MAX <= DEPTH ) exitWith { VISIBILITY_MAX };
+private _density = _max * (exp (4 * _value) - 1) / FOG_RANGE * exp ((_decay * (_base - _altitude)) min 50);
+if ( _density * FOG_CLEAR <= FOG_DEPTH(_max) ) exitWith { FOG_CLEAR };
 
-DEPTH / _density
+FOG_DEPTH(_max) / _density

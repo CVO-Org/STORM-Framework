@@ -58,7 +58,7 @@
     .\tools\pictures.ps1 particles -Preset Dust_35,Sandstorm
     .\tools\pictures.ps1 fog -Terrain altis,livonia,lythium
     .\tools\pictures.ps1 visibility -Terrain altis,livonia
-    .\tools\pictures.ps1 visibility -Terrain altis,livonia -Places -Preset Static_70_100,Dynamic_40_100
+    .\tools\pictures.ps1 visibility -Terrain altis,livonia -Places -Preset Even_55_100,Layer_13_100
     .\tools\pictures.ps1 post
 
     Show what a run would do, and how long it takes, without starting anything:
@@ -904,11 +904,11 @@ $look = if ($MonitorTest) {
     }
     'visibility' {
         '- Up to which plate can you still see a difference between black and grey? visibility.csv has the brightness of each.',
-        '- Static_... and Dynamic_... are the presets of the mod with the intensity in percent. The other names are fogs of the engine without the mod: density, decay and base above the camera.',
+        '- Even_... and Layer_... are the presets of the mod with the intensity in percent. The other names are fogs of the engine without the mod: density, decay and base above the camera.',
         '- The same storm on several terrains: are the same plates visible?'
     }
     'fog' {
-        '- Static_90 is the fog of the storms, and an estimate. Is it too thin or too thick? Compare it with Static_70 and Dynamic_40.',
+        '- Even_25 is the fog of the storms, and an estimate. Is it too thin or too thick? Compare it with Even_55 and Layer_13.',
         '- Compare low and high of the same preset: they have to be similar.',
         '- air: with the dynamic fog, the sky should be clearer than at low.',
         '- The same preset on several terrains: is one of them much thicker? Livonia is much thinner, that is known (#63).'

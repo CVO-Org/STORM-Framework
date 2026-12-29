@@ -26,47 +26,47 @@
 #define WIND_EXTRA 2.5
 
 // What every storm has to do at intensity 1, written down here on purpose and not read from the mod:
-// [name, weather, overcast, rain, wind, fog density, particles, sound coef, post, skill coef,
+// [name, weather, overcast, rain, wind, visibility in the fog, particles, sound coef, post, skill coef,
 //  optional: sounds, post coef, blink [[preset, coef]], lightning [[preset, coef], ...], interference [[preset, coef]],
 //  debris [[preset, coef]]]
-// "" is something the storm doesn't change. The fog is a density, or [density, decay] if it lies on the ground
+// "" is something the storm doesn't change. The fog is a visibility in metres, or [metres, decay]
 autotest_presets_expected = [
-    ["Sandstorm",            "Sandstorm",      1, 0, 15,  0.4, ["Dust_35", "SandBands", "SandGrains"], 1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],        1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
-    ["Sandstorm_Light",      "Sandstorm",      1, 0, 15,  [0.3, 0.0157], ["Dust_35", "SandBands", "SandGrains"], 1,   ["CC_01", "FG_Storm", "DB_20"],                1, ["WindBursts"], 1, [["Sand", 0.6]], [], [], [["Debris", 0.15]]],
-    ["Sandstorm_Red",      "Sandstorm",      1, 0, 15,  0.4, ["Dust_35", "SandBands", "SandGrains"], 1,   ["CC_Sand_Red", "FG_Storm", "DB_20"],             1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
-    ["Sandstorm_Yellow",      "Sandstorm",      1, 0, 15,  0.4, ["Dust_35", "SandBands", "SandGrains"], 1,   ["CC_Sand_Yellow", "FG_Storm", "DB_20"],             1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
-    ["Sandstorm_Brown",      "Sandstorm",      1, 0, 15,  0.4, ["Dust_35", "SandBands", "SandGrains"], 1,   ["CC_Sand_Brown", "FG_Storm", "DB_20"],             1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
-    ["Duststorm_Green",      "Sandstorm",      1, 0, 15,  0.4, ["Dust_35", "SandBands", "SandGrains"], 1,   ["CC_Alias", "FG_Storm", "DB_20"],             1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
-    ["SnowStorm",            "SnowStorm",      1, 1, 7.5, 0.4, ["Snow", "SnowBands", "SnowHaze"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1, ["WindBursts"], 1, [["Snow", 1]]],
-    ["SnowStorm_lessFog",    "SnowStorm",      1, 1, 7.5, 0.2, ["Snow", "SnowBands", "SnowHaze"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1, ["WindBursts"], 1, [["Snow", 1]]],
-    ["SnowStorm_Bleak",      "SnowStorm",      1, 1, 7.5, 0.4, ["Snow", "SnowBands", "SnowHaze"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm_10", "DB_20"], 1, ["WindBursts"], 1, [["Snow", 1]]],
-    ["SnowStorm_Calm",       "SnowStorm_Calm", 1, 1, 5,   0.4, ["Snow"],                            0.3, ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1, ["WindBursts"], 1, [["Snow", 0.3]]],
-    ["SnowStorm_Calm_Bleak", "SnowStorm_Calm", 1, 1, 5,   0.4, ["Snow"],                            0.3, ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"],    1, ["WindBursts"], 1, [["Snow", 0.3]]],
+    ["Sandstorm",            "Sandstorm",      1, 0, 15,  13, ["Dust_35", "SandBands", "SandGrains"], 1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],        1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
+    ["Sandstorm_Light",      "Sandstorm",      1, 0, 15,  [25, 0.0157], ["Dust_35", "SandBands", "SandGrains"], 1,   ["CC_01", "FG_Storm", "DB_20"],                1, ["WindBursts"], 1, [["Sand", 0.6]], [], [], [["Debris", 0.15]]],
+    ["Sandstorm_Red",      "Sandstorm",      1, 0, 15,  13, ["Dust_35", "SandBands", "SandGrains"], 1,   ["CC_Sand_Red", "FG_Storm", "DB_20"],             1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
+    ["Sandstorm_Yellow",      "Sandstorm",      1, 0, 15,  13, ["Dust_35", "SandBands", "SandGrains"], 1,   ["CC_Sand_Yellow", "FG_Storm", "DB_20"],             1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
+    ["Sandstorm_Brown",      "Sandstorm",      1, 0, 15,  13, ["Dust_35", "SandBands", "SandGrains"], 1,   ["CC_Sand_Brown", "FG_Storm", "DB_20"],             1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
+    ["Duststorm_Green",      "Sandstorm",      1, 0, 15,  13, ["Dust_35", "SandBands", "SandGrains"], 1,   ["CC_Alias", "FG_Storm", "DB_20"],             1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
+    ["SnowStorm",            "SnowStorm",      1, 1, 7.5, 13, ["Snow", "SnowBands", "SnowHaze"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1, ["WindBursts"], 1, [["Snow", 1]]],
+    ["SnowStorm_lessFog",    "SnowStorm",      1, 1, 7.5, 45, ["Snow", "SnowBands", "SnowHaze"],                            1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1, ["WindBursts"], 1, [["Snow", 1]]],
+    ["SnowStorm_Bleak",      "SnowStorm",      1, 1, 7.5, 13, ["Snow", "SnowBands", "SnowHaze"],                            1,   ["CC_ColdSnow_Bleak", "FG_Storm_10", "DB_20"], 1, ["WindBursts"], 1, [["Snow", 1]]],
+    ["SnowStorm_Calm",       "SnowStorm_Calm", 1, 1, 5,   13, ["Snow"],                            0.3, ["CC_ColdSnow", "FG_Storm_10", "DB_15"],       1, ["WindBursts"], 1, [["Snow", 0.3]]],
+    ["SnowStorm_Calm_Bleak", "SnowStorm_Calm", 1, 1, 5,   13, ["Snow"],                            0.3, ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"],    1, ["WindBursts"], 1, [["Snow", 0.3]]],
 
-    ["Sandstorm_Thunder",  "Sandstorm",      1,   0,   15,  0.7, ["Dust_35", "SandBands", "SandGrains"],     1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],     1,   ["WindBursts"], 1,   [["Sand", 1]],   [["Approaching", 1]], [["Light", 0.5]], [["Debris", 0.3]]],
-    ["Sandstorm_Drift",    "Sandstorm",      1,   0,   15,  0.7, ["SandBands", "SandGrains", "Dust_Cloud_Own", "Dust_Cloud_Own_2", "Dust_Cloud_Own_3", "Dust_Cloud_Own_4", "SandPuffs", "SandPuffs_Dark", "SandPuffs_High"], 1, ["CC_Mars_Storm_50", "FG_Storm", "DB_20"], 1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
-    ["DustHaze",           "",               "",  "",  "",  0.3, ["Dust_50", "HeatShimmer"],                             0,   ["CC_01", "FG_Basic", ""],                  0.5, [],                         0.5, [["Sand", 0.3]], []],
+    ["Sandstorm_Thunder",  "Sandstorm",      1,   0,   15,  55, ["Dust_35", "SandBands", "SandGrains"],     1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],     1,   ["WindBursts"], 1,   [["Sand", 1]],   [["Approaching", 1]], [["Light", 0.5]], [["Debris", 0.3]]],
+    ["Sandstorm_Drift",    "Sandstorm",      1,   0,   15,  55, ["SandBands", "SandGrains", "Dust_Cloud_Own", "Dust_Cloud_Own_2", "Dust_Cloud_Own_3", "Dust_Cloud_Own_4", "SandPuffs", "SandPuffs_Dark", "SandPuffs_High"], 1, ["CC_Mars_Storm_50", "FG_Storm", "DB_20"], 1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
+    ["DustHaze",           "",               "",  "",  "",  350, ["Dust_50", "HeatShimmer"],                             0,   ["CC_01", "FG_Basic", ""],                  0.5, [],                         0.5, [["Sand", 0.3]], []],
     ["Heatwave",           "Heatwave",       0,   0,   1.5, "",  ["HeatShimmer"],                         0,   ["CC_Heat", "", ""],                          0,   [],                         1,   [],              []],
-    ["SnowStorm_WhiteOut", "SnowStorm",      1,   1,   7.5, 0.4, ["Snow", "SnowBands", "SnowHaze", "SnowBurst_35"],                1,   ["CC_ColdSnow", "FG_Storm_10", "DB_20"],    1,   ["WindBursts"], 1,   [["Snow", 1]],   []],
-    ["SnowStorm_Thunder",  "SnowStorm",      1,   1,   7.5, 0.4, ["Snow", "SnowBands", "SnowHaze"],                                1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],    1,   ["WindBursts"], 1,   [["Snow", 1]],   [["Approaching", 1], ["NonLethal_Frequent", 1]], [["Light", 0.3]]],
-    ["GroundBlizzard",     "GroundBlizzard", "",  0,   12,  [0.5, 0.0393], ["SnowHaze", "SnowBands", "SnowPuffs"],1,   ["CC_ColdSnow", "FG_Storm_10", ""],         1,   ["WindBursts"], 1,   [["Snow", 1]],   []],
-    ["IceFog",             "IceFog",         "",  0,   0,   [0.7, 0.0393], ["FrostMist", "IceCrystals"],            0,   ["CC_IceFog", "FG_Basic", ""], 1,   [],                         1,   [],              []],
-    ["Thunderstorm",       "Thunderstorm",   1,   1,   8,   0.3, ["Leaves", "Twigs", "RainSplash"],              1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["WindBursts"],             1,   [],              [["Approaching", 1], ["Lethal_Rare", 1]], [["Light", 0.3]], [["Debris", 0.2]]],
+    ["SnowStorm_WhiteOut", "SnowStorm",      1,   1,   7.5, 13, ["Snow", "SnowBands", "SnowHaze", "SnowBurst_35"],                1,   ["CC_ColdSnow", "FG_Storm_10", "DB_20"],    1,   ["WindBursts"], 1,   [["Snow", 1]],   []],
+    ["SnowStorm_Thunder",  "SnowStorm",      1,   1,   7.5, 13, ["Snow", "SnowBands", "SnowHaze"],                                1,   ["CC_ColdSnow", "FG_Storm_10", "DB_15"],    1,   ["WindBursts"], 1,   [["Snow", 1]],   [["Approaching", 1], ["NonLethal_Frequent", 1]], [["Light", 0.3]]],
+    ["GroundBlizzard",     "GroundBlizzard", "",  0,   12,  [130, 0.0393], ["SnowHaze", "SnowBands", "SnowPuffs"],1,   ["CC_ColdSnow", "FG_Storm_10", ""],         1,   ["WindBursts"], 1,   [["Snow", 1]],   []],
+    ["IceFog",             "IceFog",         "",  0,   0,   [55, 0.0393], ["FrostMist", "IceCrystals"],            0,   ["CC_IceFog", "FG_Basic", ""], 1,   [],                         1,   [],              []],
+    ["Thunderstorm",       "Thunderstorm",   1,   1,   8,   350, ["Leaves", "Twigs", "RainSplash"],              1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["WindBursts"],             1,   [],              [["Approaching", 1], ["Lethal_Rare", 1]], [["Light", 0.3]], [["Debris", 0.2]]],
     ["Gale",               "Gale",           0.7, 0,   18,  "",  ["Leaves", "Leaves_Dry", "Twigs"],       1,   ["", "", ""],                               0.2, ["WindBursts"], 1,   [["Wind", 1]], [], [], [["Debris", 0.5]]],
-    ["DenseFog",           "DenseFog",       0.8, 0,   "",  0.9, [],                                      0,   ["CC_Muted_Pale_Blue", "", ""],             1,   [],                         1,   [],              []],
-    ["Hailstorm",          "Hailstorm",      1,   0.4, 8,   0.3, ["Hail", "Hail_Large"],                  1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["AmbienceHail", "WindBursts"],             1,   [["Wind", 1]], [["Approaching", 0.3]]],
-    ["Hailstorm_Severe",   "Hailstorm",      1,   0.4, 8,   0.3, ["Hail", "Hail_Large"],                  1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["AmbienceHail", "WindBursts"],             1,   [["Wind", 1]], [["Approaching", 0.3]], [], [["Hailstones", 1]]],
-    ["Monsoon",            "Monsoon",        1,   1,   2,   0.5, ["RainSplash"],                          0,   ["CC_Monsoon", "", "DB_05"],     0.8, [],                         1,   [], [["Distant", 0.5]]],
-    ["AshRain",            "AshRain",        1,   0,   3,   0.7, ["Ash"],                                 0.3, ["CC_Ash", "FG_Storm", ""],                 1,   [],               1,   [["Sand", 1]], [["Distant", 0.5]], [["Light", 0.3]], [["Rocks", 1], ["Rocks_Large", 1]]],
-    ["Armageddon",         "Armageddon",     1,   0,   6,   [0.3, 0.0393], ["Ash", "Embers"],             0.5, ["CC_Armageddon", "FG_Storm", ""],          0.5, ["WindBursts"], 1,   [["Sand", 0.25]], [["Distant", 1], ["NonLethal_Frequent", 1]], [["Light", 0.5]], [["Armageddon", 1], ["Armageddon_Large", 1]]],
-    ["Armageddon_Severe",  "Armageddon",     1,   0,   6,   [0.3, 0.0393], ["Ash", "Embers"],             0.5, ["CC_Armageddon", "FG_Storm", ""],          0.5, ["WindBursts"], 1,   [["Sand", 0.25]], [["Distant", 1], ["NonLethal_Frequent", 1]], [["Light", 0.5]], [["Armageddon", 1], ["Armageddon_Dangerous", 1], ["Armageddon_Large", 1], ["Armageddon_Large_Dangerous", 1]]],
+    ["DenseFog",           "DenseFog",       0.8, 0,   "",  25, [],                                      0,   ["CC_Muted_Pale_Blue", "", ""],             1,   [],                         1,   [],              []],
+    ["Hailstorm",          "Hailstorm",      1,   0.4, 8,   350, ["Hail", "Hail_Large"],                  1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["AmbienceHail", "WindBursts"],             1,   [["Wind", 1]], [["Approaching", 0.3]]],
+    ["Hailstorm_Severe",   "Hailstorm",      1,   0.4, 8,   350, ["Hail", "Hail_Large"],                  1,   ["CC_ColdSnow_Bleak", "", ""],              0.5, ["AmbienceHail", "WindBursts"],             1,   [["Wind", 1]], [["Approaching", 0.3]], [], [["Hailstones", 1]]],
+    ["Monsoon",            "Monsoon",        1,   1,   2,   130, ["RainSplash"],                          0,   ["CC_Monsoon", "", "DB_05"],     0.8, [],                         1,   [], [["Distant", 0.5]]],
+    ["AshRain",            "AshRain",        1,   0,   3,   55, ["Ash"],                                 0.3, ["CC_Ash", "FG_Storm", ""],                 1,   [],               1,   [["Sand", 1]], [["Distant", 0.5]], [["Light", 0.3]], [["Rocks", 1], ["Rocks_Large", 1]]],
+    ["Armageddon",         "Armageddon",     1,   0,   6,   [350, 0.0393], ["Ash", "Embers"],             0.5, ["CC_Armageddon", "FG_Storm", ""],          0.5, ["WindBursts"], 1,   [["Sand", 0.25]], [["Distant", 1], ["NonLethal_Frequent", 1]], [["Light", 0.5]], [["Armageddon", 1], ["Armageddon_Large", 1]]],
+    ["Armageddon_Severe",  "Armageddon",     1,   0,   6,   [350, 0.0393], ["Ash", "Embers"],             0.5, ["CC_Armageddon", "FG_Storm", ""],          0.5, ["WindBursts"], 1,   [["Sand", 0.25]], [["Distant", 1], ["NonLethal_Frequent", 1]], [["Light", 0.5]], [["Armageddon", 1], ["Armageddon_Dangerous", 1], ["Armageddon_Large", 1], ["Armageddon_Large_Dangerous", 1]]],
     ["MeteorShower",       "ClearSky",       0,   0,   0,   "",  [],                                      0,   ["", "", ""],                               0,   [],                         1,   [], [], [], [["Meteors", 1]]],
     ["MeteorShower_Severe", "ClearSky",      0,   0,   0,   "",  [],                                      0,   ["", "", ""],                               0,   [],                         1,   [], [], [], [["Meteors", 1], ["Meteors_Dangerous", 1]]],
-    ["NuclearFallout",     "NuclearFallout", 0.8, 0,   2,   0.5, ["Ash_Light"],                           0,   ["CC_Fallout", "FG_Storm", ""],             0.8, [],                         1,   [["Sand", 0.5]], [], [["Light", 0.5]]],
-    ["IonStorm",           "Sandstorm",      1,   0,   15,  0.5, [],                                      1,   ["CC_Frosted_Blue_Purple", "FG_Storm_02", ""], 0.8, [],            1,   [],              [["Distant", 1], ["Lethal", 1], ["NonLethal_Frequent", 1]], [["Heavy", 1]]],
-    ["WildfireSmoke",      "WildfireSmoke",  "",  0,   6,   0.7, ["Smoke_50", "Smoke_100", "Embers"],     0,   ["CC_Wildfire", "FG_Basic", ""],                  1,   [],                         1,   [["Sand", 1]],   []],
+    ["NuclearFallout",     "NuclearFallout", 0.8, 0,   2,   130, ["Ash_Light"],                           0,   ["CC_Fallout", "FG_Storm", ""],             0.8, [],                         1,   [["Sand", 0.5]], [], [["Light", 0.5]]],
+    ["IonStorm",           "Sandstorm",      1,   0,   15,  130, [],                                      1,   ["CC_Frosted_Blue_Purple", "FG_Storm_02", ""], 0.8, [],            1,   [],              [["Distant", 1], ["Lethal", 1], ["NonLethal_Frequent", 1]], [["Heavy", 1]]],
+    ["WildfireSmoke",      "WildfireSmoke",  "",  0,   6,   55, ["Smoke_50", "Smoke_100", "Embers"],     0,   ["CC_Wildfire", "FG_Basic", ""],                  1,   [],                         1,   [["Sand", 1]],   []],
     // last, because of its strong wind
-    ["Hurricane",          "Hurricane",      1,   1,   30,  0.7, ["Branches", "Leaves", "RainSplash"],              1,   ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"], 1,   ["WindBursts"], 1,   [["Wind", 1]], [["Approaching", 1], ["NonLethal_Frequent", 1]], [["Light", 0.3]], [["Debris", 1]]]
+    ["Hurricane",          "Hurricane",      1,   1,   30,  55, ["Branches", "Leaves", "RainSplash"],              1,   ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"], 1,   ["WindBursts"], 1,   [["Wind", 1]], [["Approaching", 1], ["NonLethal_Frequent", 1]], [["Light", 0.3]], [["Debris", 1]]]
 ];
 
 // [effect preset, target intensity] of an effect in the running storm, sorted
@@ -226,12 +226,13 @@ autotest_presets_fnc_checkValues = {
     };
 
     if ( _fog isNotEqualTo "" ) then {
-        _fog params [["_fog", _fog], ["_decay", [0, 0.0157] select (_fog in [0.2, 0.4])]];
-        private _fogBase = storm_fx_weather_fogBaseline select 0;
-        private _fogValue = _fogBase + (_fog - _fogBase) * _intensity;
-        private _fogReached = [{ abs ((fogParams select 0) - _this) < 0.02 }, 15, _fogValue] call autotest_fnc_waitFor;
-        ["fog in the game", _fogReached, format ["%1, expected %2", fogParams, _fogValue]] call autotest_fnc_check;
-        ["dynamic fog gets thinner with altitude, the others don't", (storm_fx_weather_fog get "preset") select 1, _decay] call autotest_fnc_checkEqual;
+        _fog params [["_fog", _fog], ["_decay", [0, 0.0157] select (_fog in [13, 45])]];
+        private _altitude = storm_fx_weather_fog get "altitude";
+        private _fogBefore = [_altitude, storm_fx_weather_fogBaseline] call storm_core_fnc_getVisibility;
+        private _fogSight = [_fogBefore, _fog, _intensity] call storm_fx_weather_fnc_mixVisibility;
+        private _fogReached = [{ params ["_altitude", "_sight"]; abs (([_altitude] call storm_core_fnc_getVisibility) - _sight) < 0.05 * _sight }, 15, [_altitude, _fogSight]] call autotest_fnc_waitFor;
+        ["fog in the game", _fogReached, format ["%1, one sees %2 m, expected %3 m", fogParams, [_altitude] call storm_core_fnc_getVisibility, _fogSight]] call autotest_fnc_check;
+        ["layers and ground fog get thinner with altitude, the others don't", storm_fx_weather_fog get "decay", _decay] call autotest_fnc_checkEqual;
     } else {
         ["fog isn't touched", "fog" in _slots, false] call autotest_fnc_checkEqual;
     };
@@ -397,7 +398,7 @@ _tests append [
         } forEach [ ["myMission_WhiteOut", 12], ["myMission_DustOnly", 3] ];
 
         private _fog = ["CfgStorm_EffectPresets", "myMission_fog_WhiteOut"] call storm_core_fnc_getPreset;
-        ["own fog: changed value and inherited ones", [_fog get "value", _fog get "decay", _fog get "dynamic"], [0.6, 0.0157, 1]] call autotest_fnc_checkEqual;
+        ["own fog: changed value and inherited ones", [_fog get "visibility", _fog get "halfheight"], [8, 44]] call autotest_fnc_checkEqual;
         private _post = ["CfgStorm_EffectPresets", "myMission_post_Dark"] call storm_core_fnc_getPreset;
         ["own colours: changed value", _post get "brightness", 0.6] call autotest_fnc_checkEqual;
         ["own colours: complete", [_post] call storm_fx_post_fnc_isComplete] call autotest_fnc_check;

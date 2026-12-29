@@ -78,10 +78,6 @@
                 <English>Keep</English>
                 <German>Beibehalten</German>
             </Key>
-            <Key ID="STR_storm_modules_no">
-                <English>No</English>
-                <German>Nein</German>
-            </Key>
             <Key ID="STR_storm_modules_presetName">
                 <English>Name</English>
                 <German>Name</German>
@@ -139,12 +135,12 @@
                 <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
             </Key>
             <Key ID="STR_storm_modules_value_Altitude">
-                <English>Base altitude (m)</English>
-                <German>Basishöhe (m)</German>
+                <English>Fixed altitude (m)</English>
+                <German>Feste Höhe (m)</German>
             </Key>
             <Key ID="STR_storm_modules_value_Altitude_desc">
-                <English>-500 to 5000, above sea level. With a decay of 0 it makes no difference.</English>
-                <German>-500 bis 5000, über dem Meeresspiegel. Bei Abnahme 0 ohne Wirkung.</German>
+                <English>-500 to 5000. Above sea level: the visibility counts there, for fog in a valley. Empty: where most players are, and it follows them.</English>
+                <German>-500 bis 5000. Über dem Meeresspiegel: Dort gilt die Sichtweite, für Nebel in einem Tal. Leer: wo die meisten Spieler sind, und er folgt ihnen.</German>
             </Key>
             <Key ID="STR_storm_modules_value_Attraction">
                 <English>Attraction (m)</English>
@@ -194,22 +190,6 @@
                 <English>0 to 10. Damage for units right at the strike, going down to 0 at the damage radius. 1 or more kills. 0 is harmless.</English>
                 <German>0 bis 10. Schaden für Einheiten direkt am Einschlag, nimmt bis zum Schadensradius auf 0 ab. Ab 1 tödlich. 0 ist harmlos.</German>
             </Key>
-            <Key ID="STR_storm_modules_value_Decay">
-                <English>Decay</English>
-                <German>Abnahme mit der Höhe</German>
-            </Key>
-            <Key ID="STR_storm_modules_value_Decay_desc">
-                <English>-1 to 1. With 0 the fog is the same at every altitude, 0.0157 halves it every 44 m.</English>
-                <German>-1 bis 1. Mit 0 ist der Nebel in jeder Höhe gleich dicht, mit 0.0157 halbiert er sich alle 44 m.</German>
-            </Key>
-            <Key ID="STR_storm_modules_value_Density">
-                <English>Density</English>
-                <German>Dichte</German>
-            </Key>
-            <Key ID="STR_storm_modules_value_Density_desc">
-                <English>0 to 1. From about 0.5 the fog also hides the sky.</English>
-                <German>0 bis 1. Ab etwa 0.5 verdeckt der Nebel auch den Himmel.</German>
-            </Key>
             <Key ID="STR_storm_modules_value_Direction">
                 <English>Comes from (degrees)</English>
                 <German>Kommt aus (Grad)</German>
@@ -258,14 +238,6 @@
                 <English>0 to 10000. No strike comes closer to any player. 1500 or more leaves only distant lightning.</English>
                 <German>0 bis 10000. Näher schlägt kein Blitz bei einem Spieler ein. Ab 1500 gibt es nur ferne Blitze.</German>
             </Key>
-            <Key ID="STR_storm_modules_value_Dynamic">
-                <English>Follow the players</English>
-                <German>Den Spielern folgen</German>
-            </Key>
-            <Key ID="STR_storm_modules_value_Dynamic_desc">
-                <English>The base altitude counts from the ground where most players are, and follows them.</English>
-                <German>Die Basishöhe zählt ab dem Boden, auf dem die meisten Spieler sind, und folgt ihnen.</German>
-            </Key>
             <Key ID="STR_storm_modules_value_General">
                 <English>General</English>
                 <German>Allgemein</German>
@@ -281,6 +253,14 @@
             <Key ID="STR_storm_modules_value_Gusts_desc">
                 <English>0 to 1. With wind, the storm makes its own gusts: at 1 up to 40 % more wind.</English>
                 <German>0 bis 1. Mit Wind macht der Sturm eigene Böen: bei 1 bis zu 40 % mehr Wind.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_HalfHeight">
+                <English>Half as dense every (m)</English>
+                <German>Halb so dicht alle (m)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_HalfHeight_desc">
+                <English>0 to 500. 0: the same at every altitude. 44: mountains and aircraft are above it. 18: it lies on the ground.</English>
+                <German>0 bis 500. 0: in jeder Höhe gleich. 44: Berge und Luftfahrzeuge sind darüber. 18: er liegt am Boden.</German>
             </Key>
             <Key ID="STR_storm_modules_value_IntervalMax">
                 <English>Interval at low intensity (s)</English>
@@ -386,6 +366,14 @@
                 <English>-40 to 40, on top of the temperature of ACE. -15 is 15 degrees colder.</English>
                 <German>-40 bis 40, zusätzlich zur Temperatur von ACE. -15 ist 15 Grad kälter.</German>
             </Key>
+            <Key ID="STR_storm_modules_value_Visibility">
+                <English>Visibility (m)</English>
+                <German>Sichtweite (m)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Visibility_desc">
+                <English>0.5 to 5000. At this distance an outline can just be guessed.</English>
+                <German>0.5 bis 5000. In dieser Entfernung ist ein Umriss gerade noch zu erahnen.</German>
+            </Key>
             <Key ID="STR_storm_modules_value_Waves">
                 <English>Waves</English>
                 <German>Wellen</German>
@@ -401,10 +389,6 @@
             <Key ID="STR_storm_modules_value_Wind_desc">
                 <English>0 to 60. The direction stays as it is.</English>
                 <German>0 bis 60. Die Richtung bleibt, wie sie ist.</German>
-            </Key>
-            <Key ID="STR_storm_modules_yes">
-                <English>Yes</English>
-                <German>Ja</German>
             </Key>
         </Container>
         <Container name="Module">

@@ -55,7 +55,7 @@ private _loading = isNil QGVAR(loading);
 if ( _loading ) then { GVAR(loading) = true };
 switch ( ctrlType _input ) do {
     case CT_EDIT: { _input ctrlSetText ([str _value, _value] select (_value isEqualType "")) };
-    case CT_XSLIDER: { _input sliderSetPosition ([(sliderRange _input) select 0, _value] select (_value isEqualType 0)) };
+    case CT_XSLIDER: { _input sliderSetPosition ([_definition, [_definition get "min", _value] select (_value isEqualType 0), true] call FUNC(sliderValue)) };
     case CT_CHECKBOX: { _input cbSetChecked (_value isEqualTo 1) };
     case CT_COMBO: {
         for "_i" from 0 to (lbSize _input - 1) do {

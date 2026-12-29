@@ -41,7 +41,7 @@ class CfgStorm_Presets {
     class aibattle_fog: storm_presets_base {
         scope = 2;
         displayName = "AI battle: fog only";
-        class fog: fog { presets[] = {"storm_fx_weather_fog_Dynamic_40"}; };
+        class fog: fog { presets[] = {"storm_fx_weather_fog_Layer_13"}; };
     };
     class aibattle_both: aibattle_fog {
         displayName = "AI battle: fog and skills";

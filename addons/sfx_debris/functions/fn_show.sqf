@@ -37,6 +37,7 @@ params ["_flight"];
 // the camera, so it is also right for Zeus and spectators
 private _size = _flight get "size";
 private _visible = switch ( true ) do {
+    case ( _flight getOrDefault ["insky", false] ): { VISIBLE_DISTANCE_SKY };
     case ( _size >= LARGE_SIZE ): { VISIBLE_DISTANCE_LARGE };
     case ( _size > 0 && { _size < SMALL_SIZE } ): { VISIBLE_DISTANCE_SMALL };
     default { VISIBLE_DISTANCE };

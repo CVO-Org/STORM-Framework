@@ -20,7 +20,7 @@
 *
 * Example:
 * ["storm_presets_SnowStorm", 600, 0.75] call storm_core_fnc_request
-* ["storm_presets_SnowStorm", 600, 0.75, ["storm_fx_weather_fog_Static_30"]] call storm_core_fnc_request
+* ["storm_presets_SnowStorm", 600, 0.75, ["storm_fx_weather_fog_Even_350"]] call storm_core_fnc_request
 *
 * Public: Yes
 */

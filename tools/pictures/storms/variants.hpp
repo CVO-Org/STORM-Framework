@@ -47,7 +47,7 @@ class CfgStorm_Presets {
 
     // --- Sandstorm, less of everything that covers the dust
     class storm_presets_Sandstorm_fog70: storm_presets_Sandstorm {
-        class fog: fog           { presets[] = {"storm_fx_weather_fog_Static_70"}; };
+        class fog: fog           { presets[] = {"storm_fx_weather_fog_Even_55"}; };
     };
     class storm_presets_Sandstorm_colour50: storm_presets_Sandstorm {
         class post: post         { presets[] = {"variant_CC_Mars_50", "storm_fx_post_FG_Storm", "storm_fx_post_DB_20"}; };
@@ -98,7 +98,7 @@ class CfgStorm_Presets {
         class particle: particle { presets[] = {"storm_fx_particle_Branches", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_100", "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4", "storm_fx_particle_Sand_Band_Own", "storm_fx_particle_Sand_Band_Own_2", "storm_fx_particle_Sand_Band_Own_3", "storm_fx_particle_Sand_Band_Own_4"}; };
     };
     class storm_presets_Sandstorm_own_fog70: storm_presets_Sandstorm_own {
-        class fog: fog           { presets[] = {"storm_fx_weather_fog_Static_70"}; };
+        class fog: fog           { presets[] = {"storm_fx_weather_fog_Even_55"}; };
     };
 
     // Sandstorm_Drift with the own streaks instead of SandBands and the own clouds instead of SandHaze and SandLow
@@ -106,14 +106,14 @@ class CfgStorm_Presets {
         class particle: particle { presets[] = {"storm_fx_particle_Sand_Band_Own", "storm_fx_particle_Sand_Band_Own_2", "storm_fx_particle_Sand_Band_Own_3", "storm_fx_particle_Sand_Band_Own_4", "storm_fx_particle_SandGrains", "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4", "storm_fx_particle_SandPuffs", "storm_fx_particle_SandPuffs_Dark", "storm_fx_particle_SandPuffs_High"}; };
     };
     class storm_presets_Drift_own_fog90: storm_presets_Drift_own {
-        class fog: fog           { presets[] = {"storm_fx_weather_fog_Static_90"}; };
+        class fog: fog           { presets[] = {"storm_fx_weather_fog_Even_25"}; };
     };
     // Sandstorm_Drift as it was before the own clouds, with SandHaze and SandLow: to compare
     class storm_presets_Drift_before: storm_presets_Sandstorm_Drift {
         class particle: particle { presets[] = {"storm_fx_particle_SandBands", "storm_fx_particle_SandGrains", "storm_fx_particle_SandHaze", "storm_fx_particle_SandLow", "storm_fx_particle_SandPuffs", "storm_fx_particle_SandPuffs_Dark", "storm_fx_particle_SandPuffs_High"}; };
     };
     class storm_presets_Sandstorm_Drift_fog90: storm_presets_Sandstorm_Drift {
-        class fog: fog           { presets[] = {"storm_fx_weather_fog_Static_90"}; };
+        class fog: fog           { presets[] = {"storm_fx_weather_fog_Even_25"}; };
     };
 
     // the own particles alone: no weather, fog, colours or other particles

@@ -37,11 +37,11 @@ class CfgStorm_EffectPresets {
 class CfgStorm_Presets {
     import storm_presets_Sandstorm from CfgStorm_Presets;
 
-    FOG(Dynamic40,"storm_fx_weather_fog_Dynamic_40");
-    FOG(Dynamic20,"storm_fx_weather_fog_Dynamic_20");
-    FOG(Static70,"storm_fx_weather_fog_Static_70");
-    FOG(Static50,"storm_fx_weather_fog_Static_50");
-    FOG(Static30,"storm_fx_weather_fog_Static_30");
+    FOG(Dynamic40,"storm_fx_weather_fog_Layer_13");
+    FOG(Dynamic20,"storm_fx_weather_fog_Layer_45");
+    FOG(Static70,"storm_fx_weather_fog_Even_55");
+    FOG(Static50,"storm_fx_weather_fog_Even_130");
+    FOG(Static30,"storm_fx_weather_fog_Even_350");
 
     class ai_Dynamic40_strong: ai_Dynamic40_100 { class ai_skill: ai_skill { presets[] = {"ai_skill_strong"}; }; };
     class ai_Dynamic40_zero: ai_Dynamic40_100 { class ai_skill: ai_skill { presets[] = {"ai_skill_zero"}; }; };

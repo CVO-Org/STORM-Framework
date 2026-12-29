@@ -7,11 +7,11 @@ debriefing = 0;
 
 // one storm per picture, with nothing but fog
 class CfgStorm_Presets {
-    class shots_Static_30  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_30"}; }; };
-    class shots_Static_50  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_50"}; }; };
-    class shots_Static_70  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_70"}; }; };
-    class shots_Static_90  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Static_90"}; }; };
-    class shots_Dynamic_20 { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Dynamic_20"}; }; };
-    class shots_Dynamic_30 { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Dynamic_30"}; }; };
-    class shots_Dynamic_40 { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Dynamic_40"}; }; };
+    class shots_Even_350  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Even_350"}; }; };
+    class shots_Even_130  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Even_130"}; }; };
+    class shots_Even_55  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Even_55"}; }; };
+    class shots_Even_25  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Even_25"}; }; };
+    class shots_Layer_45 { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Layer_45"}; }; };
+    class shots_Layer_25 { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Layer_25"}; }; };
+    class shots_Layer_13 { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Layer_13"}; }; };
 };

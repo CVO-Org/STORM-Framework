@@ -20,7 +20,7 @@
 * None
 *
 * Example:
-* ["fog", "storm_fx_weather_fog_Dynamic_40", 0, 0.8, 600] call storm_fx_weather_fnc_fogApply
+* ["fog", "storm_fx_weather_fog_Layer_13", 0, 0.8, 600] call storm_fx_weather_fnc_fogApply
 *
 * Public: No
 */
@@ -33,17 +33,20 @@ private _running = !isNil QGVAR(fog);
 if ( !_running && { isNil QGVAR(fogBaseline) } ) then { GVAR(fogBaseline) = fogParams };
 
 // during a storm from the value that was set last
-private _factor = if ( _running ) then { GVAR(fog) get "factor" } else { [] call FUNC(getFogFactor) };
-private _start = if ( _running ) then { [CBA_missionTime, false] call FUNC(getFog) } else { [GVAR(fogBaseline), 1 / _factor] call FUNC(correctFog) };
+private _start = if ( _running ) then { [] call FUNC(getFog) } else { GVAR(fogBaseline) };
 private _altitude = if ( _running ) then { GVAR(fog) get "altitude" } else { ([] call FUNC(getPlayerAltitude)) max 0 };
+
+private _halfHeight = _preset getOrDefault ["halfheight", 0];
+private _decay = if ( _halfHeight > 0 ) then { ln 2 / _halfHeight } else { 0 };
 
 GVAR(fog) = createHashMapFromArray [
     ["start",     _start],
-    ["preset",    [_preset getOrDefault ["value", 0], _preset getOrDefault ["decay", 0], _preset getOrDefault ["base", 0]]],
-    ["dynamic",   (_preset getOrDefault ["dynamic", 0]) isEqualTo 1],
+    ["visibility", _preset getOrDefault ["visibility", 1000]],
+    ["decay",      [_decay] call FUNC(getDecay)],
+    // "" if the visibility counts where the players are
+    ["fixedAltitude", _preset getOrDefault ["altitude", ""]],
     ["altitude",  _altitude],
-    ["factor",    _factor],
-    ["intensity", _to ^ (_preset getOrDefault ["curve", 1])],
+    ["intensity", _to],
     ["timeStart", CBA_missionTime],
     ["timeEnd",   CBA_missionTime + _remaining],
     ["nextSet",   0],
