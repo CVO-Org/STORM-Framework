@@ -291,7 +291,7 @@
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,WildfireSmoke)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Even_55)}; };
-        class particle: particle { presets[] = {QEGVAR(fx_particle,Smoke_50), QEGVAR(fx_particle,Smoke_100), QEGVAR(fx_particle,Embers)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Smoke_50), QEGVAR(fx_particle,Smoke_100), QEGVAR(fx_particle,Ash_Glowing), QEGVAR(fx_particle,Sparks), QEGVAR(fx_particle,Sparks_Soft)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_Wildfire), QEGVAR(fx_post,FG_Basic)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
         class blink              { presets[] = {QEGVAR(sfx_blink,Sand)}; coef = 1; };

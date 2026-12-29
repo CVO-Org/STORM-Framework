@@ -94,7 +94,7 @@ autotest_helper_fnc_sourceError = {
         _names = _names apply { configName _x };
         _names sort true;
         ["all presets", _names, [
-            "storm_fx_particle_Ash", "storm_fx_particle_Ash_Light",
+            "storm_fx_particle_Ash", "storm_fx_particle_Ash_Glowing", "storm_fx_particle_Ash_Light",
             "storm_fx_particle_Branches", "storm_fx_particle_Branches_Light",
             "storm_fx_particle_Dust_100", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_50",
             "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4",
@@ -107,6 +107,7 @@ autotest_helper_fnc_sourceError = {
             "storm_fx_particle_Snow", "storm_fx_particle_Snow_25", "storm_fx_particle_SnowBands",
             "storm_fx_particle_SnowBurst_35", "storm_fx_particle_SnowBurst_50", "storm_fx_particle_SnowBurst_75",
             "storm_fx_particle_SnowHaze", "storm_fx_particle_SnowPuffs",
+            "storm_fx_particle_Sparks", "storm_fx_particle_Sparks_Soft",
             "storm_fx_particle_Twigs"
         ]] call autotest_fnc_checkEqual;
 

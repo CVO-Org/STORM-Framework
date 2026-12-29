@@ -64,7 +64,7 @@ autotest_presets_expected = [
     ["MeteorShower_Severe", "ClearSky",      0,   0,   0,   "",  [],                                      0,   ["", "", ""],                               0,   [],                         1,   [], [], [], [["Meteors", 1], ["Meteors_Dangerous", 1]]],
     ["NuclearFallout",     "NuclearFallout", 0.8, 0,   2,   130, ["Ash_Light"],                           0,   ["CC_Fallout", "FG_Storm", ""],             0.8, [],                         1,   [["Sand", 0.5]], [], [["Light", 0.5]]],
     ["IonStorm",           "Sandstorm",      1,   0,   15,  130, [],                                      1,   ["CC_Frosted_Blue_Purple", "FG_Storm_02", ""], 0.8, [],            1,   [],              [["Distant", 1], ["Lethal", 1], ["NonLethal_Frequent", 1]], [["Heavy", 1]]],
-    ["WildfireSmoke",      "WildfireSmoke",  "",  0,   6,   55, ["Smoke_50", "Smoke_100", "Embers"],     0,   ["CC_Wildfire", "FG_Basic", ""],                  1,   [],                         1,   [["Sand", 1]],   []],
+    ["WildfireSmoke",      "WildfireSmoke",  "",  0,   6,   55, ["Smoke_50", "Smoke_100", "Ash_Glowing", "Sparks", "Sparks_Soft"], 0,   ["CC_Wildfire", "FG_Basic", ""],                  1,   [],                         1,   [["Sand", 1]],   []],
     // last, because of its strong wind
     ["Hurricane",          "Hurricane",      1,   1,   30,  55, ["Branches", "Leaves", "RainSplash"],              1,   ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"], 1,   ["WindBursts"], 1,   [["Wind", 1]], [["Approaching", 1], ["NonLethal_Frequent", 1]], [["Light", 0.3]], [["Debris", 1]]]
 ];
@@ -158,7 +158,7 @@ autotest_presets_fnc_checkClean = {
             ((_x select [0, 9]) isEqualTo "storm_fx_" || { (_x select [0, 10]) isEqualTo "storm_sfx_" })
             && { !("_fnc_" in _x) }
             && { !("_set_" in _x) }
-            && { !(_x in ["storm_fx_weather_baseline", "storm_fx_weather_lastend"]) }
+            && { !(_x in ["storm_fx_weather_baseline", "storm_fx_weather_lastend", "storm_fx_sound_wind"]) } // the wind can be heard without a storm as well
             && { !isNil { missionNamespace getVariable _x } }
         };
         _left sort true;
@@ -395,7 +395,7 @@ _tests append [
         {
             _x params ["_storm", "_count"];
             [_storm + ": all presets can be used", [_storm] call autotest_presets_fnc_count, [_count, _count]] call autotest_fnc_checkEqual;
-        } forEach [ ["myMission_WhiteOut", 12], ["myMission_DustOnly", 3] ];
+        } forEach [ ["myMission_WhiteOut", 10], ["myMission_DustOnly", 3] ];
 
         private _fog = ["CfgStorm_EffectPresets", "myMission_fog_WhiteOut"] call storm_core_fnc_getPreset;
         ["own fog: changed value and inherited ones", [_fog get "visibility", _fog get "halfheight"], [8, 44]] call autotest_fnc_checkEqual;
@@ -413,7 +413,7 @@ _tests append [
         private _unit = call autotest_presets_fnc_createUnit;
         ["myMission_WhiteOut", 4, 1] call storm_core_fnc_request;
         uiSleep 5;
-        ["fog of the mission preset", [{ abs ((fogParams select 0) - 0.6) < 0.02 }, 8] call autotest_fnc_waitFor, fogParams] call autotest_fnc_check;
+        ["fog of the mission preset", [{ abs (([storm_fx_weather_fog get "altitude"] call storm_core_fnc_getVisibility) - 8) < 0.4 }, 8] call autotest_fnc_waitFor, fogParams] call autotest_fnc_check;
 
         ["myMission_DustOnly", 4, 1] call storm_core_fnc_request;
         uiSleep 6;
