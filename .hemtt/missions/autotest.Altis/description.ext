@@ -76,6 +76,7 @@ class CfgFunctions {
             class lightning {};
             class debris {};
             class leaves {};
+            class fires {};
             class blink {};
             class interference {};
             class stormPresets {};

@@ -46,6 +46,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `sfx_lightning` | Lightning strikes near the players |
 | `sfx_debris` | Falling rocks, flying debris and large hailstones near the players |
 | `sfx_leaves` | Leaves falling from trees near the players, with or without a storm |
+| `sfx_fires` | Fires around the players, on the ground and in plants |
 | `sfx_blink` | Blinking of players without eye protection |
 | `sfx_interference` | Disturbed compass, radios and electronic devices |
 | `presets` | The storm presets that ship with the mod |
@@ -359,7 +360,8 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 | `MeteorShower_Severe` | As `MeteorShower`, with impacts that kill, see [Meteors](#meteors) | | | | | | |
 | `NuclearFallout` (#51) | `NuclearFallout` | `Even_130` | `Ash_Light` | `CC_Fallout`, `FG_Storm` | `Sand`, 0.5 | | 0.8 |
 | `IonStorm` | `Sandstorm` | `Even_130` | | `CC_Frosted_Blue_Purple`, `FG_Storm_02` | | `NonLethal_Frequent`, `Lethal`, `Distant` | 0.8 |
-| `WildfireSmoke` | `WildfireSmoke` | `Even_55` | `Smoke_50`, `Smoke_100`, `Smoke_High`, `Ash_Glowing`, `Sparks`, `Sparks_Soft` | `CC_Wildfire`, `FG_Basic` | `Sand` | | 1 |
+| `WildfireSmoke` | `WildfireSmoke` | `Even_55` | `Smoke_50`, `Smoke_100`, `Smoke_High`, `Ash_Glowing`, `Sparks`, `Sparks_Soft` | `CC_Wildfire`, `FG_Basic`, darker by [`Exposure_Smoke`](#exposure) | `Sand` | | 1 |
+| `Firestorm` | `Firestorm` | `Even_350` | `Smoke_100`, `Ash_Glowing`, `Sparks`, `Sparks_Soft` | `CC_Firestorm`, `FG_Basic`, darker by [`Exposure_Dark`](#exposure) | `Sand`, 0.5 | `Distant`, `Dry` | 0.7 |
 
 - "AI" is the `coef` of `ai_skill`. It follows the fog, because the AI should be as helpless as the sight is bad: 1 with a dynamic fog and from 0.7 on, 0.8 at 0.5, 0.5 at 0.3, 0.2 with clear sight. Measured, see [How well the AI sees and hits](#how-well-the-ai-sees-and-hits).
 - More effects, with their `coef`. Those of `Sandstorm` also belong to its variants:
@@ -374,7 +376,8 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 | Meteors that kill (`storm_sfx_debris_Meteors_Dangerous`) | `MeteorShower_Severe` 1 |
 | Large hailstones (`storm_sfx_debris_Hailstones`), they injure from 80 % on | `Hailstorm_Severe` 1 |
 | Leaves from the trees (`storm_sfx_leaves_Storm`) | `Hurricane`, `Gale` and `Thunderstorm` 1, `Monsoon` and `Hailstorm` 0.6, `Sandstorm` and `IonStorm` 0.5, `Sandstorm_Light` 0.3 |
-| A few leaves (`storm_sfx_leaves_Breeze`) | `WildfireSmoke` 1 |
+| A few leaves (`storm_sfx_leaves_Breeze`) | `WildfireSmoke` and `Firestorm` 1 |
+| Fires around the players (`storm_sfx_fires_`), [harmless](#fires) | `Firestorm` `Firestorm` 1, `WildfireSmoke` `Wildfire` 1 |
 | Compass, radios and devices (`storm_sfx_interference_`), only in storms with lightning or ash | `IonStorm` `Heavy` 1; `Light`: `Sandstorm_Thunder` and `NuclearFallout` 0.5, `Thunderstorm`, `SnowStorm_Thunder`, `Hurricane` and `AshRain` 0.3 |
 
 - Rain looks like the rain of the terrain. On a winter terrain the rain storms bring snow, and nothing splashes.
@@ -670,7 +673,7 @@ The number is the visibility in metres. At intensity 1 the storms look the same 
 
 Effect `exposure` in `fx_post`: makes the day darker like a camera, with `setAperture`. The sky gets dark, but fire and lightning stay bright. Colour corrections can't do this, they darken everything.
 
-- `darken`: how many times darker a bright day gets at intensity 1. `Exposure_Dark` has 4.
+- `darken`: how many times darker a bright day gets at intensity 1. `Exposure_Dark` has 4, `Exposure_Smoke` 2.2.
 - It follows the aperture that the game would choose, every frame. From 20 on (day) it has the full effect, about a third at dusk (7.7), and none below 5 (night).
 - Off with night vision and thermal sights. At the end the game chooses alone again.
 - Another script that uses `setAperture` at the same time would be overwritten.
@@ -751,12 +754,13 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `Smoke_50`, `Smoke_100`, each | 1,050 |
 | `Smoke_High`, on top of both | 600 |
 | `Embers` | 1,000 |
-| `Ash_Glowing`, flakes that glow a little, only for `WildfireSmoke` so far | 1,200 |
-| `Sparks`, rising dots with STORM's own picture that glow in the dark and pulse, only for `WildfireSmoke` so far | 350 |
+| `Ash_Glowing`, flakes that glow a little, for `WildfireSmoke` and `Firestorm` | 1,200 |
+| `Sparks`, rising dots with STORM's own picture that glow in the dark and pulse, for `WildfireSmoke` and `Firestorm` | 350 |
 | `Sparks_Soft`, the same with a softer glow, to mix with them | 700 |
 | `HeatShimmer` | 320 |
 | `Leaves`, `Leaves_Dry`, `Twigs` | 700, 350, 60 |
 | `sfx_leaves`, all trees together | At most 20 drops per second on a client, about 300 to 400 |
+| `sfx_fires`, each fire: embers 210, flames 50 to 75, glow 12 to 24, a large one also smoke 35 and sparks 80 | About 270 to 430, ten fires of `Firestorm` about 3,300 |
 | `SnowHaze`, `SnowBands`, `SnowPuffs` of `GroundBlizzard` | About 1,900 by day, 2,100 at night |
 | `SnowHaze_High`, in the snowstorms | 150 by day, 300 at night |
 | `Dust_Cloud_Own` 1 to 4 and `_High` together, STORM's own soft clouds | 500, 100 of them in the upper layer |
@@ -1025,6 +1029,27 @@ Leaves fall from trees near the players and sail away with the wind (#40). Effec
 **Helper objects** (Zorn, 2026-12-29): while there is a Zeus, every tree that drops leaves has a helper with the storm icon, named for example "STORM: Leaves (Storm)". For trees of the modules it is the module, for all others a plain logic of the server (`storm_sfx_leaves_fnc_updateHelpers`). Every Zeus can see and delete it, also one that comes later (within 2 seconds). Deleting it stops the leaves of this tree for everyone at once. No storm and no background chooses the tree again until a storm ends or nothing wants leaves any more; a module or `addTree` can still use it. When the server ends a tree itself, it deletes the helper and the tree stays free.
 
 **Both layers at once** (see #41): the storm and the background don't add up. The one with more trees (intensity times `maxTrees`) picks the trees. A tree of a module counts once, with the stronger intensity. The end of a storm leaves the background and the modules alone: the loop on the server stops only when none of the three wants leaves.
+
+## Fires
+
+Fires burn around the players for a while, then others start elsewhere (Zorn, 2026-12-29). Effect `fires` in `sfx_fires`. They harm nothing, and nothing burns down.
+
+| Entry of a preset | Meaning | `Firestorm` | `Wildfire` |
+|---|---|---|---|
+| `maxFires` | Fires around a player at intensity 1 | 10 | 6 |
+| `plantShare` | Share of the fires that burn in a tree or a bush | 0.35 | 0.5 |
+| `largeShare` | Share of the other ones that are large. The rest burns flat in the grass | 0.5 | 0 |
+| `radius`, `distanceMin` | Metres around a player in which fires start, and none closer than that | 300, 50 | 120, 20 |
+| `lifeMin`, `lifeMax` | Seconds a fire burns | 60, 300 | 60, 300 |
+
+- **The server picks the places,** every 2 seconds, so all players see the same fires. The list goes to every client as a JIP event and is only sent when it changes. Flames, smoke, embers and lights are local.
+- **Around whom:** the same units as for the [leaves](#falling-leaves). At most one new fire per player every 2 seconds. Players close to each other share their fires. A fire goes out when its time is over or when no player is within 1.5 times `radius`.
+- **Where:** a plant of the terrain within 40 m of a random place, or the ground. Flat fires need a ground where grass grows and no road. A plant from 4 m height on burns in its crown.
+- **Embers** fly up from every fire, live for about 25 seconds and go far with the wind.
+- **Lights:** the game handles only a few at once, so at most 4 fires have one: the closest ones, and a large fire counts as three times closer. Fires within 40 m of each other share a light, which gets brighter for it. More can exist for the 6 seconds in which old ones fade.
+- **How the light falls off** (Zorn): very bright at the fire, then it drops fast, and a weak rest goes on. That is the linear part of `setLightAttenuation`; it ends at 70 m, at 120 m for a large fire. Three to ten times brighter, whole villages were orange.
+- **At the end of the storm** all fires go out, and the lights fade.
+- **Lightning in `Firestorm`:** `Dry` strikes about every 40 seconds. What it burns has a small light of its own that doesn't count here, so it burns for only 60 seconds.
 
 ## Blinking
 

@@ -296,4 +296,26 @@
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
         class blink              { presets[] = {QEGVAR(sfx_blink,Sand)}; coef = 1; };
         class leaves             { presets[] = {QEGVAR(sfx_leaves,Breeze)}; coef = 1; };
+        class exposure           { presets[] = {QEGVAR(fx_post,Exposure_Smoke)}; coef = 1; };
+        class fires              { presets[] = {QEGVAR(sfx_fires,Wildfire)}; coef = 1; };
+    };
+
+    // In the middle of the fire: flames all around and a sky full of sparks. Dry lightning started it, and still sets more on fire.
+    // Nothing of it can harm anyone
+    class GVAR(Firestorm): GVAR(base) {
+        scope = 2;
+        displayName = CSTRING(Firestorm);
+        description = CSTRING(Firestorm_desc);
+
+        class weather: weather   { presets[] = {QEGVAR(fx_weather,Firestorm)}; };
+        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Even_350)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Smoke_100), QEGVAR(fx_particle,Ash_Glowing), QEGVAR(fx_particle,Sparks), QEGVAR(fx_particle,Sparks_Soft)}; };
+        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindBursts)}; coef = 0.7; };
+        class post: post         { presets[] = {QEGVAR(fx_post,CC_Firestorm), QEGVAR(fx_post,FG_Basic)}; };
+        class exposure           { presets[] = {QEGVAR(fx_post,Exposure_Dark)}; coef = 1; };
+        class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 0.7; };
+        class blink              { presets[] = {QEGVAR(sfx_blink,Sand)}; coef = 0.5; };
+        class fires              { presets[] = {QEGVAR(sfx_fires,Firestorm)}; coef = 1; };
+        class lightning          { presets[] = {QEGVAR(sfx_lightning,Distant), QEGVAR(sfx_lightning,Dry)}; coef = 1; };
+        class leaves             { presets[] = {QEGVAR(sfx_leaves,Breeze)}; coef = 1; };
     };

@@ -28,7 +28,7 @@
 // What every storm has to do at intensity 1, written down here on purpose and not read from the mod:
 // [name, weather, overcast, rain, wind, visibility in the fog, particles, sound coef, post, skill coef,
 //  optional: sounds, post coef, blink [[preset, coef]], lightning [[preset, coef], ...], interference [[preset, coef]],
-//  debris [[preset, coef]]]
+//  debris [[preset, coef]], fires [[preset, coef]]]
 // "" is something the storm doesn't change. The fog is a visibility in metres, or [metres, decay]
 autotest_presets_expected = [
     ["Sandstorm",            "Sandstorm",      1, 0, 15,  13, ["Dust_35", "Dust_High", "SandBands", "SandGrains"], 1,   ["CC_Mars_Storm", "FG_Storm", "DB_20"],        1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
@@ -64,7 +64,8 @@ autotest_presets_expected = [
     ["MeteorShower_Severe", "ClearSky",      0,   0,   0,   "",  [],                                      0,   ["", "", ""],                               0,   [],                         1,   [], [], [], [["Meteors", 1], ["Meteors_Dangerous", 1]]],
     ["NuclearFallout",     "NuclearFallout", 0.8, 0,   2,   130, ["Ash_Light"],                           0,   ["CC_Fallout", "FG_Storm", ""],             0.8, [],                         1,   [["Sand", 0.5]], [], [["Light", 0.5]]],
     ["IonStorm",           "Sandstorm",      1,   0,   15,  130, [],                                      1,   ["CC_Frosted_Blue_Purple", "FG_Storm_02", ""], 0.8, [],            1,   [],              [["Distant", 1], ["Lethal", 1], ["NonLethal_Frequent", 1]], [["Heavy", 1]]],
-    ["WildfireSmoke",      "WildfireSmoke",  "",  0,   6,   55, ["Smoke_50", "Smoke_100", "Smoke_High", "Ash_Glowing", "Sparks", "Sparks_Soft"], 0,   ["CC_Wildfire", "FG_Basic", ""],                  1,   [],                         1,   [["Sand", 1]],   []],
+    ["WildfireSmoke",      "WildfireSmoke",  "",  0,   6,   55, ["Smoke_50", "Smoke_100", "Smoke_High", "Ash_Glowing", "Sparks", "Sparks_Soft"], 0,   ["CC_Wildfire", "FG_Basic", ""],                  1,   [],                         1,   [["Sand", 1]],   [], [], [], [["Wildfire", 1]]],
+    ["Firestorm",          "Firestorm",      "",  0,   10,  350, ["Smoke_100", "Ash_Glowing", "Sparks", "Sparks_Soft"], 0.7, ["CC_Firestorm", "FG_Basic", ""],                 0.7, ["WindBursts"], 1,   [["Sand", 0.5]], [["Distant", 1], ["Dry", 1]], [], [], [["Firestorm", 1]]],
     // last, because of its strong wind
     ["Hurricane",          "Hurricane",      1,   1,   30,  55, ["Branches", "Leaves", "RainSplash"],              1,   ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"], 1,   ["WindBursts"], 1,   [["Wind", 1]], [["Approaching", 1], ["NonLethal_Frequent", 1]], [["Light", 0.3]], [["Debris", 1]]]
 ];
@@ -182,7 +183,7 @@ autotest_presets_fnc_checkClean = {
 // all effects of a storm are at their values for an intensity
 autotest_presets_fnc_checkValues = {
     params ["_expected", "_intensity", "_before", "_unit"];
-    _expected params ["_name", "_weather", "_overcast", "_rain", "_wind", "_fog", "_particles", "_soundCoef", "_post", "_skillCoef", ["_sounds", ["WindBursts"]], ["_postCoef", 1], ["_blink", []], ["_lightning", []], ["_interference", []], ["_debris", []]];
+    _expected params ["_name", "_weather", "_overcast", "_rain", "_wind", "_fog", "_particles", "_soundCoef", "_post", "_skillCoef", ["_sounds", ["WindBursts"]], ["_postCoef", 1], ["_blink", []], ["_lightning", []], ["_interference", []], ["_debris", []], ["_fires", []]];
 
     private _slots = storm_core_state get "slots";
     private _got = [_slots getOrDefault ["weather", ["", ""]], _slots getOrDefault ["ai_skill", ["", ""]]] apply { _x select 1 };
@@ -239,7 +240,7 @@ autotest_presets_fnc_checkValues = {
 
     // storms that cover the ground: no wet footsteps, also if it was raining before
     private _humidity = createHashMapFromArray [
-        ["Heatwave", 0], ["Sandstorm", 0], ["AshRain", 0], ["Armageddon", 0], ["NuclearFallout", 0], ["WildfireSmoke", 0],
+        ["Heatwave", 0], ["Sandstorm", 0], ["AshRain", 0], ["Armageddon", 0], ["NuclearFallout", 0], ["WildfireSmoke", 0], ["Firestorm", 0],
         ["SnowStorm", 0.25], ["SnowStorm_Calm", 0.25], ["GroundBlizzard", 0.25], ["IceFog", 0.25]
     ] getOrDefault [_weather, -1];
     if ( _humidity >= 0 ) then {
@@ -256,13 +257,15 @@ autotest_presets_fnc_checkValues = {
         private _preset = ["CfgStorm_EffectPresets", "storm_fx_particle_" + _x] call storm_core_fnc_getPreset;
         _expectedSources = _expectedSources + (_preset get "sources");
     } forEach _particles;
-    // debris has its own sources, for a trail and for the dust, and so have the trees that drop leaves and the strikes that burn
+    // debris has its own sources, for a trail and for the dust, and so have the trees that drop leaves, the strikes that burn
+    // and the fires around the players
     private _sources = [];
     isNil {
         private _others = [];
         { _others append (_x get "sources"); _others append (_x get "bursts") } forEach (missionNamespace getVariable ["storm_sfx_debris_objects", []]);
         { _others append ((_y select 3) apply { _x select 0 }) } forEach (missionNamespace getVariable ["storm_sfx_leaves_sources", createHashMap]);
         { _others append (_x select 1) } forEach (missionNamespace getVariable ["storm_sfx_lightning_fires", []]);
+        { _others append (_y select 1) } forEach (missionNamespace getVariable ["storm_sfx_fires_shown", createHashMap]);
         _sources = allMissionObjects "#particlesource" - _others;
     };
     ["all sources of the presets in the game, and no others", count _sources, _expectedSources] call autotest_fnc_checkEqual;
@@ -292,7 +295,7 @@ autotest_presets_fnc_checkValues = {
         if ( _effect isEqualTo "interference" ) then { continue };
         private _active = count (missionNamespace getVariable [format ["storm_sfx_%1_slots", _effect], createHashMap]);
         [_effect + ": active", _active, count _presets] call autotest_fnc_checkEqual;
-    } forEach [["blink", _blink], ["lightning", _lightning], ["interference", _interference], ["debris", _debris]];
+    } forEach [["blink", _blink], ["lightning", _lightning], ["interference", _interference], ["debris", _debris], ["fires", _fires]];
     ["compass is disturbed", !isNil "storm_sfx_interference_compass", _interference isNotEqualTo []] call autotest_fnc_checkEqual;
 
     // spotDistance has the factor 0.1

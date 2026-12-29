@@ -33,7 +33,7 @@ The mod has to be loaded on the server and on all clients. There is one storm at
 - **Addon options:** particle amount, volume of the wind, falling leaves, blinking and more. If your frame rate drops in a storm, lower the particle amount first.
 
 ## Storms
-There are 34 storms. Zeus, the Eden editor and the STORM Editor show these texts too, when you hold the mouse over a storm in the list.
+There are 35 storms. Zeus, the Eden editor and the STORM Editor show these texts too, when you hold the mouse over a storm in the list.
 
 <!-- storms: the texts are those of addons/presets/stringtable.xml, change both together -->
 
@@ -88,7 +88,8 @@ There are 34 storms. Zeus, the Eden editor and the STORM Editor show these texts
 | Meteor shower | Meteors with long trails of fire cross a clear sky and hit the ground with a flash and a bang. Best at night. They are harmless. | `storm_presets_MeteorShower` |
 | Meteor shower (dangerous) | The meteor shower with impacts close to the players. They kill and destroy vehicles. A roof protects. | `storm_presets_MeteorShower_Severe` |
 | Nuclear fallout | Fine ash in sickly light. Compass and radios have problems. There is no radiation damage. | `storm_presets_NuclearFallout` |
-| Wildfire smoke | Dark smoke with embers from a fire upwind. The fire itself is not there. | `storm_presets_WildfireSmoke` |
+| Wildfire smoke | Dense amber smoke with embers, and here and there burning grass, bushes and trees. The fires can't harm anyone. | `storm_presets_WildfireSmoke` |
+| Firestorm | In the middle of the fire: flames all around, orange smoke, flying sparks and dry lightning. None of it can harm anyone. | `storm_presets_Firestorm` |
 | Ion storm | Purple light and many strikes. Some can kill, and they leave fires on the ground and in trees. Compass, radios and devices fail. | `storm_presets_IonStorm` |
 
 <!-- /storms -->
