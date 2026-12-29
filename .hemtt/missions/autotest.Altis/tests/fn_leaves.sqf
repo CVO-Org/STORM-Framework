@@ -61,11 +61,11 @@ autotest_helper_fnc_checkNoLeaves = {
         _names sort true;
         ["all presets", _names, ["storm_sfx_leaves_Breeze", "storm_sfx_leaves_Storm"]] call autotest_fnc_checkEqual;
 
-        private _numbers = ["maxtrees", "radius", "distancemin", "lifemin", "lifemax", "windmin", "windmax", "intervalmin", "intervalmax", "branchesintervalmin", "branchesintervalmax"];
+        private _numbers = ["maxtrees", "radius", "distancemin", "lifemin", "lifemax", "windmin", "windmax", "intervalmin", "intervalmax"];
         {
             private _values = [_x] call storm_sfx_leaves_fnc_getValues;
             [_x + ": all numbers are numbers", _numbers select { !((_values getOrDefault [_x, ""]) isEqualType 0) }, []] call autotest_fnc_checkEqual;
-            private _cloudlets = ["leaves", "needles", "bush", "branches"] apply { _values get _x } select { _x isNotEqualTo "" };
+            private _cloudlets = ["leaves", "needles", "bush"] apply { _values get _x } select { _x isNotEqualTo "" };
             [_x + ": every cloudlet exists", _cloudlets select { !isClass (configFile >> "CfgCloudlets" >> _x) }, []] call autotest_fnc_checkEqual;
         } forEach _names;
 
@@ -74,10 +74,7 @@ autotest_helper_fnc_checkNoLeaves = {
             private _file = _shape trim ["\", 1];
             if ( (_file select [count _file - 4]) != ".p3d" ) then { _file = _file + ".p3d" };
             [_x + ": the model exists", fileExists _file, _file] call autotest_fnc_check;
-        } forEach ["storm_sfx_leaves_Leaf", "storm_sfx_leaves_Leaf_Small", "storm_sfx_leaves_Needle", "storm_sfx_leaves_Branch"];
-
-        ["Storm drops branches", (["storm_sfx_leaves_Storm"] call storm_sfx_leaves_fnc_getValues) get "branches", "storm_sfx_leaves_Branch"] call autotest_fnc_checkEqual;
-        ["Breeze doesn't", (["storm_sfx_leaves_Breeze"] call storm_sfx_leaves_fnc_getValues) get "branches", ""] call autotest_fnc_checkEqual;
+        } forEach ["storm_sfx_leaves_Leaf", "storm_sfx_leaves_Leaf_Small", "storm_sfx_leaves_Needle"];
 
         storm_core_classCache set ["cfgstorm_effectpresets/autotest_other", createHashMapFromArray [["classname", "autotest_other"], ["scope", 2], ["effect", "sound"]]];
         ["a preset of another effect is rejected", count (["autotest_other"] call storm_sfx_leaves_fnc_getValues), 0] call autotest_fnc_checkEqual;
@@ -244,11 +241,11 @@ autotest_helper_fnc_checkNoLeaves = {
 
         [[[_tree, "storm_sfx_leaves_Storm", 1, "leaves"]]] call storm_sfx_leaves_fnc_receiveTrees;
         private _stormSources = (values storm_sfx_leaves_sources) select 0 select 3;
-        ["Storm: leaves and branches", count _stormSources, 2] call autotest_fnc_checkEqual;
+        ["Storm: one source too", count _stormSources, 1] call autotest_fnc_checkEqual;
         ["the old source is gone", [{ isNull (_sources select 0 select 0) }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
 
         [[[_tree, "storm_sfx_leaves_Storm", 1, "none"]]] call storm_sfx_leaves_fnc_receiveTrees;
-        ["a kind without leaves only drops branches", count ((values storm_sfx_leaves_sources) select 0 select 3), 1] call autotest_fnc_checkEqual;
+        ["a kind without leaves drops nothing", count ((values storm_sfx_leaves_sources) select 0 select 3), 0] call autotest_fnc_checkEqual;
 
         storm_sfx_leaves_set_strength = 0;
         [] call storm_sfx_leaves_fnc_clientTick;
@@ -257,7 +254,7 @@ autotest_helper_fnc_checkNoLeaves = {
         [] call storm_sfx_leaves_fnc_clientTick;
         ["back at 100 %", count storm_sfx_leaves_sources, 1] call autotest_fnc_checkEqual;
 
-        // many trees in a storm: all of them together drop at most 40 per second
+        // many trees in a storm: all of them together drop at most 20 per second
         private _many = [];
         for "_i" from 0 to 29 do { _many pushBack ([[(_i - 15) * 4, 40, 0]] call autotest_helper_fnc_leavesTree) };
         [(_many + [_tree]) apply { [_x, "storm_sfx_leaves_Storm", 1, "leaves"] }] call storm_sfx_leaves_fnc_receiveTrees;
@@ -266,7 +263,7 @@ autotest_helper_fnc_checkNoLeaves = {
         private _wanted = 0;
         { _wanted = _wanted + 1 / (_x select 1) } forEach _all;
         [format ["31 trees in a storm want %1 drops per second", _wanted]] call autotest_fnc_log;
-        ["condition: they want more than the limit", _wanted > 40, _wanted] call autotest_fnc_check;
+        ["condition: they want more than the limit", _wanted > 20, _wanted] call autotest_fnc_check;
 
         // count what all sources really drop: the same counting particle as autotest_helper_fnc_countParticles, on each
         {
@@ -287,8 +284,8 @@ autotest_helper_fnc_checkNoLeaves = {
         private _total = count autotest_particles / (time - _start);
         autotest_particles = nil;
         [format ["all sources together drop %1 per second", _total]] call autotest_fnc_log;
-        ["all together at most about 40 per second", _total <= 48, _total] call autotest_fnc_check;
-        [[[_tree, "storm_sfx_leaves_Storm", 1, "none"]]] call storm_sfx_leaves_fnc_receiveTrees;
+        ["all together at most about 20 per second", _total <= 24, _total] call autotest_fnc_check;
+        [[[_tree, "storm_sfx_leaves_Storm", 1, "leaves"]]] call storm_sfx_leaves_fnc_receiveTrees;
 
         deleteVehicle _tree;
         [{ isNull _tree }, 2] call autotest_fnc_waitFor;

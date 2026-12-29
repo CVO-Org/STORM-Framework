@@ -27,6 +27,6 @@
 
 // Steps in which the server sends the intensity of a tree. Finer changes aren't sent, so the network stays quiet
 #define INTENSITY_STEP 0.1
-// Leaves and branches a client drops per second, all trees together. With lifetimes of 10 to 20 seconds that is
-// about 600 to 800 live particles, see the particle limit in DESIGN.md
-#define MAX_DROPS 40
+// Leaves a client drops per second, all trees together. With lifetimes of 10 to 20 seconds that is
+// about 300 to 400 live particles, see the particle limit in DESIGN.md
+#define MAX_DROPS 20

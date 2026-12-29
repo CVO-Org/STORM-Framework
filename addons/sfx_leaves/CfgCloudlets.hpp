@@ -95,17 +95,4 @@ class CfgCloudlets {
         rubbing = 0.3;
         lifeTime = 10;
     };
-
-    // twigs and branches ripped off in a storm: heavier, they tumble and fall faster
-    class GVAR(Branch): GVAR(base) {
-        particleShape = "\A3\data_f\ParticleEffects\Hit_Leaves\Sticks_Green";
-        particleType = "SpaceObject";
-        size[] = {1.5};
-        sizeVar = 0.5;
-        weight = 3;
-        rubbing = 0.2;
-        rotationVelocity = 1;
-        rotationVelocityVar = 2;
-        lifeTime = 20;
-    };
 };

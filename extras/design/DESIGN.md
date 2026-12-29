@@ -45,7 +45,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `sfx_skill` | AI sub-skills |
 | `sfx_lightning` | Lightning strikes near the players |
 | `sfx_debris` | Falling rocks, flying debris and large hailstones near the players |
-| `sfx_leaves` | Leaves and branches falling from trees near the players, with or without a storm |
+| `sfx_leaves` | Leaves falling from trees near the players, with or without a storm |
 | `sfx_blink` | Blinking of players without eye protection |
 | `sfx_interference` | Disturbed compass, radios and electronic devices |
 | `presets` | The storm presets that ship with the mod |
@@ -745,7 +745,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `Embers` | 1,000 |
 | `HeatShimmer` | 320 |
 | `Leaves`, `Leaves_Dry`, `Twigs` | 700, 350, 60 |
-| `sfx_leaves`, all trees together | At most 40 drops per second on a client, about 600 to 800 |
+| `sfx_leaves`, all trees together | At most 20 drops per second on a client, about 300 to 400 |
 | `SnowHaze`, `SnowBands`, `SnowPuffs` of `GroundBlizzard` | About 1,900 by day, 2,100 at night |
 | `Dust_Cloud_Own` 1 to 4 together, STORM's own soft clouds | 500 |
 | `Sand_Band_Own` 1 to 4 together, STORM's own streaks, not used by a storm | About 730 |
@@ -757,7 +757,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 
 | Storm of the old beta | Presets | Live particles | Now |
 |---|---|---|---|
-| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | 3,500: `Dust_35`, `SandBands` and `SandGrains`. The sand flies close to the player: in this fog nothing can be seen of `Dust_100`. No branches (they only come from [trees](#falling-leaves) now, Zorn, 2026-12-28), and dust that flies with the wind and lives for 12 seconds instead of 30 |
+| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | 3,500: `Dust_35`, `SandBands` and `SandGrains`. The sand flies close to the player: in this fog nothing can be seen of `Dust_100`. No branches (Zorn, 2026-12-28), and dust that flies with the wind and lives for 12 seconds instead of 30 |
 | SnowStorm | `Snow` | 30,000, far over the limit | 6,000, because the flakes live for 6 seconds instead of 30 |
 
 The vectors of a class in `CfgCloudlets` are `{x, up, y}`, not `{x, y, up}`. In the wrong order, the height was swapped with one of the horizontal directions. All classes of STORM have the right order now.
@@ -984,7 +984,7 @@ Measured in the suite `debris`, rocks with both trails and a light, script time 
 
 ## Falling leaves
 
-Leaves and branches fall from trees near the players and sail away with the wind (#40). Effect `leaves`, presets `storm_sfx_leaves_Breeze` (a few leaves) and `storm_sfx_leaves_Storm` (more trees, leaves and branches). It is separate from the particle preset `Branches`, which follows the player. Both stay.
+Leaves fall from trees near the players and sail away with the wind (#40). Effect `leaves`, presets `storm_sfx_leaves_Breeze` (a few leaves) and `storm_sfx_leaves_Storm` (more trees and more leaves). It is separate from the particle preset `Branches`, which follows the player. Both stay.
 
 | Entry of a preset | Meaning | `Breeze` | `Storm` |
 |---|---|---|---|
@@ -992,10 +992,8 @@ Leaves and branches fall from trees near the players and sail away with the wind
 | `radius`, `distanceMin` | Metres around a player in which trees are chosen, and no tree closer than that | 80, 5 | 120, 5 |
 | `lifeMin`, `lifeMax` | Seconds a tree drops leaves before another one takes over | 20, 60 | 10, 40 |
 | `windMin`, `windMax` | Background only: wind in m/s for intensity 0 and 1 | 4, 12 | 8, 20 |
-| `intervalMin`, `intervalMax` | Seconds between two leaves of a tree at intensity 1 and near 0. A large crown drops more | 0.8, 6 | 0.2, 3 |
+| `intervalMin`, `intervalMax` | Seconds between two leaves of a tree at intensity 1 and near 0. A large crown drops more | 1.6, 12 | 0.4, 6 |
 | `leaves`, `needles`, `bush` | Cloudlet for each kind of plant, `""` for nothing | own leaves | own leaves |
-| `branches` | Cloudlet for twigs and branches in addition, `""` for none | none | `storm_sfx_leaves_Branch` |
-| `branchesIntervalMin`, `...Max` | Seconds between two branches at intensity 1 and near 0 | 4, 20 | 4, 20 |
 
 - **The server picks the trees,** every 2 seconds, so all players see the leaves on the same tree. The particles are local and not identical, which is fine. The list goes to every client as a JIP event and is only sent when it changes; the intensity in it moves in steps of 0.1.
 - **Around whom:** every player's unit and every unit a Zeus remote-controls. A Zeus who is only a camera counts as nobody. Not dead, hidden, headless clients, Zeus and spectator logics, ACE spectators.
@@ -1004,7 +1002,7 @@ Leaves and branches fall from trees near the players and sail away with the wind
 - **Plants:** trees and bushes of the terrain (`nearestTerrainObjects`), not destroyed or hidden. Only a few random ones are looked at closely, so a forest costs no more than a field. Placed trees only through a module.
 - **Groups next to each other** never take trees from each other: the groups are formed the same way every time, and every tree belongs to the group whose first player is nearest.
 - **Kind of plant:** a class per model in `CfgStorm_Trees` (`kind`, and the crown box `center` and `size`), otherwise words in the model name (`pinus`, `fir` ... are needles; palms, cacti and dead trees drop nothing), otherwise leaves, a bush small leaves. Without a class, the crown is the upper part of the bounding box (about 60 to 80 % of the height, 35 % of the width), and the leaves start in a box whose corners stay inside it. The classes for the models of the game come later from a config session in game, like the ACRE relays.
-- **Client:** a particle source in the crown of every listed tree within 400 m of the camera, one more for the branches. All of them together drop at most 40 leaves and branches per second; above that every interval is stretched by the same factor (see the particle limit). Gone at once when the tree is destroyed or leaves the list. The client setting `storm_sfx_leaves_set_strength` makes fewer leaves, 0 % none.
+- **Client:** a particle source in the crown of every listed tree within 400 m of the camera. All of them together drop at most 20 leaves per second; above that every interval is stretched by the same factor (see the particle limit). Gone at once when the tree is destroyed or leaves the list. The client setting `storm_sfx_leaves_set_strength` makes fewer leaves, 0 % none.
 
 ### Three ways to start it
 

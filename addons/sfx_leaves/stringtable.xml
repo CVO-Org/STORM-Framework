@@ -19,8 +19,8 @@
                 <German>Fallende Blätter</German>
             </Key>
             <Key ID="STR_storm_sfx_leaves_set_strength_desc">
-                <English>How many leaves and branches fall from the trees. Lower it if they cost too many frames. 0 % turns it off.</English>
-                <German>Wie viele Blätter und Äste von den Bäumen fallen. Niedriger einstellen, wenn es zu viele Bilder pro Sekunde kostet. 0 % schaltet es aus.</German>
+                <English>How many leaves fall from the trees. Lower it if they cost too many frames. 0 % turns it off.</English>
+                <German>Wie viele Blätter von den Bäumen fallen. Niedriger einstellen, wenn es zu viele Bilder pro Sekunde kostet. 0 % schaltet es aus.</German>
             </Key>
         </Container>
         <Container name="CBA_Settings_Categories">
@@ -30,22 +30,6 @@
             </Key>
         </Container>
         <Container name="Entries">
-            <Key ID="STR_storm_sfx_leaves_entry_branchesIntervalMax">
-                <English>Branches when weak</English>
-                <German>Äste bei geringer Stärke</German>
-            </Key>
-            <Key ID="STR_storm_sfx_leaves_entry_branchesIntervalMax_desc">
-                <English>Seconds between two branches of a tree near intensity 0.</English>
-                <German>Sekunden zwischen zwei Ästen eines Baums nahe Intensität 0.</German>
-            </Key>
-            <Key ID="STR_storm_sfx_leaves_entry_branchesIntervalMin">
-                <English>Branches at full strength</English>
-                <German>Äste bei voller Stärke</German>
-            </Key>
-            <Key ID="STR_storm_sfx_leaves_entry_branchesIntervalMin_desc">
-                <English>Seconds between two branches of a tree at intensity 1.</English>
-                <German>Sekunden zwischen zwei Ästen eines Baums bei Intensität 1.</German>
-            </Key>
             <Key ID="STR_storm_sfx_leaves_entry_distanceMin">
                 <English>Distance at least</English>
                 <German>Mindestabstand</German>
@@ -161,8 +145,8 @@
                 <German>Blätter</German>
             </Key>
             <Key ID="STR_storm_sfx_leaves_module_preset_desc">
-                <English>How strong: a few leaves, or leaves and branches like in a storm.</English>
-                <German>Wie stark: ein paar Blätter, oder Blätter und Äste wie im Sturm.</German>
+                <English>How strong: a few leaves, or many like in a storm.</English>
+                <German>Wie stark: ein paar Blätter, oder viele wie im Sturm.</German>
             </Key>
         </Container>
         <Container name="Presets">
@@ -171,8 +155,8 @@
                 <German>Brise: ein paar Blätter</German>
             </Key>
             <Key ID="STR_storm_sfx_leaves_preset_Storm">
-                <English>Storm: leaves and branches</English>
-                <German>Sturm: Blätter und Äste</German>
+                <English>Storm: many leaves</English>
+                <German>Sturm: viele Blätter</German>
             </Key>
         </Container>
     </Package>
