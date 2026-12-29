@@ -11,7 +11,8 @@
         // looked along the wind
         particleShape = QPATHTOF(data\streak_sand_1.p3d);
         particleType = "SpaceObject";
-        GVAR(alongWind) = 1;        // see storm_fx_particle_fnc_alignSource
+        GVAR(alongWind) = 1;        // see storm_fx_particle_fnc_alignSource, which takes one of these models for each streak:
+        GVAR(shapes)[] = {QPATHTOF(data\streak_sand_1.p3d), QPATHTOF(data\streak_sand_2.p3d), QPATHTOF(data\streak_sand_3.p3d), QPATHTOF(data\streak_sand_4.p3d)};
         // colour and see-through come from the material of the model, the game ignores color[] here. The night has models with a darker one
         color[] = {{1, 1, 1, 1}};
         colorVar[] = {0, 0, 0, 0};
@@ -54,39 +55,42 @@
 
     class GVAR(Snow_Band_Own): GVAR(Sand_Band_Own) {
         particleShape = QPATHTOF(data\streak_snow_1.p3d);
+        GVAR(shapes)[] = {QPATHTOF(data\streak_snow_1.p3d), QPATHTOF(data\streak_snow_2.p3d), QPATHTOF(data\streak_snow_3.p3d), QPATHTOF(data\streak_snow_4.p3d)};
     };
-    class GVAR(Snow_Band_Own_2): GVAR(Sand_Band_Own) {
+    class GVAR(Snow_Band_Own_2): GVAR(Snow_Band_Own) {
         particleShape = QPATHTOF(data\streak_snow_2.p3d);
     };
-    class GVAR(Snow_Band_Own_3): GVAR(Sand_Band_Own) {
+    class GVAR(Snow_Band_Own_3): GVAR(Snow_Band_Own) {
         particleShape = QPATHTOF(data\streak_snow_3.p3d);
     };
-    class GVAR(Snow_Band_Own_4): GVAR(Sand_Band_Own) {
+    class GVAR(Snow_Band_Own_4): GVAR(Snow_Band_Own) {
         particleShape = QPATHTOF(data\streak_snow_4.p3d);
     };
 
     class GVAR(Sand_Band_Own_Night): GVAR(Sand_Band_Own) {
         particleShape = QPATHTOF(data\streak_sand_night_1.p3d);
+        GVAR(shapes)[] = {QPATHTOF(data\streak_sand_night_1.p3d), QPATHTOF(data\streak_sand_night_2.p3d), QPATHTOF(data\streak_sand_night_3.p3d), QPATHTOF(data\streak_sand_night_4.p3d)};
     };
-    class GVAR(Sand_Band_Own_2_Night): GVAR(Sand_Band_Own) {
+    class GVAR(Sand_Band_Own_2_Night): GVAR(Sand_Band_Own_Night) {
         particleShape = QPATHTOF(data\streak_sand_night_2.p3d);
     };
-    class GVAR(Sand_Band_Own_3_Night): GVAR(Sand_Band_Own) {
+    class GVAR(Sand_Band_Own_3_Night): GVAR(Sand_Band_Own_Night) {
         particleShape = QPATHTOF(data\streak_sand_night_3.p3d);
     };
-    class GVAR(Sand_Band_Own_4_Night): GVAR(Sand_Band_Own) {
+    class GVAR(Sand_Band_Own_4_Night): GVAR(Sand_Band_Own_Night) {
         particleShape = QPATHTOF(data\streak_sand_night_4.p3d);
     };
     class GVAR(Snow_Band_Own_Night): GVAR(Sand_Band_Own) {
         particleShape = QPATHTOF(data\streak_snow_night_1.p3d);
+        GVAR(shapes)[] = {QPATHTOF(data\streak_snow_night_1.p3d), QPATHTOF(data\streak_snow_night_2.p3d), QPATHTOF(data\streak_snow_night_3.p3d), QPATHTOF(data\streak_snow_night_4.p3d)};
     };
-    class GVAR(Snow_Band_Own_2_Night): GVAR(Sand_Band_Own) {
+    class GVAR(Snow_Band_Own_2_Night): GVAR(Snow_Band_Own_Night) {
         particleShape = QPATHTOF(data\streak_snow_night_2.p3d);
     };
-    class GVAR(Snow_Band_Own_3_Night): GVAR(Sand_Band_Own) {
+    class GVAR(Snow_Band_Own_3_Night): GVAR(Snow_Band_Own_Night) {
         particleShape = QPATHTOF(data\streak_snow_night_3.p3d);
     };
-    class GVAR(Snow_Band_Own_4_Night): GVAR(Sand_Band_Own) {
+    class GVAR(Snow_Band_Own_4_Night): GVAR(Snow_Band_Own_Night) {
         particleShape = QPATHTOF(data\streak_snow_night_4.p3d);
     };
 

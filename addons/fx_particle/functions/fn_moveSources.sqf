@@ -2,6 +2,8 @@
 
 // seconds at one place while the player is in a building
 #define HOLD_INSIDE 0.5
+// seconds until a source of streaks takes another direction and model. Less than the time between two streaks of one source
+#define ALIGN_TIME 0.4
 
 /*
 * Author: Zorn
@@ -11,6 +13,7 @@
 *
 * Notes:
 * - With a holdTime, and while the player is in a building, a source stays at a place for a moment and then jumps to another one.
+* - Streaks that lie along the wind get a new direction, tilt and model all the time, so no two in a row look the same.
 *
 * Arguments:
 * None
@@ -34,7 +37,16 @@ private _velocity = velocity _object;
 private _leadKey = ["leadtime", "leadtimeair"] select (_object isKindOf "Air");
 
 {
-    _y params ["", "_preset", "_sources", "", "_inside"];
+    _y params ["", "_preset", "_sources", "_night", "_inside"];
+
+    {
+        _x params ["_source", "", "", "", "_shape", "_next"];
+        // -1: these particles don't lie along the wind
+        if ( _shape < 0 || { time < _next } ) then { continue };
+        private _cloudlet = _preset get (if ( _inside ) then { "cloudletinside" } else { ["cloudlet", "cloudletnight"] select _night });
+        _x set [4, [_source, _cloudlet, _shape] call FUNC(alignSource)];
+        _x set [5, time + ALIGN_TIME];
+    } forEach _sources;
 
     private _offset = (_velocity vectorMultiply (_preset get _leadKey)) vectorDiff (wind vectorMultiply (_preset get "windtime"));
 
