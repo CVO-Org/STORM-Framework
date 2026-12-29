@@ -17,6 +17,11 @@
     class GVAR(Smoke_100): GVAR(Dust_35) {
         cloudlet = QGVAR(Smoke_100);
     };
+    // the upper layer, for a storm with both of them
+    class GVAR(Smoke_High): GVAR(Dust_35) {
+        cloudlet = QGVAR(Smoke_High);
+        interval = 0.02;
+    };
 
     // glowing embers in the wind: 1,000
     class GVAR(Embers): GVAR(base) {

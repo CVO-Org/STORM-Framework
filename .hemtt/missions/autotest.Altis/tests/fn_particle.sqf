@@ -97,16 +97,17 @@ autotest_helper_fnc_sourceError = {
             "storm_fx_particle_Ash", "storm_fx_particle_Ash_Light",
             "storm_fx_particle_Branches", "storm_fx_particle_Branches_Light",
             "storm_fx_particle_Dust_100", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_50",
-            "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4",
+            "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4", "storm_fx_particle_Dust_Cloud_Own_High",
+            "storm_fx_particle_Dust_High",
             "storm_fx_particle_Embers", "storm_fx_particle_FrostMist",
             "storm_fx_particle_Hail", "storm_fx_particle_Hail_Large", "storm_fx_particle_HeatShimmer", "storm_fx_particle_IceCrystals",
             "storm_fx_particle_Leaves", "storm_fx_particle_Leaves_Dry", "storm_fx_particle_RainSplash",
             "storm_fx_particle_Sand_Band_Own", "storm_fx_particle_Sand_Band_Own_2", "storm_fx_particle_Sand_Band_Own_3", "storm_fx_particle_Sand_Band_Own_4",
             "storm_fx_particle_SandBands", "storm_fx_particle_SandGrains", "storm_fx_particle_SandHaze", "storm_fx_particle_SandLow", "storm_fx_particle_SandPuffs", "storm_fx_particle_SandPuffs_Dark", "storm_fx_particle_SandPuffs_High",
-            "storm_fx_particle_Smoke_100", "storm_fx_particle_Smoke_50",
+            "storm_fx_particle_Smoke_100", "storm_fx_particle_Smoke_50", "storm_fx_particle_Smoke_High",
             "storm_fx_particle_Snow", "storm_fx_particle_Snow_25", "storm_fx_particle_SnowBands",
             "storm_fx_particle_SnowBurst_35", "storm_fx_particle_SnowBurst_50", "storm_fx_particle_SnowBurst_75",
-            "storm_fx_particle_SnowHaze", "storm_fx_particle_SnowPuffs",
+            "storm_fx_particle_SnowHaze", "storm_fx_particle_SnowHaze_High", "storm_fx_particle_SnowPuffs",
             "storm_fx_particle_Twigs"
         ]] call autotest_fnc_checkEqual;
 

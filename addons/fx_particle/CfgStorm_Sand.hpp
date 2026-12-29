@@ -93,6 +93,13 @@
         cloudletNight = QGVAR(SnowHaze_Night);
         intervalNight = 0.005;
     };
+    // The upper layer of the haze, for the snowstorms: 150, at night 300. Not for GroundBlizzard, where the air above is clear
+    class GVAR(SnowHaze_High): GVAR(SnowHaze) {
+        cloudlet = QGVAR(SnowHaze_High);
+        cloudletNight = QGVAR(SnowHaze_High_Night);
+        interval = 0.047;
+        intervalNight = 0.023;
+    };
     // Frozen mist close to the ground, for IceFog: 470 live particles
     class GVAR(FrostMist): GVAR(SnowHaze) {
         cloudlet = QGVAR(FrostMist);

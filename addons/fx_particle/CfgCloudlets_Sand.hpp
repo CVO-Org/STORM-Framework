@@ -35,7 +35,7 @@
         lifeTimeVar = 2;
         position[] = {0, 2.5, 0};
         positionVar[] = {30, 2.5, 30};
-        moveVelocityVar[] = {1, 0.2, 1};
+        moveVelocityVar[] = {1, 0.4, 1};
         size[] = {4, 6, 8, 9};
         sizeVar = 1;
         color[] = {{0.6, 0.5, 0.38, 0}, {0.6, 0.5, 0.38, 0.1}, {0.6, 0.5, 0.38, 0.1}, {0.6, 0.5, 0.38, 0}};
@@ -158,6 +158,24 @@
 
     class GVAR(SnowHaze_Night): GVAR(SandHaze_Night) {
         color[] = {{0.28, 0.3, 0.32, 0}, {0.28, 0.3, 0.32, 0.06}, {0.28, 0.3, 0.32, 0.06}, {0.28, 0.3, 0.32, 0}};
+    };
+
+    // the upper layer, 4 to 15 m above the ground, see Dust_High
+    class GVAR(SnowHaze_High): GVAR(SnowHaze) {
+        lifeTime = 7;
+        position[] = {0, 9.5, 0};
+        positionVar[] = {30, 5.5, 30};
+        moveVelocityVar[] = {2, 1, 2};
+        rubbing = 0.7;
+        size[] = {6, 9, 11, 12};
+        sizeVar = 2;
+        color[] = {{0.8, 0.85, 0.9, 0}, {0.8, 0.85, 0.9, 0.055}, {0.8, 0.85, 0.9, 0.055}, {0.8, 0.85, 0.9, 0}};
+    };
+
+    class GVAR(SnowHaze_High_Night): GVAR(SnowHaze_High) {
+        size[] = {3, 5, 6};
+        sizeVar = 1;
+        color[] = {{0.28, 0.3, 0.32, 0}, {0.28, 0.3, 0.32, 0.04}, {0.28, 0.3, 0.32, 0.04}, {0.28, 0.3, 0.32, 0}};
     };
 
     // Frozen mist for IceFog: slow and close to the ground, without any wind

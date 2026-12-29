@@ -323,7 +323,8 @@ Corrections of the old classes:
 | Leaves (new) | As `Branches`, with `leaf_damage_small_green.p3d` and size 0.8 |
 | `Embers` | `position[] = {0, 2, 0}`, `positionVar[] = {30, 4, 30}`, `moveVelocity[] = {0, 0.3, 0}`, `moveVelocityVar[] = {1, 0.5, 1}` |
 | `HeatShimmer` | `position[] = {0, 0.8, 0}`, `positionVar[] = {60, 0.5, 60}`, `moveVelocity[] = {0, 0.2, 0}` |
-| `Dust`, `SnowBurst`, `Smoke` | `weight = 1.28`, `rubbing = 0.5`, `moveVelocityVar[] = {1, 0.3, 1}`, `lifeTime = 12`, sources 4 s upwind. With `rubbing` 0.013 and up to 5 m/s in any direction, they flew crisscross and collected around a player who stood still |
+| `Dust`, `SnowBurst`, `Smoke` | `weight = 1.28`, `rubbing = 0.5`, `moveVelocityVar[] = {1, 0.6, 1}`, `sizeVar = 0.8`, `lifeTime = 12`, sources 4 s upwind. With `rubbing` 0.013 and up to 5 m/s in any direction, they flew crisscross and collected around a player who stood still |
+| `Dust_High`, `Smoke_High`, `SnowHaze_High`, `Dust_Cloud_Own_High` (new) | The upper layer: starts at 4 to 15 m, about 1.4 times as large, `rubbing = 0.7`, so it is faster in the wind. `positionVar` instead of a `circleRadius`, so the clouds are also right above the player |
 
 ### Would own textures help?
 

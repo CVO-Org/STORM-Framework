@@ -93,7 +93,7 @@ class CfgStorm_EffectPresets {
     class GVAR(Dust_35): GVAR(base) {
         scope = 2;
         cloudlet = QGVAR(Dust_35);
-        interval = 0.008;
+        interval = 0.0114;      // the upper layer is Dust_High
         leadTime = 4;
         leadTimeAir = 6;
         windTime = 4;           // they fly with the wind for 12 seconds
@@ -103,6 +103,11 @@ class CfgStorm_EffectPresets {
     };
     class GVAR(Dust_100): GVAR(Dust_35) {
         cloudlet = QGVAR(Dust_100);
+    };
+    // the upper layer of the dust, for a storm with one of the three above
+    class GVAR(Dust_High): GVAR(Dust_35) {
+        cloudlet = QGVAR(Dust_High);
+        interval = 0.06;
     };
 
 
