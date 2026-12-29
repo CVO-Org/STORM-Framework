@@ -64,7 +64,7 @@ autotest_presets_expected = [
     ["MeteorShower_Severe", "ClearSky",      0,   0,   0,   "",  [],                                      0,   ["", "", ""],                               0,   [],                         1,   [], [], [], [["Meteors", 1], ["Meteors_Dangerous", 1]]],
     ["NuclearFallout",     "NuclearFallout", 0.8, 0,   2,   130, ["Ash_Light"],                           0,   ["CC_Fallout", "FG_Storm", ""],             0.8, [],                         1,   [["Sand", 0.5]], [], [["Light", 0.5]]],
     ["IonStorm",           "Sandstorm",      1,   0,   10,  130, [],                                      1,   ["CC_Frosted_Blue_Purple", "FG_Storm_02", ""], 0.8, ["WindLong"],            1,   [],              [["Distant", 1], ["Lethal", 1], ["NonLethal_Frequent", 1]], [["Heavy", 1]]],
-    ["WildfireSmoke",      "WildfireSmoke",  "",  0,   6,   55, ["Smoke_50", "Smoke_100", "Embers"],     0,   ["CC_Wildfire", "FG_Basic", ""],                  1,   [],                         1,   [["Sand", 1]],   []],
+    ["WildfireSmoke",      "WildfireSmoke",  "",  0,   6,   55, ["Smoke_50", "Smoke_100", "Ash_Glowing", "Sparks", "Sparks_Soft"], 0,   ["CC_Wildfire", "FG_Basic", ""],                  1,   [],                         1,   [["Sand", 1]],   []],
     // last, because of its strong wind
     ["Hurricane",          "Hurricane",      1,   1,   30,  55, ["Branches", "Leaves", "RainSplash"],              1,   ["CC_ColdSnow_Bleak", "FG_Storm", "DB_20"], 1,   ["Gusts", "WindBursts", "WindLong"], 1,   [["Wind", 1]], [["Approaching", 1], ["NonLethal_Frequent", 1]], [["Light", 0.3]], [["Debris", 1]]]
 ];

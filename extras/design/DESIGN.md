@@ -359,7 +359,7 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 | `MeteorShower_Severe` | As `MeteorShower`, with impacts that kill, see [Meteors](#meteors) | | | | | | |
 | `NuclearFallout` (#51) | `NuclearFallout` | `Even_130` | `Ash_Light` | `CC_Fallout`, `FG_Storm` | `Sand`, 0.5 | | 0.8 |
 | `IonStorm` | `Sandstorm` | `Even_130` | | `CC_Frosted_Blue_Purple`, `FG_Storm_02` | | `NonLethal_Frequent`, `Lethal`, `Distant` | 0.8 |
-| `WildfireSmoke` | `WildfireSmoke` | `Even_55` | `Smoke_50`, `Smoke_100`, `Embers` | `CC_Wildfire`, `FG_Basic` | `Sand` | | 1 |
+| `WildfireSmoke` | `WildfireSmoke` | `Even_55` | `Smoke_50`, `Smoke_100`, `Ash_Glowing`, `Sparks`, `Sparks_Soft` | `CC_Wildfire`, `FG_Basic` | `Sand` | | 1 |
 
 - "AI" is the `coef` of `ai_skill`. It follows the fog, because the AI should be as helpless as the sight is bad: 1 with a dynamic fog and from 0.7 on, 0.8 at 0.5, 0.5 at 0.3, 0.2 with clear sight. Measured, see [How well the AI sees and hits](#how-well-the-ai-sees-and-hits).
 - More effects, with their `coef`. Those of `Sandstorm` also belong to its variants:
@@ -743,6 +743,9 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `FrostMist` | 470 by day, 1,200 at night |
 | `Smoke_50`, `Smoke_100`, each | 1,500 |
 | `Embers` | 1,000 |
+| `Ash_Glowing`, flakes that glow a little, only for `WildfireSmoke` so far | 1,200 |
+| `Sparks`, rising dots with STORM's own picture that glow in the dark and pulse, only for `WildfireSmoke` so far | 350 |
+| `Sparks_Soft`, the same with a softer glow, to mix with them | 700 |
 | `HeatShimmer` | 320 |
 | `Leaves`, `Leaves_Dry`, `Twigs` | 700, 350, 60 |
 | `sfx_leaves`, all trees together | At most 40 drops per second on a client, about 600 to 800 |

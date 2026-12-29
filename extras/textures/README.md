@@ -11,6 +11,8 @@ random numbers. No picture or model of the game or of anyone else is in it.
 | `make_clouds.py` | Makes `clouds_ca.png`: 4 x 4 soft, uneven clouds of dust or snow, grey 200, shape only in the alpha (highest 0.6), no painted light. Uses the noise of `make_bands.py` |
 | `clouds_ca.png` | The sheet, source of `addons\fx_particle\data\clouds_ca.paa` |
 | `clouds_preview.jpg` | The cloud sheet on grey and on dark |
+| `make_spark.py` | Makes `sparks_ca.png`: 4 x 4 pictures of a glowing streak that tumbles, 128 x 128 each, with the colour painted in. `storm_fx_particle_Sparks` uses only the round one, the first in row 3 |
+| `sparks_ca.png` | The sheet, source of `addons\fx_particle\data\sparks_ca.paa`, model `sparks.p3d` |
 | `check_in_game.png` | First check in the game (2026-12-22): the ball and the square of the game, our band, our whole band sheet, our cloud. Alpha 1, 2 m, 15 m away |
 | `make_quad.py` | Writes the particle model `addons\fx_particle\data\sand_bands.p3d` (MLOD): a flat square of 1 x 1 m with the texture. Corners, UVs and the side it faces are the same as in the particle model of the game, checked by comparing both after binarizing |
 
