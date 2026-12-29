@@ -24,7 +24,7 @@ class CfgStorm_Presets {
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,Sandstorm)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Layer_13)}; };
-        class particle: particle { presets[] = {QEGVAR(fx_particle,Dust_35), QEGVAR(fx_particle,SandBands), QEGVAR(fx_particle,SandGrains)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Dust_35), QEGVAR(fx_particle,Dust_High), QEGVAR(fx_particle,SandBands), QEGVAR(fx_particle,SandGrains)}; };
         class sound: sound       { presets[] = {QEGVAR(fx_sound,WindBursts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_Mars_Storm), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
@@ -69,7 +69,7 @@ class CfgStorm_Presets {
     };
 
 
-    // --- Snow: about 7,700 particles, the calm ones 6,000
+    // --- Snow: about 7,800 particles, the calm ones 6,000
     class GVAR(SnowStorm): GVAR(base) {
         scope = 2;
         displayName = CSTRING(SnowStorm);
@@ -77,7 +77,7 @@ class CfgStorm_Presets {
 
         class weather: weather   { presets[] = {QEGVAR(fx_weather,SnowStorm)}; };
         class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Layer_13)}; };
-        class particle: particle { presets[] = {QEGVAR(fx_particle,Snow), QEGVAR(fx_particle,SnowBands), QEGVAR(fx_particle,SnowHaze)}; };
+        class particle: particle { presets[] = {QEGVAR(fx_particle,Snow), QEGVAR(fx_particle,SnowBands), QEGVAR(fx_particle,SnowHaze), QEGVAR(fx_particle,SnowHaze_High)}; };
         class sound: sound       { presets[] = {QEGVAR(fx_sound,WindBursts)}; };
         class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow), QEGVAR(fx_post,FG_Storm_10), QEGVAR(fx_post,DB_15)}; };
         class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
