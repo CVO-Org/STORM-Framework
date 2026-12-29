@@ -108,6 +108,24 @@ pictures_fnc_dates = {
     ]
 };
 
+// Shows yellow lines of text on black at the bottom right, also over a black screen, so someone who watches a video run knows what it shows. [] removes it.
+// Not for pictures. [lines]
+pictures_fnc_label = {
+    params ["_lines"];
+    disableSerialization;
+    private _display = findDisplay 46;
+    private _label = _display displayCtrl 7946;
+    if ( isNull _label ) then {
+        _label = _display ctrlCreate ["RscStructuredText", 7946];
+        _label ctrlSetBackgroundColor [0, 0, 0, 1];
+        _label ctrlSetTextColor [1, 0.85, 0, 1];
+    };
+    _label ctrlSetStructuredText parseText format ["<t size='1.6'>%1</t>", _lines joinString "<br/>"];
+    private _height = 0.07 * count _lines;
+    _label ctrlSetPosition [safeZoneX + safeZoneW - 0.83, safeZoneY + safeZoneH - 0.03 - _height, 0.8, _height];
+    _label ctrlCommit 0;
+};
+
 // Keeps only what the script was asked for. An empty list in the run means everything. [list, code that returns the name]
 pictures_fnc_only = {
     params ["_list", ["_fnc_name", { _x }]];

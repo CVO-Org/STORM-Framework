@@ -12,7 +12,7 @@ Each storm combines several effects:
 - **Sound:** wind and storm sounds
 - **Post-processing:** colour and blur, so the picture matches the storm
 - **AI skill:** the AI sees worse in dense storms
-- **Special effects:** lightning strikes, falling leaves, flying debris, large hailstones, blinking without eye protection, and a disturbed compass, radio and GPS
+- **Special effects:** lightning strikes, fires, falling leaves, flying debris, large hailstones, blinking without eye protection, and a disturbed compass, radio and GPS
 
 # Storms
 30 storms come with the mod, from sandstorms and blizzards to hail, monsoon, hurricane, ice fog and ion storms. Only one storm runs at a time; a new one blends into the running one.

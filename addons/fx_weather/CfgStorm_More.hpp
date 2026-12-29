@@ -129,3 +129,9 @@
         temperature = 8;
         humidity = 0;
     };
+    // the hot air of the fires sucks in the wind
+    class GVAR(Firestorm): GVAR(WildfireSmoke) {
+        wind = 10;
+        gusts = 0.8;
+        temperature = 15;
+    };

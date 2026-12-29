@@ -83,11 +83,18 @@
     };
 
 
-    // the light of a fire through dark smoke, darker and greyer than sand
+    // Smoke of a wildfire with the sun behind it: amber, dark shapes, hardly any blue. Use it with Exposure_Smoke, which makes the day darker.
+    // Bright by itself, so sparks and fires can glow
     class GVAR(CC_Wildfire): GVAR(CC_base) {
         scope = 2;
-        brightness = 0.7;
-        contrast = 0.95;
-        blending_rgba[] = {0.6, 0.25, 0.08, 0.1};
-        colorization_rgba[] = {1.15, 0.95, 0.8, 0.5};
+        blending_rgba[] = {0.5, 0.25, 0.08, 0.04};
+        colorization_rgba[] = {1.8, 0.93, 0.05, 0.5};
+    };
+
+
+    // The middle of a fire: deep orange, and even the night isn't black
+    class GVAR(CC_Firestorm): GVAR(CC_base) {
+        scope = 2;
+        blending_rgba[] = {0.9, 0.4, 0.05, 0.3};
+        colorization_rgba[] = {1.8, 0.5, 0, 0.2};
     };
