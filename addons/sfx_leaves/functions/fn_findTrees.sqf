@@ -30,6 +30,9 @@ private _bushes = nearestTerrainObjects [_position, ["BUSH"], _radius, false, tr
 private _all = _trees + _bushes;
 private _treeCount = count _trees;
 
+// a Zeus deleted the helper of these
+private _blocked = GETMGVAR(blocked,createHashMap);
+
 private _found = [];
 private _tries = 0;
 while { count _found < _count && { _tries < _count * TRIES } && { _all isNotEqualTo [] } } do {
@@ -38,7 +41,7 @@ while { count _found < _count && { _tries < _count * TRIES } && { _all isNotEqua
     private _plant = _all select _index;
     // the list keeps its order apart from this one, so the index still tells trees from bushes
     _all set [_index, objNull];
-    if ( isNull _plant || { damage _plant >= 1 } || { isObjectHidden _plant } ) then { continue };
+    if ( isNull _plant || { damage _plant >= 1 } || { isObjectHidden _plant } || { (str getPosWorld _plant) in _blocked } ) then { continue };
 
     private _kind = [_plant, _index >= _treeCount] call FUNC(getKind);
     if ( _kind isNotEqualTo "none" ) then { _found pushBack [_plant, _kind] };

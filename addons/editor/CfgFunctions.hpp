@@ -30,6 +30,7 @@ class CfgFunctions {
             class resetRow {};
             class resetValues {};
             class setValue {};
+            class sliderValue {};
             class showEffect {};
             class showStatus {};
             class spots {};

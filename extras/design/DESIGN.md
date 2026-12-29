@@ -45,12 +45,13 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `sfx_skill` | AI sub-skills |
 | `sfx_lightning` | Lightning strikes near the players |
 | `sfx_debris` | Falling rocks, flying debris and large hailstones near the players |
-| `sfx_leaves` | Leaves and branches falling from trees near the players, with or without a storm |
+| `sfx_leaves` | Leaves falling from trees near the players, with or without a storm |
 | `sfx_blink` | Blinking of players without eye protection |
 | `sfx_interference` | Disturbed compass, radios and electronic devices |
 | `presets` | The storm presets that ship with the mod |
 | `modules` | Storm module for Zeus and Eden |
 | `editor` | Preset editor, a scenario for mission makers (see [Preset editor](#preset-editor-141)) |
+| `feedback` | Scenario to watch and rate the storms (see [Feedback scenario](#feedback-scenario)) |
 
 Effect addons depend on `core`, never on each other. `core` does not know any effect by name. Only `presets` depends on all of them.
 
@@ -314,20 +315,20 @@ All in the addon `presets`, taken over from the old beta. Zorn played and rated 
 
 | `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur (`storm_fx_post_`) | Differences |
 |---|---|---|---|---|---|
-| `Sandstorm` | `Sandstorm` | `Dynamic_40` | `Branches_Light`, `Dust_35`, `Dust_100` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
+| `Sandstorm` | `Sandstorm` | `Layer_13` | `Dust_35`, `SandBands`, `SandGrains` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
 | `Sandstorm_Red`, `_Yellow`, `_Brown` | Same | Same | Same | `CC_Sand_Red`, `_Yellow` or `_Brown`, `FG_Storm`, `DB_20` | |
-| `Sandstorm_Light` | Same | `Dynamic_30` | Same | `CC_01`, `FG_Storm`, `DB_20` | Less fog, most of all at low intensity |
-| `Duststorm_Green` | Same | `Dynamic_40` | Same | `CC_Alias`, `FG_Storm`, `DB_20` | |
-| `SnowStorm` | `SnowStorm` | `Dynamic_40` | `Snow`, `SnowBands`, `SnowHaze` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
-| `SnowStorm_lessFog` | Same | `Dynamic_20` | Same | Same | |
-| `SnowStorm_Bleak` | Same | `Dynamic_40` | Same | `CC_ColdSnow_Bleak`, `FG_Storm_10`, `DB_20` | |
-| `SnowStorm_Calm` | `SnowStorm_Calm` | `Dynamic_40` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `coef` of `sound` 0.3 |
-| `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Dynamic_40` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
+| `Sandstorm_Light` | Same | `Layer_25` | Same | `CC_01`, `FG_Storm`, `DB_20` | Less fog, most of all at low intensity |
+| `Duststorm_Green` | Same | `Layer_13` | Same | `CC_Alias`, `FG_Storm`, `DB_20` | |
+| `SnowStorm` | `SnowStorm` | `Layer_13` | `Snow`, `SnowBands`, `SnowHaze` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
+| `SnowStorm_lessFog` | Same | `Layer_45` | Same | Same | |
+| `SnowStorm_Bleak` | Same | `Layer_13` | Same | `CC_ColdSnow_Bleak`, `FG_Storm_10`, `DB_20` | |
+| `SnowStorm_Calm` | `SnowStorm_Calm` | `Layer_13` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `coef` of `sound` 0.3 |
+| `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Layer_13` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
 
 - The fog is the dynamic one, with nearly the values of the old beta, see [Fog](#fog).
 - Players without eye protection blink: `Sand` in the sandstorms (0.6 in the light one), `Snow` in the snowstorms (0.3 in the calm ones).
 - All use the sounds `WindLong`, `WindBursts` and `Gusts`, and `reducedVisibility` for the AI with `coef` 1, because their fog is the densest one.
-- A sandstorm has about 3,300 live particles, a snowstorm 7,700, the calm ones 6,000 (see [Particle limit](#particle-limit)).
+- A sandstorm has about 3,500 live particles, a snowstorm 7,700, the calm ones 6,000 (see [Particle limit](#particle-limit)).
 - The autotest suite `stormPresets` starts every one of them with all effects.
 
 #### More storms
@@ -336,29 +337,29 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 
 | `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur | Blinking | Lightning | AI |
 |---|---|---|---|---|---|---|---|
-| `Sandstorm_Thunder` | `Sandstorm` | `Static_70` | As `Sandstorm` | As `Sandstorm` | `Sand` | `Approaching` | 1 |
-| `Sandstorm_Drift` | `Sandstorm` | `Static_70` | `Dust_Cloud_Own` 1 to 4, `SandBands`, `SandPuffs`, `SandPuffs_Dark`, `SandPuffs_High`, `SandGrains` | `CC_Mars_Storm_50`, `FG_Storm`, `DB_20` | `Sand` | | 1 |
-| `DustHaze` | Unchanged | `Static_30` | `Dust_50`, `HeatShimmer` | `CC_01`, `FG_Basic`, all at 0.5 | `Sand`, 0.3 | | 0.5 |
+| `Sandstorm_Thunder` | `Sandstorm` | `Even_55` | As `Sandstorm` | As `Sandstorm` | `Sand` | `Approaching` | 1 |
+| `Sandstorm_Drift` | `Sandstorm` | `Even_55` | `Dust_Cloud_Own` 1 to 4, `SandBands`, `SandPuffs`, `SandPuffs_Dark`, `SandPuffs_High`, `SandGrains` | `CC_Mars_Storm_50`, `FG_Storm`, `DB_20` | `Sand` | | 1 |
+| `DustHaze` | Unchanged | `Even_350` | `Dust_50`, `HeatShimmer` | `CC_01`, `FG_Basic`, all at 0.5 | `Sand`, 0.3 | | 0.5 |
 | `Heatwave` | `Heatwave` | Unchanged | `HeatShimmer` | `CC_Heat` | | | Unchanged |
-| `SnowStorm_WhiteOut` | `SnowStorm` | `Dynamic_40` | `Snow`, `SnowBands`, `SnowHaze`, `SnowBurst_35` | `CC_ColdSnow`, `FG_Storm_10`, `DB_20` | `Snow` | | 1 |
-| `SnowStorm_Thunder` | `SnowStorm` | `Dynamic_40` | As `SnowStorm` | As `SnowStorm` | `Snow` | `Approaching`, `NonLethal_Frequent` | 1 |
-| `GroundBlizzard` | `GroundBlizzard` | `Ground_50` | `SnowHaze`, `SnowBands`, `SnowPuffs` | `CC_ColdSnow`, `FG_Storm_10` | `Snow` | | 1 |
-| `IceFog` | `IceFog` | `Ground_70` | `FrostMist`, `IceCrystals` | `CC_IceFog`, `FG_Basic` | | | 1 |
-| `Thunderstorm` | `Thunderstorm` | `Static_30` | `Leaves`, `Twigs`, `RainSplash` | `CC_ColdSnow_Bleak` | | `Approaching`, `Lethal_Rare` | 0.5 |
+| `SnowStorm_WhiteOut` | `SnowStorm` | `Layer_13` | `Snow`, `SnowBands`, `SnowHaze`, `SnowBurst_35` | `CC_ColdSnow`, `FG_Storm_10`, `DB_20` | `Snow` | | 1 |
+| `SnowStorm_Thunder` | `SnowStorm` | `Layer_13` | As `SnowStorm` | As `SnowStorm` | `Snow` | `Approaching`, `NonLethal_Frequent` | 1 |
+| `GroundBlizzard` | `GroundBlizzard` | `Ground_130` | `SnowHaze`, `SnowBands`, `SnowPuffs` | `CC_ColdSnow`, `FG_Storm_10` | `Snow` | | 1 |
+| `IceFog` | `IceFog` | `Ground_55` | `FrostMist`, `IceCrystals` | `CC_IceFog`, `FG_Basic` | | | 1 |
+| `Thunderstorm` | `Thunderstorm` | `Even_350` | `Leaves`, `Twigs`, `RainSplash` | `CC_ColdSnow_Bleak` | | `Approaching`, `Lethal_Rare` | 0.5 |
 | `Gale` | `Gale` | Unchanged | `Leaves`, `Leaves_Dry`, `Twigs` | | `Wind` | | 0.2 |
-| `DenseFog` | `DenseFog` | `Static_90` | | `CC_Muted_Pale_Blue` | | | 1 |
-| `Hailstorm` | `Hailstorm` | `Static_30` | `Hail`, `Hail_Large` | `CC_ColdSnow_Bleak` | `Wind` | `Approaching`, 0.3 | 0.5 |
+| `DenseFog` | `DenseFog` | `Even_25` | | `CC_Muted_Pale_Blue` | | | 1 |
+| `Hailstorm` | `Hailstorm` | `Even_350` | `Hail`, `Hail_Large` | `CC_ColdSnow_Bleak` | `Wind` | `Approaching`, 0.3 | 0.5 |
 | `Hailstorm_Severe` | As `Hailstorm`, with stones that injure, see [Debris](#debris) | | | | | | |
-| `Monsoon` | `Monsoon` | `Static_50` | `RainSplash` | `CC_Monsoon`, `DB_05` | | `Distant`, 0.5 | 0.8 |
-| `Hurricane` | `Hurricane` | `Static_70` | `Branches`, `Leaves`, `RainSplash` | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `Wind` | `Approaching`, `NonLethal_Frequent` | 1 |
-| `AshRain` (#118) | `AshRain` | `Static_70` | `Ash` | `CC_Ash`, `FG_Storm` | `Sand` | `Distant`, 0.5 | 1 |
-| `Armageddon` | `Armageddon` | `Ground_30` | `Ash`, `Embers` | `CC_Armageddon`, `FG_Storm`, darker by [`Exposure_Dark`](#exposure) | `Sand`, 0.25 | `Distant`, `NonLethal_Frequent` | 0.5 |
+| `Monsoon` | `Monsoon` | `Even_130` | `RainSplash` | `CC_Monsoon`, `DB_05` | | `Distant`, 0.5 | 0.8 |
+| `Hurricane` | `Hurricane` | `Even_55` | `Branches`, `Leaves`, `RainSplash` | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `Wind` | `Approaching`, `NonLethal_Frequent` | 1 |
+| `AshRain` (#118) | `AshRain` | `Even_55` | `Ash` | `CC_Ash`, `FG_Storm` | `Sand` | `Distant`, 0.5 | 1 |
+| `Armageddon` | `Armageddon` | `Ground_350` | `Ash`, `Embers` | `CC_Armageddon`, `FG_Storm`, darker by [`Exposure_Dark`](#exposure) | `Sand`, 0.25 | `Distant`, `NonLethal_Frequent` | 0.5 |
 | `Armageddon_Severe` | As `Armageddon`, with impacts that kill, see [Armageddon](#armageddon) | | | | | | |
 | `MeteorShower` | `ClearSky` | Unchanged | | | | | Unchanged |
 | `MeteorShower_Severe` | As `MeteorShower`, with impacts that kill, see [Meteors](#meteors) | | | | | | |
-| `NuclearFallout` (#51) | `NuclearFallout` | `Static_50` | `Ash_Light` | `CC_Fallout`, `FG_Storm` | `Sand`, 0.5 | | 0.8 |
-| `IonStorm` | `Sandstorm` | `Static_50` | | `CC_Frosted_Blue_Purple`, `FG_Storm_02` | | `NonLethal_Frequent`, `Lethal`, `Distant` | 0.8 |
-| `WildfireSmoke` | `WildfireSmoke` | `Static_70` | `Smoke_50`, `Smoke_100`, `Embers` | `CC_Wildfire`, `FG_Basic` | `Sand` | | 1 |
+| `NuclearFallout` (#51) | `NuclearFallout` | `Even_130` | `Ash_Light` | `CC_Fallout`, `FG_Storm` | `Sand`, 0.5 | | 0.8 |
+| `IonStorm` | `Sandstorm` | `Even_130` | | `CC_Frosted_Blue_Purple`, `FG_Storm_02` | | `NonLethal_Frequent`, `Lethal`, `Distant` | 0.8 |
+| `WildfireSmoke` | `WildfireSmoke` | `Even_55` | `Smoke_50`, `Smoke_100`, `Ash_Glowing`, `Sparks`, `Sparks_Soft` | `CC_Wildfire`, `FG_Basic` | `Sand` | | 1 |
 
 - "AI" is the `coef` of `ai_skill`. It follows the fog, because the AI should be as helpless as the sight is bad: 1 with a dynamic fog and from 0.7 on, 0.8 at 0.5, 0.5 at 0.3, 0.2 with clear sight. Measured, see [How well the AI sees and hits](#how-well-the-ai-sees-and-hits).
 - More effects, with their `coef`. Those of `Sandstorm` also belong to its variants:
@@ -388,10 +389,10 @@ A mission can define its own storms **and** its own effect presets in `descripti
 ```cpp
 // description.ext
 class CfgStorm_EffectPresets {
-    import storm_fx_weather_fog_Static_70 from CfgStorm_EffectPresets;
+    import storm_fx_weather_fog_Even_55 from CfgStorm_EffectPresets;
 
-    class myMission_thinFog: storm_fx_weather_fog_Static_70 {
-        value = 0.25;                               // everything else comes from the mod's preset
+    class myMission_thinFog: storm_fx_weather_fog_Even_55 {
+        visibility = 500;                           // metres. Everything else comes from the mod's preset
     };
 };
 
@@ -574,7 +575,20 @@ The server reads the setting whenever a storm starts or changes, so a change cou
 
 ### Temperature
 
-A preset gives the change in degrees Celsius (`temperature = -15`), on top of ACE's temperature. How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
+A preset gives the change in degrees Celsius (`temperature = -15`), on top of ACE's temperature. Two optional limits (Zorn, 2026-12-28) keep it plausible: 15 degrees less in the summer of Altis are still 11 °C, and snow would fall.
+
+| Entry | Meaning | Presets |
+|---|---|---|
+| `temperature` | Change, times the intensity | `SnowStorm` -15, `GroundBlizzard` -10, `IceFog` -20, `Heatwave` 12 and others |
+| `temperatureMax` | Never warmer than this | `SnowStorm` -2, `GroundBlizzard` -3, `IceFog` -10 |
+| `temperatureMin` | Never colder than this | `Heatwave` 32 |
+
+- Both limits with the same number are a fixed temperature.
+- They count fully at any intensity, or weak snow would fall in the heat. The change of the preset grows with the intensity.
+- The server checks once a minute, because the temperature also follows the time of day and the clouds.
+- They need the weather simulation of ACE. Without it there is no temperature at all.
+
+How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
 
 - STORM uses `ace_weather_fnc_setTemperatureShift` with one fixed id of its own. It never reads or changes the shift of ACE or of other mods, so its baseline is always 0.
 - ACE updates the temperature once per interval, 60 seconds by default, so it moves in steps.
@@ -593,29 +607,34 @@ A preset gives the change in degrees Celsius (`temperature = -15`), on top of AC
 
 | Entry of a fog preset | Meaning |
 |---|---|
-| `value` | Density at the base altitude, 0 to 1 |
-| `decay` | How fast the fog gets thinner with altitude. 0 is the same everywhere. Use multiples of 1/127, rounded down (0.0078, 0.0157, 0.0236), because clients in multiplayer only get those |
-| `base` | Altitude above sea level |
-| `dynamic` | 1: `base` is above the ground where most players are, and follows them |
-| `curve` | How the density grows with the intensity: `intensity ^ curve`. 1 is even. With more there is less fog at low intensity, and the same at 1 |
+| `visibility` | How far one can see at intensity 1, in metres, on the ground where most players are. At this distance 10 % of the contrast is left, so an outline can just be guessed |
+| `halfHeight` | Metres further up where the fog is only half as dense. 0: the same at every altitude |
+| `altitude` | Optional, metres above sea level: the visibility counts there and not where the players are, for fog in a valley |
 
-**Which fog a storm uses (decided by Zorn, 2026-12-22):** the sandstorms and snowstorms from the old beta, and the snowstorms made from them, use the dynamic presets, so at intensity 1 players see only a few metres. For a while they had the simple fog with 0.9 and 0.7. That was too thin: a fog with a base above the players is denser on the ground than density 1, the most that simple fog can do. In pictures from Altis, `Dynamic_40` hid nearly everything, `Dynamic_20` was slightly denser than `Static_70`. The price: aircraft and high mountains are above the fog. The other storms use the static presets, `[density, 0, 0]`. `GroundBlizzard` and `IceFog` have ground fog since 2026-12-25.
+**Metres instead of the values of the game (Zorn, 2026-12-28).** A density of 0.4 could mean a sight of 200 or of 13 m, depending on decay, base and terrain. `storm_core_fnc_getFogParams` calculates these from the metres, with the formula from [WEATHER-ENGINE.md](WEATHER-ENGINE.md#fog). `storm_core_fnc_getVisibility` is the other way round.
 
-- **Static** (`storm_fx_weather_fog_Static_30`, `_50`, `_70`, `_90`): the same density at every altitude, so aircraft are in it too.
-- **Dynamic** (`storm_fx_weather_fog_Dynamic_20`, `_40`): thinner with altitude, so mountains and aircraft can be above it. The decay is 0.0157 and not 0.013 as in the old beta. This is what clients always got from 0.013 in multiplayer, and now singleplayer looks the same.
-- **Dynamic, light** (`storm_fx_weather_fog_Dynamic_30`): a density between the two others and a `curve` of 1.2, so low intensities hide even less. For `Sandstorm_Light`, which was as thick as `Sandstorm`.
-- **Ground** (`storm_fx_weather_fog_Ground_50`, `_70`): fog that lies on the ground, with its base at the players and a decay of 0.0393, so it halves every 18 m of altitude. The sky, hills and aircraft stay clear. Below the players it gets denser by as much, so it isn't for a mission with players in the valley and on the mountain.
+| Presets `storm_fx_weather_fog_...` | Old name | Kind |
+|---|---|---|
+| `Even_350`, `_130`, `_55`, `_25` | `Static_30`, `_50`, `_70`, `_90` | The same at every altitude, so aircraft are in it too |
+| `Layer_45`, `_25`, `_13` | `Dynamic_20`, `_30`, `_40` | A deep layer that follows the players, half as dense every 44 m: mountains and aircraft can be above it |
+| `Ground_350`, `_130`, `_55` | `Ground_30`, `_50`, `_70` | On the ground, half as dense every 18 m: the sky, hills and aircraft stay clear. Below the players it gets denser by as much, so it isn't for a mission with players in the valley and on the mountain |
+
+The number is the visibility in metres. At intensity 1 the storms look the same as with the old values.
+
+**Which fog a storm uses (decided by Zorn, 2026-12-22):** the sandstorms and snowstorms from the old beta, and the snowstorms made from them, use the layers, so at intensity 1 players see only a few metres. The price: aircraft and high mountains are above the fog. The other storms use the even fog. `GroundBlizzard` and `IceFog` have ground fog since 2026-12-25.
+
+- **Intensity and transitions:** the sight gets shorter by the same share in every moment, counted from 500 m. A storm with 13 m has about 45 m at intensity 0.75, 90 m at 0.5 and 400 m at 0.2. With the old values it was 22, 42 and 135 m, so weak storms were already thick. The old entry `curve`, which made up for this in `Sandstorm_Light`, is gone. The decay follows the fog that is denser at that moment.
+- **Less than 16 m** needs a fog that gets thinner with altitude, because the density of the game ends at 1. Then the base goes above the players. A preset with a `halfHeight` of 0 gets one of 88 m for this.
+- **Decay:** `halfHeight` is rounded to a decay that clients in multiplayer can get, a multiple of 1/127. That is 44 m for 0.0157 and 18 m for 0.0393.
 - **Altitude of the players:** the median of the ground below them, so a few players on a mountain don't move the fog of all others. Zeus and headless clients don't count, unless there is nobody else. It is never below sea level (#81), and moves by about 5 m per second at most.
-- **Intensity and transitions:** the density changes evenly. Decay and base altitude follow the fog that is denser at that moment. If all three changed evenly, new fog would climb up from sea level, and players on a high terrain would see nothing until shortly before the end.
 - **Holding:** the server sets the fog again every few seconds, always for a bit longer than that. So a change never ends, and the engine never picks its own forecast.
 - **End of a transition:** the fog slows down and lands softly, up to 9 seconds after the end. The shortest `setFog` lasts 4 seconds and is set again every second, so at the end about a second of the change is still missing. Setting it at once would be a small jump.
 - **After the storm** the server sets the fog from before the storm once more with a duration of an hour. Otherwise the engine picks a new forecast for the clouds too, and they would never get back to their baseline.
 - **A storm right after another one** keeps the old baseline. The engine needs up to 2 seconds for a new fog, and until then `fogParams` is still the fog of the old storm. So the server only forgets the baseline 5 seconds after the end.
 - **High terrains** need no extra values. The old beta raised the base by up to 230 m there, but in pictures from Lythium the fog at 1294 m was as dense as at 32 m, and hid everything with the raised base.
-- **Terrains with thin fog (#63):** on Livonia the same values give a ten times thinner fog, because its `fogBeta0Max` is 0.005 instead of 0.05. The storm makes up for it with the factor `0.05 / fogBeta0Max` from the config of the terrain, so there is no list of terrain names. The formula is in [WEATHER-ENGINE.md](WEATHER-ENGINE.md#fog).
-  - First the density goes up, at most to 1. On Livonia that is enough up to a preset value of about 0.45, so for both dynamic presets (0.4 becomes 0.93).
-  - What is still missing comes from a base further above the players. A static preset gets a decay of 0.0078 for this. `Static_70` has its base 136 m above the players on Livonia, `Static_90` 243 m. Far above the players this fog is thinner than on Altis, so aircraft see more.
-  - All mixing (intensity, transitions) uses the values for a normal terrain, and only the result is changed. So the density at the altitude of the players is calculated to be as on Altis at every moment. In pictures, the dynamic presets match well, but with the static ones players still see up to about twice as far, see [Terrain and altitude](WEATHER-ENGINE.md#terrain-and-altitude).
+- **Terrains with thin fog (#63):** on Livonia the same values of the game give a ten times thinner fog, because its `fogBeta0Max` is 0.005 instead of 0.05. The storm reads it from the config of the terrain, so there is no list of terrain names.
+  - There, fog 1 still lets one see 200 m. For anything less the base is above the players, so far above them the fog is thinner than on Altis, and aircraft see more.
+  - In pictures one sees about a quarter further there than calculated, so STORM counts with 1 instead of 0.8 / density.
   - The fog from before the storm is never changed.
 - `tools\pictures.ps1 fog -Terrain altis,livonia,lythium` takes pictures of all presets.
 
@@ -714,7 +733,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `Dust_35`, `Dust_50`, `Dust_100`, each | 1,500 |
 | `SnowBurst_35`, `SnowBurst_50`, `SnowBurst_75`, each | 1,500 |
 | `Branches` | 540 |
-| `Branches_Light`, half of them for the sandstorms | 270 |
+| `Branches_Light`, half of them. No storm of the mod uses it | 270 |
 | `Snow`, `Snow_25`, each | 6,000 |
 | `Ash` | 6,000 |
 | `Ash_Light` | 2,000 |
@@ -725,19 +744,24 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `FrostMist` | 470 by day, 1,200 at night |
 | `Smoke_50`, `Smoke_100`, each | 1,500 |
 | `Embers` | 1,000 |
+| `Ash_Glowing`, flakes that glow a little, only for `WildfireSmoke` so far | 1,200 |
+| `Sparks`, rising dots with STORM's own picture that glow in the dark and pulse, only for `WildfireSmoke` so far | 350 |
+| `Sparks_Soft`, the same with a softer glow, to mix with them | 700 |
 | `HeatShimmer` | 320 |
 | `Leaves`, `Leaves_Dry`, `Twigs` | 700, 350, 60 |
-| `sfx_leaves`, all trees together | At most 40 drops per second on a client, about 600 to 800 |
+| `sfx_leaves`, all trees together | At most 20 drops per second on a client, about 300 to 400 |
 | `SnowHaze`, `SnowBands`, `SnowPuffs` of `GroundBlizzard` | About 1,900 by day, 2,100 at night |
 | `Dust_Cloud_Own` 1 to 4 together, STORM's own soft clouds | 500 |
 | `Sand_Band_Own` 1 to 4 together, STORM's own streaks, not used by a storm | About 730 |
 | All of `Sandstorm_Drift` together | About 3,000 by day, 3,100 at night |
 
+**In dense fog there are fewer** (Zorn, 2026-12-28): the particles start only as far away as one can see (`storm_core_fnc_getVisibility`, at least 15 m), and their number goes down as much as the radius. So it stays as dense where one can see. This counts for presets with a `circleRadius` or with places. The numbers above are those without fog: at 15 m of sight or less, `Dust_100` has 225 instead of 1,500.
+
 **Keep a storm at 15,000 or less.** In the measurement, 12,000 flakes plus a snow burst left a smoke of 20 seconds alone. With 15,000 flakes and about 450 other particles it was gone after about 14 seconds, so in practice the limit comes earlier than 18,000.
 
 | Storm of the old beta | Presets | Live particles | Now |
 |---|---|---|---|
-| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | 3,270, half the branches (`Branches_Light`), and dust that flies with the wind and lives for 12 seconds instead of 30 |
+| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | 3,500: `Dust_35`, `SandBands` and `SandGrains`. The sand flies close to the player: in this fog nothing can be seen of `Dust_100`. No branches (Zorn, 2026-12-28), and dust that flies with the wind and lives for 12 seconds instead of 30 |
 | SnowStorm | `Snow` | 30,000, far over the limit | 6,000, because the flakes live for 6 seconds instead of 30 |
 
 The vectors of a class in `CfgCloudlets` are `{x, up, y}`, not `{x, y, up}`. In the wrong order, the height was swapped with one of the horizontal directions. All classes of STORM have the right order now.
@@ -770,22 +794,22 @@ Measured on 2026-12-23 on Altis with `tools\pictures.ps1 ai` (#139). 8 soldiers 
 | Fog | `coef` | Noticed up to | Hits at 10 m | 25 m | 50 m | 100 m |
 |---|---|---|---|---|---|---|
 | None | No effect | 100 m | 64 to 66 % | 44 to 50 % | 34 to 36 % | 27 % |
-| `Static_30` | No effect | 100 m | 61 % | 47 % | 34 % | 25 % |
-| `Static_30` | 0.5 | 100 m | 21 % | 13 % | 24 % | 14 % |
-| `Static_50` | No effect | 100 m | 66 % | 47 % | 33 % | 24 % |
-| `Static_50` | 0.8 | 50 m | 17 % | 8 % | 18 % | |
-| `Static_70` | No effect | 50 m | 65 % | 45 % | 34 % | |
-| `Static_70` | 1 | 50 m | 18 % | 8 % | 9 % | |
-| `Dynamic_20` | No effect | 50 m | 61 % | 47 % | 36 % | |
-| `Dynamic_20` | 1 | 50 m | 17 % | 8 % | 13 % | |
-| `Dynamic_40` | No effect | 25 m | 57 % | 50 % | | |
-| `Dynamic_40` | 0.8 | 25 m | 18 % | 7 % | | |
-| `Dynamic_40` | 1 | 25 m | 19 % | 12 % | | |
+| `Even_350` | No effect | 100 m | 61 % | 47 % | 34 % | 25 % |
+| `Even_350` | 0.5 | 100 m | 21 % | 13 % | 24 % | 14 % |
+| `Even_130` | No effect | 100 m | 66 % | 47 % | 33 % | 24 % |
+| `Even_130` | 0.8 | 50 m | 17 % | 8 % | 18 % | |
+| `Even_55` | No effect | 50 m | 65 % | 45 % | 34 % | |
+| `Even_55` | 1 | 50 m | 18 % | 8 % | 9 % | |
+| `Layer_45` | No effect | 50 m | 61 % | 47 % | 36 % | |
+| `Layer_45` | 1 | 50 m | 17 % | 8 % | 13 % | |
+| `Layer_13` | No effect | 25 m | 57 % | 50 % | | |
+| `Layer_13` | 0.8 | 25 m | 18 % | 7 % | | |
+| `Layer_13` | 1 | 25 m | 19 % | 12 % | | |
 
-- **How far the AI sees comes mostly from the fog.** The engine takes it into account by itself. The skills only changed it with `Static_50`, from 100 m to 50 m.
+- **How far the AI sees comes mostly from the fog.** The engine takes it into account by itself. The skills only changed it with `Even_130`, from 100 m to 50 m.
 - **How often it hits comes from the skills.** Fog alone changes nothing.
 - The skills delay noticing by about a second.
-- Soldiers who already know where the player is also shoot at distances where they wouldn't notice them: at 50 m in `Dynamic_40`, at 100 m in `Static_70`.
+- Soldiers who already know where the player is also shoot at distances where they wouldn't notice them: at 50 m in `Layer_13`, at 100 m in `Even_55`.
 - Nobody noticed the player at 200 m, also in clear weather. So this distance says nothing about fog.
 
 ## Lightning strikes
@@ -901,13 +925,27 @@ A **single large meteor** with 5 to 8 small ones within 250 m around it, all fro
 - **Buildings:** only `Meteor_Large_Dangerous` harms them (`damageBuilding` 1.3). A building within 9 m of the impact collapses, one within 40 m gets damage. Nobody inside a building that collapses is protected, and the meteor lies in its ruin. Buildings that are invulnerable, hidden or that the game has no ruin for stay as they are. Ruins stay after the storm, like after any other explosion.
 - A hill on the way can stop a flat flight. So a single object tries up to 10 ways, first other angles and then other directions, and takes the first that ends within 5 m, or the closest one.
 
+### Space debris
+
+A space station or a rocket burns up in the atmosphere: it crosses the sky, breaks up, and its parts come down. An event of its own, with and without a storm.
+
+- **For Zeus:** the modules `storm_sfx_debris_Module_SpaceDebris` (harmless) and `..._Module_SpaceDebris_Dangerous`.
+- **In a script:** `[getPosASL myCar, true] call storm_sfx_debris_fnc_spaceDebris`, `true` for the dangerous one.
+- **In the sky:** the whole object, 17 to 20 m, flies in a straight line for 8 seconds, in a flame that is much larger than itself, because it is 3 km away at first. About 600 m above the ground it breaks up with a flash, and the bang arrives later. For this event everything can be seen for 6 km, if the view distance allows it.
+- **The parts:** 4 large ones, 10 smaller ones, and 8 that burn up in the air. All start at the same place with about the same speed, but the air slows light ones down more (`drag`). So they come down one after the other, in a strip of a few hundred metres along the way. This takes 9 to 14 seconds. One large part comes down at the chosen place.
+- **Wreckage** burns and smokes for up to 2 minutes, and lies there for 4 minutes, large parts for 15. It is only for the eyes: one can walk through it.
+- **Damage:** the large parts are deadly within 12 m, the smaller ones within 2.5 m. A building within 6 m of a large part collapses. The rest is as for the [meteors](#meteors).
+- **How:** `storm_sfx_debris_fnc_findBreakUp` looks for a free way, first with the direction of the storm. The server calculates the ways of the parts one by one while the whole object is still flying, so there is no hitch at the break-up.
+- **On the ground** the light of an object is at most 1.5 (`glow`), for meteors too. The bright one of the flight turned the dust of the impact into a white wall at night.
+- **In a storm:** no storm of the mod uses it. Missions can use the effect presets `storm_sfx_debris_SpaceDebris`, `..._Large` and their `_Dangerous` versions like the other debris: single parts, without the break-up. The presets `..._Whole` and `..._Burning` are only for the event.
+
 ### Armageddon
 
 Meteors that break through dark clouds, for the storm `Armageddon`: larger and faster than `Meteors`, with black smoke. On average two per second at full intensity, and a large one every 25 seconds (`Armageddon_Large`).
 
 - **Out of the clouds:** the game draws the trails in front of its clouds, so they would begin in the middle of the sky. A glow and a torn cloud at the start hide that (`begin`).
 - **Fire by day:** an emissive colour has a limit in the game and looks dull in daylight. So there is a second class with `_Day` at the end for the flames, with colours far above 1. `storm_sfx_debris_fnc_createSources` takes it when the aperture of the game is above 30.
-- **Haze** only on the ground (`fog_Ground_30`): the same everywhere, it hides the meteors.
+- **Haze** only on the ground (`fog_Ground_350`): the same everywhere, it hides the meteors.
 - **`Armageddon_Severe`** adds impacts within 150 m of the players every 10 seconds, and a large one within 400 m every minute that lets buildings collapse.
 - **Cost:** 2.4 ms per frame by day, 1.9 at dusk and 2.8 at night, at full intensity (2026-12-27, game in front, no vsync, airfield of Altis). There, 148 / 142 / 130 FPS became 109 / 111 / 95. Measure this only with the game in front: without the focus Arma limits itself to about 58 FPS.
 
@@ -921,6 +959,7 @@ Meteors that break through dark clouds, for the storm `Armageddon`: larger and f
 - **End of the storm:** all objects of the slot disappear at once, also those in the air. Those can't harm anything any more.
 - **Models and sounds** are from the base game (`a3\structures_f`, `a3\sounds_f\weapons\hits`), except for:
   - The hailstone, made by `extras/models/make_hailstone.py`: the game has no small ball of ice.
+  - The wreckage, made by `extras/models/make_wreck.py` with a metal texture of the game.
   - The rocks, made by `extras/models/make_rocks.py` with the lava texture of the game. The rocks of the game are groups of boulders, 5 to 12 m wide, which look odd when they are scaled down. Nearly all of its small stones have a roadway LOD, or moss on one side.
 
 ### Damage
@@ -933,7 +972,7 @@ Meteors that break through dark clouds, for the storm `Armageddon`: larger and f
 
 ### Limit
 
-At most 40 objects at once on a client. For a new one, the oldest disappears. Objects that come down further than 1,500 m from the camera aren't created at all, a large meteor not further than 5 km, objects below 20 cm like hailstones not further than 40 m. The damage doesn't depend on it. At intensity 1, `Rocks` has about 20 live objects per group of players, `Debris` about 4 and `Hailstones` about 20. Objects below 20 cm also sound different: quieter, with their own recordings of hail, and their preset is only heard within 60 m.
+At most 40 objects at once on a client. For a new one, the oldest disappears. Objects that come down further than 1,500 m from the camera aren't created at all, a large meteor not further than 5 km, everything of a [break-up](#space-debris) not further than 6 km, objects below 20 cm like hailstones not further than 40 m. The damage doesn't depend on it. At intensity 1, `Rocks` has about 20 live objects per group of players, `Debris` about 4 and `Hailstones` about 20. Objects below 20 cm also sound different: quieter, with their own recordings of hail, and their preset is only heard within 60 m.
 
 Measured in the suite `debris`, rocks with both trails and a light, script time per frame: 0.25 ms for 10 objects, 0.48 ms for 20 and 0.87 ms for 40. The game stayed at 100 FPS each time, which seems to be its cap there, so the frame rate shows no difference.
 
@@ -949,7 +988,7 @@ Measured in the suite `debris`, rocks with both trails and a light, script time 
 
 ## Falling leaves
 
-Leaves and branches fall from trees near the players and sail away with the wind (#40). Effect `leaves`, presets `storm_sfx_leaves_Breeze` (a few leaves) and `storm_sfx_leaves_Storm` (more trees, leaves and branches). It is separate from the particle preset `Branches`, which follows the player. Both stay.
+Leaves fall from trees near the players and sail away with the wind (#40). Effect `leaves`, presets `storm_sfx_leaves_Breeze` (a few leaves) and `storm_sfx_leaves_Storm` (more trees and more leaves). It is separate from the particle preset `Branches`, which follows the player. Both stay.
 
 | Entry of a preset | Meaning | `Breeze` | `Storm` |
 |---|---|---|---|
@@ -957,24 +996,25 @@ Leaves and branches fall from trees near the players and sail away with the wind
 | `radius`, `distanceMin` | Metres around a player in which trees are chosen, and no tree closer than that | 80, 5 | 120, 5 |
 | `lifeMin`, `lifeMax` | Seconds a tree drops leaves before another one takes over | 20, 60 | 10, 40 |
 | `windMin`, `windMax` | Background only: wind in m/s for intensity 0 and 1 | 4, 12 | 8, 20 |
-| `intervalMin`, `intervalMax` | Seconds between two leaves of a tree at intensity 1 and near 0. A large crown drops more | 0.8, 6 | 0.2, 3 |
+| `intervalMin`, `intervalMax` | Seconds between two leaves of a tree at intensity 1 and near 0. A large crown drops more | 1.6, 12 | 0.4, 6 |
 | `leaves`, `needles`, `bush` | Cloudlet for each kind of plant, `""` for nothing | own leaves | own leaves |
-| `branches` | Cloudlet for twigs and branches in addition, `""` for none | none | `storm_sfx_leaves_Branch` |
-| `branchesIntervalMin`, `...Max` | Seconds between two branches at intensity 1 and near 0 | 4, 20 | 4, 20 |
 
 - **The server picks the trees,** every 2 seconds, so all players see the leaves on the same tree. The particles are local and not identical, which is fine. The list goes to every client as a JIP event and is only sent when it changes; the intensity in it moves in steps of 0.1.
 - **Around whom:** every player's unit and every unit a Zeus remote-controls. A Zeus who is only a camera counts as nobody. Not dead, hidden, headless clients, Zeus and spectator logics, ACE spectators.
 - **Groups:** players within `radius` of each other share their trees. A tree stays for a random time between `lifeMin` and `lifeMax`, then another one takes over, which reads like single gusts. A tree is also dropped when it is destroyed, when no player is within `radius`, or when the intensity goes down.
+- **In fog** (Zorn, 2026-12-28) only trees that can be seen drop leaves: `radius` ends where the sight ends (`storm_core_fnc_getVisibility`), but at least 15 m. In a full sandstorm the sight is about 13 m. Plus trees in a second place upwind of it, up to about twice as far away. Nobody sees those, but the wind carries their leaves past the player. The view distance of the video settings doesn't matter, it is always further than `radius`.
 - **Plants:** trees and bushes of the terrain (`nearestTerrainObjects`), not destroyed or hidden. Only a few random ones are looked at closely, so a forest costs no more than a field. Placed trees only through a module.
 - **Groups next to each other** never take trees from each other: the groups are formed the same way every time, and every tree belongs to the group whose first player is nearest.
-- **Kind of plant:** a class per model in `CfgStorm_Trees` (`kind`, and the crown box `center` and `size`), otherwise words in the model name (`pinus`, `fir` ... are needles; palms, cacti and dead trees drop nothing), otherwise leaves, a bush small leaves. Without a class, the crown is the upper part of the bounding box (55 to 85 % of the height, 50 % of the width), and the leaves start in a box whose corners stay inside it. The classes for the models of the game come later from a config session in game, like the ACRE relays.
-- **Client:** a particle source in the crown of every listed tree within 400 m of the camera, one more for the branches. All of them together drop at most 40 leaves and branches per second; above that every interval is stretched by the same factor (see the particle limit). Gone at once when the tree is destroyed or leaves the list. The client setting `storm_sfx_leaves_set_strength` makes fewer leaves, 0 % none.
+- **Kind of plant:** a class per model in `CfgStorm_Trees` (`kind`, and the crown box `center` and `size`), otherwise words in the model name (`pinus`, `fir` ... are needles; palms, cacti and dead trees drop nothing), otherwise leaves, a bush small leaves. Without a class, the crown is the upper part of the bounding box (about 60 to 80 % of the height, 35 % of the width), and the leaves start in a box whose corners stay inside it. The classes for the models of the game come later from a config session in game, like the ACRE relays.
+- **Client:** a particle source in the crown of every listed tree within 400 m of the camera. All of them together drop at most 20 leaves per second; above that every interval is stretched by the same factor (see the particle limit). Gone at once when the tree is destroyed or leaves the list. The client setting `storm_sfx_leaves_set_strength` makes fewer leaves, 0 % none.
 
 ### Three ways to start it
 
 1. **Storm:** the storm preset forces it for its duration (slot `leaves`). Which storms do it is in the table under [More storms](#more-storms).
 2. **Background:** the server setting `storm_sfx_leaves_set_background` (off, Breeze or Storm). Leaves fall whenever the wind is above `windMin`, also without a storm.
-3. **One tree:** `storm_sfx_leaves_fnc_addTree` (public, any machine) gives one tree leaves with a preset, intensity and duration, -1 until the mission ends. `storm_sfx_leaves_fnc_removeTree` takes them away. The Eden module `storm_sfx_leaves_Tree` uses a synchronised object or the nearest plant within 15 m; the Zeus modules `..._Tree_Breeze` and `..._Tree_Storm` take the nearest plant until the mission ends. The module stays at the tree as a helper: when a Zeus deletes it, the leaves stop within 2 seconds. Placing another one on the same tree takes the leaves away too. Scripts can pass a helper object of their own. A tree of a module drops leaves even if it is a palm.
+3. **One tree:** `storm_sfx_leaves_fnc_addTree` (public, any machine) gives one tree leaves with a preset, intensity and duration, -1 until the mission ends. `storm_sfx_leaves_fnc_removeTree` takes them away. The Eden module `storm_sfx_leaves_Tree` uses a synchronised object or the nearest plant within 15 m; the Zeus modules `..._Tree_Breeze` and `..._Tree_Storm` take the nearest plant until the mission ends. The module stays at the tree as a helper: when a Zeus deletes it, the leaves stop at once. Placing another one on the same tree takes the leaves away too. Scripts can pass a helper object of their own. A tree of a module drops leaves even if it is a palm.
+
+**Helper objects** (Zorn, 2026-12-29): while there is a Zeus, every tree that drops leaves has a helper with the storm icon, named for example "STORM: Leaves (Storm)". For trees of the modules it is the module, for all others a plain logic of the server (`storm_sfx_leaves_fnc_updateHelpers`). Every Zeus can see and delete it, also one that comes later (within 2 seconds). Deleting it stops the leaves of this tree for everyone at once. No storm and no background chooses the tree again until a storm ends or nothing wants leaves any more; a module or `addTree` can still use it. When the server ends a tree itself, it deletes the helper and the tree stays free.
 
 **Both layers at once** (see #41): the storm and the background don't add up. The one with more trees (intensity times `maxTrees`) picks the trees. A tree of a module counts once, with the stronger intensity. The end of a storm leaves the background and the modules alone: the loop on the server stops only when none of the three wants leaves.
 
@@ -985,7 +1025,7 @@ Wind and storms irritate the eyes of players who are outside without eye protect
 | Entry of a preset | Meaning | `Sand` | `Snow` | `Wind` |
 |---|---|---|---|---|
 | `irritation` | Points per second at intensity 1 while the player is exposed (scale 0 to 100) | 3 | 1.5 | 0.5 |
-| `darkness` | How dark a blink gets, 0 not at all, 1 black | 0.95 | 0.7 | 0.7 |
+| `darkness` | How dark the lids are, for squinting and for a blink. 0 not at all, 1 black | 0.95 | 0.85 | 0.85 |
 | `blur` | Strength of the blur of a blink, 0 for none | 2 | 1 | 1 |
 | `gogglesDust` | With visible ACE goggles: points per second at intensity 1, one stage of dust per 100. 0 for none | 1.2 | 0 | 0 |
 | `windMin`, `windMax` | Background only: wind in m/s for 0 and the full `irritation` | 6, 15 | 6, 15 | 6, 15 |
@@ -997,8 +1037,8 @@ A value from 0 to 100, kept locally on every client for its own player. Nothing 
 - **Rises** while the player is exposed (`storm_core_fnc_isExposed`): the rate of the preset times the intensity of the slot, or, with the background setting, times the wind between `windMin` and `windMax`. With both, the stronger rate counts, nothing is added up. There is only one timer for both layers.
 - **Falls** by 2 points per second in a building, a closed vehicle or with eye protection while the storm or the wind goes on, and by 10 points per second once nothing irritates the eyes any more, both only down to the grit (after the storm, wind below `windMin`). The timer runs until the eyes have recovered, then ends by itself.
 - **Reset** on death, respawn and a change of unit. **Frozen** while the player can't blink (Zeus, spectator, map, unconscious), as long as something still irritates the eyes; otherwise they recover there too, at 10 points per second.
-- **Squinting:** from 20 on the lids close with the value, fast at first: at about 45 the upper and lower edge of the screen are dark, at 100 about half of its height is left. The more sand is in the eyes (grit), the less they open again.
-- **Series:** from 70 on the player blinks. Every blink takes 5 to 20 points off, the series ends below 40. During a series the eyes get irritated half as fast, so that a dense storm doesn't keep the player blinking forever. A bit of steady blinking can stay in a dense storm: it is a clear sign for "goggles on or get inside".
+- **Squinting:** from 20 on the lids close with the value, fast at first: at about 45 the upper and lower edge of the screen are dark, at 100 about 40 % of its height is left. The more sand is in the eyes (grit), the less they open again.
+- **Series:** from 70 on the player blinks. Every blink takes 5 to 20 points off, the series ends below 40. After a blink the eyes are calm for a while: only 10 % of the irritation counts at first, and all of it again after 4 to 14 seconds, random each time (`storm_sfx_blink_fnc_getCalm`). So a dense storm doesn't keep the player blinking forever. A bit of steady blinking can stay in a dense storm: it is a clear sign for "goggles on or get inside".
 - **Tears:** from 40 on the picture gets soft and swims a bit (`WetDistortion`), most at 100 and more at the lower lid. Every blink makes it better, because it takes irritation away.
 - **Grit:** above 50, sand and dirt stay in the eyes: a quarter of what irritates them, at most 55 points. Neither blinks nor cover bring the irritation below the grit, and a series ends there, so the player blinks again soon. In cover or with eye protection it loses 0.5 points per second, after the storm 2.
 - **Rubbing the eyes** takes the grit out at once, and 40 points of irritation. The eyes are closed for a second. By key (Ctrl + Shift + T, the same as "Wipe Goggles" of ACE) or with the ACE self interaction under Equipment, only without eye protection and at most every 5 seconds.
@@ -1006,7 +1046,7 @@ A value from 0 to 100, kept locally on every client for its own player. Nothing 
 - **Every blink** is rolled on its own: 0.15 to 0.5 seconds; mostly fully closed, one in five only a flutter (40 to 70 % of what squinting leaves open).
 - **Timing inside a series:** random gaps of 0.3 to 1.2 seconds, in real time. One blink in four is the first of a double blink: the lids only open to 25 to 50 % closed, and the next one follows after 0.1 to 0.2 seconds. Never two double blinks in a row, so never more than two fast blinks.
 - **No flicker:** at least 3 seconds between two series, in real time, also with accelerated time. No preset, intensity or setting can change that. A storm never begins with a blink.
-- **Key:** Ctrl + Shift + B blinks on purpose and takes 10 to 25 points off. Not during a blink or a series, and at most once per second, so tapping the key can't make the screen flicker. KAT uses Ctrl + Shift + F for its own.
+- **Key:** Ctrl + Shift + B blinks on purpose: 2 to 4 blinks in a row, each one different like those of a series, and each takes 4 to 8 points off. Not during a blink or a series, and only a second after the last one, so tapping the key can't make the screen flicker. KAT uses Ctrl + Shift + F for its own.
 - All these numbers are starting values in `script_component.hpp` and get tuned in game.
 
 ### Settings
@@ -1016,9 +1056,17 @@ A value from 0 to 100, kept locally on every client for its own player. Nothing 
 
 ### Lids
 
-Two pictures, one from the top and one from the bottom, in a layer of their own (`cutRsc`). They are black with a soft, curved edge, so the open part has the shape of an eye. Both keep their size and slide in; the upper one comes further down. They start and stop softly. Squinting keeps them partly closed, a blink closes them; at 1 they meet. Squinting lids have a darkness of 0.9; while a blink closes them further, their darkness moves to that of the blink (preset times the setting). In the short gap of a double blink they stay half closed.
+One post process effect draws both lids: `ColorCorrections` with less brightness and contrast outside of an ellipse, and a soft change up to its edge (`storm_sfx_blink_fnc_getLids`, look by Zorn). The more the lids close, the lower the ellipse, and it moves down a bit: the upper lid comes further down. The interface of the game stays in front of it.
 
-**The picture always gets clear again.** The game removes the layer 2 seconds after it was last shown. Every blink frame and every run of the timer shows it again while it is needed, so the lids never stay if a script error stops either of them. The blur is a `ppEffect` that is turned off outside of a blink, and the timer ends a blink that doesn't end by itself. A blink ends at once, and with it its series, if the player dies, faints, changes the unit or the view, or opens the map or the pause menu.
+- **One effect, not two pictures** (Zorn, 2026-12-28): two pictures overlapped at the left and right of the screen, and were darker there.
+- **Squinting** keeps the lids partly closed. The timer gives them a new value every 0.5 seconds, and the game moves them there in the meantime (`ppEffectCommit`), so they never jump.
+- **The more the lids close**, the narrower the ellipse gets, and the softer its edge.
+- **They are never quite still:** every 2 to 6 seconds on average they go to another place, at most 5 % of the way away, with a random strength and speed. More often with badly irritated eyes.
+- **Blur** grows with the irritation from 20 on, up to 0.8 at 100. A blink adds its own.
+- **A blink** closes what squinting leaves open, and opens to there again. Each one takes a random part of its time for closing and for staying closed, and opens fast at first, then slower. One in seven is a heavy one, 0.3 seconds longer. In the short gap of a double blink the lids stay half closed.
+- **Darkness** is the same for squinting and blinks (preset times the setting), so nothing gets brighter while the eyes close.
+
+**The picture always gets clear again.** The lids have a timer of their own: it takes them away 2 seconds after they were last shown. Every blink frame and every run of the timer of the irritation shows them again while they are needed, so they never stay if a script error stops either of those. The blur is a `ppEffect` that is turned off outside of a blink, and the timer ends a blink that doesn't end by itself. A blink ends at once, and with it its series, if the player dies, faints, changes the unit or the view, or opens the map or the pause menu.
 
 **Who blinks:** the player, while they see the world through the eyes of their own unit. Not Zeus, also not while controlling a unit, not spectators, the dead and the unconscious, not in the arsenal and not while the map is open. Scripted cameras only count if they are registered with `CBA_fnc_registerFeatureCamera`.
 
@@ -1217,7 +1265,7 @@ class CfgStorm_Effects {
     };
     class fog {
         class entries {
-            ENTRY_BOOL(dynamic);
+            ENTRY_NUMBER_LOG(visibility,0.5,5000,0.5,"m"); // fine steps for small values in the editor
         };
     };
     class sound {
@@ -1255,7 +1303,7 @@ The container is called `entries`, not `parameters`, because post-processing pre
 
 | `type` | Value | Further entries | Macro |
 |---|---|---|---|
-| `number` | A number | `min`, `max`, `step`, `unit` | `ENTRY_NUMBER`, `ENTRY_NUMBER_EMPTY` |
+| `number` | A number | `min`, `max`, `step`, `unit` | `ENTRY_NUMBER`, `ENTRY_NUMBER_EMPTY`, `ENTRY_NUMBER_LOG` |
 | `string` | Text, not empty | | |
 | `enum` | One text of `values[]`, not case-sensitive. With `min` and `max` also a number in these limits | `values[]`, `min`, `max`, `step`, `unit` | |
 | `bool` | 0 or 1 | | `ENTRY_BOOL` |
@@ -1432,6 +1480,20 @@ class CfgStorm_Presets {
 
 - `autotest`: the config export of a known change matches the expected text; editor text survives export and import unchanged; values of the wrong type or outside the limits are ignored by `storm_core_fnc_addEffectPreset`; every preset of the mod fits its definitions; library actions work on a test variable instead of the real profile entry.
 - By hand: the dialog, Live, teleports, date changes during a storm.
+
+## Feedback scenario
+
+A scenario that ships with the mod, for players and developers. A list shows every storm preset of the loaded mods with its last rating. The scenario plays one of them or all of them, and after each storm a dialog asks for a rating.
+
+- Own addon `feedback`, built like `editor`: the mission holds only the player unit, calls `storm_feedback_fnc_run` and turns on ACE Weather (`cba_settings.sqf`). All logic is in the addon. It is not part of `editor`, because the editor is a tool for mission makers and this is for everyone who plays. It uses the list of terrains of `editor`.
+- **One mission for both:** `hemtt launch feedback` opens the folder `addons/feedback/missions/StormFeedback.Altis` in the Eden editor and starts the preview by itself (`init3DEN.sqf`). The scenario from the list runs the same folder out of the PBO.
+- The storms come from `CfgStorm_Presets`, so new ones take part by themselves.
+- **Time of day and clouds** are in the list. The game has no screen for mission parameters in singleplayer. They are kept in `uiNamespace`, so they stay when another terrain is loaded.
+- **Terrain:** changes like in the editor (`playScriptedMission`). The places (field, town, forest and so on) are searched at the start, so no terrain needs config. The new mission has no `cba_settings.sqf`: with ACE Weather turned off in the settings of the player there is no temperature.
+- **Ratings** are saved in the profile (`storm_feedback_ratings`) and written to the RPT, where `tools\feedback-report.ps1` reads them.
+- **Export:** "Copy ratings" copies all ratings as Markdown for a GitHub issue: a table, the notes, and folded in the ratings as JSON. "New GitHub issue" opens the page for it in the browser. The game can't send the text itself. To get the table and the CSV, copy the text of the issue into a file and run `tools\feedback-report.ps1 <file>`. GitHub allows 65536 characters per issue; a longer export leaves out the JSON.
+
+Self test: `tools\autotest.ps1 -Mission feedback` with a file `selftest.txt` in the mission folder. The file is not in git, and `project.toml` keeps it out of the PBO. For the scenario from the PBO, set `storm_feedback_selftest` to `true` in `uiNamespace` before it starts.
 
 ## Testing
 

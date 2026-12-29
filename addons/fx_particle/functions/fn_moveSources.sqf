@@ -38,7 +38,7 @@ private _velocity = velocity _object;
 private _leadKey = ["leadtime", "leadtimeair"] select (_object isKindOf "Air");
 
 {
-    _y params ["", "_preset", "_sources", "_night", "_inside", ["_interval", 0], ["_intensity", 1]];
+    _y params ["", "_preset", "_sources", "_night", "_inside", "", ["_interval", 0], ["_intensity", 1]];
 
     {
         _x params ["_source", "", "", "", "_shape", "_next"];

@@ -43,7 +43,10 @@ autotest_site = [13820, 16700, 0];
         _only = ( (loadFile "suites.txt") splitString (", " + toString [9, 10, 13]) ) select { _x isNotEqualTo "" };
     };
 
+    // Nobody plays this mission. Keys that are typed in another window can reach the game (28 December 2026), and Escape would pause it
+    disableUserInput true;
     private _failed = [_only] call autotest_fnc_runAll;
+    disableUserInput false;
 
     // flag for init3DEN.sqf: the editor quits the game once the preview has ended
     uiNamespace setVariable ["autotest_done", true];

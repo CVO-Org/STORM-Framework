@@ -12,10 +12,12 @@ class CfgFunctions {
             class canRunEffect {};
             class clearMarks {};
             class getBurnTime {};
+            class getFogParams {};
             class getFollowObject {};
             class getIntensity {};
             class getPreset {};
             class getStormSlots {};
+            class getVisibility {};
             class getWarnings {};
             class handleEarly {};
             class handleRequest {};

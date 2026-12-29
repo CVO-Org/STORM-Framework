@@ -76,7 +76,7 @@ fogshots_fnc_spot = {
     fogshots_cam cameraEffect ["internal", "back"];
     cameraEffectEnableHUD false;
 
-    private _storms = [["Static_30", 1], ["Static_50", 1], ["Static_70", 1], ["Static_90", 1], ["Dynamic_20", 1], ["Dynamic_40", 1], ["Dynamic_40", 0.5]];
+    private _storms = [["Even_350", 1], ["Even_130", 1], ["Even_55", 1], ["Even_25", 1], ["Layer_45", 1], ["Layer_13", 1], ["Layer_13", 0.5]];
     private _fnc_ground = { private _position = +_this; _position set [2, (getTerrainHeightASL _this) + 3]; _position };
 
     // the fog follows the player, so it stands where the camera is
@@ -88,10 +88,10 @@ fogshots_fnc_spot = {
 
     private _air = _low call _fnc_ground;
     _air set [2, (_air select 2) + 300];
-    ["air", _air, _low getDir _center, [["Dynamic_40", 1]]] call fogshots_fnc_spot;
+    ["air", _air, _low getDir _center, [["Layer_13", 1]]] call fogshots_fnc_spot;
 
     player setPosASL (_high call _fnc_ground);
-    ["high", _high call _fnc_ground, _high getDir _center, _storms + [["Dynamic_40_up115", 1], ["Dynamic_40_up230", 1]]] call fogshots_fnc_spot;
+    ["high", _high call _fnc_ground, _high getDir _center, _storms] call fogshots_fnc_spot;
 
     // --- the base altitude over the sea: it must not go below sea level
     private _sea = [];
@@ -105,7 +105,7 @@ fogshots_fnc_spot = {
         _sea sort true;
         private _position = (_sea select 0) select 1;
         player setPosASL (_position + [0]);
-        ["shots_Dynamic_40", 0, 1] call storm_core_fnc_request;
+        ["shots_Layer_13", 0, 1] call storm_core_fnc_request;
         uiSleep 2;
         ["check", "sea", "ground " + str getTerrainHeightASL _position, "base " + str (fogParams select 2) + ", expected 180"] call pictures_fnc_log;
         call fogshots_fnc_stop;

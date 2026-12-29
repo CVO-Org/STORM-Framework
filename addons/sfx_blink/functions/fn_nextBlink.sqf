@@ -31,14 +31,13 @@ if ( _strain <= 0 && { _from <= 0 } && { [] call FUNC(canHold) } ) exitWith {
     [] call FUNC(endSeries);
 };
 
-private _double = !GVAR(fastBlink) && { random 1 < DOUBLE_CHANCE };
+private _isHeavy = _from <= 0 && { random 1 < HEAVY_CHANCE };
+private _double = !_isHeavy && { !GVAR(fastBlink) } && { random 1 < DOUBLE_CHANCE };
 private _until = [0, DOUBLE_OPEN_MIN + random (DOUBLE_OPEN_MAX - DOUBLE_OPEN_MIN)] select _double;
 
 private _depth = 1;
-if ( _strain <= 0 && { random 1 < FLUTTER_CHANCE } ) then {
-    // on top of the squinting, or it couldn't be seen
-    private _squint = [] call FUNC(getSquint);
-    _depth = _squint + (1 - _squint) * (FLUTTER_MIN + random (FLUTTER_MAX - FLUTTER_MIN));
+if ( _strain <= 0 && { !_isHeavy } && { random 1 < FLUTTER_CHANCE } ) then {
+    _depth = FLUTTER_MIN + random (FLUTTER_MAX - FLUTTER_MIN);
 };
 // a blink always closes further than where it starts and where it stops
 _depth = (_depth max (_from + 0.2) max (_until + 0.2)) min 1;
@@ -48,7 +47,7 @@ private _preset = GETMGVAR(preset,createHashMap);
 private _strength = SET(strength);
 
 [
-    BLINK_DURATION_MIN + random (BLINK_DURATION_MAX - BLINK_DURATION_MIN) + _strain * STRAIN_DURATION,
+    BLINK_DURATION_MIN + random (BLINK_DURATION_MAX - BLINK_DURATION_MIN) + _strain * STRAIN_DURATION + ([0, HEAVY_DURATION] select _isHeavy),
     _depth,
     _from,
     _until,

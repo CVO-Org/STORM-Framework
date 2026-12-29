@@ -22,9 +22,11 @@ class CfgFunctions {
             class removeTree {};
             class selectTrees {};
             class serverTick {};
+            class shareHelper {};
             class startLoop {};
             class toggleTree {};
             class update {};
+            class updateHelpers {};
 
         };
     };

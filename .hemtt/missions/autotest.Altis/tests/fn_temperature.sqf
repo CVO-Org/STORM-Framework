@@ -37,6 +37,48 @@ autotest_temp_check = {
 };
 
 [
+    ["Limits", {
+        {
+            _x params ["_what", "_values", "_intensity", "_natural", "_expected"];
+            private _got = [createHashMapFromArray _values, _intensity, _natural] call storm_fx_weather_fnc_getTemperatureShift;
+            [_what, abs (_got - _expected) < 0.001, [_got, _expected]] call autotest_fnc_check;
+        } forEach [
+            ["only a change",                       [["temperature", -15]],                                           1,   [26], -15],
+            ["half of it at half the intensity",    [["temperature", -15]],                                           0.5, [26], -7.5],
+            ["at most -2: colder than the change",  [["temperature", -15], ["temperaturemax", -2]],                   1,   [26], -28],
+            ["the limit counts fully in weak snow", [["temperature", -15], ["temperaturemax", -2]],                   0.2, [26], -28],
+            ["in winter only the change counts",    [["temperature", -15], ["temperaturemax", -2]],                   1,   [-5], -15],
+            ["at least 32",                         [["temperature", 12], ["temperaturemin", 32]],                    1,   [10], 22],
+            ["a fixed temperature",                 [["temperaturemax", 5], ["temperaturemin", 5]],                   1,   [26], -21],
+            ["nothing without a storm",             [["temperature", -15], ["temperaturemax", -2]],                   0,   [26], 0],
+            ["without ACE only the change",         [["temperature", -15], ["temperaturemax", -2]],                   1,   [],   -15]
+        ];
+
+        ["condition: no change is left of an earlier storm", [{ isNil "storm_fx_weather_temperature" }, 15] call autotest_fnc_waitFor] call autotest_fnc_check;
+        private _natural = [] call storm_fx_weather_fnc_getNaturalTemperature;
+        ["the temperature without a storm is that of ACE", _natural, [ace_weather_currentTemperature]] call autotest_fnc_checkEqual;
+
+        // snow falls on Altis in summer
+        ["weathertest_Limit", 5, 0.5] call storm_core_fnc_request;
+        uiSleep 8;
+        [] call ace_weather_fnc_updateTemperature;
+        ["at most -2 degrees", abs (ace_weather_currentTemperature + 2) < 1, ace_weather_currentTemperature] call autotest_fnc_check;
+        private _now = [] call storm_fx_weather_fnc_getNaturalTemperature;
+        ["without the storm it would be as warm as before", abs ((_now select 0) - (_natural select 0)) < 4.5, [_now, _natural]] call autotest_fnc_check;
+
+        // it gets warmer on its own: the next check finds it
+        private _shift = (storm_fx_weather_transition get "target") get "temperature";
+        isNil {
+            (storm_fx_weather_transition get "target") set ["temperature", _shift + 5];
+            storm_fx_weather_transition set ["temperatureCheck", 0];
+        };
+        uiSleep 2;
+        ["a long storm keeps to the limit", abs (((storm_fx_weather_transition get "target") get "temperature") - _shift) < 1.5, [(storm_fx_weather_transition get "target") get "temperature", _shift]] call autotest_fnc_check;
+        [0] call storm_core_fnc_stop;
+        uiSleep 8;
+        [] call autotest_helper_fnc_checkClean;
+    }, 60],
+
     ["Change and hold", {
         ["ACE's weather simulation is on", ace_weather_enabled] call autotest_fnc_check;
         autotest_temp_handle = [{

@@ -55,7 +55,7 @@ class CfgStorm_EffectPresets {
     class GVAR(Snow): GVAR(base) {
         scope = 2;
         irritation = 1.5;
-        darkness = 0.7;
+        darkness = 0.85;
     };
 
 
@@ -63,6 +63,6 @@ class CfgStorm_EffectPresets {
     class GVAR(Wind): GVAR(base) {
         scope = 2;
         irritation = 0.5;
-        darkness = 0.7;
+        darkness = 0.85;
     };
 };

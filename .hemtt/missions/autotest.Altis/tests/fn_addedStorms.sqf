@@ -16,7 +16,7 @@
 
 #define ROOT "CfgStorm_Presets"
 #define SAND "storm_presets_Sandstorm"
-#define FOG_50 "storm_fx_weather_fog_Static_50"
+#define FOG_50 "storm_fx_weather_fog_Even_130"
 
 // slots of a storm, as [slot, effect preset, coef], sorted
 autotest_storms_slots = {

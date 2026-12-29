@@ -296,7 +296,7 @@ density = fogBeta0Max * (e^(4 * value) - 1) / (e^4 - 1) * e^(decay * (base - alt
 - `fogBeta0Max` is a value of the terrain, see [Terrain and altitude](#terrain-and-altitude).
 - It fits 21 fogs with an average error of 2 %. The fit gave 4.02 instead of 4, and 1.00 for the decay.
 - It is a formula that fits the pictures, not one from the code of the game.
-- Between Altis and Livonia the fit gave a factor of 13.7, not the 10 of `fogBeta0Max`. Light and exposure are different there, so this number is less certain. STORM uses 10.
+- Between Altis and Livonia the fit gave a factor of 13.7, not the 10 of `fogBeta0Max`. Light and exposure are different there, so this number is less certain. STORM uses 10, and counts with a quarter more sight there, see [DESIGN.md](DESIGN.md#fog).
 - `value` isn't even: from 0.5 to 1 the fog gets 8 times as dense.
 
 | Decay | Density halves every | Ten times as dense per |
@@ -417,6 +417,7 @@ The other values from the configs of both terrains (`map_altis.pbo` and `map_eno
 | `Dynamic_40` | 18 to 23 m | 281 to 438 m | 28 to 33 m |
 
 - So the correction works the same everywhere on Livonia, also at high altitude.
+- The presets in these tables have their old names: `Static_30`, `_50`, `_70`, `_90` are `Even_350`, `_130`, `_55`, `_25` now, `Dynamic_20` and `_40` are `Layer_45` and `_13`.
 - STORM uses a decay of 0.0078 for the static presets. The samples in [Fog in multiplayer](#fog-in-multiplayer) don't show if the game rounds the decay up or to the nearest step. 0.0079 is a bit more than 1/127, so clients could get 0.0157 from it.
 - With the static presets, one still sees 1.6 to 2.1 times as far as on Altis over the runway, and 1.3 to 1.9 times at the other places. A part of it is the decay: from `Static_50` on, the fog is about 20 % thinner at the camera than at the players. The rest is unknown. Light and exposure are different on the two terrains, so small differences don't say much (**A**).
 

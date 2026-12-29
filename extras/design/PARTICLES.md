@@ -77,7 +77,7 @@ Densities to copy (**F**): floating dust 1.275 to 1.3, smoke that rises slowly 1
 | Soft edge at the ground | Yes. The game fades a particle where it is close to something solid. Below 0.5 m only specks are left (**M**). Probably off on quality Low, which has `highQualityShader = 0` (**F**, effect **G**) |
 | Fading near the camera | No setting found (**F**, **W**). Keep large particles out of the first 3 m (**G**) |
 | Stretching along the movement | Not possible, there is no setting (**W**). Long models and the rain of the game can imitate it, see part 2 |
-| Glow | `emissiveColor`, needs values around 10 to 100 (**W**, the sparks of the game use 10: **F**). Older classes use a negative alpha for it (**F**) |
+| Glow | `emissiveColor`, needs values around 10 to 100 (**W**, the sparks of the game use 10: **F**). Older classes use a negative alpha for it (**F**). By day it has a limit: embers with 30 to 300 were all the same dull brown in front of a bright smoke. With a `color` of {30, 0.4, 0.05} on top they are orange, with 0.8 for green already yellow (**M**, `Ash_Glowing`). A strong glow turns every picture into a flat disc of one colour. **For a real glow use both together:** a negative alpha of the `color`, which adds the particle to the picture, and an `emissiveColor` of about 100 to 300 (**M**, `Sparks` with -50 and {300, 90, 30}). Without the negative alpha, 10, 50 and 200 all looked the same. A 3D model with a glowing material (up to 200,000) was only a flat, pale grain (**M**). To pulse, both have to go down to almost 0. By day the glow is pale, and `CC_Wildfire` makes it duller (**M**) |
 | Refraction | `Refract` as shape: RGB has no effect, alpha is the strength (**W**) |
 | `particleEffects`, `postEffects` | Another effect that follows each particle, or that starts when it ends (**W**). The game uses it for burning shards with a smoke trail (**F**) |
 | Sorting | Not documented. Keep the number of large overlapping particles low, then errors don't show (**G**) |
@@ -112,6 +112,7 @@ All paths start with `\A3\data_f\` and exist in 2.22 (**F**). "Edge" is the stee
 | `ParticleEffects\Universal\Universal`, row 12, picture 8 | Very soft, no shape at all | **0.04** | 214 | **Haze, thin dust, blowing snow** |
 | The same, picture 1 | Soft star, a little more uneven | 0.07 | 214 | The same, for variety |
 | The same, picture 13 | Torn patch of dust, darker at the bottom | 0.15 | 223 | Clouds of dust. 49 of about 80 dust classes of the game use it |
+| The same, row 13, picture 2 | One dot, a fifth of the width: a `size` of 0.06 is a spark of 1 cm that nobody sees (**M**) | - | 241 | Sparks |
 | The same, row 7 to 9 (48 pictures) | Round grey smoke that rolls | 0.15 | 115 | Smoke of fires |
 | `...\Universal\Universal_02`, 8 rows, first 40 pictures | Dark grey smoke, uneven | 0.15 | 65 | Dark smoke, ash clouds |
 | `cl_basic` | White ball, 64 x 64 | 0.10 | 255 | Flakes. **Too round for dust** |
