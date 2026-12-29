@@ -16,6 +16,9 @@ class CfgStorm_Trees {
     // How the crown is worked out from the bounding box, in parts of the plant
     crownBottom = 0.595;            // lower edge of the crown, 0 ground, 1 top of the plant
     crownTop = 0.805;
+    // A bush gets narrower towards the top and bends in the wind: flatter, so no leaf starts above it
+    bushBottom = 0.6;
+    bushTop = 0.7;
     crownWidth = 0.35;              // half width of the crown, in parts of the half width of the bounding box
 
     // Words in the name of a model for its kind, not case-sensitive. The first match counts

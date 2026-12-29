@@ -3,21 +3,22 @@
 /*
 * Author: Zorn
 * Returns where in a plant the leaves start: the box of its model in CfgStorm_Trees, otherwise the upper part of its
-* bounding box, a bit narrower than the whole plant.
+* bounding box, a bit narrower than the whole plant. For a bush, the box is flatter.
 *
 * Arguments:
 * 0: Plant <OBJECT>
+* 1: Kind of plant, see storm_sfx_leaves_fnc_getKind <STRING> (default: "leaves")
 *
 * Return Value:
 * [middle of the crown ASL, half the width, depth and height in metres] <ARRAY>
 *
 * Example:
-* [cursorObject] call storm_sfx_leaves_fnc_getCrown
+* [cursorObject, "bush"] call storm_sfx_leaves_fnc_getCrown
 *
 * Public: No
 */
 
-params ["_plant"];
+params ["_plant", ["_kind", "leaves"]];
 
 private _config = configFile >> "CfgStorm_Trees";
 private _model = ((toLowerANSI ((getModelInfo _plant) select 0)) splitString ".") param [0, ""];
@@ -30,8 +31,9 @@ if ( isArray (_class >> "center") && { isArray (_class >> "size") } ) exitWith {
 
 (0 boundingBoxReal _plant) params ["_min", "_max"];
 private _height = (_max select 2) - (_min select 2);
-private _bottom = (_min select 2) + _height * getNumber (_config >> "crownBottom");
-private _top    = (_min select 2) + _height * getNumber (_config >> "crownTop");
+private _isBush = _kind isEqualTo "bush";
+private _bottom = (_min select 2) + _height * getNumber (_config >> (["crownBottom", "bushBottom"] select _isBush));
+private _top    = (_min select 2) + _height * getNumber (_config >> (["crownTop", "bushTop"] select _isBush));
 private _width  = getNumber (_config >> "crownWidth");
 
 private _center = [
