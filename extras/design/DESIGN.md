@@ -704,7 +704,7 @@ Values of a particle preset. Only `cloudlet` is necessary, missing values come f
 | `followWind` | 0: the source stands still and the wind draws a band, 1: it flies with the wind and makes a dense group |
 | `placeRadius`, `placeHeight` | Metres around the player for the places, and how much higher than `height` they can be |
 
-- **Moving sand:** in a fog, particles that are spread over 100 m can't be seen. `Sandstorm_Drift` has bands and groups close to the player instead: few bands at a time (4 sources), but every one lives for about 4.5 seconds. A new place has to be free: no roof above it, no wall and no steep ground on the way downwind. So no sand starts in a house.
+- **Moving sand:** in a fog, particles that are spread over 100 m can't be seen. `Sandstorm_Drift` has bands and groups close to the player instead: `SandBands` and `SnowBands` are short gusts with a pause (`pauseTime`) that blow flat streaks over the ground. The streaks are 3D models, because a billboard turns with the camera. The game can't animate their picture, so many see-through ones slide through each other. A new place has to be free: no roof above it, no wall and no steep ground on the way downwind. So no sand starts in a house.
 - **Night:** lamps and headlights light up particles, but not the fog. Bright sand would glow in front of black, so it has darker and smaller classes at night. The change comes when `sunOrMoon` falls below 0.5. The class for the night must use the same `particleShape` and `particleFSNtieth` as the one for the day: `setParticleClass` on a running source doesn't change `particleFSNtieth`, and a change from a single picture to a picture of the `Universal` sheet shows the whole sheet.
 - **In a building:** particles go through roofs and walls, so snow and leaves would fall in the room. While the player is in a building or under the roof of one, a preset with a `cloudletInside` uses 8 sources. Each one stands at a random place outside for about half a second, 3 to 24 m away, and only where no building is above it or on the way of its particles. So the storm can be seen through windows and doors, and the room stays empty.
   - The classes for it are in `CfgCloudlets_Inside.hpp`: the same look with a small start area and a short life.
@@ -750,10 +750,9 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `HeatShimmer` | 320 |
 | `Leaves`, `Leaves_Dry`, `Twigs` | 700, 350, 60 |
 | `sfx_leaves`, all trees together | At most 20 drops per second on a client, about 300 to 400 |
-| `SnowHaze`, `SnowBands`, `SnowPuffs` of `GroundBlizzard` | About 1,900 by day, 2,100 at night |
+| `SnowHaze`, `SnowBands`, `SnowPuffs` of `GroundBlizzard` | About 800 by day, 1,300 at night |
 | `Dust_Cloud_Own` 1 to 4 together, STORM's own soft clouds | 500 |
-| `Sand_Band_Own` 1 to 4 together, STORM's own streaks, not used by a storm | About 730 |
-| All of `Sandstorm_Drift` together | About 3,000 by day, 3,100 at night |
+| All of `Sandstorm_Drift` together | About 1,900 by day and at night |
 
 **In dense fog there are fewer** (Zorn, 2026-12-28): the particles start only as far away as one can see (`storm_core_fnc_getVisibility`, at least 15 m), and their number goes down as much as the radius. So it stays as dense where one can see. This counts for presets with a `circleRadius` or with places. The numbers above are those without fog: at 15 m of sight or less, `Dust_100` has 225 instead of 1,500.
 
@@ -761,7 +760,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 
 | Storm of the old beta | Presets | Live particles | Now |
 |---|---|---|---|
-| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | 3,500: `Dust_35`, `SandBands` and `SandGrains`. The sand flies close to the player: in this fog nothing can be seen of `Dust_100`. No branches (Zorn, 2026-12-28), and dust that flies with the wind and lives for 12 seconds instead of 30 |
+| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | 2,300: `Dust_35`, `SandBands` and `SandGrains`. The sand flies close to the player: in this fog nothing can be seen of `Dust_100`. No branches (Zorn, 2026-12-28), and dust that flies with the wind and lives for 12 seconds instead of 30 |
 | SnowStorm | `Snow` | 30,000, far over the limit | 6,000, because the flakes live for 6 seconds instead of 30 |
 
 The vectors of a class in `CfgCloudlets` are `{x, up, y}`, not `{x, y, up}`. In the wrong order, the height was swapped with one of the horizontal directions. All classes of STORM have the right order now.

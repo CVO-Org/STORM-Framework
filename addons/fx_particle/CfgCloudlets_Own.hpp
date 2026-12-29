@@ -1,12 +1,12 @@
     // Included at the end of CfgCloudlets: classes with STORM's own textures, for the presets in CfgStorm_Own.hpp.
     // extras\textures has the scripts that made the textures and the models.
-    // Each sheet has 4 x 4 pictures. For now each class takes the first picture of one row, and a preset uses four
+    // Each sheet has 4 x 4 pictures. The clouds take the first picture of one row per class, and a storm uses four
     // classes. A night class must keep the particleShape and particleFSNtieth of its day class: setParticleClass
     // doesn't change particleFSNtieth on a source that already exists.
 
     // Sand streak: a long, thin, torn streak of sand that the wind carries just above the ground.
     // The source stands still for a moment (holdTime in CfgStorm_Own.hpp), so the wind draws a line of streaks
-    class GVAR(Sand_Band_Own): GVAR(base) {
+    class GVAR(SandBands): GVAR(base) {
         // a flat 3D object that lies along the wind. As a billboard it turned with the camera, and lay across the view of someone who
         // looked along the wind
         particleShape = QPATHTOF(data\streak_sand_1.p3d);
@@ -43,72 +43,16 @@
         sizeVar = 0;                // more than 0, and it would pop up and vanish at that size
         animationSpeed[] = {1};
     };
-    class GVAR(Sand_Band_Own_2): GVAR(Sand_Band_Own) {
-        particleShape = QPATHTOF(data\streak_sand_2.p3d);
-    };
-    class GVAR(Sand_Band_Own_3): GVAR(Sand_Band_Own) {
-        particleShape = QPATHTOF(data\streak_sand_3.p3d);
-    };
-    class GVAR(Sand_Band_Own_4): GVAR(Sand_Band_Own) {
-        particleShape = QPATHTOF(data\streak_sand_4.p3d);
-    };
-
-    class GVAR(Snow_Band_Own): GVAR(Sand_Band_Own) {
+    class GVAR(SnowBands): GVAR(SandBands) {
         particleShape = QPATHTOF(data\streak_snow_1.p3d);
         GVAR(shapes)[] = {QPATHTOF(data\streak_snow_1.p3d), QPATHTOF(data\streak_snow_2.p3d), QPATHTOF(data\streak_snow_3.p3d), QPATHTOF(data\streak_snow_4.p3d)};
     };
-    class GVAR(Snow_Band_Own_2): GVAR(Snow_Band_Own) {
-        particleShape = QPATHTOF(data\streak_snow_2.p3d);
-    };
-    class GVAR(Snow_Band_Own_3): GVAR(Snow_Band_Own) {
-        particleShape = QPATHTOF(data\streak_snow_3.p3d);
-    };
-    class GVAR(Snow_Band_Own_4): GVAR(Snow_Band_Own) {
-        particleShape = QPATHTOF(data\streak_snow_4.p3d);
-    };
-
-    class GVAR(Sand_Band_Own_Night): GVAR(Sand_Band_Own) {
-        particleShape = QPATHTOF(data\streak_sand_night_1.p3d);
+    class GVAR(SandBands_Night): GVAR(SandBands) {
         GVAR(shapes)[] = {QPATHTOF(data\streak_sand_night_1.p3d), QPATHTOF(data\streak_sand_night_2.p3d), QPATHTOF(data\streak_sand_night_3.p3d), QPATHTOF(data\streak_sand_night_4.p3d)};
     };
-    class GVAR(Sand_Band_Own_2_Night): GVAR(Sand_Band_Own_Night) {
-        particleShape = QPATHTOF(data\streak_sand_night_2.p3d);
-    };
-    class GVAR(Sand_Band_Own_3_Night): GVAR(Sand_Band_Own_Night) {
-        particleShape = QPATHTOF(data\streak_sand_night_3.p3d);
-    };
-    class GVAR(Sand_Band_Own_4_Night): GVAR(Sand_Band_Own_Night) {
-        particleShape = QPATHTOF(data\streak_sand_night_4.p3d);
-    };
-    class GVAR(Snow_Band_Own_Night): GVAR(Sand_Band_Own) {
-        particleShape = QPATHTOF(data\streak_snow_night_1.p3d);
+    class GVAR(SnowBands_Night): GVAR(SnowBands) {
         GVAR(shapes)[] = {QPATHTOF(data\streak_snow_night_1.p3d), QPATHTOF(data\streak_snow_night_2.p3d), QPATHTOF(data\streak_snow_night_3.p3d), QPATHTOF(data\streak_snow_night_4.p3d)};
     };
-    class GVAR(Snow_Band_Own_2_Night): GVAR(Snow_Band_Own_Night) {
-        particleShape = QPATHTOF(data\streak_snow_night_2.p3d);
-    };
-    class GVAR(Snow_Band_Own_3_Night): GVAR(Snow_Band_Own_Night) {
-        particleShape = QPATHTOF(data\streak_snow_night_3.p3d);
-    };
-    class GVAR(Snow_Band_Own_4_Night): GVAR(Snow_Band_Own_Night) {
-        particleShape = QPATHTOF(data\streak_snow_night_4.p3d);
-    };
-
-    // only for the close-up picture in tools\pictures\particles: the band class with its shape and picture
-    // settings unchanged, but dark, not see-through and standing still, so one picture or the whole sheet is clear
-    class GVAR(Sand_Band_Own_Check): GVAR(Sand_Band_Own) {
-        lifeTime = 20;
-        lifeTimeVar = 0;
-        position[] = {0, 0, 0};
-        positionVar[] = {0, 0, 0};
-        moveVelocityVar[] = {0, 0, 0};
-        rubbing = 0;
-        size[] = {2};
-        sizeVar = 0;
-        color[] = {{0.25, 0.2, 0.15, 1}};
-        colorVar[] = {0, 0, 0, 0};
-    };
-
 
     // Soft cloud: a soft, uneven cloud of dust without painted light, as haze around the player. Started from
     // "Haze" in extras\design\PARTICLES.md, part 3

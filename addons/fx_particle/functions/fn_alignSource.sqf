@@ -17,7 +17,7 @@
 * Number of the model, -1 if the class doesn't lie along the wind <NUMBER>
 *
 * Example:
-* [_source, "storm_fx_particle_Snow_Band_Own"] call storm_fx_particle_fnc_alignSource
+* [_source, "storm_fx_particle_SnowBands"] call storm_fx_particle_fnc_alignSource
 *
 * Public: No
 */

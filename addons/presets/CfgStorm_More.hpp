@@ -50,7 +50,7 @@
 
 
     // --- Snow and ice
-    // 9,200 particles
+    // 8,100 particles
     class GVAR(SnowStorm_WhiteOut): GVAR(SnowStorm) {
         displayName = CSTRING(SnowStorm_WhiteOut);
         description = CSTRING(SnowStorm_WhiteOut_desc);
