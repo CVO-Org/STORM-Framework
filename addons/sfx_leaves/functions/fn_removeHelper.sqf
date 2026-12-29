@@ -20,5 +20,9 @@
 params ["_entry"];
 
 {
-    if ( getText (configOf _x >> QGVAR(preset)) isNotEqualTo "" ) then { deleteVehicle _x };
+    if ( getText (configOf _x >> QGVAR(preset)) isNotEqualTo "" ) then {
+        // the server deletes it, not a Zeus
+        _x removeAllEventHandlers "Deleted";
+        deleteVehicle _x;
+    };
 } forEach (_entry param [5, []]);
