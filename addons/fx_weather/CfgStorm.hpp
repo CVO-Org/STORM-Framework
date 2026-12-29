@@ -34,11 +34,9 @@ class CfgStorm_Effects {
         slot = "fog";
 
         class entries {
-            ENTRY_NUMBER(value,0,1,0.01,"");
-            ENTRY_NUMBER(decay,-1,1,0.0001,"");
-            ENTRY_NUMBER(base,-500,5000,10,"m");
-            ENTRY_BOOL(dynamic);
-            ENTRY_NUMBER(curve,0.5,3,0.1,"");
+            ENTRY_NUMBER_LOG(visibility,0.5,5000,0.5,"m");
+            ENTRY_NUMBER(halfHeight,0,500,1,"m");
+            ENTRY_NUMBER_EMPTY(altitude,-500,5000,10,"m");
         };
     };
 };
@@ -135,66 +133,62 @@ class CfgStorm_EffectPresets {
         };
     };
 
-    // Fog. Less intensity means less density, between the fog from before the storm and the preset
+    // Fog, by how far one can see. STORM calculates the values of the game from it, for every terrain
     class GVAR(fog_base) {
         scope = 0;
         effect = "fog";
 
-        // The values are for a terrain with normal fog, like Altis. Where it is thinner, like on Livonia, the storm makes up for it
-        value = 0;          // 0..1, density at the base altitude. From about 0.5 it also hides the sky
-        decay = 0;          // -1..1, how fast it gets thinner with altitude. 0 is the same everywhere, 0.0157 halves it every 44 m.
-                            // Clients in multiplayer only get multiples of 1/127: 0.0078, 0.0157, 0.0236 and so on
-        base = 0;           // altitude in m above sea level. Doesn't matter with a decay of 0
-        dynamic = 0;        // 1: base is above the ground where most players are, and follows them
-        curve = 1;          // 1: the value grows evenly with the intensity. More: less fog at low intensity, and the same at 1
+        // Metres that one can see at intensity 1, on the ground where most players are. At this distance an outline can just be guessed.
+        // With less intensity it is further: with 13 m, half of it is about 90 m
+        visibility = 1000;
+        // Metres further up where the fog is only half as dense. 0: the same at every altitude. 44: mountains and aircraft are above it.
+        // 18: it lies on the ground. A sight of less than about 16 m is only possible with a fog that gets thinner, so 0 becomes 88 then
+        halfHeight = 0;
+        // Optional, metres above sea level: the visibility counts there and not where the players are, for fog in a valley
+        altitude = "";
     };
 
-    // Simple fog: the same density everywhere, so all players see the same at any altitude. Not dense enough for a sight of a few metres
-    class GVAR(fog_Static_30): GVAR(fog_base) {
+    // The same at every altitude, so aircraft are in it too. The number is the visibility in metres
+    class GVAR(fog_Even_350): GVAR(fog_base) {
         scope = 2;
-        value = 0.3;
+        visibility = 350;
     };
-    class GVAR(fog_Static_50): GVAR(fog_Static_30) {
-        value = 0.5;
+    class GVAR(fog_Even_130): GVAR(fog_Even_350) {
+        visibility = 130;
     };
-    class GVAR(fog_Static_70): GVAR(fog_Static_30) {
-        value = 0.7;
+    class GVAR(fog_Even_55): GVAR(fog_Even_350) {
+        visibility = 55;
     };
-    class GVAR(fog_Static_90): GVAR(fog_Static_30) {
-        value = 0.9;
+    class GVAR(fog_Even_25): GVAR(fog_Even_350) {
+        visibility = 25;
     };
 
-    // Dense fog that follows the players: much denser on the ground than value says, and thinner with altitude, so mountains and
-    // aircraft are above it. Used by the sandstorms and snowstorms
-    class GVAR(fog_Dynamic_20): GVAR(fog_base) {
+    // A deep layer that follows the players: thinner with altitude, so mountains and aircraft are above it. Used by the sandstorms and
+    // snowstorms
+    class GVAR(fog_Layer_45): GVAR(fog_base) {
         scope = 2;
-        value = 0.2;
-        decay = 0.0157;
-        base = 180;
-        dynamic = 1;
+        visibility = 45;
+        halfHeight = 44;
     };
-    class GVAR(fog_Dynamic_40): GVAR(fog_Dynamic_20) {
-        value = 0.4;
+    class GVAR(fog_Layer_25): GVAR(fog_Layer_45) {
+        visibility = 25;
     };
-    // for the light sandstorm: at full intensity one sees about twice as far as with fog_Dynamic_40, at 20 % much further
-    class GVAR(fog_Dynamic_30): GVAR(fog_Dynamic_40) {
-        value = 0.3;
-        curve = 1.2;
+    class GVAR(fog_Layer_13): GVAR(fog_Layer_45) {
+        visibility = 13;
     };
 
-    // Fog that lies on the ground and follows the players: dense around them, but the sky and high ground stay visible. It halves
-    // every 18 m of altitude. Below the players it gets denser by as much, so not for a mission with players in the valley and on the mountain
-    class GVAR(fog_Ground_50): GVAR(fog_base) {
+    // Fog that lies on the ground and follows the players: dense around them, but the sky and high ground stay visible. Below the players
+    // it gets denser by as much, so not for a mission with players in the valley and on the mountain
+    class GVAR(fog_Ground_350): GVAR(fog_base) {
         scope = 2;
-        value = 0.5;
-        decay = 0.0393;
-        dynamic = 1;
+        visibility = 350;
+        halfHeight = 18;
     };
-    class GVAR(fog_Ground_70): GVAR(fog_Ground_50) {
-        value = 0.7;
+    class GVAR(fog_Ground_130): GVAR(fog_Ground_350) {
+        visibility = 130;
     };
-    class GVAR(fog_Ground_30): GVAR(fog_Ground_50) {
-        value = 0.3;
+    class GVAR(fog_Ground_55): GVAR(fog_Ground_350) {
+        visibility = 55;
     };
 
     #include "CfgStorm_More.hpp"

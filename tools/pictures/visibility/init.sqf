@@ -124,7 +124,7 @@ visibility_fnc_place = {
         waitUntil { isNil "storm_core_state" };
         uiSleep 1;
     } forEach ([[
-        ["Static_30", 1], ["Static_50", 1], ["Static_70", 1], ["Static_90", 1], ["Dynamic_20", 1], ["Dynamic_30", 1], ["Dynamic_40", 1], ["Dynamic_40", 0.5]
+        ["Even_350", 1], ["Even_130", 1], ["Even_55", 1], ["Even_25", 1], ["Layer_45", 1], ["Layer_25", 1], ["Layer_13", 1], ["Layer_13", 0.5]
     ], { format ["%1_%2", _x select 0, 100 * (_x select 1)] }] call pictures_fnc_only);
 
     // the engine itself: [density, decay, base above the camera]

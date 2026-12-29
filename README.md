@@ -41,7 +41,7 @@ There are 34 storms. Zeus, the Eden editor and the STORM Editor show these texts
 
 | Storm | What it is like | Class name |
 |---|---|---|
-| Sandstorm | Dense orange sand with strong wind. At full strength you see about 25 m. | `storm_presets_Sandstorm` |
+| Sandstorm | Dense orange sand with strong wind. At full strength you see about 10 m. | `storm_presets_Sandstorm` |
 | Sandstorm, light | A sandstorm with paler colours and less fog. | `storm_presets_Sandstorm_Light` |
 | Sandstorm, red | A sandstorm of red dust. | `storm_presets_Sandstorm_Red` |
 | Sandstorm, yellow | A sandstorm of pale yellow desert sand. | `storm_presets_Sandstorm_Yellow` |
@@ -56,8 +56,8 @@ There are 34 storms. Zeus, the Eden editor and the STORM Editor show these texts
 
 | Storm | What it is like | Class name |
 |---|---|---|
-| Snowstorm | Heavy snow with strong wind. At full strength you see about 25 m. | `storm_presets_SnowStorm` |
-| Snowstorm, less fog | The snowstorm with a longer sight, about 125 m at full strength. | `storm_presets_SnowStorm_lessFog` |
+| Snowstorm | Heavy snow with strong wind. At full strength you see about 10 m. | `storm_presets_SnowStorm` |
+| Snowstorm, less fog | The snowstorm with a longer sight, about 25 m at full strength. | `storm_presets_SnowStorm_lessFog` |
 | Snowstorm, white-out | The snowstorm with even more snow in the air. Sky and ground look the same. | `storm_presets_SnowStorm_WhiteOut` |
 | Snowstorm, bleak | The snowstorm in dull, dark colours. | `storm_presets_SnowStorm_Bleak` |
 | Snowstorm, calm | Dense snowfall with little wind and quiet sounds. | `storm_presets_SnowStorm_Calm` |

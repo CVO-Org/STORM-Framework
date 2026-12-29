@@ -315,15 +315,15 @@ All in the addon `presets`, taken over from the old beta. Zorn played and rated 
 
 | `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur (`storm_fx_post_`) | Differences |
 |---|---|---|---|---|---|
-| `Sandstorm` | `Sandstorm` | `Dynamic_40` | `Dust_35`, `SandBands`, `SandGrains` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
+| `Sandstorm` | `Sandstorm` | `Layer_13` | `Dust_35`, `SandBands`, `SandGrains` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
 | `Sandstorm_Red`, `_Yellow`, `_Brown` | Same | Same | Same | `CC_Sand_Red`, `_Yellow` or `_Brown`, `FG_Storm`, `DB_20` | |
-| `Sandstorm_Light` | Same | `Dynamic_30` | Same | `CC_01`, `FG_Storm`, `DB_20` | Less fog, most of all at low intensity |
-| `Duststorm_Green` | Same | `Dynamic_40` | Same | `CC_Alias`, `FG_Storm`, `DB_20` | |
-| `SnowStorm` | `SnowStorm` | `Dynamic_40` | `Snow`, `SnowBands`, `SnowHaze` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
-| `SnowStorm_lessFog` | Same | `Dynamic_20` | Same | Same | |
-| `SnowStorm_Bleak` | Same | `Dynamic_40` | Same | `CC_ColdSnow_Bleak`, `FG_Storm_10`, `DB_20` | |
-| `SnowStorm_Calm` | `SnowStorm_Calm` | `Dynamic_40` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `coef` of `sound` 0.3 |
-| `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Dynamic_40` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
+| `Sandstorm_Light` | Same | `Layer_25` | Same | `CC_01`, `FG_Storm`, `DB_20` | Less fog, most of all at low intensity |
+| `Duststorm_Green` | Same | `Layer_13` | Same | `CC_Alias`, `FG_Storm`, `DB_20` | |
+| `SnowStorm` | `SnowStorm` | `Layer_13` | `Snow`, `SnowBands`, `SnowHaze` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
+| `SnowStorm_lessFog` | Same | `Layer_45` | Same | Same | |
+| `SnowStorm_Bleak` | Same | `Layer_13` | Same | `CC_ColdSnow_Bleak`, `FG_Storm_10`, `DB_20` | |
+| `SnowStorm_Calm` | `SnowStorm_Calm` | `Layer_13` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `coef` of `sound` 0.3 |
+| `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Layer_13` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
 
 - The fog is the dynamic one, with nearly the values of the old beta, see [Fog](#fog).
 - Players without eye protection blink: `Sand` in the sandstorms (0.6 in the light one), `Snow` in the snowstorms (0.3 in the calm ones).
@@ -337,29 +337,29 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 
 | `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur | Blinking | Lightning | AI |
 |---|---|---|---|---|---|---|---|
-| `Sandstorm_Thunder` | `Sandstorm` | `Static_70` | As `Sandstorm` | As `Sandstorm` | `Sand` | `Approaching` | 1 |
-| `Sandstorm_Drift` | `Sandstorm` | `Static_70` | `Dust_Cloud_Own` 1 to 4, `SandBands`, `SandPuffs`, `SandPuffs_Dark`, `SandPuffs_High`, `SandGrains` | `CC_Mars_Storm_50`, `FG_Storm`, `DB_20` | `Sand` | | 1 |
-| `DustHaze` | Unchanged | `Static_30` | `Dust_50`, `HeatShimmer` | `CC_01`, `FG_Basic`, all at 0.5 | `Sand`, 0.3 | | 0.5 |
+| `Sandstorm_Thunder` | `Sandstorm` | `Even_55` | As `Sandstorm` | As `Sandstorm` | `Sand` | `Approaching` | 1 |
+| `Sandstorm_Drift` | `Sandstorm` | `Even_55` | `Dust_Cloud_Own` 1 to 4, `SandBands`, `SandPuffs`, `SandPuffs_Dark`, `SandPuffs_High`, `SandGrains` | `CC_Mars_Storm_50`, `FG_Storm`, `DB_20` | `Sand` | | 1 |
+| `DustHaze` | Unchanged | `Even_350` | `Dust_50`, `HeatShimmer` | `CC_01`, `FG_Basic`, all at 0.5 | `Sand`, 0.3 | | 0.5 |
 | `Heatwave` | `Heatwave` | Unchanged | `HeatShimmer` | `CC_Heat` | | | Unchanged |
-| `SnowStorm_WhiteOut` | `SnowStorm` | `Dynamic_40` | `Snow`, `SnowBands`, `SnowHaze`, `SnowBurst_35` | `CC_ColdSnow`, `FG_Storm_10`, `DB_20` | `Snow` | | 1 |
-| `SnowStorm_Thunder` | `SnowStorm` | `Dynamic_40` | As `SnowStorm` | As `SnowStorm` | `Snow` | `Approaching`, `NonLethal_Frequent` | 1 |
-| `GroundBlizzard` | `GroundBlizzard` | `Ground_50` | `SnowHaze`, `SnowBands`, `SnowPuffs` | `CC_ColdSnow`, `FG_Storm_10` | `Snow` | | 1 |
-| `IceFog` | `IceFog` | `Ground_70` | `FrostMist`, `IceCrystals` | `CC_IceFog`, `FG_Basic` | | | 1 |
-| `Thunderstorm` | `Thunderstorm` | `Static_30` | `Leaves`, `Twigs`, `RainSplash` | `CC_ColdSnow_Bleak` | | `Approaching`, `Lethal_Rare` | 0.5 |
+| `SnowStorm_WhiteOut` | `SnowStorm` | `Layer_13` | `Snow`, `SnowBands`, `SnowHaze`, `SnowBurst_35` | `CC_ColdSnow`, `FG_Storm_10`, `DB_20` | `Snow` | | 1 |
+| `SnowStorm_Thunder` | `SnowStorm` | `Layer_13` | As `SnowStorm` | As `SnowStorm` | `Snow` | `Approaching`, `NonLethal_Frequent` | 1 |
+| `GroundBlizzard` | `GroundBlizzard` | `Ground_130` | `SnowHaze`, `SnowBands`, `SnowPuffs` | `CC_ColdSnow`, `FG_Storm_10` | `Snow` | | 1 |
+| `IceFog` | `IceFog` | `Ground_55` | `FrostMist`, `IceCrystals` | `CC_IceFog`, `FG_Basic` | | | 1 |
+| `Thunderstorm` | `Thunderstorm` | `Even_350` | `Leaves`, `Twigs`, `RainSplash` | `CC_ColdSnow_Bleak` | | `Approaching`, `Lethal_Rare` | 0.5 |
 | `Gale` | `Gale` | Unchanged | `Leaves`, `Leaves_Dry`, `Twigs` | | `Wind` | | 0.2 |
-| `DenseFog` | `DenseFog` | `Static_90` | | `CC_Muted_Pale_Blue` | | | 1 |
-| `Hailstorm` | `Hailstorm` | `Static_30` | `Hail`, `Hail_Large` | `CC_ColdSnow_Bleak` | `Wind` | `Approaching`, 0.3 | 0.5 |
+| `DenseFog` | `DenseFog` | `Even_25` | | `CC_Muted_Pale_Blue` | | | 1 |
+| `Hailstorm` | `Hailstorm` | `Even_350` | `Hail`, `Hail_Large` | `CC_ColdSnow_Bleak` | `Wind` | `Approaching`, 0.3 | 0.5 |
 | `Hailstorm_Severe` | As `Hailstorm`, with stones that injure, see [Debris](#debris) | | | | | | |
-| `Monsoon` | `Monsoon` | `Static_50` | `RainSplash` | `CC_Monsoon`, `DB_05` | | `Distant`, 0.5 | 0.8 |
-| `Hurricane` | `Hurricane` | `Static_70` | `Branches`, `Leaves`, `RainSplash` | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `Wind` | `Approaching`, `NonLethal_Frequent` | 1 |
-| `AshRain` (#118) | `AshRain` | `Static_70` | `Ash` | `CC_Ash`, `FG_Storm` | `Sand` | `Distant`, 0.5 | 1 |
-| `Armageddon` | `Armageddon` | `Ground_30` | `Ash`, `Embers` | `CC_Armageddon`, `FG_Storm`, darker by [`Exposure_Dark`](#exposure) | `Sand`, 0.25 | `Distant`, `NonLethal_Frequent` | 0.5 |
+| `Monsoon` | `Monsoon` | `Even_130` | `RainSplash` | `CC_Monsoon`, `DB_05` | | `Distant`, 0.5 | 0.8 |
+| `Hurricane` | `Hurricane` | `Even_55` | `Branches`, `Leaves`, `RainSplash` | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `Wind` | `Approaching`, `NonLethal_Frequent` | 1 |
+| `AshRain` (#118) | `AshRain` | `Even_55` | `Ash` | `CC_Ash`, `FG_Storm` | `Sand` | `Distant`, 0.5 | 1 |
+| `Armageddon` | `Armageddon` | `Ground_350` | `Ash`, `Embers` | `CC_Armageddon`, `FG_Storm`, darker by [`Exposure_Dark`](#exposure) | `Sand`, 0.25 | `Distant`, `NonLethal_Frequent` | 0.5 |
 | `Armageddon_Severe` | As `Armageddon`, with impacts that kill, see [Armageddon](#armageddon) | | | | | | |
 | `MeteorShower` | `ClearSky` | Unchanged | | | | | Unchanged |
 | `MeteorShower_Severe` | As `MeteorShower`, with impacts that kill, see [Meteors](#meteors) | | | | | | |
-| `NuclearFallout` (#51) | `NuclearFallout` | `Static_50` | `Ash_Light` | `CC_Fallout`, `FG_Storm` | `Sand`, 0.5 | | 0.8 |
-| `IonStorm` | `Sandstorm` | `Static_50` | | `CC_Frosted_Blue_Purple`, `FG_Storm_02` | | `NonLethal_Frequent`, `Lethal`, `Distant` | 0.8 |
-| `WildfireSmoke` | `WildfireSmoke` | `Static_70` | `Smoke_50`, `Smoke_100`, `Embers` | `CC_Wildfire`, `FG_Basic` | `Sand` | | 1 |
+| `NuclearFallout` (#51) | `NuclearFallout` | `Even_130` | `Ash_Light` | `CC_Fallout`, `FG_Storm` | `Sand`, 0.5 | | 0.8 |
+| `IonStorm` | `Sandstorm` | `Even_130` | | `CC_Frosted_Blue_Purple`, `FG_Storm_02` | | `NonLethal_Frequent`, `Lethal`, `Distant` | 0.8 |
+| `WildfireSmoke` | `WildfireSmoke` | `Even_55` | `Smoke_50`, `Smoke_100`, `Embers` | `CC_Wildfire`, `FG_Basic` | `Sand` | | 1 |
 
 - "AI" is the `coef` of `ai_skill`. It follows the fog, because the AI should be as helpless as the sight is bad: 1 with a dynamic fog and from 0.7 on, 0.8 at 0.5, 0.5 at 0.3, 0.2 with clear sight. Measured, see [How well the AI sees and hits](#how-well-the-ai-sees-and-hits).
 - More effects, with their `coef`. Those of `Sandstorm` also belong to its variants:
@@ -389,10 +389,10 @@ A mission can define its own storms **and** its own effect presets in `descripti
 ```cpp
 // description.ext
 class CfgStorm_EffectPresets {
-    import storm_fx_weather_fog_Static_70 from CfgStorm_EffectPresets;
+    import storm_fx_weather_fog_Even_55 from CfgStorm_EffectPresets;
 
-    class myMission_thinFog: storm_fx_weather_fog_Static_70 {
-        value = 0.25;                               // everything else comes from the mod's preset
+    class myMission_thinFog: storm_fx_weather_fog_Even_55 {
+        visibility = 500;                           // metres. Everything else comes from the mod's preset
     };
 };
 
@@ -607,29 +607,34 @@ How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
 
 | Entry of a fog preset | Meaning |
 |---|---|
-| `value` | Density at the base altitude, 0 to 1 |
-| `decay` | How fast the fog gets thinner with altitude. 0 is the same everywhere. Use multiples of 1/127, rounded down (0.0078, 0.0157, 0.0236), because clients in multiplayer only get those |
-| `base` | Altitude above sea level |
-| `dynamic` | 1: `base` is above the ground where most players are, and follows them |
-| `curve` | How the density grows with the intensity: `intensity ^ curve`. 1 is even. With more there is less fog at low intensity, and the same at 1 |
+| `visibility` | How far one can see at intensity 1, in metres, on the ground where most players are. At this distance 10 % of the contrast is left, so an outline can just be guessed |
+| `halfHeight` | Metres further up where the fog is only half as dense. 0: the same at every altitude |
+| `altitude` | Optional, metres above sea level: the visibility counts there and not where the players are, for fog in a valley |
 
-**Which fog a storm uses (decided by Zorn, 2026-12-22):** the sandstorms and snowstorms from the old beta, and the snowstorms made from them, use the dynamic presets, so at intensity 1 players see only a few metres. For a while they had the simple fog with 0.9 and 0.7. That was too thin: a fog with a base above the players is denser on the ground than density 1, the most that simple fog can do. In pictures from Altis, `Dynamic_40` hid nearly everything, `Dynamic_20` was slightly denser than `Static_70`. The price: aircraft and high mountains are above the fog. The other storms use the static presets, `[density, 0, 0]`. `GroundBlizzard` and `IceFog` have ground fog since 2026-12-25.
+**Metres instead of the values of the game (Zorn, 2026-12-28).** A density of 0.4 could mean a sight of 200 or of 13 m, depending on decay, base and terrain. `storm_core_fnc_getFogParams` calculates these from the metres, with the formula from [WEATHER-ENGINE.md](WEATHER-ENGINE.md#fog). `storm_core_fnc_getVisibility` is the other way round.
 
-- **Static** (`storm_fx_weather_fog_Static_30`, `_50`, `_70`, `_90`): the same density at every altitude, so aircraft are in it too.
-- **Dynamic** (`storm_fx_weather_fog_Dynamic_20`, `_40`): thinner with altitude, so mountains and aircraft can be above it. The decay is 0.0157 and not 0.013 as in the old beta. This is what clients always got from 0.013 in multiplayer, and now singleplayer looks the same.
-- **Dynamic, light** (`storm_fx_weather_fog_Dynamic_30`): a density between the two others and a `curve` of 1.2, so low intensities hide even less. For `Sandstorm_Light`, which was as thick as `Sandstorm`.
-- **Ground** (`storm_fx_weather_fog_Ground_50`, `_70`): fog that lies on the ground, with its base at the players and a decay of 0.0393, so it halves every 18 m of altitude. The sky, hills and aircraft stay clear. Below the players it gets denser by as much, so it isn't for a mission with players in the valley and on the mountain.
+| Presets `storm_fx_weather_fog_...` | Old name | Kind |
+|---|---|---|
+| `Even_350`, `_130`, `_55`, `_25` | `Static_30`, `_50`, `_70`, `_90` | The same at every altitude, so aircraft are in it too |
+| `Layer_45`, `_25`, `_13` | `Dynamic_20`, `_30`, `_40` | A deep layer that follows the players, half as dense every 44 m: mountains and aircraft can be above it |
+| `Ground_350`, `_130`, `_55` | `Ground_30`, `_50`, `_70` | On the ground, half as dense every 18 m: the sky, hills and aircraft stay clear. Below the players it gets denser by as much, so it isn't for a mission with players in the valley and on the mountain |
+
+The number is the visibility in metres. At intensity 1 the storms look the same as with the old values.
+
+**Which fog a storm uses (decided by Zorn, 2026-12-22):** the sandstorms and snowstorms from the old beta, and the snowstorms made from them, use the layers, so at intensity 1 players see only a few metres. The price: aircraft and high mountains are above the fog. The other storms use the even fog. `GroundBlizzard` and `IceFog` have ground fog since 2026-12-25.
+
+- **Intensity and transitions:** the sight gets shorter by the same share in every moment, counted from 500 m. A storm with 13 m has about 45 m at intensity 0.75, 90 m at 0.5 and 400 m at 0.2. With the old values it was 22, 42 and 135 m, so weak storms were already thick. The old entry `curve`, which made up for this in `Sandstorm_Light`, is gone. The decay follows the fog that is denser at that moment.
+- **Less than 16 m** needs a fog that gets thinner with altitude, because the density of the game ends at 1. Then the base goes above the players. A preset with a `halfHeight` of 0 gets one of 88 m for this.
+- **Decay:** `halfHeight` is rounded to a decay that clients in multiplayer can get, a multiple of 1/127. That is 44 m for 0.0157 and 18 m for 0.0393.
 - **Altitude of the players:** the median of the ground below them, so a few players on a mountain don't move the fog of all others. Zeus and headless clients don't count, unless there is nobody else. It is never below sea level (#81), and moves by about 5 m per second at most.
-- **Intensity and transitions:** the density changes evenly. Decay and base altitude follow the fog that is denser at that moment. If all three changed evenly, new fog would climb up from sea level, and players on a high terrain would see nothing until shortly before the end.
 - **Holding:** the server sets the fog again every few seconds, always for a bit longer than that. So a change never ends, and the engine never picks its own forecast.
 - **End of a transition:** the fog slows down and lands softly, up to 9 seconds after the end. The shortest `setFog` lasts 4 seconds and is set again every second, so at the end about a second of the change is still missing. Setting it at once would be a small jump.
 - **After the storm** the server sets the fog from before the storm once more with a duration of an hour. Otherwise the engine picks a new forecast for the clouds too, and they would never get back to their baseline.
 - **A storm right after another one** keeps the old baseline. The engine needs up to 2 seconds for a new fog, and until then `fogParams` is still the fog of the old storm. So the server only forgets the baseline 5 seconds after the end.
 - **High terrains** need no extra values. The old beta raised the base by up to 230 m there, but in pictures from Lythium the fog at 1294 m was as dense as at 32 m, and hid everything with the raised base.
-- **Terrains with thin fog (#63):** on Livonia the same values give a ten times thinner fog, because its `fogBeta0Max` is 0.005 instead of 0.05. The storm makes up for it with the factor `0.05 / fogBeta0Max` from the config of the terrain, so there is no list of terrain names. The formula is in [WEATHER-ENGINE.md](WEATHER-ENGINE.md#fog).
-  - First the density goes up, at most to 1. On Livonia that is enough up to a preset value of about 0.45, so for both dynamic presets (0.4 becomes 0.93).
-  - What is still missing comes from a base further above the players. A static preset gets a decay of 0.0078 for this. `Static_70` has its base 136 m above the players on Livonia, `Static_90` 243 m. Far above the players this fog is thinner than on Altis, so aircraft see more.
-  - All mixing (intensity, transitions) uses the values for a normal terrain, and only the result is changed. So the density at the altitude of the players is calculated to be as on Altis at every moment. In pictures, the dynamic presets match well, but with the static ones players still see up to about twice as far, see [Terrain and altitude](WEATHER-ENGINE.md#terrain-and-altitude).
+- **Terrains with thin fog (#63):** on Livonia the same values of the game give a ten times thinner fog, because its `fogBeta0Max` is 0.005 instead of 0.05. The storm reads it from the config of the terrain, so there is no list of terrain names.
+  - There, fog 1 still lets one see 200 m. For anything less the base is above the players, so far above them the fog is thinner than on Altis, and aircraft see more.
+  - In pictures one sees about a quarter further there than calculated, so STORM counts with 1 instead of 0.8 / density.
   - The fog from before the storm is never changed.
 - `tools\pictures.ps1 fog -Terrain altis,livonia,lythium` takes pictures of all presets.
 
@@ -785,22 +790,22 @@ Measured on 2026-12-23 on Altis with `tools\pictures.ps1 ai` (#139). 8 soldiers 
 | Fog | `coef` | Noticed up to | Hits at 10 m | 25 m | 50 m | 100 m |
 |---|---|---|---|---|---|---|
 | None | No effect | 100 m | 64 to 66 % | 44 to 50 % | 34 to 36 % | 27 % |
-| `Static_30` | No effect | 100 m | 61 % | 47 % | 34 % | 25 % |
-| `Static_30` | 0.5 | 100 m | 21 % | 13 % | 24 % | 14 % |
-| `Static_50` | No effect | 100 m | 66 % | 47 % | 33 % | 24 % |
-| `Static_50` | 0.8 | 50 m | 17 % | 8 % | 18 % | |
-| `Static_70` | No effect | 50 m | 65 % | 45 % | 34 % | |
-| `Static_70` | 1 | 50 m | 18 % | 8 % | 9 % | |
-| `Dynamic_20` | No effect | 50 m | 61 % | 47 % | 36 % | |
-| `Dynamic_20` | 1 | 50 m | 17 % | 8 % | 13 % | |
-| `Dynamic_40` | No effect | 25 m | 57 % | 50 % | | |
-| `Dynamic_40` | 0.8 | 25 m | 18 % | 7 % | | |
-| `Dynamic_40` | 1 | 25 m | 19 % | 12 % | | |
+| `Even_350` | No effect | 100 m | 61 % | 47 % | 34 % | 25 % |
+| `Even_350` | 0.5 | 100 m | 21 % | 13 % | 24 % | 14 % |
+| `Even_130` | No effect | 100 m | 66 % | 47 % | 33 % | 24 % |
+| `Even_130` | 0.8 | 50 m | 17 % | 8 % | 18 % | |
+| `Even_55` | No effect | 50 m | 65 % | 45 % | 34 % | |
+| `Even_55` | 1 | 50 m | 18 % | 8 % | 9 % | |
+| `Layer_45` | No effect | 50 m | 61 % | 47 % | 36 % | |
+| `Layer_45` | 1 | 50 m | 17 % | 8 % | 13 % | |
+| `Layer_13` | No effect | 25 m | 57 % | 50 % | | |
+| `Layer_13` | 0.8 | 25 m | 18 % | 7 % | | |
+| `Layer_13` | 1 | 25 m | 19 % | 12 % | | |
 
-- **How far the AI sees comes mostly from the fog.** The engine takes it into account by itself. The skills only changed it with `Static_50`, from 100 m to 50 m.
+- **How far the AI sees comes mostly from the fog.** The engine takes it into account by itself. The skills only changed it with `Even_130`, from 100 m to 50 m.
 - **How often it hits comes from the skills.** Fog alone changes nothing.
 - The skills delay noticing by about a second.
-- Soldiers who already know where the player is also shoot at distances where they wouldn't notice them: at 50 m in `Dynamic_40`, at 100 m in `Static_70`.
+- Soldiers who already know where the player is also shoot at distances where they wouldn't notice them: at 50 m in `Layer_13`, at 100 m in `Even_55`.
 - Nobody noticed the player at 200 m, also in clear weather. So this distance says nothing about fog.
 
 ## Lightning strikes
@@ -936,7 +941,7 @@ Meteors that break through dark clouds, for the storm `Armageddon`: larger and f
 
 - **Out of the clouds:** the game draws the trails in front of its clouds, so they would begin in the middle of the sky. A glow and a torn cloud at the start hide that (`begin`).
 - **Fire by day:** an emissive colour has a limit in the game and looks dull in daylight. So there is a second class with `_Day` at the end for the flames, with colours far above 1. `storm_sfx_debris_fnc_createSources` takes it when the aperture of the game is above 30.
-- **Haze** only on the ground (`fog_Ground_30`): the same everywhere, it hides the meteors.
+- **Haze** only on the ground (`fog_Ground_350`): the same everywhere, it hides the meteors.
 - **`Armageddon_Severe`** adds impacts within 150 m of the players every 10 seconds, and a large one within 400 m every minute that lets buildings collapse.
 - **Cost:** 2.4 ms per frame by day, 1.9 at dusk and 2.8 at night, at full intensity (2026-12-27, game in front, no vsync, airfield of Altis). There, 148 / 142 / 130 FPS became 109 / 111 / 95. Measure this only with the game in front: without the focus Arma limits itself to about 58 FPS.
 
@@ -1256,7 +1261,7 @@ class CfgStorm_Effects {
     };
     class fog {
         class entries {
-            ENTRY_BOOL(dynamic);
+            ENTRY_NUMBER_LOG(visibility,0.5,5000,0.5,"m"); // fine steps for small values in the editor
         };
     };
     class sound {
@@ -1294,7 +1299,7 @@ The container is called `entries`, not `parameters`, because post-processing pre
 
 | `type` | Value | Further entries | Macro |
 |---|---|---|---|
-| `number` | A number | `min`, `max`, `step`, `unit` | `ENTRY_NUMBER`, `ENTRY_NUMBER_EMPTY` |
+| `number` | A number | `min`, `max`, `step`, `unit` | `ENTRY_NUMBER`, `ENTRY_NUMBER_EMPTY`, `ENTRY_NUMBER_LOG` |
 | `string` | Text, not empty | | |
 | `enum` | One text of `values[]`, not case-sensitive. With `min` and `max` also a number in these limits | `values[]`, `min`, `max`, `step`, `unit` | |
 | `bool` | 0 or 1 | | `ENTRY_BOOL` |

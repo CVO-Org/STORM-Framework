@@ -99,13 +99,13 @@ private _result = switch ( _action ) do {
     // the Zeus dialog of the storm module
     case "module": { _arguments call mptest_fnc_moduleClient };
 
-    // effect presets from modules: names in the state, density of the fog preset, "general" of the skill preset, fog and skill factors now
+    // effect presets from modules: names in the state, visibility of the fog preset, "general" of the skill preset, fog and skill factors now
     case "presets": {
         private _sent = keys ((missionNamespace getVariable ["storm_core_state", createHashMap]) getOrDefault ["presets", createHashMap]);
         _sent sort true;
         [
             _sent,
-            (["CfgStorm_EffectPresets", "mptest_moduleFog"] call storm_core_fnc_loadClass) getOrDefault ["value", -1],
+            (["CfgStorm_EffectPresets", "mptest_moduleFog"] call storm_core_fnc_loadClass) getOrDefault ["visibility", -1],
             (["CfgStorm_EffectPresets", "mptest_moduleSkill"] call storm_core_fnc_loadClass) getOrDefault ["general", -1],
             fogParams select 0,
             (missionNamespace getVariable ["storm_sfx_skill_factors", []]) param [0, -1]

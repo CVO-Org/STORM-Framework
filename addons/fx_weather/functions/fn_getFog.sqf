@@ -2,42 +2,50 @@
 
 /*
 * Author: Zorn
-* Server: calculates what the fog should be at a given time of the running transition.
-* Its target is between the baseline and the preset, depending on the intensity.
+* Server: the fog of the running storm at a time, for setFog.
 *
 * Notes:
-* - Everything is mixed with the values that give the same density on a normal terrain. Only the result is changed for this terrain,
-*   so a storm looks the same everywhere at any intensity, also on the way there. The fog from before the storm stays as it was.
+* - Everything is calculated as a sight in metres at the altitude of the players, see storm_fx_weather_fnc_mixVisibility. So the fog is the
+*   same on every terrain. The decay follows the fog that is denser.
 *
 * Arguments:
 * 0: Time <NUMBER> (default: CBA_missionTime)
-* 1: Values for this terrain, false for those of a normal one <BOOL> (default: true)
 *
 * Return Value:
-* [density, decay, base altitude] for setFog <ARRAY>
+* [value, decay, base] <ARRAY>
 *
 * Example:
-* [] call storm_fx_weather_fnc_getFog
+* [CBA_missionTime + 5] call storm_fx_weather_fnc_getFog
 *
 * Public: No
 */
 
-params [ ["_time", CBA_missionTime], ["_forTerrain", true] ];
+params [ ["_time", CBA_missionTime] ];
 
-private _factor = GVAR(fog) get "factor";
+private _altitude = GVAR(fog) get "altitude";
 
-// the base altitude of a dynamic preset is relative to the players
-private _preset = +(GVAR(fog) get "preset");
-if ( GVAR(fog) get "dynamic" ) then { _preset set [2, (_preset select 2) + (GVAR(fog) get "altitude")] };
+// [sight, decay] of a fog at the players
+private _fnc_atPlayers = { [[_altitude, _this] call EFUNC(core,getVisibility), _this select 1] };
+private _fnc_mix = {
+    params ["_from", "_to", "_part"];
+    _from params ["_sightFrom", "_decayFrom"];
+    _to params ["_sightTo", "_decayTo"];
+    private _weightFrom = (1 / _sightFrom - 1 / 20000) * (1 - _part);
+    private _weightTo = (1 / _sightTo - 1 / 20000) * _part;
+    private _share = if ( _weightFrom + _weightTo > 0 ) then { _weightTo / (_weightFrom + _weightTo) } else { _part };
+    [[_sightFrom, _sightTo, _part] call FUNC(mixVisibility), _decayFrom + (_decayTo - _decayFrom) * _share]
+};
 
-private _baseline = [GVAR(fogBaseline), 1 / _factor] call FUNC(correctFog);
-private _target = [_baseline, _preset, GVAR(fog) get "intensity"] call FUNC(mixFog);
+private _preset = [GVAR(fog) get "visibility", GVAR(fog) get "decay"];
+private _fixed = GVAR(fog) get "fixedAltitude";
+if ( _fixed isEqualType 0 ) then { _preset = (_preset + [_fixed]) call EFUNC(core,getFogParams) call _fnc_atPlayers };
+
+private _target = [GVAR(fogBaseline) call _fnc_atPlayers, _preset, GVAR(fog) get "intensity"] call _fnc_mix;
 
 private _timeStart = GVAR(fog) get "timeStart";
 private _timeEnd = GVAR(fog) get "timeEnd";
 // also covers a duration of 0, which linearConversion can't divide by
 private _part = if ( _time >= _timeEnd ) then { 1 } else { linearConversion [_timeStart, _timeEnd, _time, 0, 1, true] };
-private _fog = [GVAR(fog) get "start", _target, _part] call FUNC(mixFog);
 
-if ( !_forTerrain ) exitWith { _fog };
-[_fog, _factor, GVAR(fog) get "altitude"] call FUNC(correctFog)
+([(GVAR(fog) get "start") call _fnc_atPlayers, _target, _part] call _fnc_mix) params ["_visibility", "_decay"];
+[_visibility, [_decay] call FUNC(getDecay), _altitude] call EFUNC(core,getFogParams)

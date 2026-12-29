@@ -22,7 +22,7 @@
 * None
 *
 * Example:
-* ["fog", "storm_fx_weather_fog_Dynamic_40"] call storm_fx_weather_fnc_fogRemove
+* ["fog", "storm_fx_weather_fog_Layer_13"] call storm_fx_weather_fnc_fogRemove
 *
 * Public: No
 */

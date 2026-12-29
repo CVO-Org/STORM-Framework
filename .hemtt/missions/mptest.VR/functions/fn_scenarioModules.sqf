@@ -40,9 +40,9 @@ private _fnc_compareModule = {
 // what a client knows about the effect presets of the modules. The current values change slowly, so they are only close
 private _fnc_comparePresets = {
     params ["_unit", "_name"];
-    ([_unit, "presets"] call _fnc_ask) params [["_sent", []], ["_density", -2], ["_general", -2], ["_fog", -2], ["_factor", -2]];
+    ([_unit, "presets"] call _fnc_ask) params [["_sent", []], ["_visibility", -2], ["_general", -2], ["_fog", -2], ["_factor", -2]];
     ["M05", _sent isEqualTo ["mptest_modulefog", "mptest_moduleskill"], format ["%1 gets them with the state | %2", _name, _sent]] call _fnc_check;
-    ["M05", abs (_density - 0.42) < 0.001 && { abs (_general - 0.6) < 0.001 }, format ["%1 has their values | fog %2, skill %3", _name, _density, _general]] call _fnc_check;
+    ["M05", abs (_visibility - 42) < 0.001 && { abs (_general - 0.6) < 0.001 }, format ["%1 has their values | fog %2, skill %3", _name, _visibility, _general]] call _fnc_check;
     private _serverFog = fogParams select 0;
     private _serverFactor = (missionNamespace getVariable ["storm_sfx_skill_factors", []]) param [0, -1];
     ["M05", abs (_fog - _serverFog) < 0.03 && { abs (_factor - _serverFactor) < 0.03 }, format ["%1 uses them | fog %2, server %3, skill factor %4, server %5", _name, _fog, _serverFog, _factor, _serverFactor]] call _fnc_check;
