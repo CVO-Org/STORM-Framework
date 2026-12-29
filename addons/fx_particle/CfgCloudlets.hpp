@@ -78,7 +78,7 @@ class CfgCloudlets {
         // They start nearly at rest, then the wind takes them along, see rubbing. With 5 m/s in any direction and hardly any
         // rubbing, they flew crisscross and collected around a player who stood still
         moveVelocity[] = {0, 0, 0};
-        moveVelocityVar[] = {1, 0.3, 1};
+        moveVelocityVar[] = {1, 0.6, 1};
         circleRadius = 35;
         circleVelocity[] = {0, 0, 0};
 
@@ -93,6 +93,7 @@ class CfgCloudlets {
         bounceOnSurface = 1;
 
         size[] = {1, 3, 4.5, 5.5, 6.5, 7, 7};
+        sizeVar = 0.8;
         color[] = {
             {0.65, 0.5,  0.5, 0.01},
             {0.65, 0.6,  0.5, 0.05},
@@ -114,6 +115,28 @@ class CfgCloudlets {
     };
     class GVAR(Dust_100): GVAR(Dust) {
         circleRadius = 100;
+    };
+    // The upper layer, 4 to 15 m above the ground, also right above the player: larger, and faster in the wind.
+    // A class of its own, because a higher positionVar of the others would thin out the dust at the ground.
+    // No circleRadius: with it, no cloud was above the player. Darker than the fog, or nobody sees them in front of it
+    class GVAR(Dust_High): GVAR(Dust) {
+        position[] = {0, 7.5, 0};
+        positionVar[] = {20, 5.5, 20};
+        circleRadius = 0;
+        moveVelocityVar[] = {2, 1, 2};
+        rubbing = 0.7;
+        size[] = {2, 5, 7, 8, 9, 10, 10};
+        sizeVar = 1.5;
+        color[] = {
+            {0.6, 0.48, 0.34, 0.02},
+            {0.6, 0.48, 0.34, 0.11},
+            {0.6, 0.48, 0.34, 0.18},
+            {0.6, 0.48, 0.34, 0.22},
+            {0.6, 0.48, 0.34, 0.18},
+            {0.6, 0.48, 0.34, 0.11},
+            {0.6, 0.48, 0.34, 0}
+        };
+        colorVar[] = {0, 0, 0, 0.03};
     };
 
 

@@ -3,12 +3,20 @@
     <Package name="fx_sound">
         <Container name="CBA_Settings">
             <Key ID="STR_storm_fx_sound_set_volume">
-                <English>Volume of the storm wind</English>
-                <German>Lautstärke des Sturmwinds</German>
+                <English>Volume of steady storm sounds</English>
+                <German>Lautstärke durchgehender Sturmgeräusche</German>
             </Key>
             <Key ID="STR_storm_fx_sound_set_volume_desc">
-                <English>Volume of the steady wind during a storm. Gusts around you and at buildings don't change. During a storm it takes up to 15 seconds until you hear the difference.</English>
-                <German>Lautstärke des durchgehenden Winds im Sturm. Böen um dich herum und an Gebäuden ändern sich nicht. Während eines Sturms dauert es bis zu 15 Sekunden, bis man den Unterschied hört.</German>
+                <English>Volume of the steady sounds of a storm, like hail. Gusts around you and at buildings don't change. During a storm it takes up to 15 seconds until you hear the difference.</English>
+                <German>Lautstärke der durchgehenden Geräusche eines Sturms, zum Beispiel Hagel. Böen um dich herum und an Gebäuden ändern sich nicht. Während eines Sturms dauert es bis zu 15 Sekunden, bis man den Unterschied hört.</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_set_windVolume">
+                <English>Volume of the wind</English>
+                <German>Lautstärke des Windes</German>
+            </Key>
+            <Key ID="STR_storm_fx_sound_set_windVolume_desc">
+                <English>The wind you hear follows the wind of the game, also without a storm. 0 turns it off. It takes up to 15 seconds until you hear the difference.</English>
+                <German>Der hörbare Wind folgt dem Wind im Spiel, auch ohne Sturm. 0 schaltet ihn aus. Es dauert bis zu 15 Sekunden, bis man den Unterschied hört.</German>
             </Key>
         </Container>
         <Container name="CBA_Settings_Categories">
