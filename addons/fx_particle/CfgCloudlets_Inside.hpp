@@ -19,6 +19,9 @@
     INSIDE_CLASS(Hail,1.4);
     INSIDE_CLASS(Hail_Large,1.8);
     INSIDE_CLASS(Embers,3);
+    INSIDE_CLASS(Ash_Glowing,3);
+    INSIDE_CLASS(Sparks,3);
+    INSIDE_CLASS(Sparks_Soft,3);
     INSIDE_CLASS(Branches,2);
     INSIDE_CLASS(Leaves,2);
     INSIDE_CLASS(Leaves_Dry,2);
