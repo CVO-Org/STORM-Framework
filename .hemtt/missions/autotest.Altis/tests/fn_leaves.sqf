@@ -222,7 +222,7 @@ autotest_helper_fnc_checkNoLeaves = {
             private _narrow = (((_max select 0) - (_min select 0)) min ((_max select 1) - (_min select 1))) / 2;
             ([_plant] call storm_sfx_leaves_fnc_getCrown) params ["", "_crown"];
             private _corner = ((_crown select 0) min (_crown select 1)) * 0.7 * sqrt 2;
-            [format ["%1: well inside", (getModelInfo _plant) select 0], _corner < _narrow * 0.55, [_corner, _narrow]] call autotest_fnc_check;
+            [format ["%1: well inside", (getModelInfo _plant) select 0], _corner < _narrow * 0.4, [_corner, _narrow]] call autotest_fnc_check;
         } forEach (_plants select [0, 5]);
         ["the crown has a size", _size isEqualTypeArray [0, 0, 0], _size] call autotest_fnc_check;
 

@@ -1,7 +1,7 @@
 #include "..\script_component.hpp"
 
 // size of a crown in square metres (half width times half depth) that drops leaves at the interval of the preset
-#define CROWN_REFERENCE 6.25
+#define CROWN_REFERENCE 3.0625
 
 // The game spreads the leaves in a box, but a crown is round: with this share of the width, the corners stay inside
 #define ROUND 0.7
