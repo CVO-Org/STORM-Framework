@@ -1,7 +1,7 @@
 // Streaks of snow. The game takes the colour and the see-through of a 3D particle only from here, never from the particle's color[]:
-// with the 0.75 of the texture, 0.33 covers a quarter of what is behind a streak
-ambient[] = {0.7, 0.7, 0.72, 0.33};
-diffuse[] = {0.6, 0.6, 0.62, 0.33};
+// with the 0.75 of the texture, 0.22 covers a sixth of what is behind a streak
+ambient[] = {0.7, 0.7, 0.72, 0.22};
+diffuse[] = {0.6, 0.6, 0.62, 0.22};
 forcedDiffuse[] = {0, 0, 0, 0};
 emmisive[] = {0, 0, 0, 1};
 specular[] = {0, 0, 0, 0};

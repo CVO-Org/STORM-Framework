@@ -144,7 +144,7 @@ autotest_helper_fnc_sourceError = {
                 [_x + ": leaves room inside", getNumber (_insideClass >> "lifeTime") / (_preset get "interval") < 12001] call autotest_fnc_check;
             };
 
-            private _missing = ["intensitystart", "altitudemax", "needsrain", "interval", "leadtime", "leadtimeair", "windtime", "height", "intervalnight", "sources", "holdtime", "followwind", "placeradius", "placeheight"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
+            private _missing = ["intensitystart", "altitudemax", "needsrain", "interval", "leadtime", "leadtimeair", "windtime", "height", "intervalnight", "sources", "holdtime", "pausetime", "followwind", "placeradius", "placeheight"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
             [_x + ": all values are numbers", _missing, []] call autotest_fnc_checkEqual;
         } forEach _names;
     }],

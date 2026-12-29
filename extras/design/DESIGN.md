@@ -680,6 +680,7 @@ Values of a particle preset. Only `cloudlet` is necessary, missing values come f
 | `needsRain` | 1: never more than the rain of the moment, and nothing while it snows |
 | `altitudeMax` | Metres above the ground up to which there are particles. 0 for any height |
 | `holdTime` | Seconds that a source stays at one place, about. 0: always at the player |
+| `pauseTime` | Seconds without particles between two places, about: single gusts. 0: no pause |
 | `sources` | How many sources, each at a place of its own. They share the interval |
 | `followWind` | 0: the source stands still and the wind draws a band, 1: it flies with the wind and makes a dense group |
 | `placeRadius`, `placeHeight` | Metres around the player for the places, and how much higher than `height` they can be |

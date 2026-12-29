@@ -4,7 +4,7 @@
     // classes. A night class must keep the particleShape and particleFSNtieth of its day class: setParticleClass
     // doesn't change particleFSNtieth on a source that already exists.
 
-    // Sand streak: a long, thin, torn streak of sand that the wind carries over the ground, about knee high.
+    // Sand streak: a long, thin, torn streak of sand that the wind carries just above the ground.
     // The source stands still for a moment (holdTime in CfgStorm_Own.hpp), so the wind draws a line of streaks
     class GVAR(Sand_Band_Own): GVAR(base) {
         // a flat 3D object that lies along the wind. As a billboard it turned with the camera, and lay across the view of someone who
@@ -21,7 +21,7 @@
         lifeTimeVar = 0.8;
 
         position[] = {0, 0, 0};
-        positionVar[] = {0.3, 0.08, 0.3};
+        positionVar[] = {0.8, 0.02, 0.8};
         moveVelocity[] = {0, 0, 0};
         moveVelocityVar[] = {0.5, 0, 0.5};
         circleRadius = 0;

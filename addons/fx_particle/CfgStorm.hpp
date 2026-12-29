@@ -31,6 +31,7 @@ class CfgStorm_Effects {
             ENTRY_NUMBER(windTime,0,10,0.1,"s");
             ENTRY_NUMBER(height,-5,50,0.1,"m");
             ENTRY_NUMBER(holdTime,0,10,0.05,"s");
+            ENTRY_NUMBER(pauseTime,0,60,0.5,"s");
             ENTRY_NUMBER(sources,1,16,1,"");
             ENTRY_NUMBER(followWind,0,1,0.05,"");
             ENTRY_NUMBER(placeRadius,0,200,1,"m");
@@ -80,6 +81,9 @@ class CfgStorm_EffectPresets {
         // Sand or snow in bands and groups: a source stays at one place, then it jumps to the next one.
         // Seconds at one place, 0: always at the player
         holdTime = 0;
+        // Only with a holdTime: single gusts. Seconds without particles between two places, about, at intensity 1. Up to twice as long in
+        // a weak storm. 0: no pause
+        pauseTime = 0;
         // how many places at the same time. They share the interval, so the number of particles stays the same
         sources = 1;
         // 0: it stands still, and the wind draws the particles out into a band. 1: it flies with the wind, for a dense group

@@ -106,6 +106,14 @@
                 <English>Never more than the rain of the moment, and nothing while it snows.</English>
                 <German>Nie mehr als der Regen in diesem Moment, und nichts, solange es schneit.</German>
             </Key>
+            <Key ID="STR_storm_fx_particle_entry_pauseTime">
+                <English>Pause time</English>
+                <German>Pausenzeit</German>
+            </Key>
+            <Key ID="STR_storm_fx_particle_entry_pauseTime_desc">
+                <English>Time without particles between two places, for single gusts. Only with a hold time. 0: no pause.</English>
+                <German>Zeit ohne Partikel zwischen zwei Orten, für einzelne Böen. Nur mit einer Haltezeit. 0: keine Pause.</German>
+            </Key>
             <Key ID="STR_storm_fx_particle_entry_placeHeight">
                 <English>Place height</English>
                 <German>Höhe der Orte</German>
