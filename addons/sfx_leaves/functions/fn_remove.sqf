@@ -22,4 +22,6 @@ params ["_slot"];
 if ( isNil QGVAR(slots) ) exitWith {};
 
 GVAR(slots) deleteAt _slot;
+// the trees whose helper a Zeus deleted may drop leaves again in the next storm
+GVAR(blocked) = nil;
 if ( count GVAR(slots) isEqualTo 0 ) then { GVAR(slots) = nil };

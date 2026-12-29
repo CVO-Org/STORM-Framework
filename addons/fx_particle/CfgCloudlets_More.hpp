@@ -81,6 +81,66 @@
     };
 
 
+    // Glowing ash of a large fire: flakes of 2 to 9 cm that glow a little, closer to the player than the embers and with more swirl.
+    // Only the dot in the middle of the picture can be seen, a fifth of the size
+    class GVAR(Ash_Glowing): GVAR(Embers) {
+        lifeTime = 6;
+        position[] = {0, 1, 0};
+        positionVar[] = {12, 3, 12};
+        randomDirectionIntensity = 1;
+        randomDirectionIntensityVar = 0.5;
+
+        size[] = {0.3, 0.3, 0.25, 0.15};
+        sizeVar = 0.2;
+        // By day the emissive colour alone is a dull brown. Much red and little green stays orange, more green turns yellow
+        color[] = {{30, 0.4, 0.05, 0}, {30, 0.4, 0.05, 1}, {21, 0.28, 0.035, 1}, {30, 0.4, 0.05, 1}, {18, 0.24, 0.03, 1}, {9, 0.12, 0.015, 0}};
+        colorVar[] = {0, 0, 0, 0};
+        emissiveColor[] = {{30, 5, 0.4, 1}, {30, 5, 0.4, 1}, {21, 3.5, 0.28, 1}, {30, 5, 0.4, 1}, {18, 3, 0.24, 1}, {9, 1.5, 0.12, 1}};
+    };
+    // without the strong red, which headlights would light up
+    class GVAR(Ash_Glowing_Night): GVAR(Ash_Glowing) {
+        size[] = {0.25, 0.25, 0.21, 0.13};
+        sizeVar = 0.15;
+        color[] = {{0.6, 0.12, 0.02, 0}, {0.6, 0.12, 0.02, 1}, {0.6, 0.12, 0.02, 1}, {0.6, 0.12, 0.02, 0}};
+    };
+
+
+    // Sparks: tiny bits that still burn, carried up by the hot air of a fire. STORM's own picture: a round,
+    // glowing dot, see extras\textures\make_spark.py
+    class GVAR(Sparks): GVAR(Embers) {
+        particleShape = QPATHTOF(data\sparks.p3d);
+        particleFSNtieth = 4;
+        // the round picture in the middle of the sheet
+        particleFSIndex = 2;
+        particleFSFrameCount = 1;
+        particleFSLoop = 0;
+        lifeTime = 3.5;
+        lifeTimeVar = 1.5;
+        position[] = {0, -1, 0};
+        positionVar[] = {12, 1.5, 12};
+        moveVelocity[] = {0, 1.5, 0};
+        moveVelocityVar[] = {1, 1, 1};
+        randomDirectionPeriod = 0.3;
+        randomDirectionIntensity = 1;
+        randomDirectionIntensityVar = 0.5;
+        weight = 1.1;
+        rubbing = 0.3;
+        size[] = {0.25, 0.25, 0.18};
+        sizeVar = 0.1;
+        // Both together make it glow: a negative alpha adds the particle to the picture, and the emissive colour far above 1 is its light.
+        // It pulses: orange (10 : 3 : 1) or nearly white, and almost out in between. Above about 10 it looks the same, so the dark parts are far below
+        color[] = {{1, 1, 1, -50}, {1, 1, 1, -2}, {1, 1, 1, -50}, {1, 1, 1, -4}, {1, 1, 1, -30}, {1, 1, 1, -1.5}, {1, 1, 1, -50}, {1, 1, 1, 0}};
+        emissiveColor[] = {{300, 90, 30, 0}, {6, 1.2, 0.3, 0}, {300, 210, 120, 0}, {20, 5, 1, 0}, {200, 60, 20, 0}, {4, 0.8, 0.2, 0}, {300, 150, 60, 0}, {2, 0.4, 0.1, 0}};
+        colorVar[] = {0, 0, 0, 0};
+        animationSpeed[] = {0.7};
+    };
+    // Softer sparks, to mix with the strong ones
+    class GVAR(Sparks_Soft): GVAR(Sparks) {
+        color[] = {{1, 0.3, 0.1, -6.5}, {0.4, 0.08, 0.02, -1}, {1, 0.3, 0.1, -4}, {0.5, 0.1, 0.03, -1}, {1, 0.4, 0.15, -6.5}, {0.3, 0.06, 0.02, 0}};
+        emissiveColor[] = {{100, 30, 10, 0}, {3, 0.6, 0.15, 0}, {60, 18, 6, 0}, {5, 1, 0.25, 0}, {100, 40, 15, 0}, {2, 0.4, 0.1, 0}};
+    };
+
+
     // Hail: small, fast and heavy, they jump on the ground
     class GVAR(Hail): GVAR(Snow) {
         lifeTime = 3;

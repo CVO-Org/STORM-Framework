@@ -33,6 +33,27 @@
         leadTimeAir = 5;
     };
 
+    // larger, more of them and closer to the player, for a storm that is all about fire: 1,200
+    class GVAR(Ash_Glowing): GVAR(Embers) {
+        cloudlet = QGVAR(Ash_Glowing);
+        cloudletNight = QGVAR(Ash_Glowing_Night);
+        cloudletInside = QGVAR(Ash_Glowing_Inside);
+        interval = 0.005;
+    };
+
+    // sparks of a fire that glow in the dark, on top of the ash: 350
+    class GVAR(Sparks): GVAR(Embers) {
+        cloudlet = QGVAR(Sparks);
+        cloudletInside = QGVAR(Sparks_Inside);
+        interval = 0.01;
+    };
+    // softer sparks, to mix with them: 700
+    class GVAR(Sparks_Soft): GVAR(Sparks) {
+        cloudlet = QGVAR(Sparks_Soft);
+        cloudletInside = QGVAR(Sparks_Soft_Inside);
+        interval = 0.005;
+    };
+
     // hailstones that bounce on the ground: 3,000
     class GVAR(Hail): GVAR(Snow) {
         cloudlet = QGVAR(Hail);

@@ -109,4 +109,30 @@ class CfgSounds {
         name = CSTRING(AmbienceHurricane3);
         sound[] = {PATH_TO_ADDON_2(data,ambience_hurricane_3.ogg), 1, 1};
     };
+
+    // the gusts in 2D, for the wind of the game (storm_fx_sound_fnc_windTick)
+    class GVAR(WindGust1): GVAR(Gust1) {
+        sound[] = {PATH_TO_ADDON_2(data,gust_1.ogg), 1, 1};
+    };
+    class GVAR(WindGust2): GVAR(Gust2) {
+        sound[] = {PATH_TO_ADDON_2(data,gust_2.ogg), 1, 1};
+    };
+    class GVAR(WindGust3): GVAR(Gust3) {
+        sound[] = {PATH_TO_ADDON_2(data,gust_3.ogg), 1, 1};
+    };
+    class GVAR(WindGust4): GVAR(Gust4) {
+        sound[] = {PATH_TO_ADDON_2(data,gust_4.ogg), 1, 1};
+    };
+    class GVAR(WindGust5): GVAR(Gust5) {
+        sound[] = {PATH_TO_ADDON_2(data,gust_5.ogg), 1, 1};
+    };
+    class GVAR(WindGust6): GVAR(Gust6) {
+        sound[] = {PATH_TO_ADDON_2(data,gust_6.ogg), 1, 1};
+    };
+    class GVAR(WindGust7): GVAR(Gust7) {
+        sound[] = {PATH_TO_ADDON_2(data,gust_7.ogg), 1, 1};
+    };
+    class GVAR(WindGust8): GVAR(Gust8) {
+        sound[] = {PATH_TO_ADDON_2(data,gust_8.ogg), 1, 1};
+    };
 };

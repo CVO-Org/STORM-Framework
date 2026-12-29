@@ -7,3 +7,7 @@
 
 #include "\zrn\storm\addons\main\script_mod.hpp"
 #include "\zrn\storm\addons\main\script_macros.hpp"
+
+
+// how much of the volume is left inside a building or a closed vehicle
+#define INSIDE 0.4

@@ -45,7 +45,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `sfx_skill` | AI sub-skills |
 | `sfx_lightning` | Lightning strikes near the players |
 | `sfx_debris` | Falling rocks, flying debris and large hailstones near the players |
-| `sfx_leaves` | Leaves and branches falling from trees near the players, with or without a storm |
+| `sfx_leaves` | Leaves falling from trees near the players, with or without a storm |
 | `sfx_blink` | Blinking of players without eye protection |
 | `sfx_interference` | Disturbed compass, radios and electronic devices |
 | `presets` | The storm presets that ship with the mod |
@@ -327,7 +327,7 @@ All in the addon `presets`, taken over from the old beta. Zorn played and rated 
 
 - The fog is the dynamic one, with nearly the values of the old beta, see [Fog](#fog).
 - Players without eye protection blink: `Sand` in the sandstorms (0.6 in the light one), `Snow` in the snowstorms (0.3 in the calm ones).
-- All use the sounds `WindLong`, `WindBursts` and `Gusts`, and `reducedVisibility` for the AI with `coef` 1, because their fog is the densest one.
+- All use the sound `WindBursts` on top of the wind that is always there, and `reducedVisibility` for the AI with `coef` 1, because their fog is the densest one.
 - A sandstorm has about 3,300 live particles, a snowstorm 7,800, the calm ones 6,000 (see [Particle limit](#particle-limit)).
 - The autotest suite `stormPresets` starts every one of them with all effects.
 
@@ -359,7 +359,7 @@ Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect pre
 | `MeteorShower_Severe` | As `MeteorShower`, with impacts that kill, see [Meteors](#meteors) | | | | | | |
 | `NuclearFallout` (#51) | `NuclearFallout` | `Even_130` | `Ash_Light` | `CC_Fallout`, `FG_Storm` | `Sand`, 0.5 | | 0.8 |
 | `IonStorm` | `Sandstorm` | `Even_130` | | `CC_Frosted_Blue_Purple`, `FG_Storm_02` | | `NonLethal_Frequent`, `Lethal`, `Distant` | 0.8 |
-| `WildfireSmoke` | `WildfireSmoke` | `Even_55` | `Smoke_50`, `Smoke_100`, `Smoke_High`, `Embers` | `CC_Wildfire`, `FG_Basic` | `Sand` | | 1 |
+| `WildfireSmoke` | `WildfireSmoke` | `Even_55` | `Smoke_50`, `Smoke_100`, `Smoke_High`, `Ash_Glowing`, `Sparks`, `Sparks_Soft` | `CC_Wildfire`, `FG_Basic` | `Sand` | | 1 |
 
 - "AI" is the `coef` of `ai_skill`. It follows the fog, because the AI should be as helpless as the sight is bad: 1 with a dynamic fog and from 0.7 on, 0.8 at 0.5, 0.5 at 0.3, 0.2 with clear sight. Measured, see [How well the AI sees and hits](#how-well-the-ai-sees-and-hits).
 - More effects, with their `coef`. Those of `Sandstorm` also belong to its variants:
@@ -567,7 +567,7 @@ The server reads the setting whenever a storm starts or changes, so a change cou
 - **The engine's gusts are 0** on every machine for the whole storm, from the first frame. The baseline keeps the value from before, and it comes back when the storm ends. A gust that the engine drew before the storm stays, but it is as small as the wind was then.
 - **Our gusts** are added to the wind in the wind loop, every frame, on the server only. `setWind` is global, so clients and late joiners get the same wind. The loop runs for the whole storm, not only during the transition.
 - A gust rises and falls smoothly (sine squared) over 5 to 12 seconds, comes up to 15 degrees from the side, and has a random strength of 40 to 100 %. Between two gusts there is a pause of 0.5 to 1.5 times `gustPause`.
-- **Strength:** the strongest gust is `gusts x 0.4 x wind speed` on top of the wind. A sandstorm with 10 m/s and gusts 1 has gusts of up to 4 m/s, a hurricane with 30 m/s up to 12 m/s.
+- **Strength:** the strongest gust is `gusts x 0.4 x wind speed` on top of the wind. A sandstorm with 15 m/s and gusts 1 has gusts of up to 6 m/s, a hurricane with 30 m/s up to 12 m/s.
 - **In presets:** `gusts` (0..1) is the strength. It moves with the intensity like the other values, from what was set last to `gusts x intensity`, so at the end of a storm the gusts fade out with the transition and nothing is left. `gustPause` (seconds, optional, default 12) is how often: 6 for `Hurricane`, 8 for `Gale`, 25 for `SnowStorm_Calm`. A preset without `gusts`, or with 0 like `IceFog` and `ClearSky`, has no gusts.
 - A preset with `gusts` but without `wind` doesn't control the wind. There the engine's gusts are set as before, like with Normal.
 - `setGusts` works with and without "Manual Override" for the wind (measured on 2026-12-22), so Advanced works in every mission.
@@ -641,7 +641,12 @@ The number is the visibility in metres. At intensity 1 the storms look the same 
 ## Client effects
 
 - **Particles:** one local source per slot, placed ahead of the player based on movement and wind. Intensity controls the drop interval. Client settings scale the amount for weaker PCs. Details: [Particles](#particles).
-- **Sound:** a steady wind in 2D, and single gusts in 3D around the player or at the corners of buildings. The entry `type` of the preset decides which:
+- **Wind sound (Zorn, 2026-12-28):** it belongs to no storm. Each client plays the wind of the game all the time (`storm_fx_sound_fnc_windTick`), so one hears as much wind as one sees, also in a mission without a storm.
+  - It starts at 2 m/s, has its full volume at 20, and from 16 m/s a deeper roar joins in. Sections of 20 seconds overlap, because a playing sound can't change its volume.
+  - When the wind rises clearly above its average of the last 15 seconds, a gust is played on top, at most one every 8 seconds. So one hears the gusts of the storm when they come.
+  - Every player has a setting for its volume, 0 turns it off.
+  - The storms only add special sounds: `WindBursts`, hail. Before, they also had `WindLong` and `Gusts`, which played at random times and were too loud for the wind one could see. Both presets still exist for own storms.
+- **Sound of a storm:** steady layers in 2D, and single gusts in 3D around the player or at the corners of buildings. The entry `type` of the preset decides which:
   - `"ambience"`: 2D with `playSoundUI`, for the atmosphere. Sections of 20 seconds overlap by 5 seconds, so there is no break. A playing sound can't change its volume, so every section gets the one for its middle. It follows the storm in steps of 15 seconds. `volume` is for intensity 1, up to `intensityStart` the layer is silent: the wind plays all the time, the hurricane joins in from 0.5. `AmbienceHail` is the patter of both hailstorms.
   - `"corner"`: 3D with `say3D`, at one of the two corners of a building nearby where the wind has to go around it. In open terrain a gust somewhere around, but only after `pauseMax`.
   - `"around"`: 3D, somewhere around the player. `direction` is `"WIND"` (from upwind), `"RAND"` or degrees. The height is that of the followed object, so aircraft hear the sounds too.
@@ -746,9 +751,12 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `Smoke_50`, `Smoke_100`, each | 1,050 |
 | `Smoke_High`, on top of both | 600 |
 | `Embers` | 1,000 |
+| `Ash_Glowing`, flakes that glow a little, only for `WildfireSmoke` so far | 1,200 |
+| `Sparks`, rising dots with STORM's own picture that glow in the dark and pulse, only for `WildfireSmoke` so far | 350 |
+| `Sparks_Soft`, the same with a softer glow, to mix with them | 700 |
 | `HeatShimmer` | 320 |
 | `Leaves`, `Leaves_Dry`, `Twigs` | 700, 350, 60 |
-| `sfx_leaves`, all trees together | At most 40 drops per second on a client, about 600 to 800 |
+| `sfx_leaves`, all trees together | At most 20 drops per second on a client, about 300 to 400 |
 | `SnowHaze`, `SnowBands`, `SnowPuffs` of `GroundBlizzard` | About 1,900 by day, 2,100 at night |
 | `SnowHaze_High`, in the snowstorms | 150 by day, 300 at night |
 | `Dust_Cloud_Own` 1 to 4 and `_High` together, STORM's own soft clouds | 500, 100 of them in the upper layer |
@@ -761,7 +769,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 
 | Storm of the old beta | Presets | Live particles | Now |
 |---|---|---|---|
-| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | 3,300: `Dust_35`, `Dust_High`, `SandBands` and `SandGrains`. The sand flies close to the player: in this fog nothing can be seen of `Dust_100`. No branches (they only come from [trees](#falling-leaves) now, Zorn, 2026-12-28), and dust that flies with the wind and lives for 12 seconds instead of 30 |
+| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | 3,300: `Dust_35`, `Dust_High`, `SandBands` and `SandGrains`. The sand flies close to the player: in this fog nothing can be seen of `Dust_100`. No branches (Zorn, 2026-12-28), and dust that flies with the wind and lives for 12 seconds instead of 30 |
 | SnowStorm | `Snow` | 30,000, far over the limit | 6,000, because the flakes live for 6 seconds instead of 30 |
 
 The vectors of a class in `CfgCloudlets` are `{x, up, y}`, not `{x, y, up}`. In the wrong order, the height was swapped with one of the horizontal directions. All classes of STORM have the right order now.
@@ -988,7 +996,7 @@ Measured in the suite `debris`, rocks with both trails and a light, script time 
 
 ## Falling leaves
 
-Leaves and branches fall from trees near the players and sail away with the wind (#40). Effect `leaves`, presets `storm_sfx_leaves_Breeze` (a few leaves) and `storm_sfx_leaves_Storm` (more trees, leaves and branches). It is separate from the particle preset `Branches`, which follows the player. Both stay.
+Leaves fall from trees near the players and sail away with the wind (#40). Effect `leaves`, presets `storm_sfx_leaves_Breeze` (a few leaves) and `storm_sfx_leaves_Storm` (more trees and more leaves). It is separate from the particle preset `Branches`, which follows the player. Both stay.
 
 | Entry of a preset | Meaning | `Breeze` | `Storm` |
 |---|---|---|---|
@@ -996,10 +1004,8 @@ Leaves and branches fall from trees near the players and sail away with the wind
 | `radius`, `distanceMin` | Metres around a player in which trees are chosen, and no tree closer than that | 80, 5 | 120, 5 |
 | `lifeMin`, `lifeMax` | Seconds a tree drops leaves before another one takes over | 20, 60 | 10, 40 |
 | `windMin`, `windMax` | Background only: wind in m/s for intensity 0 and 1 | 4, 12 | 8, 20 |
-| `intervalMin`, `intervalMax` | Seconds between two leaves of a tree at intensity 1 and near 0. A large crown drops more | 0.8, 6 | 0.2, 3 |
+| `intervalMin`, `intervalMax` | Seconds between two leaves of a tree at intensity 1 and near 0. A large crown drops more | 1.6, 12 | 0.4, 6 |
 | `leaves`, `needles`, `bush` | Cloudlet for each kind of plant, `""` for nothing | own leaves | own leaves |
-| `branches` | Cloudlet for twigs and branches in addition, `""` for none | none | `storm_sfx_leaves_Branch` |
-| `branchesIntervalMin`, `...Max` | Seconds between two branches at intensity 1 and near 0 | 4, 20 | 4, 20 |
 
 - **The server picks the trees,** every 2 seconds, so all players see the leaves on the same tree. The particles are local and not identical, which is fine. The list goes to every client as a JIP event and is only sent when it changes; the intensity in it moves in steps of 0.1.
 - **Around whom:** every player's unit and every unit a Zeus remote-controls. A Zeus who is only a camera counts as nobody. Not dead, hidden, headless clients, Zeus and spectator logics, ACE spectators.
@@ -1007,14 +1013,16 @@ Leaves and branches fall from trees near the players and sail away with the wind
 - **In fog** (Zorn, 2026-12-28) only trees that can be seen drop leaves: `radius` ends where the sight ends (`storm_core_fnc_getVisibility`), but at least 15 m. In a full sandstorm the sight is about 13 m. Plus trees in a second place upwind of it, up to about twice as far away. Nobody sees those, but the wind carries their leaves past the player. The view distance of the video settings doesn't matter, it is always further than `radius`.
 - **Plants:** trees and bushes of the terrain (`nearestTerrainObjects`), not destroyed or hidden. Only a few random ones are looked at closely, so a forest costs no more than a field. Placed trees only through a module.
 - **Groups next to each other** never take trees from each other: the groups are formed the same way every time, and every tree belongs to the group whose first player is nearest.
-- **Kind of plant:** a class per model in `CfgStorm_Trees` (`kind`, and the crown box `center` and `size`), otherwise words in the model name (`pinus`, `fir` ... are needles; palms, cacti and dead trees drop nothing), otherwise leaves, a bush small leaves. Without a class, the crown is the upper part of the bounding box (55 to 85 % of the height, 50 % of the width), and the leaves start in a box whose corners stay inside it. The classes for the models of the game come later from a config session in game, like the ACRE relays.
-- **Client:** a particle source in the crown of every listed tree within 400 m of the camera, one more for the branches. All of them together drop at most 40 leaves and branches per second; above that every interval is stretched by the same factor (see the particle limit). Gone at once when the tree is destroyed or leaves the list. The client setting `storm_sfx_leaves_set_strength` makes fewer leaves, 0 % none.
+- **Kind of plant:** a class per model in `CfgStorm_Trees` (`kind`, and the crown box `center` and `size`), otherwise words in the model name (`pinus`, `fir` ... are needles; palms, cacti and dead trees drop nothing), otherwise leaves, a bush small leaves. Without a class, the crown is the upper part of the bounding box (about 60 to 80 % of the height, 35 % of the width), and the leaves start in a box whose corners stay inside it. The classes for the models of the game come later from a config session in game, like the ACRE relays.
+- **Client:** a particle source in the crown of every listed tree within 400 m of the camera. All of them together drop at most 20 leaves per second; above that every interval is stretched by the same factor (see the particle limit). Gone at once when the tree is destroyed or leaves the list. The client setting `storm_sfx_leaves_set_strength` makes fewer leaves, 0 % none.
 
 ### Three ways to start it
 
 1. **Storm:** the storm preset forces it for its duration (slot `leaves`). Which storms do it is in the table under [More storms](#more-storms).
 2. **Background:** the server setting `storm_sfx_leaves_set_background` (off, Breeze or Storm). Leaves fall whenever the wind is above `windMin`, also without a storm.
-3. **One tree:** `storm_sfx_leaves_fnc_addTree` (public, any machine) gives one tree leaves with a preset, intensity and duration, -1 until the mission ends. `storm_sfx_leaves_fnc_removeTree` takes them away. The Eden module `storm_sfx_leaves_Tree` uses a synchronised object or the nearest plant within 15 m; the Zeus modules `..._Tree_Breeze` and `..._Tree_Storm` take the nearest plant until the mission ends. The module stays at the tree as a helper: when a Zeus deletes it, the leaves stop within 2 seconds. Placing another one on the same tree takes the leaves away too. Scripts can pass a helper object of their own. A tree of a module drops leaves even if it is a palm.
+3. **One tree:** `storm_sfx_leaves_fnc_addTree` (public, any machine) gives one tree leaves with a preset, intensity and duration, -1 until the mission ends. `storm_sfx_leaves_fnc_removeTree` takes them away. The Eden module `storm_sfx_leaves_Tree` uses a synchronised object or the nearest plant within 15 m; the Zeus modules `..._Tree_Breeze` and `..._Tree_Storm` take the nearest plant until the mission ends. The module stays at the tree as a helper: when a Zeus deletes it, the leaves stop at once. Placing another one on the same tree takes the leaves away too. Scripts can pass a helper object of their own. A tree of a module drops leaves even if it is a palm.
+
+**Helper objects** (Zorn, 2026-12-29): while there is a Zeus, every tree that drops leaves has a helper with the storm icon, named for example "STORM: Leaves (Storm)". For trees of the modules it is the module, for all others a plain logic of the server (`storm_sfx_leaves_fnc_updateHelpers`). Every Zeus can see and delete it, also one that comes later (within 2 seconds). Deleting it stops the leaves of this tree for everyone at once. No storm and no background chooses the tree again until a storm ends or nothing wants leaves any more; a module or `addTree` can still use it. When the server ends a tree itself, it deletes the helper and the tree stays free.
 
 **Both layers at once** (see #41): the storm and the background don't add up. The one with more trees (intensity times `maxTrees`) picks the trees. A tree of a module counts once, with the stronger intensity. The end of a storm leaves the background and the modules alone: the loop on the server stops only when none of the three wants leaves.
 

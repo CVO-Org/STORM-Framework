@@ -94,7 +94,7 @@ autotest_helper_fnc_sourceError = {
         _names = _names apply { configName _x };
         _names sort true;
         ["all presets", _names, [
-            "storm_fx_particle_Ash", "storm_fx_particle_Ash_Light",
+            "storm_fx_particle_Ash", "storm_fx_particle_Ash_Glowing", "storm_fx_particle_Ash_Light",
             "storm_fx_particle_Branches", "storm_fx_particle_Branches_Light",
             "storm_fx_particle_Dust_100", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_50",
             "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4", "storm_fx_particle_Dust_Cloud_Own_High",
@@ -108,6 +108,7 @@ autotest_helper_fnc_sourceError = {
             "storm_fx_particle_Snow", "storm_fx_particle_Snow_25", "storm_fx_particle_SnowBands",
             "storm_fx_particle_SnowBurst_35", "storm_fx_particle_SnowBurst_50", "storm_fx_particle_SnowBurst_75",
             "storm_fx_particle_SnowHaze", "storm_fx_particle_SnowHaze_High", "storm_fx_particle_SnowPuffs",
+            "storm_fx_particle_Sparks", "storm_fx_particle_Sparks_Soft",
             "storm_fx_particle_Twigs"
         ]] call autotest_fnc_checkEqual;
 
@@ -406,16 +407,16 @@ autotest_helper_fnc_sourceError = {
         private _source = (call autotest_helper_fnc_sources) get SLOT("Dust_35");
 
         private _rate = [_source] call autotest_helper_fnc_countParticles;
-        ["intensity 0.5: about 62 per second", abs (_rate - 62.5) < 12, _rate] call autotest_fnc_check;
+        ["intensity 0.5: about 44 per second", abs (_rate - 44) < 9, _rate] call autotest_fnc_check;
 
         ["particle_Dust", 0, 1] call storm_core_fnc_request;
         uiSleep 1.5;
         _rate = [_source] call autotest_helper_fnc_countParticles;
-        ["intensity 1: about 125 per second", abs (_rate - 125) < 25, _rate] call autotest_fnc_check;
+        ["intensity 1: about 88 per second", abs (_rate - 88) < 18, _rate] call autotest_fnc_check;
 
         ["storm_fx_particle_set_amount", 0.2, 0, "client"] call CBA_settings_fnc_set;
         _rate = [_source] call autotest_helper_fnc_countParticles;
-        ["setting 20 % during the storm: about 25 per second", abs (_rate - 25) < 7, _rate] call autotest_fnc_check;
+        ["setting 20 % during the storm: about 18 per second", abs (_rate - 18) < 5, _rate] call autotest_fnc_check;
         ["storm_fx_particle_set_amount", 1, 0, "client"] call CBA_settings_fnc_set;
 
         [0] call storm_core_fnc_stop;

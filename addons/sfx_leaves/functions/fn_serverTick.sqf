@@ -10,6 +10,8 @@
 * - storm_sfx_leaves_fixed holds the trees of the modules: [tree, effect preset, intensity, time when it stops or -1, kind,
 *   [helper object] or []]. The leaves stop when the helper object is deleted.
 * - storm_sfx_leaves_sent is the last list that was sent: [tree, effect preset, intensity, kind] for each.
+* - storm_sfx_leaves_blocked holds the trees whose helper a Zeus deleted: their position as text -> true. No storm and no
+*   background chooses them, until a storm ends or nothing wants leaves any more.
 * - A tree that is chosen and has a module at once counts once, with the stronger intensity.
 *
 * Arguments:
@@ -23,6 +25,26 @@
 *
 * Public: No
 */
+
+// Called from a script that can suspend, a second tick could run in the middle of this one, and both would create helpers
+if ( canSuspend ) exitWith { isNil { [] call FUNC(serverTick) }; };
+
+// a Zeus deleted the helper: the leaves of this tree stop, and it isn't chosen again for now
+private _lost = [];
+{ if ( isNull _y ) then { _lost pushBack _x } } forEach GETMGVAR(helpers,createHashMap);
+{
+    _x params ["_tree", "", "", "", "", "_helpers"];
+    if ( objNull in _helpers && { !isNull _tree } ) then { _lost pushBack str getPosWorld _tree };
+} forEach GETMGVAR(fixed,[]);
+if ( _lost isNotEqualTo [] ) then {
+    if ( isNil QGVAR(blocked) ) then { GVAR(blocked) = createHashMap };
+    {
+        GVAR(blocked) set [_x, true];
+        GETMGVAR(helpers,createHashMap) deleteAt _x;
+    } forEach _lost;
+    if ( !isNil QGVAR(active) ) then { GVAR(active) = GVAR(active) select { !((str getPosWorld (_x select 0)) in _lost) } };
+    if ( !isNil QGVAR(fixed) )  then { GVAR(fixed)  = GVAR(fixed)  select { !((str getPosWorld (_x select 0)) in _lost) } };
+};
 
 private _source = [] call FUNC(getSource);
 private _list = [];
@@ -65,6 +87,8 @@ if ( !isNil QGVAR(fixed) ) then {
     if ( GVAR(fixed) isEqualTo [] ) then { GVAR(fixed) = nil };
 };
 
+[_list] call FUNC(updateHelpers);
+
 if ( _list isNotEqualTo GETMGVAR(sent,[]) ) then {
     GVAR(sent) = _list;
     [QGVAR(trees), [_list], QGVAR(trees)] call CBA_fnc_globalEventJIP;
@@ -82,4 +106,5 @@ if ( !isNil QGVAR(loopHandle) && { isNil QGVAR(fixed) } && { isNil QGVAR(slots) 
     [GVAR(loopHandle)] call CBA_fnc_removePerFrameHandler;
     GVAR(loopHandle) = nil;
     GVAR(kinds) = nil;
+    GVAR(blocked) = nil;
 };

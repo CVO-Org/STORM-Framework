@@ -51,7 +51,8 @@ autotest_helper_fnc_checkNoSounds = {
         (_x select [0, 15]) == "storm_fx_sound_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
     _variables = _variables apply { toLowerANSI _x };
-    ["only the setting is left", _variables, ["storm_fx_sound_set_volume"]] call autotest_fnc_checkEqual;
+    _variables sort true;
+    ["only the settings and the wind are left", _variables, ["storm_fx_sound_set_volume", "storm_fx_sound_set_windvolume", "storm_fx_sound_wind"]] call autotest_fnc_checkEqual;
 };
 
 // puts a storm with the given sound presets into the cache of the preset loader
@@ -65,6 +66,41 @@ autotest_helper_fnc_soundStorm = {
 };
 
 [
+    ["The wind sound follows the wind", {
+        private _volumes = [0, 5, 10, 15, 20, 30] apply { [_x] call storm_fx_sound_fnc_getWindVolumes };
+        ["no sound without wind", _volumes select 0, [0, 0]] call autotest_fnc_checkEqual;
+        private _wrong = [];
+        { if ( _forEachIndex > 0 && { _forEachIndex < 5 } && { (_x select 0) <= ((_volumes select (_forEachIndex - 1)) select 0) } ) then { _wrong pushBack _x } } forEach _volumes;
+        ["louder with more wind", _wrong, []] call autotest_fnc_checkEqual;
+        ["the roar only in a strong storm", [(_volumes select 3) select 1, ((_volumes select 5) select 1) > 1], [0, true]] call autotest_fnc_checkEqual;
+
+        {
+            private _name = _x;
+            ["the sound exists: " + _name, fileExists ((getArray (configFile >> "CfgSounds" >> _name >> "sound") select 0) trim ["\", 1])] call autotest_fnc_check;
+        } forEach ["storm_fx_sound_AmbienceWind1", "storm_fx_sound_AmbienceHurricane3", "storm_fx_sound_WindGust1", "storm_fx_sound_WindGust8"];
+
+        private _fnc_playing = { (storm_fx_sound_wind get "playing") findIf { soundParams _x isNotEqualTo [] } > -1 };
+        0 setGusts 0;
+        setWind [0, 10, true];
+        storm_fx_sound_wind set ["average", 10];
+        storm_fx_sound_wind set ["next", 0];
+        ["steady wind", [_fnc_playing, 3] call autotest_fnc_waitFor, storm_fx_sound_wind] call autotest_fnc_check;
+
+        private _nextGust = storm_fx_sound_wind get "nextGust";
+        setWind [0, 14, true];
+        ["a gust on top", [{ (storm_fx_sound_wind get "nextGust") > _this }, 5, _nextGust max CBA_missionTime] call autotest_fnc_waitFor, storm_fx_sound_wind] call autotest_fnc_check;
+
+        setWind [0, 0, true];
+        uiSleep 2;
+        storm_fx_sound_wind set ["average", 0];
+        storm_fx_sound_wind set ["next", 0];
+        private _playing = +(storm_fx_sound_wind get "playing");
+        uiSleep 3;
+        ["nothing new without wind", (storm_fx_sound_wind get "playing") - _playing, []] call autotest_fnc_checkEqual;
+        { stopSound _x } forEach _playing;
+        setWind [0, 0, false];
+    }, 20],
+
     ["Presets", {
         // storms of this suite, the effect presets are the real ones
         storm_core_classCache = createHashMap;
