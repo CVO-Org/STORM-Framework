@@ -18,7 +18,7 @@ class CfgVehicles {
         scopeCurator = 0;
         displayName = CSTRING(module_Tree);
         category = QPVAR(modules);
-        icon = "\a3\Modules_F_Curator\Data\portraitWeather_ca.paa";
+        icon = QPATHTOF(data\icon_storm_ca.paa);
         portrait = "\a3\Modules_F_Curator\Data\portraitWeather_ca.paa";
 
         function = QFUNC(moduleTree);
@@ -76,7 +76,7 @@ class CfgVehicles {
         scopeCurator = 2;
         displayName = CSTRING(module_Tree_Breeze);
         category = QPVAR(modules);
-        icon = "\a3\Modules_F_Curator\Data\portraitWeather_ca.paa";
+        icon = QPATHTOF(data\icon_storm_ca.paa);
         portrait = "\a3\Modules_F_Curator\Data\portraitWeather_ca.paa";
 
         function = QFUNC(moduleTree);
@@ -89,5 +89,20 @@ class CfgVehicles {
     class GVAR(Tree_Storm): GVAR(Tree_Breeze) {
         displayName = CSTRING(module_Tree_Storm);
         GVAR(preset) = QGVAR(Storm);
+    };
+
+    // The server puts one at every other tree that drops leaves, so a Zeus can see and delete it. No module: nothing runs on creation
+    class GVAR(Helper): Logic {
+        author = ECSTRING(main,author);
+        scope = 1;
+        scopeCurator = 0;
+        displayName = CSTRING(helper);
+        icon = QPATHTOF(data\icon_storm_ca.paa);
+    };
+    class GVAR(Helper_Breeze): GVAR(Helper) {
+        displayName = CSTRING(helper_Breeze);
+    };
+    class GVAR(Helper_Storm): GVAR(Helper) {
+        displayName = CSTRING(helper_Storm);
     };
 };

@@ -1,7 +1,7 @@
 #include "\zrn\storm\addons\core\script_entries.hpp"
 
 class CfgStorm_Effects {
-    // Leaves and branches fall from trees near the players. The server picks the trees, so all players see the same tree.
+    // Leaves fall from trees near the players. The server picks the trees, so all players see the same tree.
     // The particles themselves are local on every client
     class leaves {
         runOn = "server";
@@ -20,8 +20,6 @@ class CfgStorm_Effects {
             ENTRY_NUMBER(windMax,0,60,0.5,"m/s");
             ENTRY_NUMBER(intervalMin,0.01,60,0.01,"s");
             ENTRY_NUMBER(intervalMax,0.01,60,0.01,"s");
-            ENTRY_NUMBER(branchesIntervalMin,0.1,600,0.1,"s");
-            ENTRY_NUMBER(branchesIntervalMax,0.1,600,0.1,"s");
 
             // CfgCloudlets can't change while the game runs, and a mission can't add classes there. "" drops nothing
             class leaves {
@@ -31,7 +29,6 @@ class CfgStorm_Effects {
             };
             class needles: leaves {};
             class bush: leaves {};
-            class branches: leaves {};
         };
     };
 };
@@ -56,17 +53,13 @@ class CfgStorm_EffectPresets {
         windMax = 12;
 
         // seconds between two leaves of a tree, at intensity 1 and near 0. A large crown drops more
-        intervalMin = 0.8;
-        intervalMax = 6;
+        intervalMin = 1.6;
+        intervalMax = 12;
 
         // CfgCloudlets class for each kind of plant, see CfgStorm_Trees.hpp. "" drops nothing from this kind
         leaves  = QGVAR(Leaf);
         needles = QGVAR(Needle);
         bush    = QGVAR(Leaf_Small);
-        // Twigs and branches in addition to the leaves, "" for none. Seconds between two at intensity 1 and near 0
-        branches = "";
-        branchesIntervalMin = 4;
-        branchesIntervalMax = 20;
     };
 
     // Autumn: a few trees drop leaves gently
@@ -74,7 +67,7 @@ class CfgStorm_EffectPresets {
         scope = 2;
     };
 
-    // Storm: many trees, leaves and twigs, branches ripped off
+    // Storm: many trees, more leaves
     class GVAR(Storm): GVAR(base) {
         scope = 2;
         maxTrees = 12;
@@ -83,8 +76,7 @@ class CfgStorm_EffectPresets {
         lifeMax = 40;
         windMin = 8;
         windMax = 20;
-        intervalMin = 0.2;
-        intervalMax = 3;
-        branches = QGVAR(Branch);
+        intervalMin = 0.4;
+        intervalMax = 6;
     };
 };
