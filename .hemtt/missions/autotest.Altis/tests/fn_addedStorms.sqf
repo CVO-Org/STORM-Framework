@@ -73,7 +73,7 @@ autotest_storms_slots = {
         _preset = [ROOT, "autotest_wrong"] call storm_core_fnc_loadClass;
         ["fog without presets", (_preset get "fog") get "presets", []] call autotest_fnc_checkEqual;
         ["no unknown effect", "autotest" in _preset, false] call autotest_fnc_checkEqual;
-        ["coef and presets stay", [(_preset get "sound") get "coef", (_preset get "particle") get "coef", count ((_preset get "particle") get "presets")], [1, 1, 3]] call autotest_fnc_checkEqual;
+        ["coef and presets stay", [(_preset get "sound") get "coef", (_preset get "particle") get "coef", count ((_preset get "particle") get "presets")], [1, 1, 4]] call autotest_fnc_checkEqual;
         ["display name is the name", _preset get "displayname", "autotest_wrong"] call autotest_fnc_checkEqual;
 
         ["the name can't be used again", ["Autotest_Storm", SAND] call storm_core_fnc_addStormPreset, false] call autotest_fnc_checkEqual;

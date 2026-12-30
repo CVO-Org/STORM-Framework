@@ -50,6 +50,14 @@
                 <English>A sandstorm with green light, for foreign worlds or chemicals in the air.</English>
                 <German>Ein Sandsturm mit grünem Licht, für fremde Welten oder Chemikalien in der Luft.</German>
             </Key>
+            <Key ID="STR_storm_presets_Firestorm">
+                <English>Firestorm</English>
+                <German>Feuersturm</German>
+            </Key>
+            <Key ID="STR_storm_presets_Firestorm_desc">
+                <English>In the middle of the fire: flames all around, orange smoke, flying sparks and dry lightning. None of it can harm anyone.</English>
+                <German>Mitten im Feuer: ringsum Flammen, orangefarbener Rauch, fliegende Funken und trockene Blitze. Nichts davon schadet jemandem.</German>
+            </Key>
             <Key ID="STR_storm_presets_Gale">
                 <English>Gale (strong wind, no rain)</English>
                 <German>Starker Wind (ohne Regen)</German>
@@ -271,8 +279,8 @@
                 <German>Waldbrandrauch</German>
             </Key>
             <Key ID="STR_storm_presets_WildfireSmoke_desc">
-                <English>Dark smoke with embers from a fire upwind. The fire itself is not there.</English>
-                <German>Dunkler Rauch mit Glut von einem Feuer im Wind. Das Feuer selbst ist nicht da.</German>
+                <English>Dense amber smoke with embers, and here and there burning grass, bushes and trees. The fires can't harm anyone.</English>
+                <German>Dichter bernsteinfarbener Rauch mit Glut, hier und da brennendes Gras, brennende Büsche und Bäume. Die Feuer schaden niemandem.</German>
             </Key>
         </Container>
     </Package>

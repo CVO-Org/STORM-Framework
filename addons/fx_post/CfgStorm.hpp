@@ -77,6 +77,10 @@ class CfgStorm_EffectPresets {
         scope = 2;
         darken = 4;
     };
+    // dense smoke in front of the sun
+    class GVAR(Exposure_Smoke): GVAR(Exposure_Dark) {
+        darken = 2.2;
+    };
 
     class GVAR(base) {
         scope = 0;

@@ -22,12 +22,13 @@
         cloudletNight = QGVAR(SnowBands_Night);
     };
 
-    // soft dust clouds: 4 presets with one row each, 125 live clouds each, 500 together, day and night
+    // soft dust clouds: 4 presets with one row each, 100 live clouds each, day and night. With the upper layer
+    // 500 together
     class GVAR(Dust_Cloud_Own): GVAR(base) {
         scope = 2;
         cloudlet = QGVAR(Dust_Cloud_Own);
         cloudletNight = QGVAR(Dust_Cloud_Own_Night);
-        interval = 0.048;
+        interval = 0.06;
         height = 0;
     };
     class GVAR(Dust_Cloud_Own_2): GVAR(Dust_Cloud_Own) {
@@ -41,4 +42,10 @@
     class GVAR(Dust_Cloud_Own_4): GVAR(Dust_Cloud_Own) {
         cloudlet = QGVAR(Dust_Cloud_Own_4);
         cloudletNight = QGVAR(Dust_Cloud_Own_4_Night);
+    };
+    // the upper layer: 100
+    class GVAR(Dust_Cloud_Own_High): GVAR(Dust_Cloud_Own) {
+        cloudlet = QGVAR(Dust_Cloud_Own_High);
+        cloudletNight = QGVAR(Dust_Cloud_Own_High_Night);
+        interval = 0.07;
     };

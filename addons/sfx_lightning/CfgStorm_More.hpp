@@ -36,3 +36,9 @@
         directionMode = 1;
         spreadStart = 60;
     };
+
+    // Dry lightning of a fire storm, all around. The fires have lights of their own, so what a strike burns goes out soon. Harmless
+    class GVAR(Dry): GVAR(NonLethal) {
+        intervalMin = 40;
+        fire = 60;
+    };
