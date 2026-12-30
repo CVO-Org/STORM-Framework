@@ -1545,6 +1545,80 @@ Minimum scenarios for 0.6:
 4. New request in the middle of a transition: no jump in intensity.
 5. Join during the start, during the storm and while it fades out.
 
+## Proposal: effects by reach, signals and shared placement
+
+Status: proposal from 2026-12-30, nothing of it is built. It replaces the split into `fx_` (simple) and `sfx_` (special), which no longer says anything about an effect.
+
+### Three properties of an effect
+
+Every effect declares three things. They are independent of each other.
+
+**Reach: where it acts.**
+
+| Reach | Effects | What defines it |
+|---|---|---|
+| World | `weather`, `fog`, new: `wind` | One value for everyone. The server sets it, the game sends it to all machines |
+| Place | `leaves`, `lightning`, `fires`, `debris`, new: streaks of sand and snow | A placed event: the server picks time and place, every client shows it near its camera |
+| Player | `particle`, `post`, `exposure`, `sound` | Follows the camera. Every client on its own, nothing is sent |
+| Unit | `blink`, `interference`, `ai_skill` | Changes what a unit can do, on the machine where the unit is local |
+
+**Driver: why it is active.** An effect can have more than one.
+
+| Driver | Lifetime | Intensity comes from |
+|---|---|---|
+| Storm | The time of its slot | The curve of the storm |
+| Signal | Always, with or without a storm | A value of the world, see below |
+| One-shot | A single event | The caller: a module, a script, Zeus |
+
+If a storm and a signal both want an effect, the stronger one counts and nothing is added up. Today `leaves` and `blink` each have this rule in a `getSource` of their own. It moves to `core`.
+
+**Stackable or not.** This is what the slot already does, see [Slots](#slots). Presets with the same slot replace each other, and an effect without a slot can run several presets side by side. So a slot also says which presets are in conflict.
+
+### Signals
+
+`core` offers a few values of the world that effects can follow. A storm only changes the values, the effects react to them. So an effect looks the same on a windy day without a storm as in a storm with the same wind.
+
+| Signal | Comes from | Followed by |
+|---|---|---|
+| Wind speed | The wind of the game | Wind sound (already), leaves, streaks, eye irritation, gust sounds |
+| View distance | Fog and dense particles together | AI skill |
+| Rain | The rain of the game | Rain splashes, puddles |
+| Temperature | The temperature of the storm | Heat shimmer, ice crystals |
+
+- An effect preset names the signal and the two values at which its intensity is 0 and 1, like `windMin` and `windMax` of the leaves today.
+- A preset is then a set of parameters for the effect, and the signal sets how strong it is. The leaf presets `Breeze` and `Storm` become one preset: more wind gives more trees, a wider radius and more leaves.
+- Wind becomes an effect of its own, `wind`, taken out of `weather` (wind and gusts). A mission maker finds everything about the wind in one place.
+- The view distance is a result, not an effect: `fog` stays, and dense dust or snow lowers the view distance too. In the settings it is called "View distance".
+- Open: whether the AI skill follows the view distance alone or keeps fixed factors per storm.
+
+### Shared placement
+
+Five effects pick places around the players, each in its own way. There are four copies of `getTargets` and two each of `groupTargets`, `isTarget`, `serverTick`, `clientTick`, `receive...` and `startLoop`. One addon `placement` does this once:
+
+1. Server: forms groups of players, the same way every time.
+2. Server: picks places for each group by the rule of the effect, not closer than its `distanceMin`, and up to the number its intensity allows.
+3. Server: sends the list when it has changed, also to players who join later.
+4. Client: shows what is near the camera, removes what left the list, and keeps to the limit.
+
+An effect only brings its rule for a place ("the crown of a tree", "open ground with a free way downwind", "the tallest object nearby") and what to show there.
+
+- Streaks of sand and snow move from `particle` to a placed event, so every player sees the same gust. One message every few seconds costs little.
+- Stays on the client: particles that follow the camera all the time (dust, snow, ash, embers, sparks, hail), and the change to other particles inside a building.
+- Everything with consequences is decided by the server only.
+
+### Names
+
+- Addons are named after their reach instead of `fx_` and `sfx_`, for example `world_weather`, `place_lightning`, `player_particle`, `unit_blink`. Before 1.0 a rename needs no migration.
+- Mission makers see the effects sorted by what they are about (wind, view distance, lightning), not by how they are built (sound, particle, post-processing).
+- Thunder stays in `lightning`. `sound` only has wind: steady wind, hurricane and hail in 2D, long wind, bursts and gusts in 3D.
+
+### Order of work
+
+1. `placement`, with `leaves` as the first user. Nothing looks different afterwards.
+2. `lightning`, `fires` and `debris` use it. Streaks become a placed event.
+3. Signals in `core`, with the wind first. `wind` leaves `weather`.
+4. Rename the addons.
+
 ## Changes against the diagram
 
 | Diagram | Now | Why |
