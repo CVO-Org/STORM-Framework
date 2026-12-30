@@ -56,7 +56,7 @@ if ( _inside isNotEqualTo _wasInside ) then {
         {
             _x params ["_source"];
             _source setParticleClass _cloudlet;
-            _x set [4, [_source, _cloudlet] call FUNC(alignSource)];
+            _x set [4, [_source, _cloudlet, -1, _x select 7] call FUNC(alignSource)];
         } forEach _sources;
         _circle = -1;
     };

@@ -14,7 +14,7 @@
 * Notes:
 * - With a holdTime, and while the player is in a building, a source stays at a place for a moment and then jumps to another one.
 * - With a pauseTime it drops nothing for a moment before that: a gust that throws up something at one place, and then it is over.
-* - Streaks that lie along the wind get a new direction, tilt and model all the time, so no two in a row look the same.
+* - Streaks that lie along the wind follow the slope of the ground, see storm_fx_particle_fnc_findWay. They get a new direction, tilt and model all the time, so no two in a row look the same.
 *
 * Arguments:
 * None
@@ -39,13 +39,13 @@ private _leadKey = ["leadtime", "leadtimeair"] select (_object isKindOf "Air");
 
 {
     _y params ["", "_preset", "_sources", "_night", "_inside", "", ["_interval", 0], ["_intensity", 1]];
+    private _cloudlet = _preset get (if ( _inside ) then { "cloudletinside" } else { ["cloudlet", "cloudletnight"] select _night });
 
     {
-        _x params ["_source", "", "", "", "_shape", "_next"];
+        _x params ["_source", "", "", "", "_shape", "_next", "", "_way"];
         // -1: these particles don't lie along the wind
         if ( _shape < 0 || { time < _next } ) then { continue };
-        private _cloudlet = _preset get (if ( _inside ) then { "cloudletinside" } else { ["cloudlet", "cloudletnight"] select _night });
-        _x set [4, [_source, _cloudlet, _shape] call FUNC(alignSource)];
+        _x set [4, [_source, _cloudlet, _shape, _way] call FUNC(alignSource)];
         _x set [5, time + ALIGN_TIME];
     } forEach _sources;
 
@@ -63,7 +63,7 @@ private _leadKey = ["leadtime", "leadtimeair"] select (_object isKindOf "Air");
     private _pauseTime = [_preset get "pausetime", 0] select _inside;
     private _followWind = [_preset get "followwind", 0] select _inside;
     {
-        _x params ["_source", "_place", "_since", "_stay", "", "", "_resting"];
+        _x params ["_source", "_place", "_since", "_stay", "_shape", "", "_resting"];
         if ( _pauseTime > 0 && { !_resting } && { time - _since > _stay } ) then {
             // the gust is over. The first ones of a storm don't start all at once
             _resting = true;
@@ -83,7 +83,13 @@ private _leadKey = ["leadtime", "leadtimeair"] select (_object isKindOf "Air");
                 if ( _free isEqualTo [] ) then { _free = [[0, 0, -1000], _place] select (_place isNotEqualTo []) };
                 _place = _free;
             } else {
-                _place = [_position vectorAdd _offset, _preset] call FUNC(findPlace);
+                if ( _shape < 0 ) exitWith { _place = [_position vectorAdd _offset, _preset] call FUNC(findPlace) };
+
+                private _config = configFile >> "CfgCloudlets" >> _cloudlet;
+                ([_position vectorAdd _offset, _preset, getNumber (_config >> "lifeTime") + getNumber (_config >> "lifeTimeVar")] call FUNC(findWay)) params ["_start", "_rise", "_normal", "_seconds"];
+                _place = _start;
+                _x set [7, [_rise, _normal, _seconds]];
+                _x set [4, [_source, _cloudlet, _shape, _x select 7] call FUNC(alignSource)];
             };
             _since = time;
             _x set [1, _place];

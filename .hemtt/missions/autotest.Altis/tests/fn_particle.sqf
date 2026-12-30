@@ -537,6 +537,12 @@ autotest_helper_fnc_sourceError = {
         ["at the start they all wait for their gust", { _x select 6 } count (_entry select 2), 12] call autotest_fnc_checkEqual;
         ["every source gets a gust", [{ { _x select 1 isEqualTo [] } count (_entry select 2) == 0 }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["some blow while others pause", [{ { _x select 6 } count (_entry select 2) in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+        // the runway is flat
+        ([getPosASL player, _entry select 1, 5] call storm_fx_particle_fnc_findWay) params ["_start", "_rise", "_normal", "_seconds"];
+        ["a way for a streak: close to the ground", (_start select 2) - getTerrainHeightASL _start < 0.5, _start] call autotest_fnc_check;
+        ["a way for a streak: hardly rises on the runway", abs _rise < 0.05, _rise] call autotest_fnc_check;
+        ["a way for a streak: long enough, and not longer than asked for", _seconds >= 1.5 && { _seconds <= 5 }, _seconds] call autotest_fnc_check;
+
         private _models = [];
         for "_i" from 1 to 5 do { _models pushBack (_entry select 2 select 0 select 4); uiSleep 0.3 };
         ["streaks take several models", count (_models arrayIntersect _models) > 1, _models] call autotest_fnc_check;

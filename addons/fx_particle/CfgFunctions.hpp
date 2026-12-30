@@ -10,6 +10,7 @@ class CfgFunctions {
             class createSources {};
             class findPlace {};
             class findPlaceOutside {};
+            class findWay {};
             class getAmount {};
             class getInterval {};
             class getReach {};
