@@ -77,7 +77,7 @@ param(
     [string[]] $Storm = @('Sandstorm', 'SnowStorm'),
     # storms: percent
     [string[]] $Intensity = @('25', '50', '100'),
-    # storms: foot, car, inside, air
+    # storms: foot, across and along (the wind), car, inside, air
     [string[]] $View = @('foot', 'car', 'air'),
     # storms: day, dusk, night
     [string[]] $Time = @('day'),
@@ -146,7 +146,7 @@ function Select-Known([string[]] $list, [string[]] $known, [string] $what) {
 # ---------------------------------------------------------------- what to do
 $Series = @(Select-Known @($Series) @('storms', 'particles', 'post', 'fog', 'visibility', 'moments', 'ai') 'series')[0]
 $Terrain = @(Select-Known $Terrain @('altis', 'stratis', 'livonia', 'lythium') 'terrain')
-$View = @(Select-Known $View @('foot', 'car', 'inside', 'air') 'view')
+$View = @(Select-Known $View @('foot', 'across', 'along', 'car', 'inside', 'air') 'view')
 $Time = @(Select-Known $Time @('day', 'dusk', 'night') 'time')
 $Preset = @(Split-List $Preset)
 $Profiles = @(Split-List $Profiles)
@@ -171,8 +171,8 @@ function New-Round([string] $world, [int[]] $intensities, [double] $clouds) {
     $seconds = switch ($Series) {
         'storms' {
             $perView = 5.6 * $Time.Count
-            $moving = @($View | Where-Object { $_ -ne 'foot' }).Count
-            $foot = [int]($View -contains 'foot')
+            $moving = @($View | Where-Object { $_ -notin 'foot', 'across', 'along' }).Count
+            $foot = @($View | Where-Object { $_ -in 'foot', 'across', 'along' }).Count
             $sum = 20 + $View.Count * ($perView + 3)
             foreach ($storm in $Storm) {
                 $fill = if ($storm -like 'Snow*') { 15 } else { 35 }

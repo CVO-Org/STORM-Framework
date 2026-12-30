@@ -102,7 +102,6 @@ autotest_helper_fnc_sourceError = {
             "storm_fx_particle_Embers", "storm_fx_particle_FrostMist",
             "storm_fx_particle_Hail", "storm_fx_particle_Hail_Large", "storm_fx_particle_HeatShimmer", "storm_fx_particle_IceCrystals",
             "storm_fx_particle_Leaves", "storm_fx_particle_Leaves_Dry", "storm_fx_particle_RainSplash",
-            "storm_fx_particle_Sand_Band_Own", "storm_fx_particle_Sand_Band_Own_2", "storm_fx_particle_Sand_Band_Own_3", "storm_fx_particle_Sand_Band_Own_4",
             "storm_fx_particle_SandBands", "storm_fx_particle_SandGrains", "storm_fx_particle_SandHaze", "storm_fx_particle_SandLow", "storm_fx_particle_SandPuffs", "storm_fx_particle_SandPuffs_Dark", "storm_fx_particle_SandPuffs_High",
             "storm_fx_particle_Smoke_100", "storm_fx_particle_Smoke_50", "storm_fx_particle_Smoke_High",
             "storm_fx_particle_Snow", "storm_fx_particle_Snow_25", "storm_fx_particle_SnowBands",
@@ -144,7 +143,7 @@ autotest_helper_fnc_sourceError = {
                 [_x + ": leaves room inside", getNumber (_insideClass >> "lifeTime") / (_preset get "interval") < 12001] call autotest_fnc_check;
             };
 
-            private _missing = ["intensitystart", "altitudemax", "needsrain", "interval", "leadtime", "leadtimeair", "windtime", "height", "intervalnight", "sources", "holdtime", "followwind", "placeradius", "placeheight"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
+            private _missing = ["intensitystart", "altitudemax", "needsrain", "interval", "leadtime", "leadtimeair", "windtime", "height", "intervalnight", "sources", "holdtime", "pausetime", "followwind", "placeradius", "placeheight"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
             [_x + ": all values are numbers", _missing, []] call autotest_fnc_checkEqual;
         } forEach _names;
     }],
@@ -533,8 +532,20 @@ autotest_helper_fnc_sourceError = {
         [_slot, "storm_fx_particle_SandBands", 1, 1, 0] call storm_fx_particle_fnc_apply;
         private _entry = storm_fx_particle_sources get _slot;
         private _sources = (_entry select 2) apply { _x select 0 };
-        ["4 sources", { !isNull _x } count _sources, 4] call autotest_fnc_checkEqual;
-        ["4 places", count ((_entry select 2) apply { _x select 1 } arrayIntersect ((_entry select 2) apply { _x select 1 })), 4] call autotest_fnc_checkEqual;
+        ["12 sources", { !isNull _x } count _sources, 12] call autotest_fnc_checkEqual;
+        // [source, place, since when, how long, last model, time of the next one, between two gusts]
+        ["at the start they all wait for their gust", { _x select 6 } count (_entry select 2), 12] call autotest_fnc_checkEqual;
+        ["every source gets a gust", [{ { _x select 1 isEqualTo [] } count (_entry select 2) == 0 }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["some blow while others pause", [{ { _x select 6 } count (_entry select 2) in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+        // the runway is flat
+        ([getPosASL player, _entry select 1, 5] call storm_fx_particle_fnc_findWay) params ["_start", "_rise", "_normal", "_seconds"];
+        ["a way for a streak: close to the ground", (_start select 2) - getTerrainHeightASL _start < 0.5, _start] call autotest_fnc_check;
+        ["a way for a streak: hardly rises on the runway", abs _rise < 0.05, _rise] call autotest_fnc_check;
+        ["a way for a streak: long enough, and not longer than asked for", _seconds >= 1.5 && { _seconds <= 5 }, _seconds] call autotest_fnc_check;
+
+        private _models = [];
+        for "_i" from 1 to 5 do { _models pushBack (_entry select 2 select 0 select 4); uiSleep 0.3 };
+        ["streaks take several models", count (_models arrayIntersect _models) > 1, _models] call autotest_fnc_check;
 
         private _far = (_entry select 2) select { ((_x select 1) select 2) > -500 && { (_x select 1) distance2D player > 60 } };
         ["all places are around the player", count _far, 0] call autotest_fnc_checkEqual;

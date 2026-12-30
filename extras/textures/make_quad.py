@@ -6,7 +6,7 @@ HEMTT binarizes it when the mod is built.
     python -I extras/textures/make_quad.py <out.p3d> <texture path>
 
 Example:
-    python -I extras/textures/make_quad.py addons/fx_particle/data/sand_bands.p3d zrn\\storm\\addons\\fx_particle\\data\\sand_bands_ca.paa
+    python -I extras/textures/make_quad.py addons/fx_particle/data/clouds.p3d zrn\\storm\\addons\\fx_particle\\data\\clouds_ca.paa
 
 MLOD layout: https://community.bistudio.com/wiki/P3D_File_Format_-_MLOD
 """

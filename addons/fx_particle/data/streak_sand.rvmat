@@ -1,0 +1,12 @@
+// Streaks of sand. The game takes the colour and the see-through of a 3D particle only from here, never from the particle's color[]:
+// with the 0.75 of the texture, 0.38 covers more than a quarter of what is behind a streak. More and lighter than snow, or it is lost in the fog of a sandstorm
+ambient[] = {0.85, 0.71, 0.53, 0.38};
+diffuse[] = {0.72, 0.6, 0.45, 0.38};
+forcedDiffuse[] = {0, 0, 0, 0};
+emmisive[] = {0, 0, 0, 1};
+specular[] = {0, 0, 0, 0};
+specularPower = 0;
+// a streak must not cut out the ones behind it
+renderFlags[] = {"NoZWrite"};
+PixelShaderID = "Normal";
+VertexShaderID = "Basic";

@@ -14,7 +14,8 @@ random numbers. No picture or model of the game or of anyone else is in it.
 | `make_spark.py` | Makes `sparks_ca.png`: 4 x 4 pictures of a glowing streak that tumbles, 128 x 128 each, with the colour painted in. `storm_fx_particle_Sparks` uses only the round one, the first in row 3 |
 | `sparks_ca.png` | The sheet, source of `addons\fx_particle\data\sparks_ca.paa`, model `sparks.p3d` |
 | `check_in_game.png` | First check in the game (2026-12-22): the ball and the square of the game, our band, our whole band sheet, our cloud. Alpha 1, 2 m, 15 m away |
-| `make_quad.py` | Writes the particle model `addons\fx_particle\data\sand_bands.p3d` (MLOD): a flat square of 1 x 1 m with the texture. Corners, UVs and the side it faces are the same as in the particle model of the game, checked by comparing both after binarizing |
+| `streaks.py` | Writes the flat 3D models `streak_sand_1.p3d` to `streak_snow_night_4.p3d` of the streaks. They use four pictures of `sand_bands_ca.paa` |
+| `make_quad.py` | Writes the particle model `addons\fx_particle\data\clouds.p3d` (MLOD): a flat square of 1 x 1 m with the texture. Corners, UVs and the side it faces are the same as in the particle model of the game, checked by comparing both after binarizing |
 
 Make them again (Python with numpy and Pillow):
 
@@ -31,10 +32,14 @@ hemtt utils paa convert extras\textures\sand_bands_ca.png addons\fx_particle\dat
 ```
 
 ```powershell
-python -I extras\textures\make_quad.py addons\fx_particle\data\sand_bands.p3d "zrn\storm\addons\fx_particle\data\sand_bands_ca.paa"
+python -I extras\textures\make_quad.py addons\fx_particle\data\clouds.p3d "zrn\storm\addons\fx_particle\data\clouds_ca.paa"
 ```
 
-The same two steps for the clouds, with `clouds_ca` and `clouds.p3d`.
+`clouds_ca.png` is converted the same way. The streaks have models of their own, all written by one script:
+
+```powershell
+python extras\textures\streaks.py
+```
 
 `--preview` saves the sheet on grey, on dark and on sand, to look at it. Another `--seed` gives other bands.
 The PNG stays out of the mod, only the PAA is packed.

@@ -1,6 +1,6 @@
     // Moving sand, made for Sandstorm_Drift. Included at the end of CfgStorm_EffectPresets. Sandstorm_Drift has the own
     // clouds of CfgStorm_Own.hpp instead of SandHaze and SandLow now; these two stay for missions
-    // Live particles of all of them at full intensity: about 3,700 by day, 4,100 at night
+    // Live particles of all of them at full intensity: about 2,400 by day, 2,800 at night
 
     // even haze around the player: 500, at night 1,250
     class GVAR(SandHaze): GVAR(base) {
@@ -15,27 +15,15 @@
         height = 0;
     };
 
-    // bands that the wind draws over the ground: 1,300. Few at a time, but long ones that stay for a while
-    class GVAR(SandBands): GVAR(base) {
-        scope = 2;
-        cloudlet = QGVAR(SandBands);
-        cloudletNight = QGVAR(SandBands_Night);
-        interval = 0.0035;
-        leadTime = 2;
-        leadTimeAir = 2;
-        windTime = 2;
-        height = 0.7;
-        sources = 4;
-        holdTime = 2.5;         // long enough for a band. After a second it is only a lump
-        placeRadius = 20;
-    };
-
     // wider veils between them: 600
-    class GVAR(SandLow): GVAR(SandBands) {
+    class GVAR(SandLow): GVAR(base) {
+        scope = 2;
         cloudlet = QGVAR(SandLow);
         cloudletNight = QGVAR(SandLow_Night);
         interval = 0.004;
         intervalNight = 0.02;
+        leadTime = 2;
+        leadTimeAir = 2;
         windTime = 1.5;
         height = 0.6;
         sources = 2;
@@ -87,7 +75,7 @@
         height = 1.5;
     };
 
-    // --- Snow of GroundBlizzard: about 1,900 live particles by day, 2,100 at night
+    // --- Snow of GroundBlizzard: about 800 live particles by day, 1,300 at night, with the streaks of CfgStorm_Own.hpp
     class GVAR(SnowHaze): GVAR(SandHaze) {
         cloudlet = QGVAR(SnowHaze);
         cloudletNight = QGVAR(SnowHaze_Night);
@@ -108,12 +96,6 @@
         intervalNight = 0.012;
         windTime = 0;
         altitudeMax = 40;
-    };
-    class GVAR(SnowBands): GVAR(SandBands) {
-        cloudlet = QGVAR(SnowBands);
-        cloudletNight = QGVAR(SnowBands_Night);
-        interval = 0.0038;
-        intervalNight = 0.005;
     };
     class GVAR(SnowPuffs): GVAR(SandPuffs) {
         cloudlet = QGVAR(SnowPuffs);

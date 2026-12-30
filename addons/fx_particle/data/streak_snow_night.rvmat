@@ -1,0 +1,12 @@
+// Streaks of snow at night: darker, because headlights and lamps make them glow otherwise. See streak_snow.rvmat. The game takes the colour and the see-through of a 3D particle only from here, never from the particle's color[]:
+// with the 0.75 of the texture, 0.15 covers a ninth of what is behind a streak
+ambient[] = {0.28, 0.28, 0.288, 0.15};
+diffuse[] = {0.024, 0.024, 0.025, 0.15};
+forcedDiffuse[] = {0, 0, 0, 0};
+emmisive[] = {0, 0, 0, 1};
+specular[] = {0, 0, 0, 0};
+specularPower = 0;
+// a streak must not cut out the ones behind it
+renderFlags[] = {"NoZWrite"};
+PixelShaderID = "Normal";
+VertexShaderID = "Basic";

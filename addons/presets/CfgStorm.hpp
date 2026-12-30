@@ -16,7 +16,7 @@ class CfgStorm_Presets {
     };
 
 
-    // --- Sand and dust: about 3,300 particles
+    // --- Sand and dust: about 2,300 particles
     class GVAR(Sandstorm): GVAR(base) {
         scope = 2;
         displayName = CSTRING(Sandstorm);
@@ -69,7 +69,7 @@ class CfgStorm_Presets {
     };
 
 
-    // --- Snow: about 7,800 particles, the calm ones 6,000
+    // --- Snow: about 6,700 particles, the calm ones 6,000
     class GVAR(SnowStorm): GVAR(base) {
         scope = 2;
         displayName = CSTRING(SnowStorm);
