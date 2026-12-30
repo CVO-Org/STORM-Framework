@@ -15,7 +15,7 @@ Each storm combines several effects:
 - **Special effects:** lightning strikes, fires, falling leaves, flying debris, large hailstones, blinking without eye protection, and a disturbed compass, radio and GPS
 
 # Storms
-34 storms come with the mod, from sandstorms and blizzards to hail, monsoon, hurricane, ice fog and ion storms. Only one storm runs at a time; a new one blends into the running one.
+35 storms come with the mod, from sandstorms and blizzards to hail, monsoon, hurricane, ice fog and ion storms. Only one storm runs at a time; a new one blends into the running one.
 
 # For mission makers
 - **Eden modules:** start and stop a storm, choose intensity and duration
