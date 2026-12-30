@@ -1654,11 +1654,12 @@ One small release per step:
 
 | Milestone | Step | Issue |
 |---|---|---|
-| 0.6.1 | `core_placement`, with the leaves as its first user. Nothing looks different afterwards | #248 |
-| 0.6.2 | Lightning, fires and debris use it. Streaks become a placed event | #261 |
-| 0.6.3 | Signals in `core`, with the wind first | #249 |
-| 0.6.4 | `fx_wind` leaves `fx_weather` and takes the wind sounds along | #262 |
-| 0.6.5 | Rename the addons, once and last, and move the presets of the engines to `presets` | #250 |
+| 0.6.1 | A storm is one class with parameters and modifiers. First, because the wind and view distance steps build on it | #239 |
+| 0.6.2 | `core_placement`, with the leaves as its first user. Nothing looks different afterwards | #248 |
+| 0.6.3 | Lightning, fires and debris use it. Streaks become a placed event | #261 |
+| 0.6.4 | Signals in `core`, with the wind first | #249 |
+| 0.6.5 | `fx_wind` leaves `fx_weather` and takes the wind sounds along | #262 |
+| 0.6.6 | Rename the addons, once and last, and move the presets of the engines to `presets` | #250 |
 | 0.7 | Signals for view distance, rain and temperature | #263 |
 
 ## Changes against the diagram
