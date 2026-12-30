@@ -5,7 +5,8 @@
 .DESCRIPTION
     One script for all picture series:
 
-    storms      complete storms: on foot, in a car, from the driver's seat and from the air, at day, dusk and night
+    storms      complete storms: on foot, in a car, from the driver's seat and from the air, also in a town, in a forest and
+                on a hill, in the morning, at day, dusk and night
     particles   every particle preset, standing still and on the move
     post        every post-processing preset, and a measurement that finds jumps in a transition
     fog         the fog presets at low and high altitude
@@ -51,6 +52,7 @@
     .\tools\pictures.ps1 storms
     .\tools\pictures.ps1 storms -Storm SnowStorm,SnowStorm_Calm -Intensity 100 -Time day,dusk,night -Name snow_test1
     .\tools\pictures.ps1 storms -Storm all -View foot -Overcast 1 -Terrain livonia
+    .\tools\pictures.ps1 storms -Storm Gale -View town,forest,hill -Time morning,day,dusk,night     pictures for the documentation
     .\tools\pictures.ps1 storms -Storm Sandstorm,Sandstorm_fog70 -View foot,inside      see tools\pictures\storms\variants.hpp
     .\tools\pictures.ps1 storms -Compare .hemttout\pictures\2026-12-17_120000_storms    before and after
     .\tools\pictures.ps1 moments -Preset lightning
@@ -77,9 +79,9 @@ param(
     [string[]] $Storm = @('Sandstorm', 'SnowStorm'),
     # storms: percent
     [string[]] $Intensity = @('25', '50', '100'),
-    # storms: foot, across and along (the wind), car, inside, air
+    # storms: foot, across and along (the wind), car, inside, air (all at the runway), town, forest, hill (on foot)
     [string[]] $View = @('foot', 'car', 'air'),
-    # storms: day, dusk, night
+    # storms: morning, day, dusk, night
     [string[]] $Time = @('day'),
     # altis, stratis, livonia, lythium, malden, tanoa. One game start for each
     [string[]] $Terrain = @('altis'),
@@ -146,8 +148,8 @@ function Select-Known([string[]] $list, [string[]] $known, [string] $what) {
 # ---------------------------------------------------------------- what to do
 $Series = @(Select-Known @($Series) @('storms', 'particles', 'post', 'fog', 'visibility', 'moments', 'ai') 'series')[0]
 $Terrain = @(Select-Known $Terrain @('altis', 'stratis', 'livonia', 'lythium') 'terrain')
-$View = @(Select-Known $View @('foot', 'across', 'along', 'car', 'inside', 'air') 'view')
-$Time = @(Select-Known $Time @('day', 'dusk', 'night') 'time')
+$View = @(Select-Known $View @('foot', 'across', 'along', 'car', 'inside', 'air', 'town', 'forest', 'hill') 'view')
+$Time = @(Select-Known $Time @('morning', 'day', 'dusk', 'night') 'time')
 $Preset = @(Split-List $Preset)
 $Profiles = @(Split-List $Profiles)
 $knownStorms = @(Select-String -Path (Join-Path $root 'addons\presets\CfgStorm*.hpp') -Pattern '^\s*class GVAR\((\w+)\)' |
@@ -171,12 +173,13 @@ function New-Round([string] $world, [int[]] $intensities, [double] $clouds) {
     $seconds = switch ($Series) {
         'storms' {
             $perView = 5.6 * $Time.Count
-            $moving = @($View | Where-Object { $_ -notin 'foot', 'across', 'along' }).Count
-            $foot = @($View | Where-Object { $_ -in 'foot', 'across', 'along' }).Count
-            $sum = 20 + $View.Count * ($perView + 3)
+            $moving = @($View | Where-Object { $_ -in 'car', 'inside', 'air' }).Count
+            $standing = $View.Count - $moving
+            # 40 s to look for the places on the terrain
+            $sum = 20 + $View.Count * ($perView + 7) + $(if ($View | Where-Object { $_ -in 'town', 'forest', 'hill' }) { 40 } else { 0 })
             foreach ($storm in $Storm) {
                 $fill = if ($storm -like 'Snow*') { 15 } else { 35 }
-                $sum += $intensities.Count * ($foot * ($fill + $perView) + $moving * (17 + $perView) + 2)
+                $sum += $intensities.Count * ($standing * ($fill + $perView) + $moving * (17 + $perView) + 2)
             }
             if ($MonitorTest) { 190 } else { $sum }
         }
@@ -876,7 +879,8 @@ $look = if ($MonitorTest) {
         '- foot: single particles should not look like dots or squares right in front of the camera.',
         '- car and air: are there particles ahead, or does the storm stay behind? From the air: the fog is the same at every altitude, can you still see anything?',
         '- Is the fog right? The storms use the simple fog 0.9 (SnowStorm_lessFog 0.7), and 0.9 was only an estimate. If not, which of the fog pictures fits better?',
-        '- dusk and night: do dust and snow glow in the dark? Are the lamps visible through the storm?',
+        '- town, forest and hill: do particles and leaves fit to houses and trees? Is the view free, and does it show the place?',
+        '- morning, dusk and night: do dust and snow glow in the dark? Are the lamps visible through the storm?',
         '- none-...: the same view without the storm, with the clouds of that intensity.',
         "- Snow below an overcast of 0.5 doesn't fall, that is a limit of the game. The overcast of every picture is in the list."
     }
