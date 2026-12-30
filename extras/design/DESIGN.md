@@ -145,9 +145,12 @@ The state therefore has one entry per active effect preset, called a slot. Its I
 | `debris` | `debris_<preset>` | Any number | Objects of the old one get rarer, those of the new one more frequent |
 | `blink` | `blink` | One | The new preset goes on with the running pause |
 | `interference` | `interference` | One | The compass changes to the new values |
+| `exposure` | `exposure` | One | The darkening moves to the new value |
+| `leaves` | `leaves` | One | The trees are picked by the new preset |
+| `fires` | `fires` | One | The fires are picked by the new preset |
 
 - **Stackable:** particles, sounds, lightning strikes and debris. Any number of presets can be active together.
-- **Exclusive:** weather, fog and AI skill. They change values that exist only once, so two presets would overwrite each other's wind, for example. Post-processing is exclusive per type and layer.
+- **Exclusive:** weather, fog, AI skill, exposure, blinking, interference, leaves and fires. They change values that exist only once, so two presets would overwrite each other's wind, for example. Post-processing is exclusive per type and layer.
 
 If a storm preset lists two presets for the same exclusive slot, the first one is used and the other is skipped with a log line.
 
@@ -1593,7 +1596,7 @@ If a storm and a signal both want an effect, the stronger one counts and nothing
 
 ### Shared placement
 
-Five effects pick places around the players, each in its own way. There are four copies of `getTargets` and two each of `groupTargets`, `isTarget`, `serverTick`, `clientTick`, `receive...` and `startLoop`. One addon `placement` does this once:
+Five effects pick places around the players, each in its own way. There are four copies of `getTargets` and two each of `groupTargets`, `isTarget`, `serverTick`, `clientTick`, `receive...` and `startLoop`. One addon `core_placement` does this once:
 
 1. Server: forms groups of players, the same way every time.
 2. Server: picks places for each group by the rule of the effect, not closer than its `distanceMin`, and up to the number its intensity allows.
@@ -1606,18 +1609,58 @@ An effect only brings its rule for a place ("the crown of a tree", "open ground 
 - Stays on the client: particles that follow the camera all the time (dust, snow, ash, embers, sparks, hail), and the change to other particles inside a building.
 - Everything with consequences is decided by the server only.
 
+### Terms
+
+The same words are used in the code, the configs, the settings and the documents.
+
+| Term | Meaning |
+|---|---|
+| Storm | Everything a storm does at 100 % intensity. One class. The storm is the preset, so there is no "storm preset" and no "kind" |
+| Parameter | A single value of a storm, for example the view distance in metres |
+| Effect | One type of thing a storm can do, for example `particle` or `lightning`. A class in `CfgStorm_Effects` |
+| Effect preset | A named set of values for one effect, used instead of writing the values out. A class in `CfgStorm_EffectPresets` |
+| Exclusive effect | Exists once per storm: weather, fog, each type of post-processing. One property in the storm |
+| Stackable effect | Any number per storm: particles, sounds, lightning, debris. A list in the storm, which is always replaced as a whole |
+| Modifier | A partial storm inside its storm. If it is chosen, its values are laid over the storm: it adds, replaces or removes |
+| Intensity | 0 to 1, how strong the whole storm is right now. It comes from the driver |
+| Coefficient | 0 to 1.5, how strong one effect or one modifier is compared with the rest of the storm. `coef` |
+| Slot | Internal word of `core` for the seat of an effect preset in a running storm, see [Slots](#slots). It doesn't appear in configs |
+| Reach | Where an effect acts: world, place, player or unit |
+| Driver | Why an effect is active: storm, signal or one-shot |
+| Signal | A value of the world that effects follow: wind speed, view distance, rain, temperature |
+| Placed event | An effect with the reach "place": the server picks time and place, every client shows it |
+| One-shot | A single placed event that a module, a script or Zeus starts |
+
 ### Names
 
-- Addons are named after their reach instead of `fx_` and `sfx_`, for example `world_weather`, `place_lightning`, `player_particle`, `unit_blink`. Before 1.0 a rename needs no migration.
+There are two layers of addons, and the prefix says which one an addon belongs to. The old split into `fx_` (simple) and `sfx_` (special) goes away. Before 1.0 a rename needs no migration.
+
+| Layer | Prefix | What it is | Addons |
+|---|---|---|---|
+| Engines | `core_` | Shows or plays something, but knows no weather and has no presets of its own | `core` (as today), `core_placement`, `core_sound`, `core_particle`, `core_post` |
+| Effects | `fx_` | Something a storm does. Uses the engines | `fx_weather`, `fx_wind`, `fx_fog`, `fx_lightning`, `fx_fires`, `fx_leaves`, `fx_debris`, `fx_blink`, `fx_interference`, `fx_skill` |
+| The rest | none | | `main`, `presets`, `modules`, `editor`, `feedback` |
+
+- An `fx_` addon depends on `core_` addons, never on another `fx_` addon.
+- Addon names are lowercase with underscores, like in HEMTT and ACE.
+- The reach of an effect is a property in its config, not part of the addon name.
+- The presets of the engines (dust, snow, embers, the colour looks) move to `presets`, because they belong to no single effect. Presets that belong to one effect stay with it: the wind sounds are in `fx_wind`.
 - Mission makers see the effects sorted by what they are about (wind, view distance, lightning), not by how they are built (sound, particle, post-processing).
-- Thunder stays in `lightning`. `sound` only has wind: steady wind, hurricane and hail in 2D, long wind, bursts and gusts in 3D.
+- Thunder stays in `fx_lightning`. `core_sound` is only the engine: 2D, 3D around the player and at the corners of buildings.
 
 ### Order of work
 
-1. `placement`, with `leaves` as the first user. Nothing looks different afterwards.
-2. `lightning`, `fires` and `debris` use it. Streaks become a placed event.
-3. Signals in `core`, with the wind first. `wind` leaves `weather`.
-4. Rename the addons.
+One small release per step:
+
+| Milestone | Step | Issue |
+|---|---|---|
+| 0.6.1 | A storm is one class with parameters and modifiers. First, because the wind and view distance steps build on it | #239 |
+| 0.6.2 | `core_placement`, with the leaves as its first user. Nothing looks different afterwards | #248 |
+| 0.6.3 | Lightning, fires and debris use it. Streaks become a placed event | #261 |
+| 0.6.4 | Signals in `core`, with the wind first | #249 |
+| 0.6.5 | `fx_wind` leaves `fx_weather` and takes the wind sounds along | #262 |
+| 0.6.6 | Rename the addons, once and last, and move the presets of the engines to `presets` | #250 |
+| 0.7 | Signals for view distance, rain and temperature | #263 |
 
 ## Changes against the diagram
 
