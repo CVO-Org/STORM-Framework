@@ -1615,13 +1615,16 @@ The same words are used in the code, the configs, the settings and the documents
 
 | Term | Meaning |
 |---|---|
-| Effect | A type of thing a storm can do, for example `particle` or `lightning`. A class in `CfgStorm_Effects` |
-| Effect preset | A set of parameters for one effect. A class in `CfgStorm_EffectPresets` |
-| Storm preset | A list of effect presets that run together, with a duration |
-| Intensity | 0 to 1, how strong an effect preset is right now. It comes from the driver |
-| Slot | The seat of an effect preset in a running storm. Presets with the same slot replace each other |
-| Stackable | An effect whose presets each get a slot of their own, so any number run side by side |
-| Exclusive | An effect whose presets share one slot, so only one runs at a time |
+| Storm | Everything a storm does at 100 % intensity. One class. The storm is the preset, so there is no "storm preset" and no "kind" |
+| Parameter | A single value of a storm, for example the view distance in metres |
+| Effect | One type of thing a storm can do, for example `particle` or `lightning`. A class in `CfgStorm_Effects` |
+| Effect preset | A named set of values for one effect, used instead of writing the values out. A class in `CfgStorm_EffectPresets` |
+| Exclusive effect | Exists once per storm: weather, fog, each type of post-processing. One property in the storm |
+| Stackable effect | Any number per storm: particles, sounds, lightning, debris. A list in the storm, which is always replaced as a whole |
+| Modifier | A partial storm inside its storm. If it is chosen, its values are laid over the storm: it adds, replaces or removes |
+| Intensity | 0 to 1, how strong the whole storm is right now. It comes from the driver |
+| Coefficient | 0 to 1.5, how strong one effect or one modifier is compared with the rest of the storm. `coef` |
+| Slot | Internal word of `core` for the seat of an effect preset in a running storm, see [Slots](#slots). It doesn't appear in configs |
 | Reach | Where an effect acts: world, place, player or unit |
 | Driver | Why an effect is active: storm, signal or one-shot |
 | Signal | A value of the world that effects follow: wind speed, view distance, rain, temperature |
