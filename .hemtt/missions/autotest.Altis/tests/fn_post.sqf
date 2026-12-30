@@ -73,7 +73,7 @@ autotest_helper_fnc_checkValues = {
 
         private _names = "getText (_x >> 'effect') == 'post' && { getNumber (_x >> 'scope') == 2 }" configClasses (configFile >> "CfgStorm_EffectPresets");
         _names = _names apply { configName _x };
-        ["all presets", count _names, 29] call autotest_fnc_checkEqual;
+        ["all presets", count _names, 30] call autotest_fnc_checkEqual;
 
         {
             private _name = _x;

@@ -672,7 +672,7 @@ autotest_helper_fnc_logRoof = {
     ["Fresh eyes for another unit", {
         storm_sfx_blink_irritation = 60;
         private _player = player;
-        private _unit = createGroup civilian createUnit ["C_man_1", [20, 20, 0], [], 0, "NONE"];
+        private _unit = createGroup civilian createUnit ["C_man_1", autotest_base vectorAdd [20, 20, 0], [], 0, "NONE"];
         selectPlayer _unit;
         ["the irritation is gone", [{ storm_sfx_blink_irritation isEqualTo 0 }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
         selectPlayer _player;

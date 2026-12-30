@@ -290,7 +290,7 @@ autotest_helper_fnc_interferenceClear = {
         };
         private _unit = TFAR_currentUnit;
         private _factor = { _this getVariable ["tf_receivingDistanceMultiplicator", -1] };
-        private _other = createAgent [typeOf player, [50, 50, 0], [], 0, "NONE"];
+        private _other = createAgent [typeOf player, autotest_base vectorAdd [50, 50, 0], [], 0, "NONE"];
 
         ["interference_Radio", 0, 0.5] call storm_core_fnc_request;
         uiSleep 1.5;
@@ -373,7 +373,8 @@ autotest_helper_fnc_interferenceClear = {
     }],
 
     ["Devices: vehicle", {
-        private _vehicle = createVehicle ["B_MRAP_01_F", [20, 20, 0], [], 0, "NONE"];
+        // next to the start: [20, 20] is open sea on Altis, and the player drowned there after the test
+        private _vehicle = createVehicle ["B_MRAP_01_F", autotest_base vectorAdd [20, 20, 0], [], 0, "NONE"];
         player moveInDriver _vehicle;
         ["condition: in the vehicle", [{ !isNull objectParent player }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
         uiSleep 0.5;
@@ -417,6 +418,8 @@ autotest_helper_fnc_interferenceClear = {
         ["passenger: the same panels are open", [infoPanel "left", infoPanel "right"], _open] call autotest_fnc_checkEqual;
         moveOut player;
         deleteVehicle _vehicle;
+        player setPosATL autotest_base;
+        player setVelocity [0, 0, 0];
     }],
 
     ["Devices: night vision", {
