@@ -6,7 +6,7 @@
 *
 * Arguments:
 * 0: Name of the answer variable <STRING>
-* 1: Action: "ready", "tasks", "storm", "weather", "fog", "particles", "skills", "module", "presets", "lightning", "debris", "placement",
+* 1: Action: "ready", "tasks", "storm", "weather", "fog", "particles", "skills", "module", "presets", "lightning", "debris", "placement", "bursts",
 *    "request", "stop", "windsteps" <STRING>
 * 2: Arguments of the action <ARRAY>
 *
@@ -120,6 +120,29 @@ private _result = switch ( _action ) do {
 
     // the places of the test type on this client
     case "placement": { call mptest_fnc_placementClient };
+
+    // the bursts of the streamers that start here within some seconds, and the time here: [[[key of the spot, number of the burst, CBA_missionTime], ...], CBA_missionTime]
+    case "bursts": {
+        _arguments params [["_seconds", 14]];
+        private _seen = createHashMap;
+        private _end = diag_tickTime + _seconds;
+        // those that blow already have started at a time nobody knows
+        private _before = keys ((storm_core_placement_client getOrDefault ["streamers", createHashMap]) getOrDefault ["shown", createHashMap]);
+        while { diag_tickTime < _end } do {
+            isNil {
+                private _shown = (storm_core_placement_client getOrDefault ["streamers", createHashMap]) getOrDefault ["shown", createHashMap];
+                _before = _before select { _x in _shown };
+                {
+                    if ( _x in _before ) then { continue };
+                    private _burst = _y select 0 select 0;
+                    private _id = format ["%1|%2", _x, _burst];
+                    if !( _id in _seen ) then { _seen set [_id, [_x, _burst, CBA_missionTime]] };
+                } forEach _shown;
+            };
+            uiSleep 0.02;
+        };
+        [values _seen, CBA_missionTime]
+    };
 
     // the public functions, called on this client
     case "request": { _arguments call storm_core_fnc_request; [true] };
