@@ -324,10 +324,9 @@ autotest_presets_fnc_checkValues = {
         _expectedSources = _expectedSources + (_preset get "sources");
     } forEach _particles;
     // debris has its own sources, for a trail and for the dust, and so have the trees that drop leaves, the strikes that burn,
-    // the fires around the players, the streamers and the plumes.
-    // A deleted source is still in the game until the next frame, and bursts end all the time. So it looks again for a second
+    // the fires around the players, the streamers and the plumes
     private _sources = [];
-    private _fnc_getSources = {
+    isNil {
         private _others = [];
         { _others append (_x get "sources"); _others append (_x get "bursts") } forEach (missionNamespace getVariable ["storm_sfx_debris_objects", []]);
         { _others append ((_y select 1) apply { _x select 0 }) } forEach ((storm_core_placement_client getOrDefault ["leaves", createHashMap]) getOrDefault ["shown", createHashMap]);
@@ -338,7 +337,10 @@ autotest_presets_fnc_checkValues = {
         } forEach ["streamers", "plumes"];
         _sources = allMissionObjects "#particlesource" - _others;
     };
-    [{ params ["_fnc_getSources", "_expectedSources"]; isNil _fnc_getSources; count _sources isEqualTo _expectedSources }, 1, [_fnc_getSources, _expectedSources]] call autotest_fnc_waitFor;
+    // A deleted source is still in the game until the next frame, and bursts end all the time. Afterwards it is null, a real leftover isn't
+    private _frame = diag_frameNo;
+    waitUntil { diag_frameNo > _frame + 1 };
+    _sources = _sources select { !isNull _x };
     ["all sources of the presets in the game, and no others", count _sources, _expectedSources] call autotest_fnc_checkEqual;
     // whose are they? The class of a source can't be read, so the log says which places of the effects are close to it
     if ( count _sources isNotEqualTo _expectedSources ) then {
