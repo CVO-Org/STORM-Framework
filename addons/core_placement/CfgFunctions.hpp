@@ -8,6 +8,7 @@ class CfgFunctions {
             class getKey {};
             class getTargets {};
             class groupTargets {};
+            class isTarget {};
             class receiveList {};
             class register {};
             class selectPlaces {};

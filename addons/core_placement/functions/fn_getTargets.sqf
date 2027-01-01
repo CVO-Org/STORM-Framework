@@ -8,7 +8,8 @@
 * Notes:
 * - Who is connected decides whether there is a normal player. One who is dead or a spectator is still there, so the Zeus doesn't
 *   take over until the respawn.
-* - Never counted: the dead, hidden units, headless clients, spectators, and logics without a body.
+* - Never counted: the dead, hidden units, headless clients, spectators, and logics without a body, see
+*   storm_core_placement_fnc_isTarget.
 *
 * Arguments:
 * 0: Units of the players <ARRAY> (default: all players)
@@ -35,11 +36,4 @@ if ( _units isEqualTo [] ) then {
     _units = _units arrayIntersect _units;
 };
 
-_units select {
-    alive _x
-    && { !isObjectHidden _x }
-    // the logics of Zeus and spectator slots
-    && { !(_x isKindOf "VirtualMan_F") }
-    && { getNumber (configOf _x >> "isPlayableLogic") isNotEqualTo 1 }
-    && { !(_x getVariable ["ace_spectator_isSet", false]) }
-}
+_units select { [_x] call FUNC(isTarget) }
