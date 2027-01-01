@@ -201,6 +201,8 @@ Stopping a storm is the same operation with an empty new storm. This fixes the k
 | `storm_core_askOvercast`, `storm_core_answerOvercast` | `CBA_fnc_globalEvent`, then `CBA_fnc_serverEvent` | Overcast of the clients for the warning in the log, see [below](#warnings-before-a-transition) |
 | `storm_fx_weather_rainParams` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Switch between rain and snow, see [Rain parameters](#rain-parameters) |
 | `storm_fx_weather_localValues` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Targets of gusts, waves, lightning and humidity for the clients, which the engine doesn't synchronise |
+| `storm_core_placement_changes` | `CBA_fnc_globalEvent` | What is new, changed or gone in a list of places, see [Shared placement](#shared-placement) |
+| `storm_core_placement_request`, `storm_core_placement_lists` | `CBA_fnc_serverEvent`, then `CBA_fnc_ownerEvent` | A client that has joined or missed a change asks for the whole lists |
 | `storm_sfx_lightning_strike` | `CBA_fnc_serverEvent` | A single strike, requested on any machine |
 | `storm_sfx_lightning_show` | `CBA_fnc_globalEvent` | A strike as every player sees it, and what it sets on fire. Not for late joiners, they see the next one |
 | `storm_sfx_lightning_damage` | `CBA_fnc_targetEvent` | Damage for one unit or vehicle, to the machine where it is local |
@@ -1056,7 +1058,7 @@ Leaves fall from trees near the players and sail away with the wind (#40). Effec
 | `leaves`, `needles`, `bush` | Cloudlet for each kind of plant, `""` for nothing | own leaves | own leaves |
 
 - **Shared code:** groups, choice of the trees, the list and the loops are in `core_placement`, see [Shared placement](#shared-placement). `sfx_leaves` only brings what belongs to leaves: which plants, how many, the fog, and the particles.
-- **The server picks the trees,** every 2 seconds, so all players see the leaves on the same tree. The particles are local and not identical, which is fine. The list goes to every client as a JIP event and is only sent when it changes; the intensity in it moves in steps of 0.1.
+- **The server picks the trees,** every 2 seconds, so all players see the leaves on the same tree. The particles are local and not identical, which is fine. Every client gets the list, and then only what changes in it; the intensity in it moves in steps of 0.1.
 - **Around whom:** the normal players, see [Around whom](#around-whom). A Zeus and a remote-controlled unit only get leaves of their own when no normal player is connected.
 - **Groups:** players within `radius` of each other share their trees. A tree stays for a random time between `lifeMin` and `lifeMax`, then another one takes over, which reads like single gusts. A tree is also dropped when it is destroyed, when no player is within `radius`, or when the intensity goes down.
 - **In fog** (Zorn, 2026-12-28) only trees that can be seen drop leaves: `radius` ends where the sight ends (`storm_core_fnc_getVisibility`), but at least 15 m. In a full sandstorm the sight is about 13 m. Plus trees in a second place upwind of it, up to about twice as far away. Nobody sees those, but the wind carries their leaves past the player. The view distance of the video settings doesn't matter, it is always further than `radius`.
@@ -1120,7 +1122,8 @@ Sand and snow blow over the ground in long, thin bands, in short gusts: the stre
 - **Less intensity** means fewer spots, each as dense as before. In dense fog the spots are only as far away as one can see, at least 15 m, and there are fewer of them.
 - **How they look:** the streaks are flat 3D models, because a billboard turns with the camera. The game can't animate their picture, so many see-through ones slide through each other. They lie parallel to the ground. On a slope they start with the speed of the wind, and a lower or higher weight lets them rise or sink as fast as the ground does (`storm_sfx_blowing_fnc_alignSource`). Heavy streaks that bounce on the ground were tried too: uphill they weren't visible, downhill they took off (video, 2026-12-30).
 - **What is different from particles:** the spots are around the players, not around the camera. A camera far away from all players sees none, and neither does a player more than 100 m above the ground. Someone who drives fast sees fewer: the server only looks every 2 seconds, and by then the car has left the spots behind.
-- **Size of the list** (calculated, not measured): about 100 bytes for a spot, a third of it the name of the preset. A lone group changes about one spot every 2 seconds. With 10 groups apart from each other the list has 120 spots and about 12 KB, and it changes nearly every time: about 6 KB/s for each client, and twice as much because a JIP event of CBA sends its data twice.
+- **Size of the messages** (calculated, not measured): about 115 bytes for a new spot, a third of it the name of the preset, and 5 for one that is gone. A lone group changes about one spot every 2 seconds. 10 groups apart from each other have 120 spots and about 8 changes every 2 seconds: about 0.5 KB/s for each client. If all of them move so fast that every group gets its 6 new spots each time, it is about 3.5 KB/s. The whole list of them, about 12 KB, only goes to a client that joins.
+- **Cost of the search:** a call makes at most 30 tries for all its spots together, each with 9 heights of the ground and up to 2 lines. Where hardly any place is free, a group fills more slowly.
 
 ## Blinking
 
@@ -1672,7 +1675,7 @@ Several effects pick places around the players, each in its own way. The addon `
 
 1. Server: forms groups of players, the same way every time.
 2. Server: picks places for each group by the rule of the effect, not closer than its `distanceMin`, and up to the number its intensity allows.
-3. Server: sends the list when it has changed, also to players who join later.
+3. Server: sends what has changed in the list. Players who join later ask for the whole one.
 4. Client: shows what is near the camera, removes what left the list, and lets the effect keep to its limit.
 
 An effect only brings its rule for a place ("the crown of a tree", "open ground with a free way downwind", "the tallest object nearby") and what to show there.
@@ -1684,7 +1687,10 @@ An effect only brings its rule for a place ("the crown of a tree", "open ground 
 - **Client:** `show` and `hide`. Optional: `getState` decides whether a place is shown and when it is shown anew, `afterTick` is where an effect keeps to its limit.
 - Two keys of the request are optional. `groupRadius` is the distance within which players share their places, normally `radius`. With a smaller one the areas of groups overlap, so the places of other groups within `radius` count too before a group gets a new one. It only holds back new places. What a group loses still depends on its own places alone, so nothing flickers. `stepMax` is how many places a group gets in one tick, or loses because it has too many, normally without a limit.
 - `storm_core_placement_fnc_startLoop` starts the loop when the effect is needed. The loops of the server and the client end by themselves.
-- A place is an object or a position ASL. The list of each type is one JIP event with its own ID, `storm_core_placement_list_<type>`. An empty list takes it away, so a client that joins later gets nothing.
+- A place is an object or a position ASL.
+- **Only changes are sent,** as one global event without JIP: new and changed entries, and which ones are gone. An entry is named by its number in the list, because a reference to an object can become null. So the server and the clients keep the same order, and a new entry goes to the end.
+- **Every change has a number** that goes on counting for each type until the mission ends. A client only takes the change after the last one it knows. An older one is already in its list. With a later one, something is missing, so it asks for the whole lists.
+- **Late joiners** ask for the whole lists in postInit, when all handlers are registered, and ask again after 10 seconds without an answer. The answer has the number of the last change for each type, also for an empty list, so it doesn't matter in which order the answer and the next changes arrive. After the end of a storm the lists are empty.
 - **Single events** like a strike need no type: `getTargets` and `groupTargets` are enough.
 
 #### Around whom

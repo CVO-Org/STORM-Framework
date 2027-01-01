@@ -61,13 +61,14 @@ private _fnc_checkSafe = {
         format ["%1 is safe | can be hurt %2, over water %3, deaths %4, at %5", _name, _canBeHurt, _isOverWater, _deaths, (getPosATL _unit) apply { round _x }]] call _fnc_check;
 };
 
+private _fnc_revision = { storm_core_placement_revisions getOrDefault [TYPE, 0] };
 private _fnc_sent = { (storm_core_placement_server getOrDefault [TYPE, createHashMap]) getOrDefault ["sent", []] };
 
 // the list of a client against the one that the server sent
 private _fnc_compare = {
     params ["_unit", "_test", "_name"];
     private _sent = call _fnc_sent;
-    ([_unit, "placement"] call _fnc_ask) params [["_runs", false], ["_list", []], ["_shown", -1]];
+    ([_unit, "placement"] call _fnc_ask) params [["_runs", false], ["_list", []], ["_shown", -1], "", ["_change", -1]];
     private _isSame = count _list isEqualTo count _sent && {
         _sent findIf {
             (_list select (_sent find _x)) params ["_position", "_data"];
@@ -75,15 +76,17 @@ private _fnc_compare = {
         } isEqualTo -1
     };
     [_test, _isSame && { _sent isNotEqualTo [] }, format ["%1 has the list of the server | %2 of %3 places", _name, count _list, count _sent]] call _fnc_check;
+    [_test, _change isEqualTo call _fnc_revision, format ["%1 has got every change | %2 of %3", _name, _change, call _fnc_revision]] call _fnc_check;
     [_test, _runs && { _shown isEqualTo count _sent }, format ["%1 shows all of them | %2, loop %3", _name, _shown, _runs]] call _fnc_check;
 };
 
 private _fnc_checkNothing = {
     params ["_unit", "_test", "_name", ["_neverShown", false]];
-    ([_unit, "placement"] call _fnc_ask) params [["_runs", true], ["_list", [0]], ["_shown", -1], ["_shows", -1], ["_isStored", true]];
+    ([_unit, "placement"] call _fnc_ask) params [["_runs", true], ["_list", [0]], ["_shown", -1], ["_shows", -1], ["_change", -1]];
     [_test, !_runs && { _list isEqualTo [] } && { _shown isEqualTo 0 }, format ["%1 has no places | loop %2, list %3, shown %4", _name, _runs, _list, _shown]] call _fnc_check;
     if ( _neverShown ) then {
-        [_test, _shows isEqualTo 0 && { !_isStored }, format ["%1 never got any | shown so far %2, stored %3", _name, _shows, _isStored]] call _fnc_check;
+        // the number of the last change came with the empty list, so the server has answered
+        [_test, _shows isEqualTo 0 && { _change isEqualTo call _fnc_revision }, format ["%1 never got any, and knows that there is none | shown so far %2, change %3 of %4", _name, _shows, _change, call _fnc_revision]] call _fnc_check;
     };
 };
 
@@ -113,9 +116,9 @@ private _fnc_compareTrees = {
 
 private _fnc_checkNoLeaves = {
     params ["_unit", "_name"];
-    (([_unit, "placement"] call _fnc_ask) param [5, []]) params [["_runs", true], ["_got", [0]], ["_sources", -1], ["_isStored", true]];
-    ["N04", !_runs && { _got isEqualTo [] } && { _sources isEqualTo 0 } && { !_isStored },
-        format ["%1 has no leaves | loop %2, list %3, particle sources %4, stored %5", _name, _runs, _got, _sources, _isStored]] call _fnc_check;
+    (([_unit, "placement"] call _fnc_ask) param [5, []]) params [["_runs", true], ["_got", [0]], ["_sources", -1]];
+    ["N04", !_runs && { _got isEqualTo [] } && { _sources isEqualTo 0 },
+        format ["%1 has no leaves | loop %2, list %3, particle sources %4", _name, _runs, _got, _sources]] call _fnc_check;
 };
 
 private _fnc_sentFires = { (storm_core_placement_server getOrDefault ["fires", createHashMap]) getOrDefault ["sent", []] };
@@ -148,14 +151,14 @@ private _fnc_checkNoFires = {
     // the lights fade for 6 seconds
     private _isGone = [{
         _state = ([_unit, "placement"] call _fnc_ask) param [7, []];
-        _state isEqualTo [false, [], 0, 0, false]
+        _state isEqualTo [false, [], 0, 0]
     }, 15] call _fnc_waitFor;
-    ["N06", _isGone, format ["%1 has no fires | loop, list, shown, lights, stored: %2", _name, _state]] call _fnc_check;
+    ["N06", _isGone, format ["%1 has no fires | loop, list, shown, lights: %2", _name, _state]] call _fnc_check;
 };
 
 private _fnc_sentStreamers = { (storm_core_placement_server getOrDefault ["streamers", createHashMap]) getOrDefault ["sent", []] };
 
-// The spots of a client against those that the server sent. A group that moves gets others, so it asks again while the list is changing
+// The spots of a client against those that the server sent. They change every few seconds, so it asks again until nothing came in between
 private _fnc_compareStreamers = {
     params ["_unit", "_name"];
     private _sent = [];
@@ -206,9 +209,9 @@ private _fnc_checkNoStreamers = {
     private _state = [];
     private _isGone = [{
         _state = ([_unit, "placement"] call _fnc_ask) param [8, []];
-        _state isEqualTo [false, [], 0, false]
+        _state isEqualTo [false, [], 0]
     }, 10] call _fnc_waitFor;
-    ["N07", _isGone, format ["%1 has no streamers | loop, list, shown, stored: %2", _name, _state]] call _fnc_check;
+    ["N07", _isGone, format ["%1 has no streamers | loop, list, shown: %2", _name, _state]] call _fnc_check;
 };
 
 // ---------------------------------------------------------------- leaves on trees of the terrain, before client 2 joins
@@ -257,9 +260,8 @@ private _roof = lineIntersectsSurfaces [_shedPlace vectorAdd [0, 0, 0.5], _shedP
 ["N07", _roof isNotEqualTo [], format ["a dedicated server sees the roof of a house | %1 surfaces", count _roof]] call _fnc_check;
 deleteVehicle _shed;
 
-// also without a storm, and the spots stay until the end of this part
+// also without a storm. The spots come and go as in one, so the list also changes while client 2 joins
 private _blowing = ["storm_sfx_blowing_SandStreamers"] call storm_sfx_blowing_fnc_getValues;
-{ _blowing set _x } forEach [["lifemin", 3600], ["lifemax", 3600]];
 storm_sfx_blowing_slots = createHashMapFromArray [["mptest_streamers", ["storm_sfx_blowing_SandStreamers", _blowing, 1]]];
 ["streamers"] call storm_core_placement_fnc_startLoop;
 [_player1, "client 1"] call _fnc_compareStreamers;
@@ -294,6 +296,17 @@ uiSleep 3;
 [_player1, "N01", "client 1 after a change"] call _fnc_compare;
 [_player2, "N01", "client 2 after a change"] call _fnc_compare;
 
+// many changes one right after the other: each one only says what is new and what is gone
+for "_i" from 1 to 30 do {
+    mptest_placementCount = 2 + floor random 15;
+    [TYPE] call storm_core_placement_fnc_serverTick;
+};
+mptest_placementCount = 8;
+[TYPE] call storm_core_placement_fnc_serverTick;
+uiSleep 3;
+[_player1, "N01", "client 1 after many changes"] call _fnc_compare;
+[_player2, "N01", "client 2 after many changes"] call _fnc_compare;
+
 // ---------------------------------------------------------------- the end
 mptest_placementCount = 0;
 ["mptest_fires"] call storm_sfx_fires_fnc_remove;
@@ -302,9 +315,8 @@ mptest_placementCount = 0;
 private _ended = [{ [TYPE, "leaves", "fires", "streamers"] findIf { _x in storm_core_placement_server } isEqualTo -1 }, 10] call _fnc_waitFor;
 ["N03", _ended, format ["the loops of the server end | %1, left: %2", _ended, keys storm_core_placement_server]] call _fnc_check;
 uiSleep 3;
-(call mptest_fnc_placementClient) params ["_runs", "", "", "_shows", "_isStored"];
+(call mptest_fnc_placementClient) params ["_runs", "", "", "_shows"];
 ["N03", !_runs && { _shows isEqualTo 0 }, format ["a dedicated server never shows places | loop %1, shown so far %2", _runs, _shows]] call _fnc_check;
-["N03", !_isStored, format ["nothing stored for late joiners | %1", _isStored]] call _fnc_check;
 [_player1, "N03", "client 1"] call _fnc_checkNothing;
 [_player2, "N03", "client 2"] call _fnc_checkNothing;
 if ( _hasTrees ) then {

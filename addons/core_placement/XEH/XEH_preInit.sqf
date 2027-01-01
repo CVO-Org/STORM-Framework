@@ -1,8 +1,13 @@
 #include "..\script_component.hpp"
 
 
-// Clients: the lists come from the server, also for late joiners (one JIP event with a fixed ID for each type).
-// In preInit, because CBA sends the stored JIP events one frame after its postInit
+// Server: a client that has joined or missed a change asks for the whole lists
+if ( isServer ) then {
+    [QGVAR(request), { _this call FUNC(sendAll) }] call CBA_fnc_addEventHandler;
+};
+
+// Clients: every change of a list, and the whole lists they have asked for
 if ( hasInterface ) then {
-    [QGVAR(list), { _this call FUNC(receiveList) }] call CBA_fnc_addEventHandler;
+    [QGVAR(changes), { _this call FUNC(receiveChanges) }] call CBA_fnc_addEventHandler;
+    [QGVAR(lists),   { _this call FUNC(receiveAll) }]     call CBA_fnc_addEventHandler;
 };

@@ -48,7 +48,7 @@ autotest_helper_fnc_leavesShown = { (storm_core_placement_client getOrDefault ["
 autotest_helper_fnc_checkNoLeaves = {
     ["no loop on the server", [{ !("leaves" in storm_core_placement_server) }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
     ["no loop on the client", [{ !("leaves" in storm_core_placement_client) }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
-    ["no JIP event left", isNil { cba_events_eventNamespaceJIP getVariable "storm_core_placement_list_leaves" }] call autotest_fnc_check;
+    ["nothing for late joiners", (["leaves"] call autotest_helper_fnc_placementAnswer) select 1, []] call autotest_fnc_checkEqual;
     private _variables = allVariables missionNamespace select {
         (_x select [0, 17]) == "storm_sfx_leaves_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
@@ -310,7 +310,7 @@ autotest_helper_fnc_checkNoLeaves = {
         [_tree, "storm_sfx_leaves_Storm", 0.5, -1] call storm_sfx_leaves_fnc_addTree;
         ["the server loop runs", "leaves" in storm_core_placement_server] call autotest_fnc_check;
         ["the tree is sent", call autotest_helper_fnc_leavesSent, [[_tree, "storm_sfx_leaves_Storm", 0.5, "leaves"]]] call autotest_fnc_checkEqual;
-        ["late joiners get it", !isNil { cba_events_eventNamespaceJIP getVariable "storm_core_placement_list_leaves" }] call autotest_fnc_check;
+        ["late joiners get it", (["leaves"] call autotest_helper_fnc_placementAnswer) select 1 isNotEqualTo []] call autotest_fnc_check;
         ["the client shows it", [{ count (call autotest_helper_fnc_leavesShown) isEqualTo 1 }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
 
         [_tree, "storm_sfx_leaves_Breeze", 1, -1] call storm_sfx_leaves_fnc_addTree;

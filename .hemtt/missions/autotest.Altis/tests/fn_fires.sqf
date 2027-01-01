@@ -32,7 +32,7 @@ autotest_helper_fnc_checkNoFires = {
     ["no loop on the server", [{ !("fires" in storm_core_placement_server) }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
     // the light fades for 6 seconds
     ["no loop on the client", [{ !("fires" in storm_core_placement_client) }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
-    ["no JIP event left", isNil { cba_events_eventNamespaceJIP getVariable "storm_core_placement_list_fires" }] call autotest_fnc_check;
+    ["nothing for late joiners", (["fires"] call autotest_helper_fnc_placementAnswer) select 1, []] call autotest_fnc_checkEqual;
     private _variables = allVariables missionNamespace select {
         (_x select [0, 16]) == "storm_sfx_fires_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
@@ -156,7 +156,7 @@ autotest_helper_fnc_checkNoFires = {
         ["10 fires burn", [{ count call autotest_helper_fnc_firesActive isEqualTo 10 }, 60] call autotest_fnc_waitFor, count call autotest_helper_fnc_firesActive] call autotest_fnc_check;
         sleep 5;
         ["and no more than that", count call autotest_helper_fnc_firesActive, 10] call autotest_fnc_checkEqual;
-        ["late joiners get the list", !isNil { cba_events_eventNamespaceJIP getVariable "storm_core_placement_list_fires" }] call autotest_fnc_check;
+        ["late joiners get the list", (["fires"] call autotest_helper_fnc_placementAnswer) select 1 isNotEqualTo []] call autotest_fnc_check;
         ["none close to the player", (call autotest_helper_fnc_firesActive) select { (_x select 0) distance2D player < 49 }, []] call autotest_fnc_checkEqual;
 
         [0] call storm_core_fnc_stop;

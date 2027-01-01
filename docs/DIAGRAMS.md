@@ -167,7 +167,7 @@ sequenceDiagram
 - Effect presets that are in no config (made by a script, an Eden module, or by a storm that changes a single value like `fog_viewDistance`) travel inside the state under `presets`, so a late joiner has their values before the loop starts.
 - After the storm has ended, the list is empty and a new client gets nothing.
 - Single events are not repeated: a late joiner does not see a lightning strike or a piece of debris that is already in the air, only the next one.
-- The places of `core_placement`, the trees with leaves, the fires and the spots of the streamers, are kept for late joiners too: one event `storm_core_placement_list` for each type, with the ID `storm_core_placement_list_<type>`. It is taken away when the list is empty.
+- The places of `core_placement`, the trees with leaves, the fires and the spots of the streamers, are not in the list of CBA. The server only sends their changes, and a late joiner asks it for the whole lists: `storm_core_placement_request`, answered with `storm_core_placement_lists`.
 - Two more events of `fx_weather` are kept for late joiners with their own fixed ID: `storm_fx_weather_rainParams` (rain or snow) and `storm_fx_weather_localValues` (gusts, waves, lightning and humidity, which the game does not send to clients).
 
 ## 6. The life of one slot
@@ -247,7 +247,7 @@ flowchart LR
 
 - `core` knows no effect by name. An effect add-on puts a class into `CfgStorm_Effects` with `runOn` and the names of its functions, and its presets into `CfgStorm_EffectPresets`. `core` only calls these functions (`fn_callEffect.sqf`).
 - A storm skips the effects that are not loaded, with a line in the log. `presets` needs the add-ons of the effects its storms use, and the effects with a Zeus module need `modules`.
-- `core_placement` knows no effect by name either. An effect registers a type with its rule for a place and what to show there. The server then picks the places and sends the list, and every client shows those near its camera. The leaves, the fires and the streamers use all of this. Lightning and debris are single events, so they only ask it around whom they come down, and who can be harmed. The fog only asks who counts as a player.
+- `core_placement` knows no effect by name either. An effect registers a type with its rule for a place and what to show there. The server then picks the places and sends the changes of the list, and every client shows those near its camera. The leaves, the fires and the streamers use all of this. Lightning and debris are single events, so they only ask it around whom they come down, and who can be harmed. The fog only asks who counts as a player.
 - The effects on the server that players have to see send their own events: `storm_sfx_lightning_show`, `storm_sfx_debris_show`, and the two events of `fx_weather` named in part 5.
 - `dev` holds the preset editor and the feedback scenario (#246). Before that, they were the add-ons `editor` and `feedback`.
 - The plan to rename the add-ons by what they are (`core_` for engines, `fx_` for effects) is in [DESIGN.md](DESIGN.md). This picture shows the names of today.
