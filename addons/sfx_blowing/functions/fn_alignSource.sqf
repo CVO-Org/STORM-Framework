@@ -11,9 +11,8 @@
 
 /*
 * Author: Zorn
-* Turns the next particles of a source along the wind, if their CfgCloudlets class has "storm_fx_particle_alongWind = 1". The game can only
-* do that for particles of the type "SpaceObject", and only by script. Each call also tilts them a bit to one side and takes another
-* model from "storm_fx_particle_shapes" than the call before, and the wind takes some along faster than others. The game can't animate the
+* Client: turns the next streaks of a source along the wind. The game can only do that for particles of the type "SpaceObject", and only by
+* script. Each call also tilts them a bit to one side and takes another model from "storm_sfx_blowing_shapes" of the class than the call before, and the wind takes some along faster than others. The game can't animate the
 * picture of such a particle, but see-through streaks that slide through each other change their look all the time. Everything else stays
 * as in the class.
 * On a slope the streak lies parallel to the ground and flies along it. It starts with the speed of the wind, and its weight keeps it at the
@@ -22,29 +21,28 @@
 * Arguments:
 * 0: Particle source <OBJECT>
 * 1: Class in CfgCloudlets that the source already has <STRING>
-* 2: Number of the model from the call before <NUMBER> (default: -1)
-* 3: The way: [metres it rises per metre, upright vector of the ground, seconds until something is in it] <ARRAY> (default: flat)
+* 2: Number of the model from the call before, -1 for none <NUMBER>
+* 3: The way: [metres it rises per metre, upright vector of the ground, seconds until something is in it] <ARRAY>
 *
 * Return Value:
-* Number of the model, -1 if the class doesn't lie along the wind <NUMBER>
+* Number of the model <NUMBER>
 *
 * Example:
-* [_source, "storm_fx_particle_SnowBands"] call storm_fx_particle_fnc_alignSource
+* [_source, "storm_sfx_blowing_SnowStreamers", -1, [0, [0, 0, 1], 5]] call storm_sfx_blowing_fnc_alignSource
 *
 * Public: No
 */
 
-params ["_source", "_cloudlet", ["_last", -1], ["_way", []]];
-_way params [["_rise", 0], ["_normal", [0, 0, 1]], ["_seconds", -1]];
+params ["_source", "_cloudlet", "_last", "_way"];
+_way params ["_rise", "_normal", "_seconds"];
 
 private _config = configFile >> "CfgCloudlets" >> _cloudlet;
-if ( getNumber (_config >> QGVAR(alongWind)) isNotEqualTo 1 ) exitWith { -1 };
 
 // vectors in the class are {x, up, y}
 private _fnc_vector = { getArray (_config >> _this) params ["_x1", "_up", "_y1"]; [_x1, _y1, _up] };
 private _fnc_number = { getNumber (_config >> _this) };
 
-// not all in exactly the same direction, and not all level: storm_fx_particle_fnc_moveSources calls this again and again
+// not all in exactly the same direction, and not all level: this runs again and again during a burst
 private _angle = windDir - 4 + random 8;
 private _direction = vectorNormalized [sin _angle, cos _angle, _rise];
 // more, and the edge of a streak just above the ground would be in it: the widest are 1 m to each side
@@ -63,7 +61,7 @@ private _weight = "weight" call _fnc_number;
 private _velocity = "moveVelocity" call _fnc_vector;
 private _lifeTime = "lifeTime" call _fnc_number;
 // some live longer than others
-if ( _seconds > 0 ) then { _lifeTime = _lifeTime min ((_seconds - ("lifeTimeVar" call _fnc_number)) max 1) };
+_lifeTime = _lifeTime min ((_seconds - ("lifeTimeVar" call _fnc_number)) max 1);
 
 if ( abs _rise > FLAT ) then {
     private _climb = _rise * vectorMagnitude wind;
