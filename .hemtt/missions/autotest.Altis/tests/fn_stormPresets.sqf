@@ -152,10 +152,11 @@ autotest_presets_fnc_createUnit = {
 // everything of every effect is gone, and weather, fog and AI are as before
 autotest_presets_fnc_checkClean = {
     params ["_before", "_unit", ["_hasWeather", true]];
-    // what a strike has set on fire goes on for up to 3 minutes after the storm, and the marks on the ground stay for up to 10. The lightning suite lets a fire end by itself
-    call storm_core_fnc_clearMarks;
-    { [_x select 0, true] call storm_sfx_lightning_fnc_extinguish } forEach +(missionNamespace getVariable ["storm_sfx_lightning_fires", []]);
+    // also takes away the marks on the ground, which would stay for up to 10 minutes
     [8] call autotest_helper_fnc_checkClean;
+    // What a strike has set on fire goes on for up to 3 minutes after the storm. Only now: until the storm has ended, a strike can start
+    // another fire. The lightning suite lets a fire end by itself
+    { [_x select 0, true] call storm_sfx_lightning_fnc_extinguish } forEach +(missionNamespace getVariable ["storm_sfx_lightning_fires", []]);
 
     // right away, the game can start its own rain again later
     if ( _hasWeather ) then {
