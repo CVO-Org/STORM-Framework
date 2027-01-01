@@ -5,8 +5,8 @@ class CfgCloudlets {
     // All vectors are {x, up, y}, not {x, y, up}
     class EGVAR(fx_particle,base);
 
-    // Sand streak: a long, thin, torn streak of sand that the wind carries just above the ground.
-    // The source stands still for a moment (burstTime in CfgStorm.hpp), so the wind draws a line of streaks
+    // Sand streak: a long, thin, torn streak of sand that flies just above the ground.
+    // The source stands still for a moment (burstTime in CfgStorm.hpp), so the streaks that fly off make a band
     class GVAR(SandStreamers): EGVAR(fx_particle,base) {
         // a flat 3D object that lies along the wind. As a billboard it turned with the camera, and lay across the view of someone who
         // looked along the wind
@@ -23,8 +23,9 @@ class CfgCloudlets {
 
         position[] = {0, 0, 0};
         positionVar[] = {0.8, 0.02, 0.8};
+        // storm_sfx_blowing_fnc_alignSource sets the velocity. A random one would push the streaks sideways
         moveVelocity[] = {0, 0, 0};
-        moveVelocityVar[] = {0.5, 0, 0.5};
+        moveVelocityVar[] = {0, 0, 0};
         circleRadius = 0;
         circleVelocity[] = {0, 0, 0};
 
@@ -34,10 +35,11 @@ class CfgCloudlets {
         rotationVelocity = 0;
         rotationVelocityVar = 0;
 
-        // as heavy as the air, and carried by the wind faster than the clouds
+        // As heavy as the air, so it floats. And nothing slows it down or takes it along: it keeps the velocity from its start. With
+        // rubbing, a streak lies across its way when the wind turns (#275)
         weight = 1.275;
         volume = 1;
-        rubbing = 5;
+        rubbing = 0;
 
         // metres long. It can't fade in and out, so it grows and shrinks
         size[] = {0, 4, 6, 7, 8, 5, 0};

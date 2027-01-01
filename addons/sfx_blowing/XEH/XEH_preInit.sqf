@@ -23,7 +23,7 @@
     }],
     ["show",           { params ["_spot"]; [_spot] call FUNC(startBurst) }],
     ["hide",           { params ["_data"]; deleteVehicle (_data select 0) }],
-    // another direction, tilt and model all the time, so no two streaks in a row look the same
+    // another speed, tilt and model all the time, so no two streaks in a row look the same
     ["afterTick",      {
         params ["_shown"];
         {
