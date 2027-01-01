@@ -188,18 +188,18 @@ autotest_modifiers_changed = {
         ["modifiers that aren't an array are rejected", storm_core_revision, _revision] call autotest_fnc_checkEqual;
 
         // the same storm with other modifiers
-        [STORM, 0, 0.5, [["Red", 0.5]]] call storm_core_fnc_request;
+        [STORM, 0, 1, [["Red", 0.5]]] call storm_core_fnc_request;
         private _slots = storm_core_state get "slots";
-        ["new colour with its coefficient", (_slots get SLOT_CC) select [1, 3], ["storm_fx_post_CC_Sand_Red", 1, 0.25]] call autotest_fnc_checkEqual;
-        ["the fog is the one of the storm again", [{ abs ((call (_this select 0)) - 200) > 20 }, 10, [_sight]] call autotest_fnc_waitFor, call _sight] call autotest_fnc_check;
+        ["new colour with its coefficient", (_slots get SLOT_CC) select [1, 3], ["storm_fx_post_CC_Sand_Red", 1, 0.5]] call autotest_fnc_checkEqual;
+        ["the fog is the one of the storm again", [{ abs ((call (_this select 0)) - 55) < 5 }, 10, [_sight]] call autotest_fnc_waitFor, call _sight] call autotest_fnc_check;
     }, 40],
 
     ["Everything is as before", {
         [0] call storm_core_fnc_stop;
         ["effects have ended", [{ isNil "storm_core_state" }, 20] call autotest_fnc_waitFor] call autotest_fnc_check;
+        [5] call autotest_helper_fnc_checkClean;
         storm_core_addedPresets = nil;
         storm_core_classCache = nil;
-        [5] call autotest_helper_fnc_checkClean;
         autotest_modifiers_slots = nil;
         autotest_modifiers_sight = nil;
         autotest_modifiers_changed = nil;

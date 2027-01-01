@@ -72,7 +72,10 @@
                 ["autotest_storm_A", "Storm A"],
                 ["autotest_storm_B", "Storm A"],
                 ["autotest_storm_Mixed", "autotest_storm_Mixed"],
-                ["autotest_storm_Modifiers", "autotest_storm_Modifiers"]
+                ["autotest_storm_Modifiers", "autotest_storm_Modifiers"],
+                ["autotest_storm_OtherFog", "autotest_storm_OtherFog"],
+                ["autotest_storm_NoFog", "autotest_storm_NoFog"],
+                ["autotest_storm_SameFog", "autotest_storm_SameFog"]
             ]
         ] call autotest_fnc_checkEqual;
 
