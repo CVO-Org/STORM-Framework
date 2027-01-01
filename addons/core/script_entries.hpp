@@ -2,7 +2,7 @@
 // Include it at the top of the CfgStorm.hpp of an effect addon:
 //     #include "\zrn\storm\addons\core\script_entries.hpp"
 // Every entry that a preset of the effect has needs a definition, except effect, slot and scope. See "Types and limits of the values"
-// in extras\design\DESIGN.md and storm_core_fnc_checkEntry.
+// in docs\DESIGN.md and storm_core_fnc_checkEntry.
 // The texts are in the stringtable of the addon: STR_<prefix>_<addon>_entry_<NAME> and STR_<prefix>_<addon>_entry_<NAME>_desc
 
 #define ENTRY_TEXTS(NAME) \

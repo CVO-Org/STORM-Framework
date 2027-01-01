@@ -7,7 +7,7 @@
 *
 * Notes:
 * - An entry without a definition, or with fixed = 1, can't be changed.
-* - Types: number, string, enum, bool, array, color, class. See "Types and limits of the values" in extras\design\DESIGN.md.
+* - Types: number, string, enum, bool, array, color, class. See "Types and limits of the values" in docs\DESIGN.md.
 * - array: elementType is "number" (default, with min and max), "string" or "any".
 * - allowEmpty = 1 also allows "" for every type.
 *

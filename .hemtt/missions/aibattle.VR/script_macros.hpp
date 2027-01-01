@@ -11,7 +11,7 @@
 #define SQUAD_OFFSET 30
 #define UNIT_SPACING 5
 
-// of every soldier, as in the measurement "How well the AI sees and hits" in extras\design\DESIGN.md
+// of every soldier, as in the measurement "How well the AI sees and hits" in docs\DESIGN.md
 #define SKILL 0.7
 // the same on both sides. No grenades and no launchers, so every shot is a bullet
 #define SQUAD ["B_Soldier_SL_F", "B_Soldier_F", "B_soldier_AR_F", "B_Soldier_F", "B_Soldier_F", "B_soldier_AR_F", "B_Soldier_F", "B_Soldier_F"]

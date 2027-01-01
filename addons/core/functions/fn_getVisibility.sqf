@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* How far one can see in the fog right now, in metres. The formula was measured in pictures, see "Fog" in extras/design/WEATHER-ENGINE.md.
+* How far one can see in the fog right now, in metres. The formula was measured in pictures, see "Fog" in docs/WEATHER-ENGINE.md.
 * The view distance of the video settings doesn't count.
 *
 * Notes:

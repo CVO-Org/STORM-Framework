@@ -13,6 +13,7 @@ Use the issue templates (Bug Report / Feature Request). For bugs, the mod versio
    `pr/new`, `pr/improvement`, `pr/fix`, `pr/settings`, `pr/translation`, `pr/docs`, `pr/maintenance`, `pr/cleanup`, `pr/breaking` (in addition to a main label), `pr/ignore`.
    If you can't set labels, the maintainer will add them.
 5. Fill in the PR template, including how you tested the change.
+6. When your change alters how a storm starts, changes or ends, which add-on does what, or where data is kept, update the diagrams in [docs/DIAGRAMS.md](docs/DIAGRAMS.md) in the same PR.
 
 ## Development setup
 - Install [HEMTT](https://hemtt.dev): `winget install BrettMayson.HEMTT`
