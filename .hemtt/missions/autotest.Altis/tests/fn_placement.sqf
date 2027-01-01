@@ -121,8 +121,10 @@ autotest_helper_fnc_placementUnregister = {
         ["also without stand-ins", [] call storm_core_placement_fnc_getTargets, [player]] call autotest_fnc_checkEqual;
 
         _second setVariable ["bis_fnc_moduleRemoteControl_owner", player];
-        ["a unit that a Zeus controls doesn't count", [player, _normal, _second] call _fnc_targets, [_normal]] call autotest_fnc_checkEqual;
-        ["also when the Zeus is alone", [player, _second] call _fnc_targets, [player]] call autotest_fnc_checkEqual;
+        ["a unit that a Zeus controls doesn't count next to a normal player", [player, _normal, _second] call _fnc_targets, [_normal]] call autotest_fnc_checkEqual;
+        ["it counts when the Zeus is alone", [player] call _fnc_targets, [player, _second]] call autotest_fnc_checkEqual;
+        ["only once, even if it is in the list of players", [player, _second] call _fnc_targets, [player, _second]] call autotest_fnc_checkEqual;
+        ["it never counts as a normal player", [_second, _normal] call _fnc_targets, [_normal]] call autotest_fnc_checkEqual;
         _second setVariable ["bis_fnc_moduleRemoteControl_owner", nil];
         ["released, it counts again", [player, _normal, _second] call _fnc_targets, [_normal, _second]] call autotest_fnc_checkEqual;
 
