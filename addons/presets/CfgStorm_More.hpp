@@ -44,8 +44,9 @@
 
         weather = QEGVAR(fx_weather,GroundBlizzard);
         fog_viewDistance = 130;
-        particles[] = {QEGVAR(fx_particle,SnowHaze), QEGVAR(fx_particle,SnowPuffs)};
+        particles[] = {QEGVAR(fx_particle,SnowHaze)};
         blowing[] = {QEGVAR(sfx_blowing,SnowStreamers)};
+        plumes[] = {QEGVAR(sfx_blowing,SnowPlumes)};
         sounds[] = {QEGVAR(fx_sound,WindBursts)};
         class postProcessing {
             colorCorrections = QEGVAR(fx_post,CC_ColdSnow);
