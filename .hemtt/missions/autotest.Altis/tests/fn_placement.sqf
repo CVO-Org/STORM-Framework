@@ -103,6 +103,46 @@ autotest_helper_fnc_placementUnregister = {
         call autotest_helper_fnc_placementDelete;
     }],
 
+    ["Who counts as a player", {
+        // AI units stand in for normal players, the player is the Zeus
+        private _fnc_targets = { [_this] call storm_core_placement_fnc_getTargets };
+        private _normal = [10, 0, 0] call autotest_helper_fnc_placementUnit;
+        private _second = [20, 0, 0] call autotest_helper_fnc_placementUnit;
+        ["condition: no Zeus yet", [allCurators, isNull getAssignedCuratorLogic player], [[], true]] call autotest_fnc_checkEqual;
+        ["normal players count", [player, _normal] call _fnc_targets, [player, _normal]] call autotest_fnc_checkEqual;
+
+        private _curator = (createGroup [sideLogic, true]) createUnit ["ModuleCurator_F", [0, 0, 0], [], 0, "NONE"];
+        autotest_placementObjects pushBack _curator;
+        player assignCurator _curator;
+        ["condition: the player is a Zeus", [{ !isNull getAssignedCuratorLogic player }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        ["a Zeus next to a normal player doesn't count", [player, _normal] call _fnc_targets, [_normal]] call autotest_fnc_checkEqual;
+        ["a Zeus alone counts", [player] call _fnc_targets, [player]] call autotest_fnc_checkEqual;
+        ["also without stand-ins", [] call storm_core_placement_fnc_getTargets, [player]] call autotest_fnc_checkEqual;
+
+        _second setVariable ["bis_fnc_moduleRemoteControl_owner", player];
+        ["a unit that a Zeus controls doesn't count", [player, _normal, _second] call _fnc_targets, [_normal]] call autotest_fnc_checkEqual;
+        ["also when the Zeus is alone", [player, _second] call _fnc_targets, [player]] call autotest_fnc_checkEqual;
+        _second setVariable ["bis_fnc_moduleRemoteControl_owner", nil];
+        ["released, it counts again", [player, _normal, _second] call _fnc_targets, [_normal, _second]] call autotest_fnc_checkEqual;
+
+        _second hideObject true;
+        ["a hidden unit doesn't count", [player, _normal, _second] call _fnc_targets, [_normal]] call autotest_fnc_checkEqual;
+        _normal setVariable ["ace_spectator_isSet", true];
+        ["a spectator is still there: nobody counts, not even the Zeus", [player, _normal] call _fnc_targets, []] call autotest_fnc_checkEqual;
+        _normal setVariable ["ace_spectator_isSet", nil];
+
+        // an AI unit, never the player
+        _normal setDamage 1;
+        [{ !alive _this }, 5, _normal] call autotest_fnc_waitFor;
+        ["a dead normal player: nobody counts, not even the Zeus", [player, _normal] call _fnc_targets, []] call autotest_fnc_checkEqual;
+
+        // the other suites need a game without a Zeus
+        unassignCurator _curator;
+        call autotest_helper_fnc_placementDelete;
+        ["the Zeus is gone", [{ allCurators isEqualTo [] && { isNull getAssignedCuratorLogic player } }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+    }],
+
     ["Picking places", {
         // the finder returns these, whatever it is asked for, and writes down the question
         autotest_placementFound = [];
