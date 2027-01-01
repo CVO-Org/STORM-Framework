@@ -31,8 +31,8 @@ class CfgStorm_Effects {
             ENTRY_NUMBER(placeHeight,0,10,0.01,"m");
             ENTRY_NUMBER(burstTime,0.5,30,0.1,"s");
             ENTRY_NUMBER(pauseTime,0,60,0.5,"s");
-            ENTRY_NUMBER(lifeMin,5,600,5,"s");
-            ENTRY_NUMBER(lifeMax,5,600,5,"s");
+            ENTRY_NUMBER(lifeMin,5,600,1,"s");
+            ENTRY_NUMBER(lifeMax,5,600,1,"s");
         };
     };
 };
@@ -64,8 +64,8 @@ class CfgStorm_EffectPresets {
         burstTime = 2.5;
         pauseTime = 4;
         // seconds a spot stays. Every spot gets a random time in between
-        lifeMin = 20;
-        lifeMax = 40;
+        lifeMin = 8;
+        lifeMax = 16;
     };
 
     // Streamers: long, thin bands of sand or snow over the ground. About 100 live streaks around a group at full intensity

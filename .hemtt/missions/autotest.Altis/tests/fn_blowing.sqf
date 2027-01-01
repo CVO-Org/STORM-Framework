@@ -112,7 +112,7 @@ autotest_helper_fnc_checkNoStreamers = {
             private _values = [_x] call storm_sfx_blowing_fnc_getValues;
             private _numbers = ["spots", "interval", "radius", "windtime", "height", "placeheight", "bursttime", "pausetime", "lifemin", "lifemax"];
             [_x + ": all numbers are numbers", _numbers select { !((_values getOrDefault [_x, ""]) isEqualType 0) }, []] call autotest_fnc_checkEqual;
-            [_x + ": 12 spots for 20 to 40 s", ["spots", "lifemin", "lifemax"] apply { _values get _x }, [12, 20, 40]] call autotest_fnc_checkEqual;
+            [_x + ": 12 spots for 8 to 16 s", ["spots", "lifemin", "lifemax"] apply { _values get _x }, [12, 8, 16]] call autotest_fnc_checkEqual;
 
             private _day = configFile >> "CfgCloudlets" >> _values get "cloudlet";
             private _night = configFile >> "CfgCloudlets" >> _values get "cloudletnight";
@@ -257,9 +257,9 @@ autotest_helper_fnc_checkNoStreamers = {
         ["6 in the first run", count _first, 6] call autotest_fnc_checkEqual;
         private _full = [[player]] call _fnc_fill;
         ["a lone player gets 12, and not more", count _full, 12] call autotest_fnc_checkEqual;
-        ["each stays for 20 to 40 s", _full select { (_x select 2) < 120 || { (_x select 2) > 140 } }, []] call autotest_fnc_checkEqual;
-        ["they stay the next time", [[player], 1, _full, 110] call _fnc_pick, _full] call autotest_fnc_checkEqual;
-        ["half the intensity, half of them", count ([[player], 0.5, _full, 110] call _fnc_pick), 6] call autotest_fnc_checkEqual;
+        ["each stays for 8 to 16 s", _full select { (_x select 2) < 108 || { (_x select 2) > 116 } }, []] call autotest_fnc_checkEqual;
+        ["they stay the next time", [[player], 1, _full, 104] call _fnc_pick, _full] call autotest_fnc_checkEqual;
+        ["half the intensity, half of them", count ([[player], 0.5, _full, 104] call _fnc_pick), 6] call autotest_fnc_checkEqual;
 
         private _fnc_unit = {
             private _unit = createGroup civilian createUnit ["C_man_1", autotest_base vectorAdd _this, [], 0, "CAN_COLLIDE"];
@@ -276,13 +276,41 @@ autotest_helper_fnc_checkNoStreamers = {
         ["two groups far apart have their own", count ([[player, _far]] call _fnc_fill), 24] call autotest_fnc_checkEqual;
         { deleteVehicle _x } forEach [_next, _close, _far];
 
+        // metres east of a unit for each of its spots
+        private _fnc_east = {
+            params ["_unit", "_spots"];
+            private _unitX = (getPosASL _unit) select 0;
+            _spots apply { (_x select 0 select 0) - _unitX }
+        };
+        private _around = [player, _full] call _fnc_east;
+        ["someone who stands has them all around", selectMin _around < 0 && { selectMax _around > 0 }, _around] call autotest_fnc_check;
+
+        // an AI drives away to the east
+        private _driver = [45, 0, 0] call _fnc_unit;
+        private _car = createVehicle ["C_Offroad_01_F", (getPosATL player) vectorAdd [40, 0, 0], [], 0, "CAN_COLLIDE"];
+        _car setDir 90;
+        _driver moveInDriver _car;
+        [{ _this setVelocity [10, 0, 0]; (velocity _this select 0) > 7 }, 5, _car] call autotest_fnc_waitFor;
+        private _speed = 0;
+        private _ahead = [];
+        isNil {
+            _speed = (velocity vehicle _driver) select 0;
+            _ahead = [_driver, [[_driver]] call _fnc_fill] call _fnc_east;
+        };
+        ["condition: the car drives", _speed > 5, _speed] call autotest_fnc_check;
+        // 2.5 s ahead, and 20 m around that
+        ["someone who drives has them ahead", count _ahead isEqualTo 12 && { { _x > 0 } count _ahead >= 9 }, _ahead] call autotest_fnc_check;
+        ["within the radius around the place after 2.5 s", _ahead select { abs (_x - 2.5 * _speed) > 20.5 }, []] call autotest_fnc_checkEqual;
+        _car deleteVehicleCrew _driver;
+        deleteVehicle _car;
+
         // the same, without new ones
         private _without = +(storm_core_placement_types get "streamers");
         _without set ["findPlaces", { [] }];
         ["condition: the wind turns by 10 degrees", [10, 100] call autotest_helper_fnc_blowingWind, wind] call autotest_fnc_check;
-        ["10 degrees: they stay", count ([[player], 1, _full, 110, _without] call _fnc_pick), 12] call autotest_fnc_checkEqual;
+        ["10 degrees: they stay", count ([[player], 1, _full, 104, _without] call _fnc_pick), 12] call autotest_fnc_checkEqual;
         ["condition: the wind turns by 30 degrees", [10, 120] call autotest_helper_fnc_blowingWind, wind] call autotest_fnc_check;
-        ["30 degrees: all are dropped", [[player], 1, _full, 110, _without] call _fnc_pick, []] call autotest_fnc_checkEqual;
+        ["30 degrees: all are dropped", [[player], 1, _full, 104, _without] call _fnc_pick, []] call autotest_fnc_checkEqual;
 
         private _isValid = storm_core_placement_types get "streamers" get "isValid";
         ["condition: wind to the north", [10, 5] call autotest_helper_fnc_blowingWind, wind] call autotest_fnc_check;

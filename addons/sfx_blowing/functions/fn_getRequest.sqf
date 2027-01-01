@@ -53,7 +53,7 @@ createHashMapFromArray [
     ["distanceMin", 0],
     ["lifeMin",     _values get "lifemin"],
     ["lifeMax",     _values get "lifemax"],
-    ["margin",      MARGIN],
+    ["leadTime",    LEAD_TIME],
 
     ["preset",      _name],
     ["windTime",    _values get "windtime"],

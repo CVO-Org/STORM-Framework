@@ -18,8 +18,8 @@
 #define STEP_MAX 6
 // Players share their spots within this part of the radius. Further apart, the one at the edge would see too few
 #define GROUP_SHARE 0.5
-// A spot stays while it is at most this many times further away than a new one, so it doesn't go when a player takes a few steps
-#define MARGIN 1.5
+// Seconds that the spots are ahead of a player who moves. Without it nearly all of them stay behind and still count
+#define LEAD_TIME 2.5
 // Degrees that the wind may turn before a spot is dropped. The gusts of a storm turn it by less than half of it
 #define TURN_MAX 15
 // Metres around a player in which there are always spots, also in the densest fog. The same as for the particles

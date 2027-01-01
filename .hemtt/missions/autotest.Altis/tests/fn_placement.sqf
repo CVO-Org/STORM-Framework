@@ -274,6 +274,80 @@ autotest_helper_fnc_placementUnregister = {
         autotest_placementInvalid = nil;
     }],
 
+    ["Places ahead of someone who moves", {
+        autotest_placementFound = [];
+        autotest_placementAsked = [];
+        private _definition = createHashMapFromArray [
+            ["findPlaces", { autotest_placementAsked pushBack (_this select 0); autotest_placementFound apply { [_x, "data"] } }],
+            ["isValid",    { true }]
+        ];
+        private _fnc_pick = {
+            params ["_targets", "_active", ["_more", []]];
+            autotest_placementAsked = [];
+            private _request = createHashMapFromArray ([["count", 3], ["radius", 20], ["groupRadius", 5], ["distanceMin", 0], ["lifeMin", 1000], ["lifeMax", 1000]] + _more);
+            [_targets, _request, _active, _definition, 0] call storm_core_placement_fnc_selectPlaces
+        };
+        private _lead = [["leadTime", 2.5]];
+
+        // an AI in a car, which drives away from the player
+        private _driver = [45, 0, 0] call autotest_helper_fnc_placementUnit;
+        private _car = createVehicle ["C_Offroad_01_F", (getPosATL player) vectorAdd [40, 0, 0], [], 0, "CAN_COLLIDE"];
+        _car setDir 90;
+        _driver moveInDriver _car;
+        private _other = [40, -60, 0] call autotest_helper_fnc_placementUnit;
+        [{ _this setVelocity [10, 0, 0]; (velocity _this select 0) > 7 }, 5, _car] call autotest_fnc_waitFor;
+
+        // in one go: the car moves on
+        private _speed = 0;
+        private _results = createHashMap;
+        isNil {
+            private _velocity = velocity _car;
+            _speed = _velocity select 0;
+            private _now = getPosASL _driver;
+            private _later = _now vectorAdd [2.5 * _speed, 2.5 * (_velocity select 1), 0];
+            private _behind = [_now vectorAdd [-15, 0, 0], "behind", 1000];
+            private _front = [_later vectorAdd [15, 0, 0], "front", 1000];
+
+            _results set ["kept", ([[_driver], [_behind, _front], _lead] call _fnc_pick) apply { _x select 1 }];
+            _results set ["asked", (autotest_placementAsked param [0, [0, 0, 0]]) distance2D _later];
+            _results set ["keptWithout", ([[_driver], [_behind, _front]] call _fnc_pick) apply { _x select 1 }];
+            _results set ["askedWithout", (autotest_placementAsked param [0, [0, 0, 0]]) distance2D _now];
+
+            // new ones: only those around the later place
+            autotest_placementFound = [_now vectorAdd [-15, 0, 0], _later vectorAdd [15, 0, 0]];
+            _results set ["new", ([[_driver], [], _lead] call _fnc_pick) apply { _x select 0 }];
+            _results set ["newWithout", ([[_driver], []] call _fnc_pick) apply { _x select 0 }];
+            _results set ["places", +autotest_placementFound];
+
+            // three places of someone who stands near the later place: they count for the car too
+            _other setPosASL (_later vectorAdd [0, 14, 0]);
+            private _theirs = [-1, 0, 1] apply { [_later vectorAdd [_x, 16, 0], "other", 1000] };
+            autotest_placementFound = [-3, 0, 3] apply { _now vectorAdd [_x, -3, 0] };
+            _results set ["shared", ([[_driver, _other], _theirs, _lead] call _fnc_pick) apply { _x select 1 }];
+            _results set ["sharedWithout", count ([[_driver, _other], _theirs] call _fnc_pick)];
+
+            autotest_placementFound = [];
+            [[_other], [], _lead] call _fnc_pick;
+            _results set ["askedStanding", (autotest_placementAsked param [0, [0, 0, 0]]) distance2D _other];
+        };
+        ["condition: the car drives", _speed > 5, _speed] call autotest_fnc_check;
+        ["leadTime: what is ahead stays, what is behind goes", _results get "kept", ["front"]] call autotest_fnc_checkEqual;
+        ["leadTime: the finder is asked for the place after this time", _results get "asked" < 0.2, _results get "asked"] call autotest_fnc_check;
+        ["without it, the place of now counts", _results get "keptWithout", ["behind"]] call autotest_fnc_checkEqual;
+        ["without it, the finder is asked for the place of now", _results get "askedWithout" < 0.2, _results get "askedWithout"] call autotest_fnc_check;
+        ["leadTime: a new one is ahead", _results get "new", [_results get "places" select 1]] call autotest_fnc_checkEqual;
+        ["without it, a new one is near the place of now", _results get "newWithout", [_results get "places" select 0]] call autotest_fnc_checkEqual;
+        ["leadTime: places of others count around the later place", _results get "shared", ["other", "other", "other"]] call autotest_fnc_checkEqual;
+        ["without it, they are too far away to count", _results get "sharedWithout", 6] call autotest_fnc_checkEqual;
+        ["leadTime: nothing changes for someone who stands", _results get "askedStanding" < 0.2, _results get "askedStanding"] call autotest_fnc_check;
+
+        _car deleteVehicleCrew _driver;
+        deleteVehicle _car;
+        call autotest_helper_fnc_placementDelete;
+        autotest_placementFound = nil;
+        autotest_placementAsked = nil;
+    }],
+
     ["Groups of another size, and one place after the other", {
         autotest_placementFound = [];
         autotest_placementAsked = [];

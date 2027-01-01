@@ -261,7 +261,7 @@ private _roof = lineIntersectsSurfaces [_shedPlace vectorAdd [0, 0, 0.5], _shedP
 deleteVehicle _shed;
 
 // also without a storm. The spots come and go as in one, so the list also changes while client 2 joins
-private _blowing = ["storm_sfx_blowing_SandStreamers"] call storm_sfx_blowing_fnc_getValues;
+private _blowing = +(["storm_sfx_blowing_SandStreamers"] call storm_sfx_blowing_fnc_getValues);
 storm_sfx_blowing_slots = createHashMapFromArray [["mptest_streamers", ["storm_sfx_blowing_SandStreamers", _blowing, 1]]];
 ["streamers"] call storm_core_placement_fnc_startLoop;
 [_player1, "client 1"] call _fnc_compareStreamers;
@@ -284,6 +284,9 @@ if ( _hasTrees ) then {
 [_player1, "client 1, after client 2 has joined"] call _fnc_compareFires;
 [_player2, "client 2, a late joiner"] call _fnc_compareStreamers;
 [_player1, "client 1, after client 2 has joined"] call _fnc_compareStreamers;
+// for the bursts the spots have to stay longer than it takes to watch them. The old ones are gone after 16 s
+{ _blowing set _x } forEach [["lifemin", 600], ["lifemax", 600]];
+uiSleep 20;
 [_player2, "client 2, a late joiner"] call _fnc_checkBursts;
 [_player1, "client 1"] call _fnc_checkBursts;
 
