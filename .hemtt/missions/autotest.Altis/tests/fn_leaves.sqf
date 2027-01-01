@@ -87,8 +87,8 @@ autotest_helper_fnc_checkNoLeaves = {
         ["a preset of another effect is rejected", count (["autotest_other"] call storm_sfx_leaves_fnc_getValues), 0] call autotest_fnc_checkEqual;
 
         {
-            [_x + " uses the leaves", isClass (configFile >> "CfgStorm_Presets" >> _x >> "leaves")] call autotest_fnc_check;
-        } forEach ["storm_presets_Duststorm_Green", "storm_presets_Thunderstorm", "storm_presets_Gale", "storm_presets_Monsoon", "storm_presets_Hurricane"];
+            [_x + " uses the leaves", getText (configFile >> "CfgStorms" >> _x >> "leaves") isNotEqualTo ""] call autotest_fnc_check;
+        } forEach ["Sandstorm", "Thunderstorm", "Gale", "Monsoon", "Hurricane"];
 
         {
             [_x + ": a module class", isClass (configFile >> "CfgVehicles" >> _x)] call autotest_fnc_check;
@@ -471,9 +471,9 @@ autotest_helper_fnc_checkNoLeaves = {
 
     ["Through a storm", {
         // which plants of the terrain it picks is random. This checks the chain and the cleanup
-        storm_core_classCache set ["cfgstorm_presets/autotest_leaves", createHashMapFromArray [
+        storm_core_classCache set ["cfgstorms/autotest_leaves", createHashMapFromArray [
             ["classname", "autotest_leaves"], ["scope", 2], ["displayname", ""],
-            ["leaves", createHashMapFromArray [ ["presets", ["storm_sfx_leaves_Storm"]], ["coef", 1] ]]
+            ["leaves", "storm_sfx_leaves_Storm"]
         ]];
         ["autotest_leaves", 2, 1] call storm_core_fnc_request;
         ["the slot arrives", [{ count (missionNamespace getVariable ["storm_sfx_leaves_slots", createHashMap]) > 0 }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;

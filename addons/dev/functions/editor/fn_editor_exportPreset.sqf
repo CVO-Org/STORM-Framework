@@ -9,7 +9,7 @@
 * - The editor only knows the presets of the mods. So the storm starts from the nearest storm of a mod, and each effect preset of
 *   the mission becomes the nearest preset of a mod with the values that differ from it.
 * - Nearest: the class it inherits from in the config, if that is one of a mod, or the one it was added from by script
-*   (storm_core_fnc_addEffectPreset, storm_core_fnc_addStormPreset). Otherwise the preset of a mod of the same effect with the
+*   (storm_core_fnc_addEffectPreset, storm_core_fnc_addStorm). Otherwise the preset of a mod of the same effect with the
 *   fewest different values, and for a storm the first storm of a mod.
 * - Values the preset of the mod doesn't have, and fixed values, can't be changed in the editor and are left out. So the
 *   fallback prefers a preset with the same fixed values (cloudlet, sounds, type of post-processing).
@@ -17,9 +17,10 @@
 * - In multiplayer only the server can write to the clipboard. On a client, copy the return value from the debug console.
 * - Each preset of a mod at most once per effect: two stackable presets from the same parent would share their values in the
 *   editor. The second one gets the next nearest preset.
+* - Modifiers aren't exported, the editor doesn't know them.
 *
 * Arguments:
-* 0: Storm preset, not case-sensitive: from the mission, a mod or added by script <STRING>
+* 0: Storm, not case-sensitive: from the mission, a mod or added by script <STRING>
 * 1: Copy to the clipboard <BOOL> (default: true)
 *
 * Return Value:
@@ -33,7 +34,7 @@
 
 params [ ["_storm", "", [""]], ["_copy", true, [true]] ];
 
-private _preset = ["CfgStorm_Presets", _storm] call EFUNC(core,loadClass);
+private _preset = ["CfgStorms", _storm] call EFUNC(core,loadClass);
 if ( count _preset isEqualTo 0 ) exitWith {
     WARNING_1("Storm '%1' can't be exported: it doesn't exist",_storm);
     ""
@@ -87,23 +88,24 @@ private _fnc_differences = {
 };
 
 // the base storm
-private _base = ["CfgStorm_Presets", _storm] call _fnc_modParent;
+private _base = ["CfgStorms", _storm] call _fnc_modParent;
 if ( _base isEqualTo "" ) then { _base = _preset getOrDefault ["addedfrom", ""] };
-if ( _base isEqualTo "" || { !(["CfgStorm_Presets", _base] call _fnc_isMod) } ) then {
-    _base = configName (("getNumber (_x >> 'scope') isEqualTo 2" configClasses (configFile >> "CfgStorm_Presets")) param [0, configNull]);
+if ( _base isEqualTo "" || { !(["CfgStorms", _base] call _fnc_isMod) } ) then {
+    _base = configName (("getNumber (_x >> 'scope') isEqualTo 2" configClasses (configFile >> "CfgStorms")) param [0, configNull]);
 };
-private _baseValues = [configFile >> "CfgStorm_Presets" >> _base] call EFUNC(core,readClass);
+private _baseEffects = [[configFile >> "CfgStorms" >> _base, true] call EFUNC(core,readClass)] call FUNC(editor_baseEffects);
+private _ownEffects = [_storm] call FUNC(editor_baseEffects);
 
 private _effects = [];
 private _changed = [];
-private _groups = keys _preset select { (_preset get _x) isEqualType createHashMap };
 {
-    private _group = _preset get _x;
     private _effect = _x;
+    private _group = _y;
+    private _baseGroup = _baseEffects get _effect;
     private _presets = [];
     {
         private _name = _x;
-        private _values = ["CfgStorm_EffectPresets", _name] call EFUNC(core,loadClass);
+        private _values = +(["CfgStorm_EffectPresets", _name] call EFUNC(core,loadClass));
         if ( count _values isEqualTo 0 ) then { continue };
         private _mod = ["CfgStorm_EffectPresets", _values get "classname"] call _fnc_modParent;
         // added by script: the preset it was added from, which may be added itself
@@ -129,23 +131,21 @@ private _groups = keys _preset select { (_preset get _x) isEqualType createHashM
         };
         if ( _mod isEqualTo "" ) then { continue };
         _presets pushBack _mod;
+        // the entries that the storms change, like fog_viewDistance
+        _values merge [(_group get "values") getOrDefault [toLowerANSI _name, createHashMap], true];
+        _modValues merge [(_baseGroup get "values") getOrDefault [toLowerANSI _mod, createHashMap], true];
         private _differences = ([_effect, _values, _modValues] call _fnc_differences) select { (_x select 0) in _modValues };
         _differences sort true;
         if ( _differences isNotEqualTo [] ) then { _changed pushBack [_mod, _differences] };
-    } forEach ([_group get "presets"] param [0, [], [[]]]);
+    } forEach (_group get "presets");
 
-    private _coef = [_group get "coef"] param [0, 1, [0]];
-    private _baseGroup = _baseValues getOrDefault [_effect, createHashMap];
-    private _basePresets = ([_baseGroup getOrDefault ["presets", []]] param [0, [], [[]]]) apply { toLowerANSI _x };
+    private _coef = _group get "coef";
+    private _basePresets = (_baseGroup get "presets") apply { toLowerANSI _x };
     private _hasValues = _presets findIf { private _p = _x; _changed findIf { (_x select 0) == _p } > -1 } > -1;
-    if ( _hasValues || { (_presets apply { toLowerANSI _x }) isNotEqualTo _basePresets } || { _coef isNotEqualTo (_baseGroup getOrDefault ["coef", 1]) } ) then {
+    if ( _hasValues || { (_presets apply { toLowerANSI _x }) isNotEqualTo _basePresets } || { _coef isNotEqualTo (_baseGroup get "coef") } ) then {
         _effects pushBack [_effect, _presets, _coef];
     };
-} forEach _groups;
-// effects of the base storm that the storm doesn't have
-{
-    if ( (_baseValues get _x) isEqualType createHashMap && { !(_x in _groups) } ) then { _effects pushBack [_x, [], 1] };
-} forEach keys _baseValues;
+} forEach _ownEffects;
 _effects sort true;
 _changed sort true;
 

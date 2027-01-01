@@ -59,9 +59,9 @@ autotest_helper_fnc_checkNoSounds = {
 autotest_helper_fnc_soundStorm = {
     params ["_name", "_presets"];
     if ( isNil "storm_core_classCache" ) then { storm_core_classCache = createHashMap };
-    storm_core_classCache set ["cfgstorm_presets/" + toLowerANSI _name, createHashMapFromArray [
+    storm_core_classCache set ["cfgstorms/" + toLowerANSI _name, createHashMapFromArray [
         ["classname", _name], ["scope", 2], ["displayname", ""],
-        ["sound", createHashMapFromArray [ ["presets", _presets apply { "storm_fx_sound_" + _x }], ["coef", 1] ]]
+        ["sounds", _presets apply { "storm_fx_sound_" + _x }]
     ]];
 };
 
@@ -86,29 +86,35 @@ autotest_helper_fnc_soundStorm = {
         storm_fx_sound_wind set ["next", 0];
         ["steady wind", [_fnc_playing, 3] call autotest_fnc_waitFor, storm_fx_sound_wind] call autotest_fnc_check;
 
-        private _nextGust = storm_fx_sound_wind get "nextGust";
+        // the wind needs many seconds to get to what setWind has set, see WEATHER-ENGINE.md. So the average is compared with the wind that is there
         setWind [0, 14, true];
-        ["a gust on top", [{ (storm_fx_sound_wind get "nextGust") > _this }, 5, _nextGust max CBA_missionTime] call autotest_fnc_waitFor, storm_fx_sound_wind] call autotest_fnc_check;
+        ["condition: wind", [{ vectorMagnitude wind > 5 }, 40] call autotest_fnc_waitFor, wind] call autotest_fnc_check;
+        isNil {
+            storm_fx_sound_wind set ["average", vectorMagnitude wind / 2];
+            storm_fx_sound_wind set ["nextGust", 0];
+        };
+        ["a gust on top", [{ (storm_fx_sound_wind get "nextGust") > 0 }, 3] call autotest_fnc_waitFor, [wind, storm_fx_sound_wind]] call autotest_fnc_check;
 
+        // below 2 m/s there is nothing to hear
         setWind [0, 0, true];
-        uiSleep 2;
-        storm_fx_sound_wind set ["average", 0];
+        ["condition: no wind", [{ vectorMagnitude wind < 1.8 }, 60] call autotest_fnc_waitFor, wind] call autotest_fnc_check;
+        storm_fx_sound_wind set ["average", vectorMagnitude wind];
         storm_fx_sound_wind set ["next", 0];
         private _playing = +(storm_fx_sound_wind get "playing");
         uiSleep 3;
         ["nothing new without wind", (storm_fx_sound_wind get "playing") - _playing, []] call autotest_fnc_checkEqual;
         { stopSound _x } forEach _playing;
         setWind [0, 0, false];
-    }, 20],
+    }, 130],
 
     ["Presets", {
         // storms of this suite, the effect presets are the real ones
         storm_core_classCache = createHashMap;
         {
             _x params ["_name", "_presets"];
-            storm_core_classCache set ["cfgstorm_presets/" + toLowerANSI _name, createHashMapFromArray [
+            storm_core_classCache set ["cfgstorms/" + toLowerANSI _name, createHashMapFromArray [
                 ["classname", _name], ["scope", 2], ["displayname", ""],
-                ["sound", createHashMapFromArray [ ["presets", _presets apply { "storm_fx_sound_" + _x }], ["coef", 1] ]]
+                ["sounds", _presets apply { "storm_fx_sound_" + _x }]
             ]];
         } forEach [
             ["sound_Both",    ["WindLong", "WindBursts"]],

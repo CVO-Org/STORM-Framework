@@ -29,22 +29,21 @@ class CfgFunctions {
     };
 };
 
-// The effects of storm_presets_Sandstorm that change how the AI fights, alone and together. No wind and no particles
-class CfgStorm_Presets {
-    import storm_presets_base from CfgStorm_Presets;
-
-    class aibattle_skill: storm_presets_base {
+// The effects of the sandstorm that change how the AI fights, alone and together. No wind and no particles
+class CfgStorms {
+    class aibattle_skill {
         scope = 2;
         displayName = "AI battle: skills only";
-        class ai_skill: ai_skill { presets[] = {"storm_sfx_skill_reducedVisibility"}; coef = 1; };
+        ai_skill = "storm_sfx_skill_reducedVisibility";
     };
-    class aibattle_fog: storm_presets_base {
+    class aibattle_fog {
         scope = 2;
         displayName = "AI battle: fog only";
-        class fog: fog { presets[] = {"storm_fx_weather_fog_Layer_13"}; };
+        fog_viewDistance = 13;
+        fog_halfHeight = 44;
     };
     class aibattle_both: aibattle_fog {
         displayName = "AI battle: fog and skills";
-        class ai_skill: ai_skill { presets[] = {"storm_sfx_skill_reducedVisibility"}; coef = 1; };
+        ai_skill = "storm_sfx_skill_reducedVisibility";
     };
 };

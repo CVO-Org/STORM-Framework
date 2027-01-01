@@ -229,14 +229,14 @@ storms_fnc_views = {
 };
 
 storms_fnc_isDusty = {
-    params ["_preset"];
-    private _particles = ((["CfgStorm_Presets", _preset] call storm_core_fnc_getPreset) getOrDefault ["particle", createHashMap]) getOrDefault ["presets", []];
+    params ["_name", "_modifiers"];
+    private _particles = ([_name, _modifiers] call storm_core_fnc_getStorm) getOrDefault ["particles", []];
     _particles findIf { !("_snow" in toLowerANSI _x) || { "snowburst" in toLowerANSI _x } } isNotEqualTo -1
 };
 
 // Does the script get a picture while the monitor is off? Only with -MonitorTest
 storms_fnc_monitorTest = {
-    ["storm_presets_Sandstorm", 0, 1] call storm_core_fnc_request;
+    ["Sandstorm", 0, 1] call storm_core_fnc_request;
     uiSleep FILL_DUST;
     { [_x] call pictures_fnc_shot } forEach ["monitor-on-1", "monitor-on-2"];
     ["display", "off"] call pictures_fnc_log;
@@ -293,12 +293,14 @@ storms_fnc_monitorTest = {
     private _dustUntil = 0;
     {
         private _storm = _x;
-        private _preset = "storm_presets_" + _storm;
-        private _dusty = [_preset] call storms_fnc_isDusty;
+        // "Sandstorm+Red": with a modifier
+        private _modifiers = _storm splitString "+";
+        private _name = _modifiers deleteAt 0;
+        private _dusty = [_name, _modifiers] call storms_fnc_isDusty;
         {
             private _intensity = _x;
             ["step", _storm, str _intensity] call pictures_fnc_log;
-            if !( [_preset, 0, _intensity] call storm_core_fnc_handleRequest ) then { ["ERROR", "request failed", _preset] call pictures_fnc_log };
+            if !( [_name, 0, _intensity, _modifiers] call storm_core_fnc_handleRequest ) then { ["ERROR", "request failed", _storm] call pictures_fnc_log };
 
             // until the new particles are there and the dust of the last storm is gone
             private _ready = time + ([FILL_SNOW, FILL_DUST] select _dusty);

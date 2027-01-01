@@ -50,7 +50,7 @@
 
 .EXAMPLE
     .\tools\pictures.ps1 storms
-    .\tools\pictures.ps1 storms -Storm SnowStorm,SnowStorm_Calm -Intensity 100 -Time day,dusk,night -Name snow_test1
+    .\tools\pictures.ps1 storms -Storm Snowstorm,CalmSnowfall,Sandstorm+Red -Intensity 100 -Time day,dusk,night -Name snow_test1
     .\tools\pictures.ps1 storms -Storm all -View foot -Overcast 1 -Terrain livonia
     .\tools\pictures.ps1 storms -Storm Gale -View town,forest,hill -Time morning,day,dusk,night     pictures for the documentation
     .\tools\pictures.ps1 storms -Storm Sandstorm,Sandstorm_fog70 -View foot,inside      see tools\pictures\storms\variants.hpp
@@ -75,8 +75,8 @@ param(
     [string] $Series = 'storms',
 
     # --- what to take pictures of. Lists with commas
-    # storms: names without "storm_presets_", or all. Also the variants in tools\pictures\storms\variants.hpp
-    [string[]] $Storm = @('Sandstorm', 'SnowStorm'),
+    # storms: names, with a modifier as in Sandstorm+Red, or all. Also the variants in tools\pictures\storms\variants.hpp
+    [string[]] $Storm = @('Sandstorm', 'Snowstorm'),
     # storms: percent
     [string[]] $Intensity = @('25', '50', '100'),
     # storms: foot, across and along (the wind), car, inside, air (all at the runway), town, forest, hill (on foot)
@@ -152,11 +152,20 @@ $View = @(Select-Known $View @('foot', 'across', 'along', 'car', 'inside', 'air'
 $Time = @(Select-Known $Time @('morning', 'day', 'dusk', 'night') 'time')
 $Preset = @(Split-List $Preset)
 $Profiles = @(Split-List $Profiles)
-$knownStorms = @(Select-String -Path (Join-Path $root 'addons\presets\CfgStorm*.hpp') -Pattern '^\s*class GVAR\((\w+)\)' |
-    ForEach-Object { $_.Matches[0].Groups[1].Value } | Where-Object { $_ -ne 'base' })
-$variants = @(Select-String -Path (Join-Path $PSScriptRoot 'pictures\storms\variants.hpp') -Pattern '^\s*class storm_presets_(\w+)' |
+# Every storm of the mod, then the same with each of its modifiers: Sandstorm, Sandstorm+LessFog. Base classes give theirs to their storms
+$modifiers = @{}
+$stormClass = ''
+$knownStorms = @(foreach ($line in (Get-Content (Join-Path $root 'addons\presets\CfgStorm.hpp'), (Join-Path $root 'addons\presets\CfgStorm_More.hpp'))) {
+    if ($line -match '^    class (\w+)(?:: (\w+))?') {
+        $stormClass = $Matches[1]
+        $modifiers[$stormClass] = @(if ($Matches[2]) { $modifiers[$Matches[2]] })
+        if ($stormClass -notmatch 'Base') { $stormClass }
+    } elseif ($line -match '^            class (\w+) \{') { $modifiers[$stormClass] += $Matches[1] }
+})
+$knownStorms = @(foreach ($known in $knownStorms) { $known; $modifiers[$known] | Where-Object { $_ } | ForEach-Object { "$known+$_" } })
+$variants = @(Select-String -Path (Join-Path $PSScriptRoot 'pictures\storms\variants.hpp') -Pattern '^    class (?!variant_)(\w+)' |
     ForEach-Object { $_.Matches[0].Groups[1].Value })
-$stormList = @(Split-List $Storm) -replace '^storm_presets_', ''
+$stormList = @(Split-List $Storm)
 $Storm = if ($stormList -contains 'all') { $knownStorms } else { @(Select-Known $stormList ($knownStorms + $variants) 'storm') }
 $percents = @(foreach ($text in (Split-List $Intensity)) {
     $value = 0
@@ -178,7 +187,7 @@ function New-Round([string] $world, [int[]] $intensities, [double] $clouds) {
             # 40 s to look for the places on the terrain
             $sum = 20 + $View.Count * ($perView + 7) + $(if ($View | Where-Object { $_ -in 'town', 'forest', 'hill' }) { 40 } else { 0 })
             foreach ($storm in $Storm) {
-                $fill = if ($storm -like 'Snow*') { 15 } else { 35 }
+                $fill = if ($storm -match 'Snow|Whiteout') { 15 } else { 35 }
                 $sum += $intensities.Count * ($standing * ($fill + $perView) + $moving * (17 + $perView) + 2)
             }
             if ($MonitorTest) { 190 } else { $sum }
@@ -878,7 +887,7 @@ $look = if ($MonitorTest) {
         '- Do particles, fog, sky and colours fit together, or does one of them stand out?',
         '- foot: single particles should not look like dots or squares right in front of the camera.',
         '- car and air: are there particles ahead, or does the storm stay behind? From the air: the fog is the same at every altitude, can you still see anything?',
-        '- Is the fog right? The storms use the simple fog 0.9 (SnowStorm_lessFog 0.7), and 0.9 was only an estimate. If not, which of the fog pictures fits better?',
+        '- Is the fog right? fog_viewDistance in addons\presets says how far one sees in each storm. If not, which of the fog pictures fits better?',
         '- town, forest and hill: do particles and leaves fit to houses and trees? Is the view free, and does it show the place?',
         '- morning, dusk and night: do dust and snow glow in the dark? Are the lamps visible through the storm?',
         '- none-...: the same view without the storm, with the clouds of that intensity.',
@@ -908,14 +917,14 @@ $look = if ($MonitorTest) {
     }
     'visibility' {
         '- Up to which plate can you still see a difference between black and grey? visibility.csv has the brightness of each.',
-        '- Even_... and Layer_... are the presets of the mod with the intensity in percent. The other names are fogs of the engine without the mod: density, decay and base above the camera.',
+        '- Even_... and Layer_... are the fog of the mod: view distance in metres, then the intensity in percent. The other names are fogs of the engine without the mod: density, decay and base above the camera.',
         '- The same storm on several terrains: are the same plates visible?'
     }
     'fog' {
-        '- Even_25 is the fog of the storms, and an estimate. Is it too thin or too thick? Compare it with Even_55 and Layer_13.',
-        '- Compare low and high of the same preset: they have to be similar.',
-        '- air: with the dynamic fog, the sky should be clearer than at low.',
-        '- The same preset on several terrains: is one of them much thicker? Livonia is much thinner, that is known (#63).'
+        '- The number is the view distance in metres. Is it about right, or is the fog too thin or too thick?',
+        '- Compare low and high of the same fog: they have to be similar.',
+        '- air: with Layer_..., the sky should be clearer than at low.',
+        '- The same fog on several terrains: is one of them much thicker? Livonia is much thinner, that is known (#63).'
     }
 } }
 

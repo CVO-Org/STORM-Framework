@@ -2,18 +2,18 @@
 
 /*
 * Author: Zorn
-* Lists all usable storm presets or effect presets: those of the mission first, then those of the mods, then the presets
-* that were added by storm_core_fnc_addEffectPreset or storm_core_fnc_addStormPreset.
-* Every name appears once and base classes (scope is not 2) are left out.
+* Lists all usable storms or effect presets: those of the mission first, then those of the mods, then those that were added by
+* storm_core_fnc_addEffectPreset or storm_core_fnc_addStorm.
+* Every name appears once. Base classes (scope is not 2) and effect presets that a storm has made from its values are left out.
 *
 * Arguments:
-* 0: Root class, "CfgStorm_EffectPresets" or "CfgStorm_Presets" <STRING>
+* 0: Root class, "CfgStorm_EffectPresets" or "CfgStorms" <STRING>
 *
 * Return Value:
-* [class name, display name] per preset. Without a display name it is the class name <ARRAY>
+* [class name, display name] each. Without a display name it is the class name <ARRAY>
 *
 * Example:
-* ["CfgStorm_Presets"] call storm_core_fnc_listPresets
+* ["CfgStorms"] call storm_core_fnc_listPresets
 *
 * Public: Yes
 */
@@ -26,7 +26,7 @@ private _presets = [];
 {
     private _name = configName _x;
 
-    // the mission comes first, so a mod class with the same name is replaced
+    // the mission comes first, a mod can have a class with the same name
     if ( (_seen pushBackUnique toLowerANSI _name) isEqualTo -1 ) then { continue };
 
     private _preset = [_root, _name] call FUNC(loadClass);
@@ -43,11 +43,11 @@ private _presets = [];
 
 private _variable = switch ( _root ) do {
     case "CfgStorm_EffectPresets": { QGVAR(addedPresets) };
-    case "CfgStorm_Presets": { QGVAR(addedStorms) };
+    case "CfgStorms": { QGVAR(addedStorms) };
     default { "" };
 };
 if ( _variable isNotEqualTo "" && { !isNil _variable } ) then {
-    private _added = values (missionNamespace getVariable _variable) apply { [_x get "classname", _x get "displayname"] };
+    private _added = values (missionNamespace getVariable _variable) select { !(_x getOrDefault ["derived", false]) } apply { [_x get "classname", _x get "displayname"] };
     _added sort true;
     _presets append _added;
 };

@@ -1,4 +1,4 @@
-    // Included at the end of CfgCloudlets: sand that can be seen moving, for Sandstorm_Drift.
+    // Included at the end of CfgCloudlets: sand that can be seen moving, for the modifier Drift of Sandstorm.
     // GVAR(Dust) is spread over 35 to 100 m, and in the fog of a storm nothing is visible at that distance. These stay close to
     // the player, so a few hundred of each are enough. All vectors are {x, up, y}.
     // Lamps light up a particle as a whole, but not the fog. So the classes for the night are smaller, darker and fainter.

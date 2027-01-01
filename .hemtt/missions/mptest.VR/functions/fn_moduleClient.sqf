@@ -3,7 +3,7 @@
 * A client that is a Zeus uses the dialog of the storm module (scheduled). The module is created here, like one that a Zeus places.
 *
 * Arguments:
-* 0: Storm preset <STRING>
+* 0: Storm <STRING>
 * 1: Duration in minutes <NUMBER>
 * 2: Intensity in percent <NUMBER>
 *

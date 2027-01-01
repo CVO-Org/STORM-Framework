@@ -13,14 +13,14 @@ class CfgStorm_EffectPresets {
     };
 };
 
-class CfgStorm_Presets {
-    import storm_presets_Sandstorm from CfgStorm_Presets;
-    import storm_presets_SnowStorm from CfgStorm_Presets;
+class CfgStorms {
+    import Sandstorm from CfgStorms;
+    import Snowstorm from CfgStorms;
 
-    class moments_Sandstorm: storm_presets_Sandstorm {
-        class blink { presets[] = {"moments_blink"}; coef = 1; };
+    class moments_Sandstorm: Sandstorm {
+        blink = "moments_blink";
     };
-    class moments_SnowStorm: storm_presets_SnowStorm {
-        class blink { presets[] = {"moments_blink"}; coef = 1; };
+    class moments_Snowstorm: Snowstorm {
+        blink = "moments_blink";
     };
 };

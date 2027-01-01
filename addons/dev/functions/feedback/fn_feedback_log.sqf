@@ -18,7 +18,7 @@
 * None
 *
 * Example:
-* ["storm", storm_dev_feedback_round, "storm_presets_Sandstorm"] call storm_dev_fnc_feedback_log;
+* ["storm", storm_dev_feedback_round, "Sandstorm"] call storm_dev_fnc_feedback_log;
 *
 * Public: No
 */

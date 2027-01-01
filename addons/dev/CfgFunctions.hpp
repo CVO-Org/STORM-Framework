@@ -28,6 +28,8 @@ class CfgFunctions {
             class editor_onUnload {};
             class editor_open {};
             class editor_place {};
+            class editor_presetType {};
+            class editor_presetValues {};
             class editor_refresh {};
             class editor_request {};
             class editor_resetRow {};
@@ -41,6 +43,7 @@ class CfgFunctions {
             class editor_showTab {};
             class editor_showValue {};
             class editor_toEntry {};
+            class editor_toStorm {};
 
         };
 

@@ -5,13 +5,13 @@ author = "Zorn";
 enableDebugConsole = 1;
 debriefing = 0;
 
-// one storm per picture, with nothing but fog
-class CfgStorm_Presets {
-    class shots_Even_350  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Even_350"}; }; };
-    class shots_Even_130  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Even_130"}; }; };
-    class shots_Even_55  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Even_55"}; }; };
-    class shots_Even_25  { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Even_25"}; }; };
-    class shots_Layer_45 { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Layer_45"}; }; };
-    class shots_Layer_25 { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Layer_25"}; }; };
-    class shots_Layer_13 { scope = 2; class fog { presets[] = {"storm_fx_weather_fog_Layer_13"}; }; };
+// one storm per picture, with nothing but fog: even, or a layer that gets thinner with altitude. The number is the view distance in metres
+class CfgStorms {
+    class shots_Even_350  { scope = 2; fog_viewDistance = 350; };
+    class shots_Even_130  { scope = 2; fog_viewDistance = 130; };
+    class shots_Even_55  { scope = 2; fog_viewDistance = 55; };
+    class shots_Even_25  { scope = 2; fog_viewDistance = 25; };
+    class shots_Layer_45 { scope = 2; fog_viewDistance = 45; fog_halfHeight = 44; };
+    class shots_Layer_25 { scope = 2; fog_viewDistance = 25; fog_halfHeight = 44; };
+    class shots_Layer_13 { scope = 2; fog_viewDistance = 13; fog_halfHeight = 44; };
 };

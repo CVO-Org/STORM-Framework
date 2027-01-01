@@ -30,10 +30,10 @@ private _combo = _display displayCtrl IDC_EDITOR_BASE;
     _x params ["_class", "_displayName"];
     private _index = _combo lbAdd _displayName;
     _combo lbSetData [_index, _class];
-    private _description = (["CfgStorm_Presets", _class] call EFUNC(core,loadClass)) getOrDefault ["description", ""];
+    private _description = (["CfgStorms", _class] call EFUNC(core,loadClass)) getOrDefault ["description", ""];
     _combo lbSetTooltip [_index, ([_description, _class] - [""]) joinString toString [10]];
     if ( _class == (_settings getOrDefault ["base", ""]) ) then { _combo lbSetCurSel _index };
-} forEach ((["CfgStorm_Presets"] call EFUNC(core,listPresets)) select { !((_x select 0) regexMatch "storm_dev_editor_.*/i") });
+} forEach ((["CfgStorms"] call EFUNC(core,listPresets)) select { !((_x select 0) regexMatch "storm_dev_editor_.*/i") });
 // the storm of the settings may be gone, for example after a mod was unloaded
 if ( lbCurSel _combo isEqualTo -1 && { lbSize _combo > 0 } ) then {
     _combo lbSetCurSel 0;

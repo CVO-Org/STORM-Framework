@@ -7,6 +7,7 @@ class CfgStorm_Effects {
         onApply = QFUNC(apply);
         onUpdate = QFUNC(update);
         onRemove = QFUNC(remove);
+        property = "interference";
         slot = "interference";
 
         class entries {

@@ -25,7 +25,7 @@ class CfgPatches {
 
 
 // The storms
-#include "CfgStorm_Presets.hpp"
+#include "CfgStorms.hpp"
 
 // The parts of the storms, one file per effect
 class CfgStorm_EffectPresets {

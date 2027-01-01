@@ -9,7 +9,7 @@
 * In multiplayer it first asks all clients for their overcast and uses the lowest, which is the worst case.
 *
 * Arguments:
-* 0: Storm preset <STRING>
+* 0: Storm <STRING>
 * 1: Duration in seconds <NUMBER>
 * 2: Intensity, 0..1 <NUMBER>
 * 3: Slots of the storm, as from storm_core_fnc_getStormSlots <HASHMAP>
@@ -18,7 +18,7 @@
 * None
 *
 * Example:
-* ["storm_presets_SnowStorm", 600, 0.75, _slots] call storm_core_fnc_logWarnings
+* ["Snowstorm", 600, 0.75, _slots] call storm_core_fnc_logWarnings
 *
 * Public: No
 */

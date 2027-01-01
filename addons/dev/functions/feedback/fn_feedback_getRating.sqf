@@ -5,13 +5,13 @@
 * The last rating of a storm, from the profile or this session. For the fields see fn_save.sqf.
 *
 * Arguments:
-* 0: Storm preset <STRING>
+* 0: Storm <STRING>
 *
 * Return Value:
 * The rating, empty without one <HASHMAP>
 *
 * Example:
-* ["storm_presets_Sandstorm"] call storm_dev_fnc_feedback_getRating;
+* ["Sandstorm"] call storm_dev_fnc_feedback_getRating;
 *
 * Public: No
 */

@@ -1,114 +1,155 @@
-// The storms that come with the mod. How to add own ones in a mission: extras\examples\description.ext
-class CfgStorm_Presets {
-    // One class per effect. A value is reached at intensity 1, coef makes an effect weaker than the rest of the storm.
+// The storms that come with the mod. How to add own ones or own modifiers in a mission: extras\examples\description.ext
+class CfgStorms {
+    // All values are those at intensity 1. An effect that isn't in a storm stays as it is in the mission.
+    // <property>_coef makes an effect weaker or stronger than the rest of the storm, 0 to 1.5
     // All particle presets of a storm together: at most about 15,000 live particles, see "Particle limit" in docs\DESIGN.md
-    class GVAR(base) {
+    class StormBase {
         scope = 0;                                  // 0: base class, 2: usable
         displayName = "";                           // name in the lists of the modules
         description = "";                           // one or two sentences, shown as the tooltip there
-
-        class weather  { presets[] = {}; coef = 1; };
-        class fog      { presets[] = {}; coef = 1; };
-        class particle { presets[] = {}; coef = 1; };
-        class sound    { presets[] = {}; coef = 1; };
-        class post     { presets[] = {}; coef = 1; };
-        class ai_skill { presets[] = {}; coef = 1; };
     };
 
 
     // --- Sand and dust: about 2,300 particles
-    class GVAR(Sandstorm): GVAR(base) {
+    class Sandstorm: StormBase {
         scope = 2;
         displayName = CSTRING(Sandstorm);
         description = CSTRING(Sandstorm_desc);
 
-        class weather: weather   { presets[] = {QEGVAR(fx_weather,Sandstorm)}; };
-        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Layer_13)}; };
-        class particle: particle { presets[] = {QEGVAR(fx_particle,Dust_35), QEGVAR(fx_particle,Dust_High), QEGVAR(fx_particle,SandBands), QEGVAR(fx_particle,SandGrains)}; };
-        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindBursts)}; };
-        class post: post         { presets[] = {QEGVAR(fx_post,CC_Mars_Storm), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
-        class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
-        class blink              { presets[] = {QEGVAR(sfx_blink,Sand)}; coef = 1; };
-        class leaves             { presets[] = {QEGVAR(sfx_leaves,Storm)}; coef = 0.5; };
-        class debris             { presets[] = {QEGVAR(sfx_debris,Debris)}; coef = 0.3; };
+        weather = QEGVAR(fx_weather,Sandstorm);
+        fog_viewDistance = 30;
+        particles[] = {QEGVAR(fx_particle,Dust_35), QEGVAR(fx_particle,Dust_High), QEGVAR(fx_particle,SandBands), QEGVAR(fx_particle,SandGrains)};
+        sounds[] = {QEGVAR(fx_sound,WindBursts)};
+        class postProcessing {
+            colorCorrections = QEGVAR(fx_post,CC_Mars_Storm);
+            filmGrain = QEGVAR(fx_post,FG_Storm);
+            blur = QEGVAR(fx_post,DB_20);
+        };
+        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
+        blink = QEGVAR(sfx_blink,Sand);
+        leaves = QEGVAR(sfx_leaves,Storm);
+        leaves_coef = 0.5;
+        debris[] = {QEGVAR(sfx_debris,Debris)};
+        debris_coef = 0.3;
+
+        class modifiers {
+            class LessFog {
+                displayName = CSTRING(modifier_LessFog);
+                description = CSTRING(modifier_LessFog_desc);
+                fog_viewDistance = 100;
+            };
+            class Red {
+                displayName = CSTRING(modifier_Red);
+                description = CSTRING(modifier_Red_desc);
+                class postProcessing { colorCorrections = QEGVAR(fx_post,CC_Sand_Red); };
+            };
+            class Yellow {
+                displayName = CSTRING(modifier_Yellow);
+                description = CSTRING(modifier_Yellow_desc);
+                class postProcessing { colorCorrections = QEGVAR(fx_post,CC_Sand_Yellow); };
+            };
+            class Brown {
+                displayName = CSTRING(modifier_Brown);
+                description = CSTRING(modifier_Brown_desc);
+                class postProcessing { colorCorrections = QEGVAR(fx_post,CC_Sand_Brown); };
+            };
+            class Green {
+                displayName = CSTRING(modifier_Green);
+                description = CSTRING(modifier_Green_desc);
+                class postProcessing { colorCorrections = QEGVAR(fx_post,CC_Alias); };
+            };
+            class Pale {
+                displayName = CSTRING(modifier_Pale);
+                description = CSTRING(modifier_Pale_desc);
+                class postProcessing { colorCorrections = QEGVAR(fx_post,CC_01); };
+            };
+            // sand that can be seen moving, with less fog in front of it
+            class Drift {
+                displayName = CSTRING(modifier_Drift);
+                description = CSTRING(modifier_Drift_desc);
+                fog_viewDistance = 55;
+                particles[] = {QEGVAR(fx_particle,SandBands), QEGVAR(fx_particle,SandGrains), QEGVAR(fx_particle,Dust_Cloud_Own), QEGVAR(fx_particle,Dust_Cloud_Own_2), QEGVAR(fx_particle,Dust_Cloud_Own_3), QEGVAR(fx_particle,Dust_Cloud_Own_4), QEGVAR(fx_particle,Dust_Cloud_Own_High), QEGVAR(fx_particle,SandPuffs), QEGVAR(fx_particle,SandPuffs_Dark), QEGVAR(fx_particle,SandPuffs_High)};
+            };
+            class Thunder {
+                displayName = CSTRING(modifier_Thunder);
+                description = CSTRING(modifier_Thunder_desc);
+                lightning[] = {QEGVAR(sfx_lightning,Approaching)};
+                interference = QEGVAR(sfx_interference,Light);
+                interference_coef = 0.5;
+            };
+        };
     };
 
-    class GVAR(Sandstorm_Light): GVAR(Sandstorm) {
-        displayName = CSTRING(Sandstorm_Light);
-        description = CSTRING(Sandstorm_Light_desc);
-        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Layer_25)}; };
-        class post: post         { presets[] = {QEGVAR(fx_post,CC_01), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
-        class blink: blink       { coef = 0.6; };
-        class leaves: leaves     { coef = 0.3; };
-        class debris: debris     { coef = 0.15; };
+
+    // --- Snow: about 6,700 particles, the calm one 6,000 and the white-out 8,100
+    // what all three have in common
+    class SnowBase: StormBase {
+        weather = QEGVAR(fx_weather,SnowStorm);
+        fog_viewDistance = 13;
+        sounds[] = {QEGVAR(fx_sound,WindBursts)};
+        class postProcessing {
+            colorCorrections = QEGVAR(fx_post,CC_ColdSnow);
+            filmGrain = QEGVAR(fx_post,FG_Storm_10);
+            blur = QEGVAR(fx_post,DB_15);
+        };
+        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
+        blink = QEGVAR(sfx_blink,Snow);
     };
 
-    // the same storm in other colours
-    class GVAR(Sandstorm_Red): GVAR(Sandstorm) {
-        displayName = CSTRING(Sandstorm_Red);
-        description = CSTRING(Sandstorm_Red_desc);
-        class post: post         { presets[] = {QEGVAR(fx_post,CC_Sand_Red), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
+    // the modifier that two of them have in common
+    class SnowBase_Bleak: SnowBase {
+        class modifiers {
+            class Bleak {
+                displayName = CSTRING(modifier_Bleak);
+                description = CSTRING(modifier_Bleak_desc);
+                class postProcessing { colorCorrections = QEGVAR(fx_post,CC_ColdSnow_Bleak); };
+            };
+        };
     };
 
-    class GVAR(Sandstorm_Yellow): GVAR(Sandstorm) {
-        displayName = CSTRING(Sandstorm_Yellow);
-        description = CSTRING(Sandstorm_Yellow_desc);
-        class post: post         { presets[] = {QEGVAR(fx_post,CC_Sand_Yellow), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
-    };
-
-    class GVAR(Sandstorm_Brown): GVAR(Sandstorm) {
-        displayName = CSTRING(Sandstorm_Brown);
-        description = CSTRING(Sandstorm_Brown_desc);
-        class post: post         { presets[] = {QEGVAR(fx_post,CC_Sand_Brown), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
-    };
-
-    class GVAR(Duststorm_Green): GVAR(Sandstorm) {
-        displayName = CSTRING(Duststorm_Green);
-        description = CSTRING(Duststorm_Green_desc);
-        class post: post         { presets[] = {QEGVAR(fx_post,CC_Alias), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
-    };
-
-
-    // --- Snow: about 6,700 particles, the calm ones 6,000
-    class GVAR(SnowStorm): GVAR(base) {
+    class Snowstorm: SnowBase_Bleak {
         scope = 2;
-        displayName = CSTRING(SnowStorm);
-        description = CSTRING(SnowStorm_desc);
+        displayName = CSTRING(Snowstorm);
+        description = CSTRING(Snowstorm_desc);
 
-        class weather: weather   { presets[] = {QEGVAR(fx_weather,SnowStorm)}; };
-        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Layer_13)}; };
-        class particle: particle { presets[] = {QEGVAR(fx_particle,Snow), QEGVAR(fx_particle,SnowBands), QEGVAR(fx_particle,SnowHaze), QEGVAR(fx_particle,SnowHaze_High)}; };
-        class sound: sound       { presets[] = {QEGVAR(fx_sound,WindBursts)}; };
-        class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow), QEGVAR(fx_post,FG_Storm_10), QEGVAR(fx_post,DB_15)}; };
-        class ai_skill: ai_skill { presets[] = {QEGVAR(sfx_skill,reducedVisibility)}; coef = 1; };
-        class blink              { presets[] = {QEGVAR(sfx_blink,Snow)}; coef = 1; };
+        particles[] = {QEGVAR(fx_particle,Snow), QEGVAR(fx_particle,SnowBands), QEGVAR(fx_particle,SnowHaze), QEGVAR(fx_particle,SnowHaze_High)};
+
+        class modifiers: modifiers {
+            class LessFog {
+                displayName = CSTRING(modifier_LessFog);
+                description = CSTRING(modifier_LessFog_desc);
+                fog_viewDistance = 45;
+            };
+            class Thunder {
+                displayName = CSTRING(modifier_Thunder);
+                description = CSTRING(modifier_Thunder_desc);
+                lightning[] = {QEGVAR(sfx_lightning,Approaching), QEGVAR(sfx_lightning,NonLethal_Frequent)};
+                interference = QEGVAR(sfx_interference,Light);
+                interference_coef = 0.3;
+            };
+        };
     };
 
-    class GVAR(SnowStorm_lessFog): GVAR(SnowStorm) {
-        displayName = CSTRING(SnowStorm_lessFog);
-        description = CSTRING(SnowStorm_lessFog_desc);
-        class fog: fog           { presets[] = {QEGVAR(fx_weather,fog_Layer_45)}; };
+    class CalmSnowfall: SnowBase_Bleak {
+        scope = 2;
+        displayName = CSTRING(CalmSnowfall);
+        description = CSTRING(CalmSnowfall_desc);
+
+        weather = QEGVAR(fx_weather,SnowStorm_Calm);
+        particles[] = {QEGVAR(fx_particle,Snow)};
+        sounds_coef = 0.3;
+        blink_coef = 0.3;
     };
 
-    class GVAR(SnowStorm_Bleak): GVAR(SnowStorm) {
-        displayName = CSTRING(SnowStorm_Bleak);
-        description = CSTRING(SnowStorm_Bleak_desc);
-        class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow_Bleak), QEGVAR(fx_post,FG_Storm_10), QEGVAR(fx_post,DB_20)}; };
-    };
+    class Whiteout: SnowBase {
+        scope = 2;
+        displayName = CSTRING(Whiteout);
+        description = CSTRING(Whiteout_desc);
 
-    class GVAR(SnowStorm_Calm): GVAR(SnowStorm) {
-        displayName = CSTRING(SnowStorm_Calm);
-        description = CSTRING(SnowStorm_Calm_desc);
-        class weather: weather   { presets[] = {QEGVAR(fx_weather,SnowStorm_Calm)}; };
-        class particle: particle { presets[] = {QEGVAR(fx_particle,Snow)}; };
-        class sound: sound       { coef = 0.3; };
-        class blink: blink       { coef = 0.3; };
-    };
-
-    class GVAR(SnowStorm_Calm_Bleak): GVAR(SnowStorm_Calm) {
-        displayName = CSTRING(SnowStorm_Calm_Bleak);
-        description = CSTRING(SnowStorm_Calm_Bleak_desc);
-        class post: post         { presets[] = {QEGVAR(fx_post,CC_ColdSnow_Bleak), QEGVAR(fx_post,FG_Storm), QEGVAR(fx_post,DB_20)}; };
+        particles[] = {QEGVAR(fx_particle,Snow), QEGVAR(fx_particle,SnowBands), QEGVAR(fx_particle,SnowHaze), QEGVAR(fx_particle,SnowHaze_High), QEGVAR(fx_particle,SnowBurst_35)};
+        class postProcessing: postProcessing {
+            blur = QEGVAR(fx_post,DB_20);
+        };
     };
 
     #include "CfgStorm_More.hpp"

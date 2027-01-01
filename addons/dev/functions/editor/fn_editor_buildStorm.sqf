@@ -2,16 +2,16 @@
 
 /*
 * Author: Zorn
-* Turns the storm of the dialog into a storm preset that can be requested. Presets in the running storm can't change, so every call
+* Turns the storm of the dialog into a storm that can be requested. Effect presets in the running storm can't change, so every call
 * adds new ones (see "Changed values in the running storm" in docs\DESIGN.md):
-* - an effect preset per preset with changed values: storm_dev_editor_<n>_<effect>_<i>, from storm_core_fnc_addEffectPreset
-* - a storm preset if anything differs from the base storm: storm_dev_editor_<n>, from storm_core_fnc_addStormPreset
+* - a storm if anything differs from the base storm: storm_dev_editor_<n>, from storm_core_fnc_addStorm
+* - an effect preset per changed one in a list: storm_dev_editor_<n>_<effect>_<i>, from storm_core_fnc_addEffectPreset
 *
 * Arguments:
 * None
 *
 * Return Value:
-* Storm preset to request: the base storm if nothing differs. Empty if it couldn't be added <STRING>
+* Storm to request: the base storm if nothing differs. Empty if it couldn't be added <STRING>
 *
 * Example:
 * [] call storm_dev_fnc_editor_buildStorm
@@ -22,33 +22,25 @@
 private _settings = uiNamespace getVariable [EDITOR_SETTINGS, createHashMap];
 private _base = _settings getOrDefault ["base", ""];
 private _values = _settings getOrDefault ["values", createHashMap];
-private _baseEffects = [_base] call FUNC(editor_baseEffects);
+private _effects = _settings getOrDefault ["effects", createHashMap];
 
 GVAR(editor_counter) = (missionNamespace getVariable [QGVAR(editor_counter), 0]) + 1;
 
-private _changes = createHashMap;
+private _names = createHashMap;
 {
     private _effect = _x;
-    private _group = _y;
-    private _presets = [];
+    if ( ((["CfgStorm_Effects", _effect] call EFUNC(core,loadClass)) getOrDefault ["stackable", 0]) isNotEqualTo 1 ) then { continue };
     {
         private _changed = _values getOrDefault [toLowerANSI _x, createHashMap];
         private _name = format ["storm_dev_editor_%1_%2_%3", GVAR(editor_counter), _effect, _forEachIndex];
-        // addEffectPreset logs why it fails. Then the preset of the mod is used
-        if ( count _changed > 0 && { [_name, _x, _changed] call EFUNC(core,addEffectPreset) } ) then {
-            _presets pushBack _name;
-        } else {
-            _presets pushBack _x;
-        };
-    } forEach (_group get "presets");
-    private _baseGroup = _baseEffects getOrDefault [_effect, createHashMap];
-    if ( _presets isNotEqualTo (_baseGroup getOrDefault ["presets", []]) || { (_group get "coef") isNotEqualTo (_baseGroup getOrDefault ["coef", 1]) } ) then {
-        _changes set [_effect, createHashMapFromArray [["presets", _presets], ["coef", _group get "coef"]]];
-    };
-} forEach (_settings getOrDefault ["effects", createHashMap]);
+        // addEffectPreset logs why it fails. Then the effect preset of the mod is used
+        if ( count _changed > 0 && { [_name, _x, _changed] call EFUNC(core,addEffectPreset) } ) then { _names set [toLowerANSI _x, _name] };
+    } forEach (_y get "presets");
+} forEach _effects;
 
+private _changes = [_base, _effects, _values, _names] call FUNC(editor_toStorm);
 if ( count _changes isEqualTo 0 ) exitWith { _base };
 
 private _name = format ["storm_dev_editor_%1", GVAR(editor_counter)];
-if !( [_name, _base, _changes, _settings getOrDefault ["name", ""]] call EFUNC(core,addStormPreset) ) exitWith { "" };
+if !( [_name, _base, _changes, _settings getOrDefault ["name", ""]] call EFUNC(core,addStorm) ) exitWith { "" };
 _name

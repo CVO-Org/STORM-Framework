@@ -29,7 +29,7 @@ private _fnc_compareModule = {
     params ["_unit", "_test", "_name"];
     ([_unit, "storm"] call _fnc_ask) params [["_time", -1], ["_revision", -1], ["_preset", "?"], ["_active", []], "", ["_updates", []]];
     private _state = missionNamespace getVariable ["storm_core_state", createHashMap];
-    private _ok = _revision isEqualTo storm_core_revision && { _preset isEqualTo (_state get "preset") } && { SLOT_ALL in _active };
+    private _ok = _revision isEqualTo storm_core_revision && { _preset isEqualTo (_state get "storm") } && { SLOT_ALL in _active };
     [_test, _ok, format ["%1 has the storm | revision %2, server %3, preset '%4', slots %5", _name, _revision, storm_core_revision, _preset, _active]] call _fnc_check;
 
     (_updates param [_updates findIf { (_x select 0) isEqualTo SLOT_ALL }, ["", -1, -1]]) params ["", "_intensity", "_updateTime"];
@@ -68,7 +68,7 @@ if ( !_started ) exitWith {};
 
 private _to = ((storm_core_state get "slots") get SLOT_ALL) select 3;
 private _duration = (storm_core_state get "timeEnd") - (storm_core_state get "timeStart");
-["M01", (storm_core_state get "preset") isEqualTo "mptest_storm_A" && { abs (_to - 0.8) < 0.001 } && { abs (_duration - 300) < 0.1 }, format ["values of the module | %1, %2, %3 s", storm_core_state get "preset", _to, _duration]] call _fnc_check;
+["M01", (storm_core_state get "storm") isEqualTo "mptest_storm_A" && { abs (_to - 0.8) < 0.001 } && { abs (_duration - 300) < 0.1 }, format ["values of the module | %1, %2, %3 s", storm_core_state get "storm", _to, _duration]] call _fnc_check;
 uiSleep 5;
 ["M01", storm_core_revision isEqualTo (_revision + 1), format ["one request | revision %1 -> %2", _revision, storm_core_revision]] call _fnc_check;
 [_player1, "M01", "client 1"] call _fnc_compareModule;
@@ -102,7 +102,7 @@ _revision = storm_core_revision;
 [{ storm_core_revision > _revision }, 10] call _fnc_waitFor;
 _to = ((storm_core_state get "slots") get SLOT_ALL) select 3;
 _duration = (storm_core_state get "timeEnd") - (storm_core_state get "timeStart");
-["M03", (storm_core_state get "preset") isEqualTo "mptest_storm_B" && { abs (_to - 0.5) < 0.001 } && { abs (_duration - 60) < 0.1 }, format ["request arrives | %1, %2, %3 s", storm_core_state get "preset", _to, _duration]] call _fnc_check;
+["M03", (storm_core_state get "storm") isEqualTo "mptest_storm_B" && { abs (_to - 0.5) < 0.001 } && { abs (_duration - 60) < 0.1 }, format ["request arrives | %1, %2, %3 s", storm_core_state get "storm", _to, _duration]] call _fnc_check;
 uiSleep 5;
 ["M03", storm_core_revision isEqualTo (_revision + 1), format ["one request | revision %1 -> %2", _revision, storm_core_revision]] call _fnc_check;
 ["M03", count (entities "storm_modules_Storm") isEqualTo 2, "only the modules of the mission are left |"] call _fnc_check;

@@ -31,24 +31,9 @@ private _problems = [];
     private _entry = getText (_x >> QGVAR(entry));
     if ( _entry isEqualTo "" ) then { continue };
 
-    private _text = trim ([_logic, configName _x, ""] call FUNC(readAttribute));
-    if ( _text isEqualTo "" ) then { continue };
-
-    // a comma is usual in some countries
-    private _number = _text regexReplace [",", "."];
-    if !( _number regexMatch "[+-]?([0-9]+\.?[0-9]*|\.[0-9]+)" ) then {
-        _problems pushBack format [LLSTRING(problem_number), getText (_x >> "displayName"), _text];
-        continue
-    };
-
-    _number = parseNumber _number;
-    if ( ([_effect, _entry, _number] call EFUNC(core,checkEntry)) isNotEqualTo "" ) then {
-        private _definition = ((["CfgStorm_Effects", _effect] call EFUNC(core,loadClass)) getOrDefault ["entries", createHashMap]) getOrDefault [toLowerANSI _entry, createHashMap];
-        _problems pushBack format [LLSTRING(problem_range), getText (_x >> "displayName"), _text, _definition getOrDefault ["min", 0], _definition getOrDefault ["max", 1]];
-        continue
-    };
-
-    _values set [_entry, _number];
+    ([_effect, _entry, getText (_x >> "displayName"), [_logic, configName _x, ""] call FUNC(readAttribute)] call FUNC(readNumber)) params ["_number", "_problem"];
+    if ( _problem isNotEqualTo "" ) then { _problems pushBack _problem };
+    if ( _number isNotEqualTo "" ) then { _values set [_entry, _number] };
 } forEach ("true" configClasses (_config >> "Attributes"));
 
 private _base = [_logic, "StartFrom", ""] call FUNC(readAttribute);

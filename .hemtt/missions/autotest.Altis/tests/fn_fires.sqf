@@ -114,9 +114,9 @@ autotest_helper_fnc_checkNoFires = {
 
     ["Through a storm", {
         // where they burn is random. This checks the chain and the cleanup
-        storm_core_classCache set ["cfgstorm_presets/autotest_fires", createHashMapFromArray [
+        storm_core_classCache set ["cfgstorms/autotest_fires", createHashMapFromArray [
             ["classname", "autotest_fires"], ["scope", 2], ["displayname", ""],
-            ["fires", createHashMapFromArray [ ["presets", ["storm_sfx_fires_Firestorm"]], ["coef", 1] ]]
+            ["fires", "storm_sfx_fires_Firestorm"]
         ]];
         ["autotest_fires", 0, 1] call storm_core_fnc_request;
         // one more every 2 seconds

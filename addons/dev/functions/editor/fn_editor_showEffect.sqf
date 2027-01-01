@@ -103,7 +103,7 @@ private _box = _display displayCtrl IDC_EDITOR_VALUES;
 
 if ( _active isEqualTo "" ) exitWith { if ( _loading ) then { GVAR(editor_loading) = nil } };
 
-private _preset = ["CfgStorm_EffectPresets", _active] call EFUNC(core,loadClass);
+private _preset = [_active] call FUNC(editor_presetValues);
 private _changes = (_settings getOrDefault ["values", createHashMap]) getOrDefault [toLowerANSI _active, createHashMap];
 private _entries = _definition getOrDefault ["entries", createHashMap];
 

@@ -116,10 +116,10 @@ autotest_fog_sample = {
 
     ["Presets", {
         {
-            _x params ["_name", "_visibility", "_halfHeight"];
-            private _preset = ["CfgStorm_EffectPresets", "storm_fx_weather_fog_" + _name] call storm_core_fnc_getPreset;
-            [_name, ["visibility", "halfheight", "altitude"] apply { _preset get _x }, [_visibility, _halfHeight, ""]] call autotest_fnc_checkEqual;
-        } forEach [["Even_350", 350, 0], ["Even_55", 55, 0], ["Layer_45", 45, 44], ["Layer_13", 13, 44], ["Ground_55", 55, 18]];
+            _x params ["_name", "_viewDistance", "_halfHeight"];
+            private _preset = ["CfgStorm_EffectPresets", _name] call storm_core_fnc_getPreset;
+            [_name, ["viewdistance", "halfheight", "altitude"] apply { _preset get _x }, [_viewDistance, _halfHeight, ""]] call autotest_fnc_checkEqual;
+        } forEach [["storm_fx_weather_fog", 1000, 0], ["fogtest_fx_55", 55, 0], ["fogtest_fx_13", 13, 44]];
         private _altitude = [] call storm_fx_weather_fnc_getPlayerAltitude;
         ["altitude of the player", abs (_altitude - getTerrainHeightASL getPosASL player) < 0.1, _altitude] call autotest_fnc_check;
     }],
@@ -215,8 +215,8 @@ autotest_fog_sample = {
     ["Fixed altitude: fog in a valley", {
         private _altitude = [] call storm_fx_weather_fnc_getPlayerAltitude;
         // 55 m of sight 88 m below the players: half as dense every 44 m, so they see four times as far
-        ["autotest_fog_valley", "storm_fx_weather_fog_Layer_45", createHashMapFromArray [["visibility", 55], ["altitude", _altitude - 88]]] call storm_core_fnc_addEffectPreset;
-        ["autotest_fog_valleyStorm", "fogtest_Static", createHashMapFromArray [["fog", createHashMapFromArray [["presets", ["autotest_fog_valley"]]]]]] call storm_core_fnc_addStormPreset;
+        ["autotest_fog_valley", "fogtest_fx_13", createHashMapFromArray [["viewDistance", 55], ["altitude", _altitude - 88]]] call storm_core_fnc_addEffectPreset;
+        ["autotest_fog_valleyStorm", "fogtest_Static", createHashMapFromArray [["fog", "autotest_fog_valley"]]] call storm_core_fnc_addStorm;
         ["autotest_fog_valleyStorm", 0, 1] call storm_core_fnc_request;
         uiSleep 2;
         private _sight = call autotest_fog_sight;

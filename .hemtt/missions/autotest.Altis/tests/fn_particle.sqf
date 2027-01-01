@@ -63,9 +63,9 @@ autotest_helper_fnc_sourceError = {
         storm_core_classCache = createHashMap;
         {
             _x params ["_name", "_presets"];
-            storm_core_classCache set ["cfgstorm_presets/" + toLowerANSI _name, createHashMapFromArray [
+            storm_core_classCache set ["cfgstorms/" + toLowerANSI _name, createHashMapFromArray [
                 ["classname", _name], ["scope", 2], ["displayname", ""],
-                ["particle", createHashMapFromArray [ ["presets", _presets apply { "storm_fx_particle_" + _x }], ["coef", 1] ]]
+                ["particles", _presets apply { "storm_fx_particle_" + _x }]
             ]];
         } forEach [
             ["particle_Sand", ["Branches", "Dust_35", "Dust_100"]],
@@ -495,9 +495,9 @@ autotest_helper_fnc_sourceError = {
             ["classname", "autotest_bare"], ["scope", 2], ["effect", "particle"], ["cloudlet", "storm_fx_particle_Dust_35"]
         ];
         storm_core_classCache set ["cfgstorm_effectpresets/autotest_bare", _bare];
-        storm_core_classCache set ["cfgstorm_presets/autotest_barestorm", createHashMapFromArray [
+        storm_core_classCache set ["cfgstorms/autotest_barestorm", createHashMapFromArray [
             ["classname", "autotest_bareStorm"], ["scope", 2], ["displayname", ""],
-            ["particle", createHashMapFromArray [ ["presets", ["autotest_bare"]], ["coef", 1] ]]
+            ["particles", ["autotest_bare"]]
         ]];
 
         ["autotest_bareStorm", 0, 1] call storm_core_fnc_request;

@@ -1,6 +1,6 @@
 /*
 * Author: Zorn
-* The particle part of the scenario (dedicated server, scheduled): the moving sand of Sandstorm_Drift on a client, the change
+* The particle part of the scenario (dedicated server, scheduled): the moving sand of the sandstorm with the modifier Drift on a client, the change
 * between day and night during a storm, and a client that joins at night. Only with the word "particle" in the options of
 * tools\mptest-local.ps1.
 * Called by mptest_fnc_scenario and uses its helpers (_fnc_ask, _fnc_check, _fnc_waitFor, _fnc_runner, _fnc_players, _fnc_clientUp)
@@ -19,10 +19,11 @@
 */
 
 #define JOIN_TIMEOUT 180
-#define STORM "storm_presets_Sandstorm_Drift"
+#define STORM "Sandstorm"
+#define MODIFIERS ["Drift"]
 
 // what the config says: presets of the storm, all of their sources, and presets that look different at night
-private _names = getArray (configFile >> "CfgStorm_Presets" >> STORM >> "particle" >> "presets");
+private _names = getArray (configFile >> "CfgStorms" >> STORM >> "modifiers" >> (MODIFIERS select 0) >> "particles");
 private _values = _names apply { ["CfgStorm_EffectPresets", _x] call storm_core_fnc_getPreset };
 private _wantedPresets = count _names;
 private _wantedSources = 0;
@@ -42,7 +43,7 @@ private _fnc_particles = {
 };
 
 setDate [2035, 6, 21, 12, 0];
-[STORM, 10, 1] call storm_core_fnc_request;
+[STORM, 10, 1, MODIFIERS] call storm_core_fnc_request;
 uiSleep 15;
 ["P01", isNil "storm_fx_particle_sources", "no sources on the server |"] call _fnc_check;
 [_player1, "P01", "client 1 by day", false] call _fnc_particles;

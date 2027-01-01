@@ -96,17 +96,17 @@ autotest_helper_fnc_checkValues = {
         // storms of this suite, the effect presets are the real ones
         storm_core_classCache = createHashMap;
         {
-            _x params ["_name", "_presets"];
-            storm_core_classCache set ["cfgstorm_presets/" + toLowerANSI _name, createHashMapFromArray [
+            _x params ["_name", "_types"];
+            storm_core_classCache set ["cfgstorms/" + toLowerANSI _name, createHashMapFromArray [
                 ["classname", _name], ["scope", 2], ["displayname", ""],
-                ["post", createHashMapFromArray [ ["presets", _presets apply { "storm_fx_post_" + _x }], ["coef", 1] ]]
+                ["postprocessing", createHashMapFromArray (_types apply { [_x select 0, "storm_fx_post_" + (_x select 1)] })]
             ]];
         } forEach [
-            ["post_Sand", ["CC_Mars_Storm", "FG_Storm", "DB_20"]],
-            ["post_Snow", ["CC_ColdSnow", "FG_Storm_10"]],
-            ["post_Type", ["Type"]],
-            ["post_Bad",  ["Bad"]],
-            ["post_Incomplete", ["Incomplete"]]
+            ["post_Sand", [["colorcorrections", "CC_Mars_Storm"], ["filmgrain", "FG_Storm"], ["blur", "DB_20"]]],
+            ["post_Snow", [["colorcorrections", "CC_ColdSnow"], ["filmgrain", "FG_Storm_10"]]],
+            ["post_Type", [["colorcorrections", "Type"]]],
+            ["post_Bad",  [["colorcorrections", "Bad"]]],
+            ["post_Incomplete", [["colorcorrections", "Incomplete"]]]
         ];
 
         // a blur in the slot of the colour corrections, and an effect that the game doesn't know
@@ -267,7 +267,7 @@ autotest_helper_fnc_checkValues = {
         isNil {
             [createHashMapFromArray [
                 ["revision",  storm_core_revision + 1],
-                ["preset",    "post_Snow"],
+                ["storm",     "post_Snow"],
                 ["timeStart", CBA_missionTime - 6],
                 ["timeEnd",   CBA_missionTime + 4],
                 ["slots",     createHashMapFromArray [ [SLOT_CC, ["post", "storm_fx_post_CC_ColdSnow", 0, 1]] ]]

@@ -1,5 +1,5 @@
     // Particles with STORM's own textures, see CfgCloudlets_Own.hpp. Included at the end of CfgStorm_EffectPresets.
-    // Sandstorm_Drift uses the clouds.
+    // The modifier Drift of Sandstorm uses the clouds.
 
     // Streaks of sand and snow that short gusts blow over the ground: about 100 live ones at full intensity
     class GVAR(SandBands): GVAR(base) {

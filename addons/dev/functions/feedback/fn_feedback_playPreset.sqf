@@ -2,19 +2,19 @@
 
 /*
 * Author: Zorn
-* Plays one storm preset on dry ground, from normal weather up to full strength, with the steps and the time per step of storm_dev_feedback_speeds (fn_run.sqf). The storm stays at the last step
+* Plays one storm on dry ground, from normal weather up to full strength, with the steps and the time per step of storm_dev_feedback_speeds (fn_run.sqf). The storm stays at the last step
 * afterwards, so it is still there while the dialog is open.
 * The actions of the player (fn_actions.sqf) can hold a step, go on to the next one or straight to 100 %,
 * rate now, play the storm again, skip it or go back to the list.
 *
 * Arguments:
-* 0: Storm preset <STRING>
+* 0: Storm <STRING>
 *
 * Return Value:
 * "done" (also after "rate"), "repeat", "skip", "quit" or "failed" when the preset can't be used <STRING>
 *
 * Example:
-* ["storm_presets_Sandstorm"] call storm_dev_fnc_feedback_playPreset;
+* ["Sandstorm"] call storm_dev_fnc_feedback_playPreset;
 *
 * Public: No
 */
@@ -26,7 +26,7 @@
 
 params ["_name"];
 
-if ( count (["CfgStorm_Presets", _name] call EFUNC(core,getPreset)) isEqualTo 0 ) exitWith {
+if ( count (["CfgStorms", _name] call EFUNC(core,getPreset)) isEqualTo 0 ) exitWith {
     diag_log text format ["[ AUTOTEST ] [ FAIL     ] preset %1 can't be used, see the warning above", _name];
     "failed"
 };

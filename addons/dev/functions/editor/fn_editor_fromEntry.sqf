@@ -44,10 +44,10 @@ if !( _name isEqualType "" && { _base isEqualType "" } && { _effectList isEqualT
 };
 if !( _saved isEqualType "" ) then { _saved = "" };
 
-if ( _base isEqualTo "" || { _base regexMatch "storm_dev_editor_.*/i" } || { count (["CfgStorm_Presets", _base] call EFUNC(core,getPreset)) isEqualTo 0 } ) exitWith {
+if ( _base isEqualTo "" || { _base regexMatch "storm_dev_editor_.*/i" } || { count (["CfgStorms", _base] call EFUNC(core,getPreset)) isEqualTo 0 } ) exitWith {
     [false, [format [LLSTRING(editor_load_base), _base]], []]
 };
-_base = (["CfgStorm_Presets", _base] call EFUNC(core,loadClass)) get "classname";
+_base = (["CfgStorms", _base] call EFUNC(core,loadClass)) get "classname";
 
 private _messages = [];
 private _effects = [_base] call FUNC(editor_baseEffects);

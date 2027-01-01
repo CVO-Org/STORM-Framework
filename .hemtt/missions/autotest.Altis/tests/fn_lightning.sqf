@@ -108,9 +108,9 @@ autotest_helper_fnc_checkNoLightning = {
         storm_core_classCache = createHashMap;
         {
             _x params ["_name", "_presets"];
-            storm_core_classCache set ["cfgstorm_presets/" + toLowerANSI _name, createHashMapFromArray [
+            storm_core_classCache set ["cfgstorms/" + toLowerANSI _name, createHashMapFromArray [
                 ["classname", _name], ["scope", 2], ["displayname", ""],
-                ["lightning", createHashMapFromArray [ ["presets", _presets], ["coef", 1] ]]
+                ["lightning", _presets]
             ]];
         } forEach [
             ["lightning_Both", ["storm_sfx_lightning_NonLethal", "storm_sfx_lightning_Lethal"]],

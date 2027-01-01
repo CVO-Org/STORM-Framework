@@ -8,6 +8,7 @@ class CfgStorm_Effects {
         onApply  = QFUNC(apply);
         onUpdate = QFUNC(update);
         onRemove = QFUNC(remove);
+        property = "leaves";
         slot = "leaves";
 
         class entries {

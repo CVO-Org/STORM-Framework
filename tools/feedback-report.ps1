@@ -4,7 +4,7 @@
 
 .DESCRIPTION
     The mission writes every rating as JSON, split into short parts because the game cuts long lines:
-      [storm][feedback] part|R20261223T010203|storm_presets_Sandstorm 2026-12-23T01:05:06Z|1|4|{"round":"R20261223T010203",...|
+      [storm][feedback] part|R20261223T010203|Sandstorm 2026-12-23T01:05:06Z|1|4|{"round":"R20261223T010203",...|
     When it starts, the mission also writes all ratings saved in the profile. So the newest RPT is enough: the game deletes
     the older ones and keeps only 10. Each rating counts once, no matter how often it is in the files.
     The export of the scenario ("Copy ratings", for GitHub issues) has each rating in one line ("rating|{...}"). Copy the text
@@ -12,7 +12,7 @@
     only its end is lost.
     After "Reset ratings" in the mission only newer ratings count, except with -All.
     This script reads every RPT given (default: all RPTs in %LOCALAPPDATA%\Arma 3), keeps the newest rating of each storm
-    preset and prints them, the worst first. Storms that were skipped or never rated are listed below the table.
+    and prints them, the worst first. Storms that were skipped or never rated are listed below the table.
     Rounds of the self test (tools\autotest.ps1 -Mission feedback) are left out unless -IncludeSelfTest is given.
 
     Output: .hemttout\feedback\feedback-<date>.md (table, notes per storm) and feedback-<date>.csv (one row per effect).

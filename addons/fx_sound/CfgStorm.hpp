@@ -6,6 +6,8 @@ class CfgStorm_Effects {
         onApply = QFUNC(apply);
         onUpdate = QFUNC(update);
         onRemove = QFUNC(remove);
+        property = "sounds";
+        stackable = 1;
 
         class entries {
             class type {

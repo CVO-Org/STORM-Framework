@@ -8,7 +8,7 @@
 * Return Value:
 * 0: CBA_missionTime <NUMBER>
 * 1: Revision of the newest state <NUMBER>
-* 2: Storm preset, "none" without a storm <STRING>
+* 2: Storm, "none" without a storm <STRING>
 * 3: Active slots, sorted <ARRAY>
 * 4: Calls of onApply and onRemove, see mptest_fnc_fakeEffects <ARRAY>
 * 5: Last updates: [slot ID, intensity, CBA_missionTime] <ARRAY>
@@ -24,7 +24,7 @@ private _active = keys (missionNamespace getVariable ["storm_core_activeSlots", 
 _active sort true;
 
 private _preset = "none";
-if ( !isNil "storm_core_state" ) then { _preset = storm_core_state get "preset" };
+if ( !isNil "storm_core_state" ) then { _preset = storm_core_state get "storm" };
 
 private _updates = [];
 { _updates pushBack [_x, _y select 0, _y select 1] } forEach mptest_stormUpdates;

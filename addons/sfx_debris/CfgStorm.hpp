@@ -25,6 +25,8 @@ class CfgStorm_Effects {
         onApply  = QFUNC(apply);
         onUpdate = QFUNC(update);
         onRemove = QFUNC(remove);
+        property = "debris";
+        stackable = 1;
 
         class entries {
             // models with their sounds, a list of lists

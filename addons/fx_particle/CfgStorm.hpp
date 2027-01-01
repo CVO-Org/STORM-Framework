@@ -6,6 +6,8 @@ class CfgStorm_Effects {
         onApply = QFUNC(apply);
         onUpdate = QFUNC(update);
         onRemove = QFUNC(remove);
+        property = "particles";
+        stackable = 1;
 
         class entries {
             // CfgCloudlets can't change while the game runs, and a mission can't add classes there

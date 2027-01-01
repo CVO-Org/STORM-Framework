@@ -22,7 +22,7 @@ if ( !hasInterface ) exitWith {};
 
 // they stay in uiNamespace when the editor loads another terrain, see "Terrain change" in docs\DESIGN.md
 if ( isNil { uiNamespace getVariable EDITOR_SETTINGS } ) then {
-    private _storms = ["CfgStorm_Presets"] call EFUNC(core,listPresets);
+    private _storms = ["CfgStorms"] call EFUNC(core,listPresets);
     uiNamespace setVariable [EDITOR_SETTINGS, createHashMapFromArray [
         ["base", (_storms param [0, [""]]) select 0],
         ["name", "myStorm"],
