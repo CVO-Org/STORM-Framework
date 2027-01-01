@@ -40,7 +40,7 @@ mission = "test.Altis"
 extends = "default"
 mission = "thunder.Stratis"
 
-# Rate the storm presets: choose one in a list or play all of them, a dialog asks for a rating after each one. The preview starts by itself.
+# Rate the storms: choose one in a list or play all of them, a dialog asks for a rating after each one. The preview starts by itself.
 # The same mission is the scenario "STORM Feedback" of the mod, under Scenarios.
 #   hemtt launch feedback
 # Table of the ratings from the RPT:  .\tools\feedback-report.ps1

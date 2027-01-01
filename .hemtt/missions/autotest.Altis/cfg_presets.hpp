@@ -43,36 +43,78 @@ class CfgStorm_EffectPresets {
     };
 };
 
-class CfgStorm_Presets {
+class CfgStorms {
     #include "cfg_weather_storms.hpp"
     #include "cfg_example_storms.hpp"
 
+    // the properties of two effects that only exist in the suite
     class autotest_storm_base {
         scope = 0;
         displayName = "";
-        class autotest_stack     { presets[] = {}; coef = 1; };
-        class autotest_exclusive { presets[] = {}; coef = 1; };
-        class autotest_missing   { presets[] = {}; coef = 1; };
+        autotest_stack[] = {};
+        autotest_exclusive[] = {};
+        autotest_missing[] = {};
+        autotest_missing_coef = 1;
     };
 
     class autotest_storm_A: autotest_storm_base {
         scope = 2;
         displayName = "Storm A";
-        class autotest_stack: autotest_stack         { presets[] = {"autotest_fx_One", "AUTOTEST_FX_TWO"}; coef = 0.5; };
-        class autotest_exclusive: autotest_exclusive { presets[] = {"autotest_fx_ExclusiveA", "autotest_fx_ExclusiveB", "autotest_fx_ownSlot"}; };
-        class autotest_missing: autotest_missing     { presets[] = {"autotest_fx_NotLoaded"}; };
+        autotest_stack[] = {"autotest_fx_One", "AUTOTEST_FX_TWO"};
+        autotest_stack_coef = 0.5;
+        autotest_exclusive[] = {"autotest_fx_ExclusiveA", "autotest_fx_ExclusiveB", "autotest_fx_ownSlot"};
+        autotest_missing[] = {"autotest_fx_NotLoaded"};
     };
 
     // a single changed value, everything else is inherited
     class autotest_storm_B: autotest_storm_A {
-        class autotest_stack: autotest_stack { coef = 0.25; };
+        autotest_stack_coef = 0.25;
     };
 
     // unknown, base class, belongs to another effect - only the last one can be used
     class autotest_storm_Mixed: autotest_storm_base {
         scope = 2;
-        class autotest_stack: autotest_stack {
-            presets[] = {"autotest_fx_doesNotExist", "autotest_fx_base", "autotest_fx_ExclusiveA", "autotest_fx_One"};
+        autotest_stack[] = {"autotest_fx_doesNotExist", "autotest_fx_base", "autotest_fx_ExclusiveA", "autotest_fx_One"};
+    };
+
+    // modifiers suite (tests\fn_modifiers.sqf)
+    class autotest_storm_Modifiers {
+        scope = 2;
+        fog_viewDistance = 55;
+        particles[] = {"storm_fx_particle_Dust_50"};
+        ai_skill = "storm_sfx_skill_reducedVisibility";
+        ai_skill_coef = 0.5;
+        class postProcessing {
+            colorCorrections = "storm_fx_post_CC_Mars_Storm";
+            filmGrain = "storm_fx_post_FG_Storm";
+            blur = "storm_fx_post_DB_20";
+            blur_coef = 0.8;
+        };
+
+        class modifiers {
+            class LessFog {
+                displayName = "Less fog";
+                description = "One sees further.";
+                fog_viewDistance = 200;
+            };
+            class Red {
+                class postProcessing { colorCorrections = "storm_fx_post_CC_Sand_Red"; };
+            };
+            class Yellow {
+                class postProcessing { colorCorrections = "storm_fx_post_CC_Sand_Yellow"; };
+            };
+            class Skill {
+                ai_skill = "storm_sfx_skill_reducedVisibility";
+            };
+            class Clean {
+                particles[] = {};
+                class postProcessing { blur = ""; };
+            };
+            class Wrong {
+                autotest_unknown = 1;
+                fog_viewDistance = -5;
+                particles[] = {"autotest_fx_doesNotExist"};
+            };
         };
     };
 };

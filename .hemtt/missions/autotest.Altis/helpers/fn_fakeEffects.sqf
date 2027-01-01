@@ -4,6 +4,7 @@
 * The effects do nothing but log their calls: autotest_calls holds [entry, arguments, CBA_missionTime] per call.
 *
 * Effects: autotest_server, autotest_client, autotest_all, named like their runOn, and autotest_nobody with an unknown runOn.
+* Every effect is a property of a storm with the same name, with a list of effect presets.
 * Effect presets: their effect is in the name. The ones with "Excl" share the slot autotest_excl.
 *
 * Arguments:
@@ -31,7 +32,7 @@ private _fnc_add = {
 {
     private _runOn = _x;
     private _effect = "autotest_" + _runOn;
-    private _values = [ ["runon", _runOn], ["slot", ""] ];
+    private _values = [ ["runon", _runOn], ["slot", ""], ["property", _effect], ["stackable", 1] ];
 
     {
         private _function = format ["%1_fnc_%2", _effect, _x];
@@ -40,6 +41,7 @@ private _fnc_add = {
     } forEach ["onapply", "onupdate", "onremove"];
 
     ["CfgStorm_Effects", _effect, _values] call _fnc_add;
+    ([] call storm_core_fnc_getProperties) set [_effect, _effect];
 } forEach ["server", "client", "all", "nobody"];
 
 {
@@ -57,19 +59,26 @@ private _fnc_add = {
 ];
 
 {
-    _x params ["_name", "_groups"];
+    _x params ["_name", "_groups", ["_modifiers", []]];
     private _values = [ ["scope", 2], ["displayname", ""] ];
     {
         _x params ["_effect", "_presets", "_coef"];
-        _values pushBack [_effect, createHashMapFromArray [ ["presets", _presets], ["coef", _coef] ]];
+        _values append [ [_effect, _presets], [_effect + "_coef", _coef] ];
     } forEach _groups;
-    ["CfgStorm_Presets", _name, _values] call _fnc_add;
+    _values pushBack ["modifiers", createHashMapFromArray (_modifiers apply {
+        _x params ["_modifier", "_changes"];
+        [toLowerANSI _modifier, createHashMapFromArray ([ ["classname", _modifier], ["index", _modifiers find _x], ["displayname", "Fake " + _modifier] ] + _changes)]
+    })];
+    ["CfgStorms", _name, _values] call _fnc_add;
 } forEach [
     ["fake_Sand", [
         ["autotest_client", ["client_A", "client_B"], 1  ],
         ["autotest_server", ["server_Excl1"],         0.5],
         ["autotest_all",    ["all_A"],                1  ],
         ["autotest_nobody", ["nobody_A"],             1  ]
+    ], [
+        ["Full",  [ ["autotest_server_coef", 1] ]],
+        ["NoAll", [ ["autotest_all", []] ]]
     ]],
     ["fake_Snow", [
         ["autotest_client", ["client_B", "client_C"], 1  ],

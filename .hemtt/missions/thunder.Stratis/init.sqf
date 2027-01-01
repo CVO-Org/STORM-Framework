@@ -46,7 +46,7 @@ thunder_fnc_start = {
     thunder_scenario = [] spawn {
         private _presets = (thunder_variants select thunder_variant) select 1;
         thunder_phase = "STR_thunder_phase_coming";
-        ["storm_presets_Thunderstorm", RISE, 1, _presets] call storm_core_fnc_request;
+        ["Thunderstorm", RISE, 1, [createHashMapFromArray [["lightning", _presets]]]] call storm_core_fnc_request;
         sleep RISE;
         thunder_phase = "STR_thunder_phase_peak";
         sleep PEAK;

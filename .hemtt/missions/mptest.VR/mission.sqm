@@ -375,14 +375,14 @@ class Mission
 						class data
 						{
 							singleType="STRING";
-							value="storm_fx_weather_fog_Even_350";
+							value="storm_fx_weather_fog";
 						};
 					};
 				};
 				class Attribute2
 				{
-					property="storm_modules_Preset_Fog_Visibility";
-					expression="_this setVariable ['Visibility',_value,true];";
+					property="storm_modules_Preset_Fog_ViewDistance";
+					expression="_this setVariable ['ViewDistance',_value,true];";
 					class Value
 					{
 						class data

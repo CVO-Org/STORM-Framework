@@ -24,7 +24,7 @@
 #define IDC_LIGHTNING 58110
 
 #define ROOT "CfgStorm_EffectPresets"
-#define FOG "storm_fx_weather_fog_Even_350"
+#define FOG "storm_fx_weather_fog"
 #define SKILL "storm_sfx_skill_reducedVisibility"
 
 // effect presets in the running storm, sorted
@@ -111,19 +111,19 @@ autotest_presets_entries = {
         ];
         ["nothing was added", isNil "storm_core_addedPresets"] call autotest_fnc_check;
 
-        private _changes = createHashMapFromArray [["VISIBILITY", 200], ["typo", 1], ["halfHeight", 1e39], ["altitude", objNull]];
+        private _changes = createHashMapFromArray [["VIEWDISTANCE", 200], ["typo", 1], ["halfHeight", 1e39], ["altitude", objNull]];
         ["a valid one is added", ["autotest_own", toUpper FOG, _changes] call storm_core_fnc_addEffectPreset, true] call autotest_fnc_checkEqual;
         private _preset = [ROOT, "AUTOTEST_OWN"] call storm_core_fnc_getPreset;
-        ["only good values are used", ["classname", "effect", "visibility", "halfheight", "altitude"] apply { _preset get _x }, ["autotest_own", "fog", 200, 0, ""]] call autotest_fnc_checkEqual;
+        ["only good values are used", ["classname", "effect", "viewdistance", "halfheight", "altitude"] apply { _preset get _x }, ["autotest_own", "fog", 200, 0, ""]] call autotest_fnc_checkEqual;
         ["no entry for the typo", "typo" in _preset, false] call autotest_fnc_checkEqual;
-        ["the source stays as it is", ([ROOT, FOG] call storm_core_fnc_loadClass) get "visibility", 350] call autotest_fnc_checkEqual;
+        ["the source stays as it is", ([ROOT, FOG] call storm_core_fnc_loadClass) get "viewdistance", 1000] call autotest_fnc_checkEqual;
         ["it is in the list", ["autotest_own", "autotest_own"] in ([ROOT] call storm_core_fnc_listPresets)] call autotest_fnc_check;
 
         // entries that make it another preset
-        _changes = createHashMapFromArray [["effect", "weather"], ["Slot", "autotest"], ["scope", 0], ["classname", "autotest_x"], ["displayname", "autotest_x"], ["visibility", 100]];
+        _changes = createHashMapFromArray [["effect", "weather"], ["Slot", "autotest"], ["scope", 0], ["classname", "autotest_x"], ["displayname", "autotest_x"], ["viewdistance", 100]];
         ["fixed entries: the rest still works", ["autotest_fixed", FOG, _changes] call storm_core_fnc_addEffectPreset, true] call autotest_fnc_checkEqual;
         _preset = [ROOT, "autotest_fixed"] call storm_core_fnc_loadClass;
-        ["fixed entries stay", ["effect", "scope", "classname", "displayname", "visibility"] apply { _preset get _x }, ["fog", 2, "autotest_fixed", "autotest_fixed", 100]] call autotest_fnc_checkEqual;
+        ["fixed entries stay", ["effect", "scope", "classname", "displayname", "viewdistance"] apply { _preset get _x }, ["fog", 2, "autotest_fixed", "autotest_fixed", 100]] call autotest_fnc_checkEqual;
         ["no slot of its own", "slot" in _preset, false] call autotest_fnc_checkEqual;
 
         // types and limits of CfgStorm_Effects >> <effect> >> entries, more in fn_entries.sqf
@@ -133,10 +133,10 @@ autotest_presets_entries = {
             [_name, _base, createHashMapFromArray [[_entry, _value]]] call storm_core_fnc_addEffectPreset;
             ["type: " + _test, ([ROOT, _name] call storm_core_fnc_loadClass) get _entry, _expected] call autotest_fnc_checkEqual;
         } forEach [
-            ["string for a number",               FOG,                         "visibility", "100",   350],
-            ["array for a number",                FOG,                         "visibility", [100],   350],
-            ["empty string for a number",         FOG,                         "visibility", "",      350],
-            ["number above the limit",            FOG,                         "visibility", 6000,    350],
+            ["string for a number",               FOG,                         "viewdistance", "100",  1000],
+            ["array for a number",                FOG,                         "viewdistance", [100],  1000],
+            ["empty string for a number",         FOG,                         "viewdistance", "",     1000],
+            ["number above the limit",            FOG,                         "viewdistance", 6000,   1000],
             ["number for an unset value",         "storm_fx_weather_base",     "wind",     12,        12 ],
             ["string for an unset value",         "storm_fx_weather_base",     "wind",     "12",      "" ],
             ["number below the limit",            "storm_fx_weather_base",     "wind",     -1,        "" ],
@@ -154,15 +154,15 @@ autotest_presets_entries = {
 
     ["Values of a module", {
         private _logics = [
-            ["Fog", [["Name", " autotest_fog "], ["StartFrom", "storm_fx_weather_fog_Layer_13"], ["Visibility", "35,5"], ["HalfHeight", ""], ["Altitude", "1e3"]]],
+            ["Fog", [["Name", " autotest_fog "], ["StartFrom", "fogtest_fx_13"], ["ViewDistance", "35,5"], ["HalfHeight", ""], ["Altitude", "1e3"]]],
             ["Weather", [["Name", "autotest_weather"], ["StartFrom", ""], ["Wind", "12"], ["Rain", "1.5"], ["Temperature", "-7.5"], ["Gusts", "strong"]]],
-            ["Fog", [["Name", "autotest fog"], ["Visibility", "100"]]]
+            ["Fog", [["Name", "autotest fog"], ["ViewDistance", "100"]]]
         ] apply { _x call autotest_helper_fnc_createPreset };
 
         ["presets arrive without a storm module", [{ count (missionNamespace getVariable ["storm_core_addedPresets", createHashMap]) isEqualTo 2 }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
 
         private _fog = [ROOT, "autotest_fog"] call storm_core_fnc_getPreset;
-        ["fog: changed, empty and wrong values", ["visibility", "halfheight", "altitude"] apply { _fog get _x }, [35.5, 44, ""]] call autotest_fnc_checkEqual;
+        ["fog: changed, empty and wrong values", ["viewdistance", "halfheight", "altitude"] apply { _fog get _x }, [35.5, 44, ""]] call autotest_fnc_checkEqual;
 
         private _weather = [ROOT, "autotest_weather"] call storm_core_fnc_getPreset;
         private _base = [ROOT, "storm_fx_weather_base"] call storm_core_fnc_loadClass;
@@ -192,7 +192,7 @@ autotest_presets_entries = {
             { _storm setVariable [_x select 0, _x select 1, true] } forEach [["Weather", ""], ["Fog", "autotest_fog"], ["AiSkill", "autotest_skill"]];
             _logics = [
                 _storm,
-                ["Fog", [["Name", "autotest_fog"], ["Visibility", "35.5"]]] call autotest_helper_fnc_createPreset,
+                ["Fog", [["Name", "autotest_fog"], ["ViewDistance", "35.5"]]] call autotest_helper_fnc_createPreset,
                 ["AiSkill", [["Name", "autotest_skill"], ["StartFrom", SKILL], ["General", "0.5"]]] call autotest_helper_fnc_createPreset
             ];
         };
@@ -215,14 +215,14 @@ autotest_presets_entries = {
         _state set ["revision", storm_core_revision + 1];
         storm_core_addedPresets = nil;
         [_state] call storm_core_fnc_handleUpdate;
-        ["fog", ([ROOT, "autotest_fog"] call storm_core_fnc_getPreset) getOrDefault ["visibility", -1], 35.5] call autotest_fnc_checkEqual;
+        ["fog", ([ROOT, "autotest_fog"] call storm_core_fnc_getPreset) getOrDefault ["viewdistance", -1], 35.5] call autotest_fnc_checkEqual;
         ["skill", ([ROOT, "autotest_skill"] call storm_core_fnc_getPreset) getOrDefault ["general", -1], 0.5] call autotest_fnc_checkEqual;
     }],
 
     ["Only presets in use are sent", {
         // the storm has its own fog again, the skills fade out with the preset of the module
         ["fogtest_Static", 4, 1] call storm_core_fnc_request;
-        ["effect presets", call autotest_presets_used, ["autotest_skill", "storm_fx_weather_fog_Even_55"]] call autotest_fnc_checkEqual;
+        ["effect presets", call autotest_presets_used, ["autotest_skill", "fogtest_fx_55"]] call autotest_fnc_checkEqual;
         ["the one that fades out is sent", call autotest_presets_sent, ["autotest_skill"]] call autotest_fnc_checkEqual;
         uiSleep 6;
         ["fogtest_Static", 0, 0.9] call storm_core_fnc_request;
@@ -230,10 +230,10 @@ autotest_presets_entries = {
 
         private _revision = storm_core_revision;
         ["fogtest_Static", 0, 1, "autotest_fog"] call storm_core_fnc_request;
-        ["fogtest_Static", 0, 1, [1]] call storm_core_fnc_request;
-        ["no array of names is rejected", storm_core_revision, _revision] call autotest_fnc_checkEqual;
-        ["fogtest_Static", 0, 1, ["autotest_unknown"]] call storm_core_fnc_request;
-        ["unknown preset: the storm keeps its own", call autotest_presets_used, ["storm_fx_weather_fog_Even_55"]] call autotest_fnc_checkEqual;
+        ["fogtest_Static", 0, 1, createHashMapFromArray [["fog", "autotest_fog"]]] call storm_core_fnc_request;
+        ["no array of modifiers is rejected", storm_core_revision, _revision] call autotest_fnc_checkEqual;
+        ["fogtest_Static", 0, 1, [createHashMapFromArray [["fog", "autotest_unknown"]]]] call storm_core_fnc_request;
+        ["unknown preset: the storm keeps its own", call autotest_presets_used, ["fogtest_fx_55"]] call autotest_fnc_checkEqual;
     }],
 
     ["Dialog of Zeus", {
@@ -250,7 +250,8 @@ autotest_presets_entries = {
         private _combo = _display displayCtrl IDC_FOG;
         private _entries = [_combo] call autotest_presets_entries;
         ["fog: as in the storm, then the module", _entries select [0, 2], ["", "autotest_fog"]] call autotest_fnc_checkEqual;
-        ["fog: presets of the mod", FOG in _entries] call autotest_fnc_check;
+        ["fog: presets of the mission", "fogtest_fx_55" in _entries] call autotest_fnc_check;
+        ["fog: not the default preset, a storm changes its entries", FOG in _entries, false] call autotest_fnc_checkEqual;
         ["fog: no other effect", _entries findIf { _x in ["autotest_skill", SKILL, "storm_fx_weather_SnowStorm"] }, -1] call autotest_fnc_checkEqual;
         ["weather: presets of the mod", "storm_fx_weather_SnowStorm" in ([_display displayCtrl IDC_WEATHER] call autotest_presets_entries)] call autotest_fnc_check;
         ["lightning: distant strikes", "storm_sfx_lightning_Distant" in ([_display displayCtrl IDC_LIGHTNING] call autotest_presets_entries)] call autotest_fnc_check;

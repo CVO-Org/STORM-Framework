@@ -117,9 +117,9 @@ autotest_helper_fnc_logRoof = {
         // storms of this suite. The effect presets Fast, Quiet and Bare exist only here
         storm_core_classCache = createHashMap;
         {
-            storm_core_classCache set ["cfgstorm_presets/blink_" + toLowerANSI _x, createHashMapFromArray [
+            storm_core_classCache set ["cfgstorms/blink_" + toLowerANSI _x, createHashMapFromArray [
                 ["classname", "blink_" + _x], ["scope", 2], ["displayname", ""],
-                ["blink", createHashMapFromArray [ ["presets", ["storm_sfx_blink_" + _x]], ["coef", 1] ]]
+                ["blink", "storm_sfx_blink_" + _x]
             ]];
         } forEach ["Sand", "Snow", "Fast", "Quiet", "Bare"];
 
@@ -792,7 +792,7 @@ autotest_helper_fnc_logRoof = {
     ["Irritated eyes after the storm and in strong wind", {
         ["blink_Fast", 0, 1] call storm_core_fnc_request;
         [{ !isNil "storm_sfx_blink_irritation" }, 5] call autotest_fnc_waitFor;
-        // badly irritated eyes (below a series): the storm presets suite gives every storm 25 s to clean up
+        // badly irritated eyes (below a series): the stormPresets suite gives every storm 25 s to clean up
         storm_sfx_blink_irritation = 50;
         [0] call storm_core_fnc_stop;
         uiSleep 1;

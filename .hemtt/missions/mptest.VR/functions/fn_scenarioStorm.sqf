@@ -57,7 +57,7 @@ private _fnc_compare = {
     ([_unit, "storm"] call _fnc_ask) params [["_time", -1], ["_revision", -1], ["_preset", "?"], ["_active", []], ["_calls", []], ["_updates", []]];
     private _serverTime = CBA_missionTime;
 
-    [_test, _revision isEqualTo storm_core_revision && { _preset isEqualTo (storm_core_state get "preset") }, format ["%1 same state | revision %2, server %3, preset '%4'", _name, _revision, storm_core_revision, _preset]] call _fnc_check;
+    [_test, _revision isEqualTo storm_core_revision && { _preset isEqualTo (storm_core_state get "storm") }, format ["%1 same state | revision %2, server %3, preset '%4'", _name, _revision, storm_core_revision, _preset]] call _fnc_check;
     [_test, _active isEqualTo _expectedSlots, format ["%1 slots | %2", _name, _active]] call _fnc_check;
     [_test, abs (_time - _serverTime) < 2, format ["%1 same time | %2, server %3", _name, _time, _serverTime]] call _fnc_check;
 
@@ -108,7 +108,7 @@ private _slotsB = [SLOT_ALL, SLOT_BOTH, SLOT_B];
 private _revision = storm_core_revision;
 [_player1, "request", ["mptest_storm_A", LONG, 0.9]] call _fnc_ask;
 [{ storm_core_revision > _revision }, 10] call _fnc_waitFor;
-["S02", !isNil "storm_core_state" && { (storm_core_state get "preset") isEqualTo "mptest_storm_A" }, format ["request arrives | revision %1 -> %2", _revision, storm_core_revision]] call _fnc_check;
+["S02", !isNil "storm_core_state" && { (storm_core_state get "storm") isEqualTo "mptest_storm_A" }, format ["request arrives | revision %1 -> %2", _revision, storm_core_revision]] call _fnc_check;
 if ( isNil "storm_core_state" ) exitWith {};
 
 uiSleep 15;

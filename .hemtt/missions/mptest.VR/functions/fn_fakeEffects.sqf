@@ -29,9 +29,12 @@ if ( isNil "storm_core_classCache" ) then { storm_core_classCache = createHashMa
 {
     storm_core_classCache set ["cfgstorm_effects/mptest_" + _x, createHashMapFromArray [
         ["classname", "mptest_" + _x],
+        ["property",  "mptest_" + _x],
+        ["stackable", 1],
         ["runon",     _x],
         ["onapply",   "mptest_fakeApply" ],
         ["onupdate",  "mptest_fakeUpdate"],
         ["onremove",  "mptest_fakeRemove"]
     ]];
+    ([] call storm_core_fnc_getProperties) set ["mptest_" + _x, "mptest_" + _x];
 } forEach ["server", "client", "all"];

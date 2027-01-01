@@ -5,13 +5,13 @@ author = "Zorn";
 enableDebugConsole = 1;
 debriefing = 0;
 
-// The Sandstorm with the fogs of the mod and other strengths of the effect "ai_skill". ai_<fog>_<strength in percent>
+// The sandstorm with other fogs and other strengths of the effect "ai_skill". ai_<fog>_<strength in percent>
 // 000: only the weather, the skills stay as they are. What does the fog do alone?
-#define FOG(NAME,PRESET) \
-    class ai_##NAME##_100: storm_presets_Sandstorm { class fog: fog { presets[] = {PRESET}; }; class ai_skill: ai_skill { coef = 1; }; }; \
-    class ai_##NAME##_080: ai_##NAME##_100 { class ai_skill: ai_skill { coef = 0.8; }; }; \
-    class ai_##NAME##_050: ai_##NAME##_100 { class ai_skill: ai_skill { coef = 0.5; }; }; \
-    class ai_##NAME##_000: ai_##NAME##_100 { class ai_skill: ai_skill { presets[] = {}; }; }
+#define FOG(NAME,DISTANCE,LAYER) \
+    class ai_##NAME##_100: Sandstorm { fog_viewDistance = DISTANCE; fog_halfHeight = LAYER; ai_skill_coef = 1; }; \
+    class ai_##NAME##_080: ai_##NAME##_100 { ai_skill_coef = 0.8; }; \
+    class ai_##NAME##_050: ai_##NAME##_100 { ai_skill_coef = 0.5; }; \
+    class ai_##NAME##_000: ai_##NAME##_100 { ai_skill = ""; }
 
 // Is the effect of the mod strong enough? "strong" leaves much less of the skills for seeing and aiming, "zero" nothing at all
 class CfgStorm_EffectPresets {
@@ -34,15 +34,16 @@ class CfgStorm_EffectPresets {
     };
 };
 
-class CfgStorm_Presets {
-    import storm_presets_Sandstorm from CfgStorm_Presets;
+class CfgStorms {
+    import Sandstorm from CfgStorms;
 
-    FOG(Dynamic40,"storm_fx_weather_fog_Layer_13");
-    FOG(Dynamic20,"storm_fx_weather_fog_Layer_45");
-    FOG(Static70,"storm_fx_weather_fog_Even_55");
-    FOG(Static50,"storm_fx_weather_fog_Even_130");
-    FOG(Static30,"storm_fx_weather_fog_Even_350");
+    // view distance in metres, and the metres of altitude that halve the fog
+    FOG(Dynamic40,13,44);
+    FOG(Dynamic20,45,44);
+    FOG(Static70,55,0);
+    FOG(Static50,130,0);
+    FOG(Static30,350,0);
 
-    class ai_Dynamic40_strong: ai_Dynamic40_100 { class ai_skill: ai_skill { presets[] = {"ai_skill_strong"}; }; };
-    class ai_Dynamic40_zero: ai_Dynamic40_100 { class ai_skill: ai_skill { presets[] = {"ai_skill_zero"}; }; };
+    class ai_Dynamic40_strong: ai_Dynamic40_100 { ai_skill = "ai_skill_strong"; };
+    class ai_Dynamic40_zero: ai_Dynamic40_100 { ai_skill = "ai_skill_zero"; };
 };

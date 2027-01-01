@@ -99,7 +99,7 @@ moments_fnc_lightning = {
     {
         private _storm = _x;
         call moments_fnc_toSpot;
-        ["storm_presets_" + _storm, 0, 1] call storm_core_fnc_request;
+        [_storm, 0, 1] call storm_core_fnc_request;
         uiSleep FILL;
         {
             _x params ["_distance", "_time"];
@@ -107,7 +107,7 @@ moments_fnc_lightning = {
             [format ["%1-%2m-%3", _storm, _distance, _time], [_distance] call moments_fnc_ahead, 1] call moments_fnc_strike;
         } forEach [[50, "day"], [300, "day"], [300, "night"]];
         call moments_fnc_stop;
-    } forEach ["Sandstorm", "SnowStorm"];
+    } forEach ["Sandstorm", "Snowstorm"];
 };
 
 moments_fnc_stop = {
@@ -143,7 +143,7 @@ moments_fnc_blinking = {
         ["moments_" + _storm, 0, 1] call storm_core_fnc_request;
         uiSleep FILL;
         [_storm + "-slow", 1, _darkness, _blur] call moments_fnc_blink;
-        [_storm + "-real", [0.35, 0.3] select (_storm == "SnowStorm"), _darkness, _blur] call moments_fnc_blink;
+        [_storm + "-real", [0.35, 0.3] select (_storm == "Snowstorm"), _darkness, _blur] call moments_fnc_blink;
         if ( _storm == "Sandstorm" ) then {
             player addGoggles "G_Spectacles";
             uiSleep 2;
@@ -158,7 +158,7 @@ moments_fnc_blinking = {
         [_storm + "-nightvision", 1, _darkness, _blur] call moments_fnc_blink;
         player unlinkItem "NVGoggles";
         call moments_fnc_stop;
-    } forEach [["Sandstorm", 0.95, 2], ["SnowStorm", 0.7, 1]];
+    } forEach [["Sandstorm", 0.95, 2], ["Snowstorm", 0.7, 1]];
 };
 
 [] spawn {

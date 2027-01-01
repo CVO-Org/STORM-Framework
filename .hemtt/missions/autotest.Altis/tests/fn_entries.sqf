@@ -89,13 +89,13 @@
             [format ["%1 %2 = %3", _effect, _entry, _value], _problem isEqualTo "", _fits] call autotest_fnc_checkEqual;
         } forEach [
             // number, limits and "" where it means "not set"
-            ["fog",          "visibility",     200,                     true ],
-            ["fog",          "VISIBILITY",     5000,                    true ],
-            ["fog",          "visibility",     5001,                    false],
-            ["fog",          "visibility",     0,                       false],
-            ["fog",          "visibility",     "",                      false],
-            ["fog",          "visibility",     "200",                   false],
-            ["fog",          "visibility",     1e39,                    false],
+            ["fog",          "viewDistance",   200,                     true ],
+            ["fog",          "VIEWDISTANCE",   5000,                    true ],
+            ["fog",          "viewDistance",   5001,                    false],
+            ["fog",          "viewDistance",   0,                       false],
+            ["fog",          "viewDistance",   "",                      false],
+            ["fog",          "viewDistance",   "200",                   false],
+            ["fog",          "viewDistance",   1e39,                    false],
             ["weather",      "wind",           "",                      true ],
             ["weather",      "wind",           61,                      false],
             // bool
