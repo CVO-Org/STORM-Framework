@@ -121,16 +121,27 @@ private _result = switch ( _action ) do {
     // the places of the test type on this client
     case "placement": { call mptest_fnc_placementClient };
 
-    // the bursts of the streamers that start here within some seconds, and the time here: [[[key of the spot, number of the burst, CBA_missionTime], ...], CBA_missionTime]
+    // The setting of the particles here, [amount, adaptive]. With arguments the player sets the own values first
+    case "particleSettings": {
+        {
+            _x params ["_setting", "_value"];
+            [_setting, _value, 0, "client"] call CBA_settings_fnc_set;
+        } forEach _arguments;
+        // the change of a setting comes with an event
+        uiSleep 1;
+        [storm_fx_particle_set_amount, storm_fx_particle_set_adaptive]
+    };
+
+    // the bursts of the streamers or the plumes that start here within some seconds, and the time here: [[[key of the spot, number of the burst, CBA_missionTime], ...], CBA_missionTime]
     case "bursts": {
-        _arguments params [["_seconds", 14]];
+        _arguments params [["_seconds", 14], ["_type", "streamers"]];
         private _seen = createHashMap;
         private _end = diag_tickTime + _seconds;
         // those that blow already have started at a time nobody knows
-        private _before = keys ((storm_core_placement_client getOrDefault ["streamers", createHashMap]) getOrDefault ["shown", createHashMap]);
+        private _before = keys ((storm_core_placement_client getOrDefault [_type, createHashMap]) getOrDefault ["shown", createHashMap]);
         while { diag_tickTime < _end } do {
             isNil {
-                private _shown = (storm_core_placement_client getOrDefault ["streamers", createHashMap]) getOrDefault ["shown", createHashMap];
+                private _shown = (storm_core_placement_client getOrDefault [_type, createHashMap]) getOrDefault ["shown", createHashMap];
                 _before = _before select { _x in _shown };
                 {
                     if ( _x in _before ) then { continue };

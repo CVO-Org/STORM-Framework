@@ -5,6 +5,9 @@
 * On a terrain with trees (-World Stratis) also with leaves on three of its trees: do the references to them arrive, also late?
 * And with the fires of sfx_fires, large ones on the ground, so they work on every terrain. And with the streamers of sfx_blowing: the same
 * spots for everyone, and the same moment of a burst. They are only drawn on the clients, so the time of the mission has to be the same.
+* The same for the plumes, where the kind of each cloud also has to be the same.
+* And the server forces the two settings of the particles: that has to reach a client that is there, and one that joins late.
+* Each time a client asks for the whole lists, the server writes a line to the log (initServer.sqf).
 * No player may die: mptest_fnc_protectPlayer runs on every client from the moment it joins.
 * Only with the word "placement" in the options of tools\mptest-local.ps1. Meant for a short round of its own, together with "only":
 * it starts client 2 and client 3.
@@ -30,6 +33,10 @@
 #define FIRES 4
 // spots of streamers that have to be there at least. One group gets 12
 #define STREAMERS 6
+// the same for the plumes. One group gets 16
+#define PLUMES 8
+// the two settings of the particles, and what the server forces: [setting, own value of client 1, forced, default]
+#define SETTINGS [["storm_fx_particle_set_amount", 0.5, 1, 1], ["storm_fx_particle_set_adaptive", true, false, true]]
 // seconds that a client may be late with a burst: it looks every 0.2 s, and a frame can be long
 #define BURST_LATE 0.5
 // seconds that the clock of a client may be off, with the way of the answer
@@ -156,38 +163,60 @@ private _fnc_checkNoFires = {
     ["N06", _isGone, format ["%1 has no fires | loop, list, shown, lights: %2", _name, _state]] call _fnc_check;
 };
 
-private _fnc_sentStreamers = { (storm_core_placement_server getOrDefault ["streamers", createHashMap]) getOrDefault ["sent", []] };
+// The streamers and the plumes: [type, test, place in the answer of mptest_fnc_placementClient, spots that have to be there at least]
+private _streamers = ["streamers", "N07", 8, STREAMERS];
+private _plumes = ["plumes", "N08", 9, PLUMES];
+private _fnc_sentSpots = {
+    params ["_type"];
+    (storm_core_placement_server getOrDefault [_type, createHashMap]) getOrDefault ["sent", []]
+};
+
+// two entries of a list: places within 0.1 m, other vectors and numbers nearly the same, and texts exactly (preset and kind of cloud)
+private _fnc_isSameSpot = {
+    params ["_first", "_second"];
+    if ( count _first isNotEqualTo count _second ) exitWith { false };
+    private _isSame = true;
+    {
+        private _other = _second select _forEachIndex;
+        private _fits = switch ( true ) do {
+            case !( _x isEqualType _other ): { false };
+            case ( _x isEqualType [] ): { _x vectorDistance _other < ([0.01, 0.1] select (_forEachIndex isEqualTo 0)) };
+            case ( _x isEqualType 0 ): { abs (_x - _other) < 0.01 };
+            default { _x isEqualTo _other };
+        };
+        if ( !_fits ) then { _isSame = false };
+    } forEach _first;
+    _isSame
+};
 
 // The spots of a client against those that the server sent. They change every few seconds, so it asks again until nothing came in between
-private _fnc_compareStreamers = {
-    params ["_unit", "_name"];
+private _fnc_compareSpots = {
+    params ["_unit", "_name", "_what"];
+    _what params ["_type", "_test", "_index", "_least"];
     private _sent = [];
     private _list = [];
     private _isSame = [{
-        _sent = +(call _fnc_sentStreamers);
-        (([_unit, "placement"] call _fnc_ask) param [8, []]) params [["_runs", false], ["_got", []]];
+        _sent = +([_type] call _fnc_sentSpots);
+        (([_unit, "placement"] call _fnc_ask) param [_index, []]) params [["_runs", false], ["_got", []]];
         _list = _got;
-        _runs && { count _sent >= STREAMERS } && { count _list isEqualTo count _sent } && {
-            _sent findIf {
-                (_list select (_sent find _x)) params ["_start", "_preset", "_rise", "_normal", "_seconds"];
-                _start vectorDistance (_x select 0) > 0.1 || { _preset isNotEqualTo (_x select 1) } || { abs (_rise - (_x select 2)) > 0.001 }
-                || { _normal vectorDistance (_x select 3) > 0.01 } || { abs (_seconds - (_x select 4)) > 0.01 }
-            } isEqualTo -1
+        _runs && { count _sent >= _least } && { count _list isEqualTo count _sent } && {
+            _sent findIf { !([_x, _list select (_sent find _x)] call _fnc_isSameSpot) } isEqualTo -1
         }
     }, 40] call _fnc_waitFor;
-    ["N07", _isSame, format ["%1 has the spots of the server | list %2, server %3", _name, count _list, count _sent]] call _fnc_check;
+    [_test, _isSame, format ["%1 has the %2 of the server | list %3, server %4", _name, _type, count _list, count _sent]] call _fnc_check;
 };
 
 // Every burst of a client has to start when the function of the mod says for its spot, and the clock has to be that of the server. So two
 // clients blow at the same moment, and nobody has to send it
 private _fnc_checkBursts = {
-    params ["_unit", "_name"];
+    params ["_unit", "_name", "_what"];
+    _what params ["_type", "_test", "", "_least"];
     private _spots = createHashMap;
-    { _spots set [[_x select 0] call storm_core_placement_fnc_getKey, _x] } forEach (call _fnc_sentStreamers);
-    ([_unit, "bursts", [14], 40] call _fnc_ask) params [["_bursts", []], ["_clock", -1]];
+    { _spots set [[_x select 0] call storm_core_placement_fnc_getKey, _x] } forEach ([_type] call _fnc_sentSpots);
+    ([_unit, "bursts", [14, _type], 40] call _fnc_ask) params [["_bursts", []], ["_clock", -1]];
     // how far the clock of the client is behind, including the way of the answer
     private _behind = CBA_missionTime - _clock;
-    ["N07", abs _behind < CLOCK_OFF, format ["%1 has the time of the server | %2 s behind", _name, _behind]] call _fnc_check;
+    [_test, abs _behind < CLOCK_OFF, format ["%1 has the time of the server | %2 s behind", _name, _behind]] call _fnc_check;
 
     private _wrong = [];
     private _known = 0;
@@ -201,17 +230,27 @@ private _fnc_checkBursts = {
         private _isNew = ([_spot, _time - BURST_LATE] call storm_sfx_blowing_fnc_getBurst) isNotEqualTo _number;
         if ( !_blows || { !_isNew } ) then { _wrong pushBack _x };
     } forEach _bursts;
-    ["N07", _known >= STREAMERS && { _wrong isEqualTo [] }, format ["%1: the bursts start on time | %2 of %3 at known spots, wrong: %4", _name, _known, count _bursts, _wrong]] call _fnc_check;
+    [_test, _known >= _least && { _wrong isEqualTo [] }, format ["%1: the bursts of the %2 start on time | %3 of %4 at known spots, wrong: %5", _name, _type, _known, count _bursts, _wrong]] call _fnc_check;
 };
 
-private _fnc_checkNoStreamers = {
+private _fnc_checkNoSpots = {
     params ["_unit", "_name"];
-    private _state = [];
-    private _isGone = [{
-        _state = ([_unit, "placement"] call _fnc_ask) param [8, []];
-        _state isEqualTo [false, [], 0]
-    }, 10] call _fnc_waitFor;
-    ["N07", _isGone, format ["%1 has no streamers | loop, list, shown: %2", _name, _state]] call _fnc_check;
+    {
+        _x params ["_type", "_test", "_index"];
+        private _state = [];
+        private _isGone = [{
+            _state = ([_unit, "placement"] call _fnc_ask) param [_index, []];
+            _state isEqualTo [false, [], 0]
+        }, 10] call _fnc_waitFor;
+        [_test, _isGone, format ["%1 has no %2 | loop, list, shown: %3", _name, _type, _state]] call _fnc_check;
+    } forEach [_streamers, _plumes];
+};
+
+// the settings of the particles on a client. _own: the player sets the own values first, and the forced ones have to stay
+private _fnc_checkSettings = {
+    params ["_unit", "_name", "_expected", ["_own", []]];
+    private _got = [_unit, "particleSettings", _own] call _fnc_ask;
+    ["N09", _got isEqualTo _expected, format ["%1: amount and adaptive | %2, expected %3", _name, _got, _expected]] call _fnc_check;
 };
 
 // ---------------------------------------------------------------- leaves on trees of the terrain, before client 2 joins
@@ -261,17 +300,31 @@ private _roof = lineIntersectsSurfaces [_shedPlace vectorAdd [0, 0, 0.5], _shedP
 deleteVehicle _shed;
 
 // also without a storm. The spots come and go as in one, so the list also changes while client 2 joins
-private _blowing = +(["storm_sfx_blowing_SandStreamers"] call storm_sfx_blowing_fnc_getValues);
-storm_sfx_blowing_slots = createHashMapFromArray [["mptest_streamers", ["storm_sfx_blowing_SandStreamers", _blowing, 1]]];
-["streamers"] call storm_core_placement_fnc_startLoop;
-[_player1, "client 1"] call _fnc_compareStreamers;
+private _blowing = ["storm_sfx_blowing_SandStreamers", "storm_sfx_blowing_SandPlumes"] apply { +([_x] call storm_sfx_blowing_fnc_getValues) };
+storm_sfx_blowing_slots = createHashMapFromArray [
+    ["mptest_streamers", ["storm_sfx_blowing_SandStreamers", _blowing select 0, 1]],
+    ["mptest_plumes", ["storm_sfx_blowing_SandPlumes", _blowing select 1, 1]]
+];
+{ [_x] call storm_core_placement_fnc_startLoop } forEach ["streamers", "plumes"];
+{ [_player1, "client 1", _x] call _fnc_compareSpots } forEach [_streamers, _plumes];
+
+// The server forces the settings of the particles, like for a PvP. Before client 2 joins
+private _ownValues = SETTINGS apply { [_x select 0, _x select 1] };
+private _forcedValues = SETTINGS apply { _x select 2 };
+[_player1, "client 1 with its own values", SETTINGS apply { _x select 1 }, _ownValues] call _fnc_checkSettings;
+{ [_x select 0, _x select 2, 1, "server"] call CBA_settings_fnc_set } forEach SETTINGS;
+uiSleep 2;
+[_player1, "client 1, forced by the server", _forcedValues] call _fnc_checkSettings;
+[_player1, "client 1 tries to change them", _forcedValues, _ownValues] call _fnc_checkSettings;
+private _fnc_freeSettings = { { [_x select 0, _x select 3, 0, "server"] call CBA_settings_fnc_set } forEach SETTINGS };
 
 // ---------------------------------------------------------------- client 2 joins late
 private _player2 = [2, "N02"] call _fnc_join;
 if ( isNull _player2 ) exitWith {
     mptest_placementCount = 0;
+    call _fnc_freeSettings;
     ["mptest_fires"] call storm_sfx_fires_fnc_remove;
-    ["mptest_streamers"] call storm_sfx_blowing_fnc_remove;
+    { [_x] call storm_sfx_blowing_fnc_remove } forEach ["mptest_streamers", "mptest_plumes"];
     { [_x] call storm_sfx_leaves_fnc_removeTree } forEach _trees;
 };
 [_player2, "client 2"] call _fnc_checkSafe;
@@ -282,13 +335,23 @@ if ( _hasTrees ) then {
 };
 [_player2, "client 2, a late joiner"] call _fnc_compareFires;
 [_player1, "client 1, after client 2 has joined"] call _fnc_compareFires;
-[_player2, "client 2, a late joiner"] call _fnc_compareStreamers;
-[_player1, "client 1, after client 2 has joined"] call _fnc_compareStreamers;
+{
+    [_player2, "client 2, a late joiner", _x] call _fnc_compareSpots;
+    [_player1, "client 1, after client 2 has joined", _x] call _fnc_compareSpots;
+} forEach [_streamers, _plumes];
 // for the bursts the spots have to stay longer than it takes to watch them. The old ones are gone after 16 s
-{ _blowing set _x } forEach [["lifemin", 600], ["lifemax", 600]];
+{ _x set ["lifemin", 600]; _x set ["lifemax", 600] } forEach _blowing;
 uiSleep 20;
-[_player2, "client 2, a late joiner"] call _fnc_checkBursts;
-[_player1, "client 1"] call _fnc_checkBursts;
+{
+    [_player2, "client 2, a late joiner", _x] call _fnc_checkBursts;
+    [_player1, "client 1", _x] call _fnc_checkBursts;
+} forEach [_streamers, _plumes];
+
+[_player2, "client 2, a late joiner", _forcedValues] call _fnc_checkSettings;
+call _fnc_freeSettings;
+uiSleep 2;
+[_player1, "client 1 is free again", SETTINGS apply { _x select 1 }] call _fnc_checkSettings;
+[_player1, "client 1 with the default values", SETTINGS apply { _x select 3 }, SETTINGS apply { [_x select 0, _x select 3] }] call _fnc_checkSettings;
 
 // ---------------------------------------------------------------- the list changes while both are there
 private _before = +(call _fnc_sent);
@@ -313,9 +376,9 @@ uiSleep 3;
 // ---------------------------------------------------------------- the end
 mptest_placementCount = 0;
 ["mptest_fires"] call storm_sfx_fires_fnc_remove;
-["mptest_streamers"] call storm_sfx_blowing_fnc_remove;
+{ [_x] call storm_sfx_blowing_fnc_remove } forEach ["mptest_streamers", "mptest_plumes"];
 { [_x] call storm_sfx_leaves_fnc_removeTree } forEach _trees;
-private _ended = [{ [TYPE, "leaves", "fires", "streamers"] findIf { _x in storm_core_placement_server } isEqualTo -1 }, 10] call _fnc_waitFor;
+private _ended = [{ [TYPE, "leaves", "fires", "streamers", "plumes"] findIf { _x in storm_core_placement_server } isEqualTo -1 }, 10] call _fnc_waitFor;
 ["N03", _ended, format ["the loops of the server end | %1, left: %2", _ended, keys storm_core_placement_server]] call _fnc_check;
 uiSleep 3;
 (call mptest_fnc_placementClient) params ["_runs", "", "", "_shows"];
@@ -328,8 +391,8 @@ if ( _hasTrees ) then {
 };
 [_player1, "client 1"] call _fnc_checkNoFires;
 [_player2, "client 2"] call _fnc_checkNoFires;
-[_player1, "client 1"] call _fnc_checkNoStreamers;
-[_player2, "client 2"] call _fnc_checkNoStreamers;
+[_player1, "client 1"] call _fnc_checkNoSpots;
+[_player2, "client 2"] call _fnc_checkNoSpots;
 
 // ---------------------------------------------------------------- client 3 joins after the end, client 2 makes room for it
 [_player2, "client 2 at the end"] call _fnc_checkSafe;
@@ -342,5 +405,5 @@ if ( isNull _player3 ) exitWith {};
 [_player3, "N03", "client 3, joined after the end", true] call _fnc_checkNothing;
 if ( _hasTrees ) then { [_player3, "client 3, joined after the end"] call _fnc_checkNoLeaves };
 [_player3, "client 3, joined after the end"] call _fnc_checkNoFires;
-[_player3, "client 3, joined after the end"] call _fnc_checkNoStreamers;
+[_player3, "client 3, joined after the end"] call _fnc_checkNoSpots;
 [_player3, "client 3"] call _fnc_checkSafe;

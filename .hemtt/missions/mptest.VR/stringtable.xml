@@ -283,6 +283,14 @@
             <English>Streamers: the same spots and bursts for everyone</English>
             <German>Sand- und Schneebänder: dieselben Stellen und Böen für alle</German>
         </Key>
+        <Key ID="STR_mptest_N08_title">
+            <English>Plumes: the same places, kinds and bursts for everyone</English>
+            <German>Sand- und Schneewolken: dieselben Stellen, Arten und Böen für alle</German>
+        </Key>
+        <Key ID="STR_mptest_N09_title">
+            <English>Particles: the server can force the settings</English>
+            <German>Partikel: der Server kann die Einstellungen erzwingen</German>
+        </Key>
         <Key ID="STR_mptest_D01_title">
             <English>Debris: the same impacts for everyone</English>
             <German>Trümmer: dieselben Einschläge für alle</German>
