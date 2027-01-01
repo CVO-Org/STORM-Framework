@@ -15,11 +15,14 @@
 * Its INIT line starts with "PARTIAL run" and its DONE line ends with " - partial: <suites>", so a partial
 * PASSED never reads like a full one. A name that is no suite counts as a failed test.
 *
+* A paused game (pause menu, warning popup) stops the run, because everything that needs game time would fail. The current test fails,
+* and instead of the DONE line there is one that starts with "[ AUTOTEST ] [ PAUSE ]".
+*
 * Arguments:
 * 0: Only these suites <ARRAY of STRINGs> (default: [] = all)
 *
 * Return Value:
-* Failed tests <NUMBER> (-1 when there were no tests)
+* Failed tests <NUMBER> (-1 when there were no tests, at least 1 when the game was paused)
 *
 * Example:
 * [] spawn autotest_fnc_runAll;
@@ -27,6 +30,9 @@
 *
 * Public: No
 */
+
+// seconds without game time until the run stops. Loading and saving take less
+#define PAUSE_LIMIT 15
 
 params [ ["_only", [], [[]]] ];
 
@@ -88,6 +94,7 @@ private _counts = createHashMapFromArray [ ["PASSED", 0], ["FAILED", 0], ["SKIPP
 // progress on screen, so a long test doesn't look like a hang: a chat line when a test starts and ends (failures
 // already chat through autotest_fnc_log), and a hint that counts the seconds while it runs. The RPT stays the same.
 private _number = 0;
+private _isPaused = false;
 private _progress = {
     params ["_id", "_name", "_seconds"];
     hintSilent format ["Autotest\n\nTest %1 of %2 - %3\n%4\n\nrunning for %5 s", _number, _total, _id, _name, _seconds];
@@ -118,20 +125,31 @@ private _progress = {
         };
         private _end = _start + _timeout;
         private _shown = 0;
+        private _pausedFor = 0;
+        private _lastTick = _start;
+        private _lastTime = -1;
         waitUntil {
             uiSleep 0.05;
+
+            // at most 1 s for each step, so a single long frame is not a pause
+            private _step = (diag_tickTime - _lastTick) min 1;
+            _pausedFor = [0, _pausedFor + _step] select ( isGamePaused || { time isEqualTo _lastTime } );
+            _lastTick = diag_tickTime;
+            _lastTime = time;
+            _isPaused = _pausedFor > PAUSE_LIMIT;
+
             private _seconds = floor (diag_tickTime - _start);
             if ( _seconds > _shown ) then {
                 _shown = _seconds;
                 [autotest_currentId, _name, _seconds] call _progress;
             };
-            scriptDone _handle || { diag_tickTime > _end }
+            scriptDone _handle || { diag_tickTime > _end } || { _isPaused }
         };
 
         private _note = "";
         if !( scriptDone _handle ) then {
             terminate _handle;
-            _note = format ["timeout after %1 s", _timeout];
+            _note = [format ["timeout after %1 s", _timeout], "game paused"] select _isPaused;
         } else {
             if !( autotest_testFinished ) then { _note = "aborted - script error?" };
         };
@@ -155,10 +173,21 @@ private _progress = {
         ] select (_result isEqualTo "SKIPPED");
         [format ["Result: %1%2", _result, _detail], _result isEqualTo "FAILED", "END"] call autotest_fnc_log;
         if ( _result isNotEqualTo "FAILED" ) then { systemChat format ["[ %1 ] %2%3", autotest_currentId, _result, _detail]; };
+        if ( _isPaused ) then { break };
     } forEach _tests;
+    if ( _isPaused ) then { break };
 } forEach _suites;
 
+private _lastId = autotest_currentId;
 autotest_currentId = nil;
+
+if ( _isPaused ) exitWith {
+    private _stopped = format ["game paused for %1 s during %2 - run stopped after %3 of %4 tests | isGamePaused %5, focus %6, time %7, displays %8",
+        PAUSE_LIMIT, _lastId, _number, _total, isGamePaused, isGameFocused, time, allDisplays];
+    [_stopped, true, "PAUSE"] call autotest_fnc_log;
+    hint _stopped;
+    (_counts get "FAILED") max 1
+};
 
 // a name that is no suite counts as a failed test: what it was meant to test did not run
 private _failedTests = (_counts get "FAILED") + count _unknown;

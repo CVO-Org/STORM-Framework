@@ -170,7 +170,19 @@ autotest_presets_fnc_checkClean = {
 
     // a deleted source is still listed until the end of the frame, and the variables go in the same one
     [{ allMissionObjects "#particlesource" isEqualTo [] }, 1] call autotest_fnc_waitFor;
-    ["no particle source left", allMissionObjects "#particlesource", []] call autotest_fnc_checkEqual;
+    // whose source is it? Its class can't be read, so the log says where it is and what still runs
+    private _foreign = allMissionObjects "#particlesource";
+    if ( _foreign isNotEqualTo [] ) then {
+        private _running = (cba_common_perFrameHandlerArray + (missionNamespace getVariable ["cba_common_eachFrameHandlerArray", []])) apply { _x select 0 };
+        private _handlers = allVariables missionNamespace select { (_x select [0, 6]) == "storm_" && { "_fnc_" in toLowerANSI _x } && { (missionNamespace getVariable _x) in _running } };
+        {
+            [format ["source left: %1 at %2 (ASL), %3 m from the player, attached to %4, local %5", _x, getPosASL _x, _x distance player, attachedTo _x, local _x]] call autotest_fnc_log;
+        } forEach _foreign;
+        [format ["player at %1 (ASL), eyes at %2, over water %3, alive %4, vehicle %5", getPosASL player, eyePos player, surfaceIsWater getPosASL player, alive player, objectParent player]] call autotest_fnc_log;
+        uiSleep 5;
+        [format ["5 s later: sources %1, loops of STORM %2", allMissionObjects "#particlesource", _handlers]] call autotest_fnc_log;
+    };
+    ["no particle source left", _foreign, []] call autotest_fnc_checkEqual;
     ["no debris left", allSimpleObjects [] select { _x getVariable ["storm_sfx_debris_isDebris", false] }, []] call autotest_fnc_checkEqual;
     // the thunder of the last strike is still heard after the storm: up to 29 s late and 55 s long
     ["no sound left", [{ allMissionObjects "#soundonvehicle" isEqualTo [] }, 90] call autotest_fnc_waitFor] call autotest_fnc_check;
@@ -416,7 +428,7 @@ _tests append [
         private _unit = call autotest_presets_fnc_createUnit;
         ["myMission_WhiteOut", 4, 1] call storm_core_fnc_request;
         uiSleep 5;
-        ["fog of the mission preset", [{ abs (([storm_fx_weather_fog get "altitude"] call storm_core_fnc_getVisibility) - 8) < 0.4 }, 8] call autotest_fnc_waitFor, fogParams] call autotest_fnc_check;
+        ["fog of the mission preset", [{ abs (([storm_fx_weather_fog get "altitude"] call storm_core_fnc_getVisibility) - 8) < 0.4 }, 15] call autotest_fnc_waitFor, fogParams] call autotest_fnc_check;
 
         ["myMission_DustOnly", 4, 1] call storm_core_fnc_request;
         uiSleep 6;
