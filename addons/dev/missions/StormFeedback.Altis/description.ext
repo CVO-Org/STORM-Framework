@@ -1,0 +1,14 @@
+// Scenario to rate the storms, in the game under Scenarios, for development also:  hemtt launch feedback
+// All logic is in the addon, see storm_dev_fnc_feedback_run and "Feedback scenario" in extras\design\DESIGN.md
+author = "Zorn";
+onLoadName = "$STR_storm_dev_feedback_scenario";
+onLoadMission = "$STR_storm_dev_feedback_scenario_desc";
+overviewText = "@STR_storm_dev_feedback_scenario_desc";
+briefing = 0;
+// no debriefing: it waits for someone to press continue
+debriefing = 0;
+respawn = 0;
+disabledAI = 1;
+
+// turns on ACE Weather (cba_settings.sqf)
+cba_settings_hasSettingsFile = 1;
