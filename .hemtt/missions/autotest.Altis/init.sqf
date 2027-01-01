@@ -57,6 +57,9 @@ player addEventHandler ["Killed", {
     private _failed = [_only] call autotest_fnc_runAll;
     disableUserInput false;
 
+    // after a pause the mission can only end without the pause menu
+    if ( !isNull findDisplay 49 ) then { (findDisplay 49) closeDisplay 2 };
+
     // flag for init3DEN.sqf: the editor quits the game once the preview has ended
     uiNamespace setVariable ["autotest_done", true];
     endMission (["LOSER", "END1"] select (_failed isEqualTo 0));
