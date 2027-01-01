@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Makes a table of the storm ratings of the scenario STORM Feedback (addons\feedback) from the RPT or an exported text.
+    Makes a table of the storm ratings of the scenario STORM Feedback (addons\dev) from the RPT or an exported text.
 
 .DESCRIPTION
     The mission writes every rating as JSON, split into short parts because the game cuts long lines:

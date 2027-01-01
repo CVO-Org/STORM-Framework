@@ -51,8 +51,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `sfx_interference` | Disturbed compass, radios and electronic devices |
 | `presets` | The storm presets that ship with the mod |
 | `modules` | Storm module for Zeus and Eden |
-| `editor` | Preset editor, a scenario for mission makers (see [Preset editor](#preset-editor-141)) |
-| `feedback` | Scenario to watch and rate the storms (see [Feedback scenario](#feedback-scenario)) |
+| `dev` | Tools around the framework: the preset editor for mission makers (see [Preset editor](#preset-editor-141)) and the scenario to watch and rate the storms (see [Feedback scenario](#feedback-scenario)). It is part of the stable version, and it runs no code by itself: nothing happens until someone starts a scenario or calls a function (#246) |
 
 Effect addons depend on `core`, never on each other. `core` does not know any effect by name. Only `presets` depends on all of them.
 
@@ -1278,8 +1277,8 @@ What is done and what is left: [Order of work](#order-of-work).
 
 ### Addon and scenario
 
-- New addon `editor`. It depends on `core` and uses whichever effect addons are loaded. It is a tool for mission makers: no mission needs it.
-- One scenario in `CfgMissions`, listed under Scenarios, starting on Altis. Other terrains are loaded from it (see Terrain change below). The mission holds only the player unit and calls `storm_editor_fnc_init`; all logic is in the addon.
+- In the addon `dev`, functions `storm_dev_fnc_editor_*`. It depends on `core` and uses whichever effect addons are loaded. It is a tool for mission makers: no mission needs it.
+- One scenario in `CfgMissions`, listed under Scenarios, starting on Altis. Other terrains are loaded from it (see Terrain change below). The mission holds only the player unit and calls `storm_dev_fnc_editor_init`; all logic is in the addon.
 - The dialog opens through an action in the action menu ("STORM Editor"), added again after respawn. Esc closes it; the storm keeps running.
 - Own dialog with sliders that act while they are dragged. Unlike the preset modules, every value always has one here: the editor starts from a preset and shows its values.
 
@@ -1378,8 +1377,8 @@ The editor builds on the [third source](#modules-for-effect-presets):
 
   | Fog density in the editor | Preset added | Used by the request |
   |---|---|---|
-  | 0.4 | `storm_editor_1_fog` | `storm_editor_1_fog` |
-  | 0.5 | `storm_editor_2_fog` | `storm_editor_2_fog` |
+  | 0.4 | `storm_dev_editor_1_fog` | `storm_dev_editor_1_fog` |
+  | 0.5 | `storm_dev_editor_2_fog` | `storm_dev_editor_2_fog` |
 
   The player never sees these names; the export uses the name they gave the storm. The old presets stay until the mission ends, which doesn't matter in singleplayer. `core` needs no change for this.
 - **Presets of a storm:** the fourth argument of `storm_core_fnc_request` replaces the effect presets of the base storm and adds effects that aren't in it.
@@ -1415,7 +1414,7 @@ class CfgStorm_Editor {
     class Spots {
         class Altis {                               // worldName
             class SaltFlats {
-                displayName = "$STR_storm_editor_spot_Altis_SaltFlats";
+                displayName = "$STR_storm_dev_editor_spot_Altis_SaltFlats";
                 position[] = {X, Y, 0};             // on the ground: height above it
                 direction = 0;
             };
@@ -1423,7 +1422,7 @@ class CfgStorm_Editor {
     };
     class Weather {
         class Clear {
-            displayName = "$STR_storm_editor_weather_Clear";
+            displayName = "$STR_storm_dev_editor_weather_Clear";
             overcast = 0.1;
             rain = 0;
             fog[] = {0, 0, 0};                      // like fogParams
@@ -1432,7 +1431,7 @@ class CfgStorm_Editor {
     };
     class Times {
         class Dawn {
-            displayName = "$STR_storm_editor_time_Dawn";
+            displayName = "$STR_storm_dev_editor_time_Dawn";
             time = 5.5;                             // hours, like dayTime
         };
     };
@@ -1461,11 +1460,11 @@ The editor knows no effect, preset or place by name. Everything comes from confi
 
 Not config:
 - **A new kind of value** beyond the types above needs code in the dialog.
-- **Presets of a mission:** the editor runs as its own scenario and only reads the mod's config. A mission maker gets them in through the import instead: in their mission they run `[preset] call storm_editor_fnc_exportPreset` in the debug console. It copies the storm as editor text to the clipboard, with each effect preset resolved to the nearest preset of a mod and the values that differ from it. The editor imports that text into the library.
+- **Presets of a mission:** the editor runs as its own scenario and only reads the mod's config. A mission maker gets them in through the import instead: in their mission they run `[preset] call storm_dev_fnc_editor_exportPreset` in the debug console. It copies the storm as editor text to the clipboard, with each effect preset resolved to the nearest preset of a mod and the values that differ from it. The editor imports that text into the library.
 
 ### Library
 
-- Stored in `profileNamespace` under `storm_editor_presets`. Each entry has the name, the base storm, the presets and `coef` per effect, the changed values, the save date and a format version. `saveProfileNamespace` runs after every change.
+- Stored in `profileNamespace` under `storm_dev_editor_presets`. Each entry has the name, the base storm, the presets and `coef` per effect, the changed values, the save date and a format version. `saveProfileNamespace` runs after every change.
 - No migration while STORM is in alpha and beta: an entry or editor text of another format version is not loaded, with a message that names it. Entries that no longer fit the definitions, for example after a renamed entry, are loaded without the values that don't fit, with a message that names them.
 - Actions: new, save, load, rename, duplicate, delete, import, export one, export all. Delete asks first, and so does a save that would replace another entry of the same name. To keep the old entry, change the name in the storm area before saving.
 - Two export formats:
@@ -1510,7 +1509,7 @@ class CfgStorm_Presets {
 5. Library, config export, import of editor text. Done. Not yet: the export for the preset modules (#107).
 6. Time and place, teleport points, map click, start position on a terrain without spots. Weather before the storm: templates, take the current weather, reset. Done, in a third tab "Time and place" together with the weather, because the storm area has no room left. Spot positions are on the ground (height above it), not ASL.
 7. Terrain change in the dialog. Done, in the tab "Time and place". The player starts at the first spot of the new terrain, or on the map without spots.
-8. `storm_editor_fnc_exportPreset` for presets of a mission. Done. Nearest preset: the class of a mod it inherits from, otherwise the one of the same effect with the fewest different values. Storms added by script remember their base storm for it.
+8. `storm_dev_fnc_editor_exportPreset` for presets of a mission. Done. Nearest preset: the class of a mod it inherits from, otherwise the one of the same effect with the fewest different values. Storms added by script remember their base storm for it.
 
 ### Testing
 
@@ -1521,15 +1520,15 @@ class CfgStorm_Presets {
 
 A scenario that ships with the mod, for players and developers. A list shows every storm preset of the loaded mods with its last rating. The scenario plays one of them or all of them, and after each storm a dialog asks for a rating.
 
-- Own addon `feedback`, built like `editor`: the mission holds only the player unit, calls `storm_feedback_fnc_run` and turns on ACE Weather (`cba_settings.sqf`). All logic is in the addon. It is not part of `editor`, because the editor is a tool for mission makers and this is for everyone who plays. It uses the list of terrains of `editor`.
-- **One mission for both:** `hemtt launch feedback` opens the folder `addons/feedback/missions/StormFeedback.Altis` in the Eden editor and starts the preview by itself (`init3DEN.sqf`). The scenario from the list runs the same folder out of the PBO.
+- In the addon `dev`, functions `storm_dev_fnc_feedback_*`, built like the editor: the mission holds only the player unit, calls `storm_dev_fnc_feedback_run` and turns on ACE Weather (`cba_settings.sqf`). All logic is in the addon. It uses the list of terrains of the editor.
+- **One mission for both:** `hemtt launch feedback` opens the folder `addons/dev/missions/StormFeedback.Altis` in the Eden editor and starts the preview by itself (`init3DEN.sqf`). The scenario from the list runs the same folder out of the PBO.
 - The storms come from `CfgStorm_Presets`, so new ones take part by themselves.
 - **Time of day and clouds** are in the list. The game has no screen for mission parameters in singleplayer. They are kept in `uiNamespace`, so they stay when another terrain is loaded.
 - **Terrain:** changes like in the editor (`playScriptedMission`). The places (field, town, forest and so on) are searched at the start, so no terrain needs config. The new mission has no `cba_settings.sqf`: with ACE Weather turned off in the settings of the player there is no temperature.
-- **Ratings** are saved in the profile (`storm_feedback_ratings`) and written to the RPT, where `tools\feedback-report.ps1` reads them.
+- **Ratings** are saved in the profile (`storm_dev_feedback_ratings`) and written to the RPT, where `tools\feedback-report.ps1` reads them.
 - **Export:** "Copy ratings" copies all ratings as Markdown for a GitHub issue: a table, the notes, and folded in the ratings as JSON. "New GitHub issue" opens the page for it in the browser. The game can't send the text itself. To get the table and the CSV, copy the text of the issue into a file and run `tools\feedback-report.ps1 <file>`. GitHub allows 65536 characters per issue; a longer export leaves out the JSON.
 
-Self test: `tools\autotest.ps1 -Mission feedback` with a file `selftest.txt` in the mission folder. The file is not in git, and `project.toml` keeps it out of the PBO. For the scenario from the PBO, set `storm_feedback_selftest` to `true` in `uiNamespace` before it starts.
+Self test: `tools\autotest.ps1 -Mission feedback` with a file `selftest.txt` in the mission folder. The file is not in git, and `project.toml` keeps it out of the PBO. For the scenario from the PBO, set `storm_dev_feedback_selftest` to `true` in `uiNamespace` before it starts.
 
 ## Testing
 
@@ -1639,7 +1638,7 @@ There are two layers of addons, and the prefix says which one an addon belongs t
 |---|---|---|---|
 | Engines | `core_` | Shows or plays something, but knows no weather and has no presets of its own | `core` (as today), `core_placement`, `core_sound`, `core_particle`, `core_post` |
 | Effects | `fx_` | Something a storm does. Uses the engines | `fx_weather`, `fx_wind`, `fx_fog`, `fx_lightning`, `fx_fires`, `fx_leaves`, `fx_debris`, `fx_blink`, `fx_interference`, `fx_skill` |
-| The rest | none | | `main`, `presets`, `modules`, `editor`, `feedback` |
+| The rest | none | | `main`, `presets`, `modules`, `dev` |
 
 - An `fx_` addon depends on `core_` addons, never on another `fx_` addon.
 - Addon names are lowercase with underscores, like in HEMTT and ACE.
