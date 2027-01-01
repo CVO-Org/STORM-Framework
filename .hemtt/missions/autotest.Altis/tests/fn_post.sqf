@@ -267,7 +267,7 @@ autotest_helper_fnc_checkValues = {
         isNil {
             [createHashMapFromArray [
                 ["revision",  storm_core_revision + 1],
-                ["preset",    "post_Snow"],
+                ["storm",     "post_Snow"],
                 ["timeStart", CBA_missionTime - 6],
                 ["timeEnd",   CBA_missionTime + 4],
                 ["slots",     createHashMapFromArray [ [SLOT_CC, ["post", "storm_fx_post_CC_ColdSnow", 0, 1]] ]]

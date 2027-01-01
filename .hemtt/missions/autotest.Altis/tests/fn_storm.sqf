@@ -378,7 +378,7 @@
             autotest_calls = [];
             private _state = createHashMapFromArray [
                 ["revision",  storm_core_revision + 1],
-                ["preset",    "fake_Snow"],
+                ["storm",     "fake_Snow"],
                 ["timeStart", CBA_missionTime + _timeStart],
                 ["timeEnd",   CBA_missionTime + _timeEnd],
                 ["slots",     createHashMapFromArray _slots]
