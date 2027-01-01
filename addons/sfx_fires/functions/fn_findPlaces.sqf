@@ -6,8 +6,8 @@
 /*
 * Author: Zorn
 * Server: looks for places for new fires around a position, on land. A fire in a plant is in the crown of a tree or in a bush, and a
-* flat one where grass grows. Each place is for a kind of fire that is drawn first, so a ground without plants has fewer fires, not
-* more of the other kinds.
+* flat one where grass grows. The kind of each fire is drawn first, and when there is no place for it, this one is missing in the result.
+* The next run draws again. So on a ground without plants the fires come more slowly, and in time the other kinds fill up the number.
 *
 * Arguments:
 * 0: Position ATL <ARRAY>
