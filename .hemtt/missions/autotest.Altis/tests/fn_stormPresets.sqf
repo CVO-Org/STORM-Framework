@@ -166,6 +166,8 @@ autotest_presets_fnc_remember = {
 };
 
 autotest_presets_fnc_createUnit = {
+    // as strong as the effects that follow the wind can get, so only the storm decides. The wind itself takes its time
+    [60] call autotest_helper_fnc_windSignal;
     private _unit = createGroup [west, true] createUnit ["B_Soldier_F", autotest_base vectorAdd [50, 50, 0], [], 20, "NONE"];
     _unit setSkill ["spotDistance", 0.8];
     // some storms have lethal strikes
@@ -177,6 +179,7 @@ autotest_presets_fnc_createUnit = {
 // everything of every effect is gone, and weather, fog and AI are as before
 autotest_presets_fnc_checkClean = {
     params ["_before", "_unit", ["_hasWeather", true]];
+    [] call autotest_helper_fnc_windSignal;
     // also takes away the marks on the ground, which would stay for up to 10 minutes
     [8] call autotest_helper_fnc_checkClean;
     // What a strike has set on fire goes on for up to 3 minutes after the storm. Only now: until the storm has ended, a strike can start
