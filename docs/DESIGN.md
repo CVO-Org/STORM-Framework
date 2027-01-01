@@ -1172,7 +1172,7 @@ Effects can ask `[unit] call storm_core_fnc_isExposed`: the unit is outside and 
 
 ## Interference
 
-Some storms disturb the compass, radios and electronic devices (#137). Effect `interference`, presets `storm_sfx_interference_Light` and `storm_sfx_interference_Heavy`. Which storms use them is in the table under [More storms](#more-storms).
+Some storms disturb the compass, radios and electronic devices (#137). Effect `interference`, presets `storm_sfx_interference_Light` and `storm_sfx_interference_Heavy`. Which storms use them is in the table under [More storms](#storms-of-the-mod).
 
 | Entry of a preset | Meaning | `Light` | `Heavy` |
 |---|---|---|---|
