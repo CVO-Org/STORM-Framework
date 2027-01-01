@@ -65,6 +65,8 @@ class CfgFunctions {
             class fakeEffects { preInit = 1; };
             class debrisClient {};
             class moduleClient {};
+            class placementClient {};
+            class placementType { preInit = 1; };
             class lightningClient {};
             class preInit { preInit = 1; };
             class runChecks {};
@@ -75,6 +77,7 @@ class CfgFunctions {
             class scenarioModules {};
             class scenarioLightning {};
             class scenarioParticle {};
+            class scenarioPlacement {};
             class scenarioSkill {};
             class scenarioStorm {};
             class scenarioWeather {};

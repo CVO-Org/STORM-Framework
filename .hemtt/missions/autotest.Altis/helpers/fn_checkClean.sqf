@@ -22,8 +22,9 @@ params [ ["_timeout", 3, [0]] ];
 call storm_core_fnc_clearMarks;
 
 // the revision stays on purpose, see DESIGN.md. The class cache belongs to the preset loader. Settings always exist
+// core_placement is an addon of its own: its loops end after the storm, and the suites of the effects check that
 private _variables = allVariables missionNamespace select {
-    (_x select [0, 11]) == "storm_core_" && { !("_fnc_" in toLowerANSI _x) } && { (_x select [0, 15]) != "storm_core_set_" } && { !isNil { missionNamespace getVariable _x } }
+    (_x select [0, 11]) == "storm_core_" && { !("_fnc_" in toLowerANSI _x) } && { (_x select [0, 15]) != "storm_core_set_" } && { (_x select [0, 21]) != "storm_core_placement_" } && { !isNil { missionNamespace getVariable _x } }
 };
 _variables = _variables apply { toLowerANSI _x };
 _variables sort true;

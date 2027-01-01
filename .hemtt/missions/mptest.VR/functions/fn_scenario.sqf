@@ -114,6 +114,7 @@ if ( "skill" in mptest_options ) then { call mptest_fnc_scenarioSkill };
 if ( "modules" in mptest_options ) then { call mptest_fnc_scenarioModules };
 // measures only, see the file
 if ( "windnet" in mptest_options ) then { call mptest_fnc_scenarioWindNet };
+if ( "placement" in mptest_options ) then { call mptest_fnc_scenarioPlacement };
 // the last ones, they injure the players
 if ( "lightning" in mptest_options ) then { call mptest_fnc_scenarioLightning };
 if ( "debris" in mptest_options ) then { call mptest_fnc_scenarioDebris };
