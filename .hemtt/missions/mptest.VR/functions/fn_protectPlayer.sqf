@@ -4,7 +4,9 @@
 * The reference doesn't say whether allowDamage also covers drowning and falling. So a player over water is brought to land,
 * and everyone is put on the ground. A player who dies anyway is a FAIL in the log, with everything that can tell why. A player who
 * respawns is protected again.
-* A forced respawn also kills a protected player. ACE then gives "#scripted" as the cause: it wasn't ACE that killed the unit.
+* setDamage and a forced respawn also kill a protected player. ACE then gives "#scripted" as the cause: it wasn't ACE that killed the
+* unit. So the respawn button of the pause menu is off (description.ext). The keyboard isn't blocked.
+* Every strike, every respawn and every time the pause menu opens is a line in the log too. Each line starts with the time in UTC.
 * Called from initPlayerLocal.sqf when the server has set mptest_protectPlayers (mptest_fnc_scenario).
 *
 * Arguments:
@@ -26,11 +28,16 @@ waitUntil { uiSleep 0.05; !isNull player && { local player } };
 
 player allowDamage false;
 
-// the last strike that this client has seen
+// every strike that this client sees
 ["storm_sfx_lightning_show", {
     params ["_position"];
     mptest_lastStrike = [_position, diag_tickTime];
+    ["N05", "INFO", format ["2P a strike | at %1 (ASL), %2 m away from the player", _position, ((getPosASL player) vectorDistance _position) toFixed 1]] call mptest_fnc_log;
 }] call CBA_fnc_addEventHandler;
+
+[missionNamespace, "OnGameInterrupt", {
+    ["N05", "INFO", "2P the pause menu opens"] call mptest_fnc_log;
+}] call BIS_fnc_addScriptedEventHandler;
 
 // The handler of ACE runs before the one below, and allows damage for a dead unit. This event comes right before that
 ["ace_medical_death", {
@@ -61,10 +68,11 @@ player addEventHandler ["Killed", {
 }];
 
 player addEventHandler ["Respawn", {
+    private _arguments = _this;
     params ["_unit"];
     _unit allowDamage false;
     mptest_deathState = nil;
-    ["N05", "INFO", format ["2P protected again after a respawn | can be hurt %1, local %2", isDamageAllowed _unit, local _unit]] call mptest_fnc_log;
+    ["N05", "INFO", format ["2P respawn, protected again | can be hurt %1, local %2, arguments %3", isDamageAllowed _unit, local _unit, _arguments]] call mptest_fnc_log;
 }];
 
 private _place = getPosATL player;
