@@ -117,6 +117,10 @@ class CfgStorms {
             };
         };
     };
+    // inherit in the config: a new effect preset drops the changed entries of the old one
+    class autotest_storm_OtherFog: autotest_storm_Modifiers { fog = "fogtest_fx_13"; };
+    class autotest_storm_NoFog: autotest_storm_Modifiers { fog = ""; };
+    class autotest_storm_SameFog: autotest_storm_Modifiers { ai_skill = ""; };
 };
 
 // The root classes of the mod have no real presets yet, so import is tested with a weapon of the base game:

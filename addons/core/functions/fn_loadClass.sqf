@@ -54,11 +54,11 @@ if ( _classes isEqualTo [] ) exitWith {
 };
 
 private _class = _classes select 0;
-private _values = [_class] call FUNC(readClass);
+private _values = [_class, _root == "CfgStorms"] call FUNC(readClass);
 
 if ( _root == "CfgStorms" ) then {
     reverse _classes;
-    if ( count _classes > 1 ) then { _values = [[_classes select 0] call FUNC(readClass), _values] call FUNC(layStorm) };
+    if ( count _classes > 1 ) then { _values = [[_classes select 0, true] call FUNC(readClass), _values] call FUNC(layStorm) };
 
     // HashMaps have no order, so every modifier gets its place in the config: the mod comes first, and in it the base classes
     private _modifiers = _values getOrDefault ["modifiers", createHashMap];

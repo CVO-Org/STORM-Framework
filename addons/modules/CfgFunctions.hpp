@@ -21,6 +21,7 @@ class CfgFunctions {
             class moduleStorm {};
             class readAttribute {};
             class readModifiers {};
+            class readNumber {};
             class readPreset {};
             class send {};
             class zeusConfirm {};

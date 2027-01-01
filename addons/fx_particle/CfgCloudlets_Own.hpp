@@ -55,7 +55,7 @@
     };
 
     // Soft cloud: a soft, uneven cloud of dust without painted light, as haze around the player. Started from
-    // "Haze" in extras\design\PARTICLES.md, part 3
+    // "Haze" in docs\PARTICLES.md, part 3
     class GVAR(Dust_Cloud_Own): GVAR(base) {
         particleShape = QPATHTOF(data\clouds.p3d);
         particleType = "Billboard";

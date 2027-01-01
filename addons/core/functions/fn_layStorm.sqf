@@ -6,8 +6,7 @@
 * Texts, numbers and lists are replaced, classes are merged.
 *
 * Notes:
-* - A new effect preset replaces the whole effect: changed entries of the old one, like fog_viewDistance, go away with it. The
-*   coefficient of the effect stays.
+* - A new effect preset replaces the whole effect, see storm_core_fnc_dropEntries.
 *
 * Arguments:
 * 0: Storm, keys in lower case. It isn't changed <HASHMAP>
@@ -25,17 +24,7 @@
 params ["_storm", "_changes"];
 
 private _result = +_storm;
-private _properties = [] call FUNC(getProperties);
-
-{
-    if !( _y isEqualType "" ) then { continue };
-
-    private _start = _x + "_";
-    private _coef = _start + "coef";
-    {
-        if ( (_x find _start) isEqualTo 0 && { _x isNotEqualTo _coef } && { !(_x in _properties) } ) then { _result deleteAt _x };
-    } forEach keys _result;
-} forEach _changes;
+[_result, _changes] call FUNC(dropEntries);
 
 {
     private _value = _y;

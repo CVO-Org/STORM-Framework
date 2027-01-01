@@ -480,6 +480,10 @@
             </Key>
         </Container>
         <Container name="Warnings">
+            <Key ID="STR_storm_modules_viewDistance_desc">
+                <English>0.5 to 5000. How far one can see when the storm has reached 100 percent. Empty: the value of the storm with its modifiers.</English>
+                <German>0.5 bis 5000. So weit sieht man, wenn der Sturm 100 Prozent erreicht hat. Leer: der Wert des Sturms mit seinen Modifikatoren.</German>
+            </Key>
             <Key ID="STR_storm_modules_warning_continue">
                 <English>Continue</English>
                 <German>Fortfahren</German>

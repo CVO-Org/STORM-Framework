@@ -69,6 +69,14 @@ autotest_modifiers_changed = {
         ["the same value gives the same preset", (([[]] call autotest_modifiers_slots) get "fog") select 0, _name] call autotest_fnc_checkEqual;
     }],
 
+    ["Inherited in the config", {
+        ["another fog preset keeps its own value", [[[], "autotest_storm_OtherFog"] call autotest_modifiers_slots] call autotest_modifiers_sight, 13] call autotest_fnc_checkEqual;
+        ["no fog", "fog" in ([[], "autotest_storm_NoFog"] call autotest_modifiers_slots), false] call autotest_fnc_checkEqual;
+        private _slots = [[], "autotest_storm_SameFog"] call autotest_modifiers_slots;
+        ["without a new preset the value is inherited", [_slots] call autotest_modifiers_sight, 55] call autotest_fnc_checkEqual;
+        ["no AI skill", "ai_skill" in _slots, false] call autotest_fnc_checkEqual;
+    }],
+
     ["One modifier", {
         private _slots = [["LessFog"]] call autotest_modifiers_slots;
         ["the fog is changed", [_slots] call autotest_modifiers_sight, 200] call autotest_fnc_checkEqual;

@@ -96,6 +96,15 @@ class CfgVehicles {
                 typeName = "STRING";
                 defaultValue = "''";
             };
+            // text, so it can be empty. Counts more than the fog preset and the modifiers
+            class ViewDistance: Default {
+                property = QGVAR(Storm_ViewDistance);
+                displayName = CSTRING(value_ViewDistance);
+                tooltip = CSTRING(viewDistance_desc);
+                control = "Edit";
+                typeName = "STRING";
+                defaultValue = "''";
+            };
             class AiSkill: Default {
                 property = QGVAR(Storm_AiSkill);
                 displayName = CSTRING(effect_AiSkill);

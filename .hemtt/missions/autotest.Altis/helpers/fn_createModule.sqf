@@ -23,7 +23,7 @@ private _logic = objNull;
 isNil {
     _logic = (createGroup [sideLogic, true]) createUnit ["storm_modules_Storm", [0, 0, 0], [], 0, "NONE"];
     _logic setVariable ["BIS_fnc_initModules_disableAutoActivation", false, true];
-    { _logic setVariable [["Action", "Preset", "Duration", "Intensity", "Modifiers"] select _forEachIndex, _x, true] } forEach _attributes;
+    { _logic setVariable [["Action", "Preset", "Duration", "Intensity", "Modifiers", "ViewDistance"] select _forEachIndex, _x, true] } forEach _attributes;
     _logic synchronizeObjectsAdd _triggers;
 };
 

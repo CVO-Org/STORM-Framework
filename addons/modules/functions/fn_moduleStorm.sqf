@@ -33,6 +33,9 @@ if ( _mode != "init" || { is3DEN } || { !isServer } || { !_activated } || { _pla
 private _action = _logic getVariable ["Action", ""];
 if ( _action isEqualTo "" ) exitWith {};
 
+(["fog", "viewDistance", LLSTRING(value_ViewDistance), _logic getVariable ["ViewDistance", ""]] call FUNC(readNumber)) params ["_viewDistance", "_problem"];
+if ( _problem isNotEqualTo "" ) then { WARNING_1("Storm module: %1",_problem) };
+
 private _request = [
     _action isEqualTo "STOP",
     _logic getVariable ["Preset", ""],
@@ -40,7 +43,8 @@ private _request = [
     _logic getVariable ["Intensity", 1],
     [
         (_logic getVariable ["Modifiers", ""]) splitString ", ",
-        STORM_EFFECTS apply { _logic getVariable [_x select 0, ""] }
+        STORM_EFFECTS apply { _logic getVariable [_x select 0, ""] },
+        _viewDistance
     ] call FUNC(joinModifiers)
 ];
 

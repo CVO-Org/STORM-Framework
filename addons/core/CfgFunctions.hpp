@@ -32,6 +32,7 @@ class CfgFunctions {
             class isEyeProtection {};
             class isOutside {};
             class isValidDuration {};
+            class dropEntries {};
             class layStorm {};
             class listModifiers {};
             class listPresets {};

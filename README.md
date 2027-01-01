@@ -17,15 +17,16 @@ Dynamic, immersive weather events for Arma 3: sandstorms, snowstorms and more, w
 ## How to use it
 The mod has to be loaded on the server and on all clients. There is one storm at a time: a new one blends into the running one, and at the end the weather from before comes back.
 
-- **Zeus:** place the module **Storm** from the category STORM. Choose a storm, how strong it gets and how long that takes.
+- **Zeus:** place the module **Storm** from the category STORM. Choose a storm, its modifiers, how strong it gets and how long that takes.
 - **Eden editor:** the same module. It waits for a synchronised trigger. Without one, the storm starts with the mission.
 - **Single lightning strikes and falling leaves** have modules of their own in the same category. Delete the module of a tree as Zeus, and its leaves stop.
 - **Large meteors and space debris** are modules for Zeus, each harmless or lethal. They come down where you place the module.
 - **Script**, on any machine:
 
 ```sqf
-["storm_presets_Sandstorm", 600, 0.75] call storm_core_fnc_request;  // storm, seconds until it is there, strength 0 to 1
-[600] call storm_core_fnc_stop;                                      // end it within 10 minutes
+["Sandstorm", 600, 0.75] call storm_core_fnc_request;            // storm, seconds until it is there, strength 0 to 1
+["Sandstorm", 600, 0.75, ["Red"]] call storm_core_fnc_request;   // the same with the modifier "Red"
+[600] call storm_core_fnc_stop;                                  // end it within 10 minutes
 ```
 
 - **Your own storm:** start the scenario **STORM Editor** (Singleplayer > Scenarios). You see the storm in the game while you change it. Then copy it as text into the `description.ext` of your mission.
@@ -33,64 +34,69 @@ The mod has to be loaded on the server and on all clients. There is one storm at
 - **Addon options:** particle amount, volume of the wind, falling leaves, blinking and more. If your frame rate drops in a storm, lower the particle amount first.
 
 ## Storms
-There are 35 storms. Zeus, the Eden editor and the STORM Editor show these texts too, when you hold the mouse over a storm in the list.
+There are 21 storms, and some of them have modifiers. Zeus, the Eden editor and the STORM Editor show these texts too, when you hold the mouse over a storm in the list.
 
 <!-- storms: the texts are those of addons/presets/stringtable.xml, change both together -->
 
 **Sand, dust and heat**
 
-| Storm | What it is like | Class name |
-|---|---|---|
-| Sandstorm | Dense orange sand with strong wind. At full strength you see about 10 m. | `storm_presets_Sandstorm` |
-| Sandstorm, light | A sandstorm with paler colours and less fog. | `storm_presets_Sandstorm_Light` |
-| Sandstorm, red | A sandstorm of red dust. | `storm_presets_Sandstorm_Red` |
-| Sandstorm, yellow | A sandstorm of pale yellow desert sand. | `storm_presets_Sandstorm_Yellow` |
-| Sandstorm, brown | Dark brown dust that takes away much of the light. | `storm_presets_Sandstorm_Brown` |
-| Sandstorm, drifting sand | Sand that drifts past in bands and clouds. You see farther than in the plain sandstorm. | `storm_presets_Sandstorm_Drift` |
-| Sandstorm with dry lightning | A sandstorm with lightning that comes closer, and with less fog than the plain one. | `storm_presets_Sandstorm_Thunder` |
-| Dust storm, green | A sandstorm with green light, for foreign worlds or chemicals in the air. | `storm_presets_Duststorm_Green` |
-| Dust haze | Dust in hot, still air. Wind and clouds of the mission stay as they are. | `storm_presets_DustHaze` |
-| Heatwave | A hot day without clouds: hard shadows, clear sight and shimmering air above the ground. | `storm_presets_Heatwave` |
+| Storm | What it is like | Class name | Modifiers |
+|---|---|---|---|
+| Sandstorm | Dense orange sand with strong wind. At full strength you see about 30 m. | `Sandstorm` | `LessFog`, `Red`, `Yellow`, `Brown`, `Green`, `Pale`, `Drift`, `Thunder` |
+| Dust haze | Dust in hot, still air. Wind and clouds of the mission stay as they are. | `DustHaze` | - |
+| Heatwave | A hot day without clouds: hard shadows, clear sight and shimmering air above the ground. | `Heatwave` | - |
 
 **Snow and ice**
 
-| Storm | What it is like | Class name |
-|---|---|---|
-| Snowstorm | Heavy snow with strong wind. At full strength you see about 10 m. | `storm_presets_SnowStorm` |
-| Snowstorm, less fog | The snowstorm with a longer sight, about 25 m at full strength. | `storm_presets_SnowStorm_lessFog` |
-| Snowstorm, white-out | The snowstorm with even more snow in the air. Sky and ground look the same. | `storm_presets_SnowStorm_WhiteOut` |
-| Snowstorm, bleak | The snowstorm in dull, dark colours. | `storm_presets_SnowStorm_Bleak` |
-| Snowstorm, calm | Dense snowfall with little wind and quiet sounds. | `storm_presets_SnowStorm_Calm` |
-| Snowstorm, calm and bleak | Dense snowfall with little wind, in dull, dark colours. | `storm_presets_SnowStorm_Calm_Bleak` |
-| Snowstorm with lightning | The snowstorm with lightning close by. The strikes are harmless. | `storm_presets_SnowStorm_Thunder` |
-| Ground blizzard | No new snow: the wind blows lying snow along the ground. The air above stays clearer. | `storm_presets_GroundBlizzard` |
-| Ice fog | Freezing fog on the ground with glittering ice crystals in still air. | `storm_presets_IceFog` |
+| Storm | What it is like | Class name | Modifiers |
+|---|---|---|---|
+| Snowstorm | Heavy snow with strong wind. At full strength you see about 25 m. | `Snowstorm` | `Bleak`, `LessFog`, `Thunder` |
+| Calm snowfall | Dense snowfall with little wind and quiet sounds. | `CalmSnowfall` | `Bleak` |
+| White-out | The snowstorm with even more snow in the air. Sky and ground look the same. | `Whiteout` | - |
+| Ground blizzard | No new snow: the wind blows lying snow along the ground. | `GroundBlizzard` | - |
+| Ice fog | Freezing fog with glittering ice crystals in still air. | `IceFog` | - |
 
 **Rain, wind and fog**
 
-| Storm | What it is like | Class name |
-|---|---|---|
-| Thunderstorm | Rain, wind and lightning that comes closer. Now and then a strike can kill. | `storm_presets_Thunderstorm` |
-| Monsoon | Warm, heavy rain that splashes on the ground, with distant lightning. | `storm_presets_Monsoon` |
-| Hurricane | The strongest wind, heavy rain and many strikes close by. Debris and strikes are harmless. | `storm_presets_Hurricane` |
-| Gale (strong wind, no rain) | Strong wind without rain, weaker than a hurricane. Trees lose their leaves, loose things fly past, and you see as far as before. | `storm_presets_Gale` |
-| Hailstorm | Hail that gets bigger with the strength of the storm. It is harmless. | `storm_presets_Hailstorm` |
-| Hailstorm (dangerous) | The hailstorm with large stones above 80 % strength. They injure everyone without a roof. | `storm_presets_Hailstorm_Severe` |
-| Dense fog | Thick fog under a closed cover of clouds. The wind stays as it is. | `storm_presets_DenseFog` |
+| Storm | What it is like | Class name | Modifiers |
+|---|---|---|---|
+| Thunderstorm | Rain, wind and lightning that comes closer. Now and then a strike can kill. | `Thunderstorm` | - |
+| Monsoon | Warm, heavy rain that splashes on the ground, with distant lightning. | `Monsoon` | - |
+| Hurricane | The strongest wind, heavy rain and many strikes close by. Debris and strikes are harmless. | `Hurricane` | - |
+| Gale (strong wind, no rain) | Strong wind without rain, weaker than a hurricane. Trees lose their leaves, loose things fly past, and you see as far as before. | `Gale` | - |
+| Hailstorm | Hail that gets bigger with the strength of the storm. It is harmless. | `Hailstorm` | `Severe` |
+| Dense fog | Thick fog under a closed cover of clouds. The wind stays as it is. | `DenseFog` | - |
 
 **Special and science fiction**
 
-| Storm | What it is like | Class name |
+| Storm | What it is like | Class name | Modifiers |
+|---|---|---|---|
+| Volcanic ash rain | Ash falls from a dark sky, with distant lightning and glowing rocks that fly past. The rocks are harmless. | `AshRain` | - |
+| Armageddon | Burning meteors break through dark clouds in a rain of ash and embers. The ground shakes and lightning strikes. Nobody is harmed. | `Armageddon` | `Severe` |
+| Meteor shower | Meteors with long trails of fire cross a clear sky and hit the ground with a flash and a bang. Best at night. They are harmless. | `MeteorShower` | `Severe` |
+| Nuclear fallout | Fine ash in sickly light. Compass and radios have problems. There is no radiation damage. | `NuclearFallout` | - |
+| Wildfire smoke | Dense amber smoke with embers, and here and there burning grass, bushes and trees. The fires can't harm anyone. | `WildfireSmoke` | - |
+| Firestorm | In the middle of the fire: flames all around, orange smoke, flying sparks and dry lightning. None of it can harm anyone. | `Firestorm` | - |
+| Ion storm | Purple light and many strikes. Some can kill, and they leave fires on the ground and in trees. Compass, radios and devices fail. | `IonStorm` | - |
+
+**Modifiers**
+
+A modifier changes one thing about a storm. You can switch on several, the last one wins where two change the same thing.
+
+| Modifier | Storm | What it changes |
 |---|---|---|
-| Volcanic ash rain | Ash falls from a dark sky, with distant lightning and glowing rocks that fly past. The rocks are harmless. | `storm_presets_AshRain` |
-| Armageddon | Burning meteors break through dark clouds in a rain of ash and embers. The ground shakes and lightning strikes. Nobody is harmed. | `storm_presets_Armageddon` |
-| Armageddon (dangerous) | Armageddon with impacts close to the players. They kill, destroy vehicles and let buildings collapse. | `storm_presets_Armageddon_Severe` |
-| Meteor shower | Meteors with long trails of fire cross a clear sky and hit the ground with a flash and a bang. Best at night. They are harmless. | `storm_presets_MeteorShower` |
-| Meteor shower (dangerous) | The meteor shower with impacts close to the players. They kill and destroy vehicles. A roof protects. | `storm_presets_MeteorShower_Severe` |
-| Nuclear fallout | Fine ash in sickly light. Compass and radios have problems. There is no radiation damage. | `storm_presets_NuclearFallout` |
-| Wildfire smoke | Dense amber smoke with embers, and here and there burning grass, bushes and trees. The fires can't harm anyone. | `storm_presets_WildfireSmoke` |
-| Firestorm | In the middle of the fire: flames all around, orange smoke, flying sparks and dry lightning. None of it can harm anyone. | `storm_presets_Firestorm` |
-| Ion storm | Purple light and many strikes. Some can kill, and they leave fires on the ground and in trees. Compass, radios and devices fail. | `storm_presets_IonStorm` |
+| Less fog (`LessFog`) | Sandstorm, Snowstorm | You see farther than in the plain storm. |
+| Red (`Red`) | Sandstorm | Red dust. |
+| Yellow (`Yellow`) | Sandstorm | Pale yellow desert sand. |
+| Brown (`Brown`) | Sandstorm | Dark brown dust that takes away much of the light. |
+| Green (`Green`) | Sandstorm | Green light, for foreign worlds or chemicals in the air. |
+| Pale (`Pale`) | Sandstorm | Paler colours. |
+| Drifting sand (`Drift`) | Sandstorm | Sand that drifts past in bands and clouds. You see farther than in the plain storm. |
+| Lightning (`Thunder`) | Sandstorm, Snowstorm | Lightning that comes closer and disturbs compass and radios. The strikes are harmless. |
+| Bleak (`Bleak`) | Snowstorm, Calm snowfall | Dull, dark colours. |
+| Dangerous (`Severe`) | Hailstorm | Large stones above 80 % strength. They injure everyone without a roof. |
+| Dangerous (`Severe`) | Armageddon | Impacts close to the players. They kill, destroy vehicles and let buildings collapse. |
+| Dangerous (`Severe`) | Meteor shower | Impacts close to the players. They kill and destroy vehicles. A roof protects. |
 
 <!-- /storms -->
 
@@ -98,13 +104,14 @@ There are 35 storms. Zeus, the Eden editor and the STORM Editor show these texts
 - **Rain and snow can come late.** They need clouds, and the clouds of the game change slowly. With a clear sky, rain or snow starts up to 40 minutes after the rest of the storm. The modules warn you before. Start the mission with clouds, then it comes in time.
 - **Waves and distant lightning** only change if the mission has "Manual Override" for them in the weather settings of the Eden editor.
 - **Other scripts and mods that change the weather** work against a running storm. The wind of ACE is paused for that time.
-- **Aircraft:** in the sandstorms and snowstorms the fog is dense near the ground and thinner higher up, so pilots see more than infantry.
+- **Aircraft:** the fog of most storms is the same at every altitude, so pilots are in it too. Only in the snowstorms it gets thinner higher up.
 - **Mods with their own trees:** leaves fall from trees that STORM doesn't know as well, but it guesses the size of the crown and the kind of leaves.
 
 <!-- workshop-skip -->
 ## Documentation
-- [Design](extras/design/DESIGN.md) - how the rebuild works and why
-- [Weather engine](extras/design/WEATHER-ENGINE.md) - what we know about the weather in Arma 3: measurements, quirks and rules for overcast, rain, snow, fog, wind and temperature
+- [Design](docs/DESIGN.md) - how the rebuild works and why
+- [Diagrams](docs/DIAGRAMS.md) - how a storm starts, changes and ends on the server and the clients, which add-on does what, and where the data is kept
+- [Weather engine](docs/WEATHER-ENGINE.md) - what we know about the weather in Arma 3: measurements, quirks and rules for overcast, rain, snow, fog, wind and temperature
 - [Own storms in a mission](extras/examples/description.ext) - example for `description.ext`
 - [Own storms in a mod](extras/extension-template/README.md) - template for an extension mod, with a guide for beginners
 <!-- /workshop-skip -->

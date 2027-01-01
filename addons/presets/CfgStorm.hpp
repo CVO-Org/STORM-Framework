@@ -2,7 +2,7 @@
 class CfgStorms {
     // All values are those at intensity 1. An effect that isn't in a storm stays as it is in the mission.
     // <property>_coef makes an effect weaker or stronger than the rest of the storm, 0 to 1.5
-    // All particle presets of a storm together: at most about 15,000 live particles, see "Particle limit" in extras\design\DESIGN.md
+    // All particle presets of a storm together: at most about 15,000 live particles, see "Particle limit" in docs\DESIGN.md
     class StormBase {
         scope = 0;                                  // 0: base class, 2: usable
         displayName = "";                           // name in the lists of the modules

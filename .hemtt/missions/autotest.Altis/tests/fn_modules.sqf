@@ -27,6 +27,7 @@
 #define IDC_INTENSITY 58105
 #define IDC_INTENSITY_EDIT 58106
 #define IDC_MODIFIERS 58111
+#define IDC_VIEW_DISTANCE 58112
 
 // the message of BIS_fnc_guiMessage
 #define MESSAGE (uiNamespace getVariable ["RscDisplayCommonMessage_display", displayNull])
@@ -47,7 +48,7 @@
         {
             private _control = getText (_config >> "Attributes" >> _x >> "control");
             ["control of " + _x, isClass (configFile >> "Cfg3DEN" >> "Attributes" >> _control)] call autotest_fnc_check;
-        } forEach ["Action", "Preset", "Modifiers", "Duration", "Intensity"];
+        } forEach ["Action", "Preset", "Modifiers", "Duration", "Intensity", "ViewDistance"];
 
         private _default = call compile getText (_config >> "Attributes" >> "Preset" >> "defaultValue");
         ["the default is the first storm of the list", _default, (["CfgStorms"] call storm_core_fnc_listPresets) select 0 select 0] call autotest_fnc_checkEqual;
@@ -84,6 +85,29 @@
         ["stop arrives", [{ isNil "storm_core_state" || { (storm_core_state get "storm") isEqualTo "" } }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
         [5] call autotest_helper_fnc_checkClean;
         deleteVehicle _logic;
+    }],
+
+    ["View distance of a module", {
+        private _fnc_read = { ["fog", "viewDistance", "View distance", _this] call storm_modules_fnc_readNumber };
+        ["numbers and an empty field", ["60", " 60,5 ", ""] apply { _x call _fnc_read }, [[60, ""], [60.5, ""], ["", ""]]] call autotest_fnc_checkEqual;
+        {
+            (_x call _fnc_read) params ["_number", "_problem"];
+            [format ["'%1' is ignored with a text", _x], [_number, _x in _problem], ["", true]] call autotest_fnc_checkEqual;
+        } forEach ["abc", "0", "-5", "6000"];
+
+        // an unknown storm: the request is only read here, core rejects it
+        private _handler = ["storm_core_request", { autotest_modules_request = _this }] call CBA_fnc_addEventHandler;
+        {
+            _x params ["_text", "_expected"];
+            autotest_modules_request = nil;
+            private _logic = [["START", "autotest_noStorm", 0, 1, "Red", _text]] call autotest_helper_fnc_createModule;
+            ["request arrives", [{ !isNil "autotest_modules_request" }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+            private _modifiers = (missionNamespace getVariable ["autotest_modules_request", [0, 0, 0, []]]) select 3;
+            [format ["modifiers with '%1'", _text], _modifiers apply { if ( _x isEqualType "" ) then { _x } else { _x get "fog_viewDistance" } }, _expected] call autotest_fnc_checkEqual;
+            deleteVehicle _logic;
+        } forEach [["77", ["Red", 77]], ["abc", ["Red"]], ["", ["Red"]]];
+        ["storm_core_request", _handler] call CBA_fnc_removeEventHandler;
+        autotest_modules_request = nil;
     }],
 
     ["Module without attributes does nothing", {
@@ -242,7 +266,7 @@
 
         (_display displayCtrl IDC_ACTION) lbSetCurSel 1;
         [_display] call storm_modules_fnc_zeusUpdate;
-        ["storm, modifiers and intensity are off", [IDC_PRESET, IDC_MODIFIERS, IDC_INTENSITY, IDC_INTENSITY_EDIT] apply { ctrlEnabled (_display displayCtrl _x) }, [false, false, false, false]] call autotest_fnc_checkEqual;
+        ["storm, modifiers, view distance and intensity are off", [IDC_PRESET, IDC_MODIFIERS, IDC_VIEW_DISTANCE, IDC_INTENSITY, IDC_INTENSITY_EDIT] apply { ctrlEnabled (_display displayCtrl _x) }, [false, false, false, false, false]] call autotest_fnc_checkEqual;
         ["duration is on", ctrlEnabled (_display displayCtrl IDC_DURATION)] call autotest_fnc_check;
 
         (_display displayCtrl IDC_DURATION) sliderSetPosition 0;
@@ -292,13 +316,27 @@
         storm_modules_lastInput = [false, "fake_Sand", 600, 0.5];
         private _revision = storm_core_revision;
         private _display = [[] call autotest_helper_fnc_createModule] call autotest_helper_fnc_openDialog;
+        // a view distance that can't be used asks first
+        (_display displayCtrl IDC_VIEW_DISTANCE) ctrlSetText "abc";
+        (_display displayCtrl IDC_OK) ctrlActivate true;
+        ["question about the view distance", [{ !isNull MESSAGE }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+        uiSleep 0.5;
+        private _text = ctrlText (MESSAGE displayCtrl IDC_MESSAGE_TEXT);
+        ["it names the input", "abc" in _text, _text] call autotest_fnc_check;
+        (MESSAGE displayCtrl IDC_MESSAGE_CANCEL) ctrlActivate true;
+        ["cancel closes it", [{ isNull MESSAGE }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+        uiSleep 0.5;
+        ["no request", storm_core_revision, _revision] call autotest_fnc_checkEqual;
+
+        (_display displayCtrl IDC_VIEW_DISTANCE) ctrlSetText "";
         (_display displayCtrl IDC_OK) ctrlActivate true;
         ["request without a question", [{ storm_core_revision isEqualTo (_revision + 1) }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["no message", isNull MESSAGE] call autotest_fnc_check;
 
         // also when the storm that ends would have a warning
-        storm_modules_lastInput = [false, "fake_Sand", 0, 0.5];
+        storm_modules_lastInput = [false, "fake_Sand", 0, 0.5, [createHashMapFromArray [["fog_viewDistance", 60]]]];
         _display = [[] call autotest_helper_fnc_createModule] call autotest_helper_fnc_openDialog;
+        ["remembers the view distance", ctrlText (_display displayCtrl IDC_VIEW_DISTANCE), "60"] call autotest_fnc_checkEqual;
         (_display displayCtrl IDC_ACTION) lbSetCurSel 1;
         (_display displayCtrl IDC_OK) ctrlActivate true;
         [5] call autotest_helper_fnc_checkClean;

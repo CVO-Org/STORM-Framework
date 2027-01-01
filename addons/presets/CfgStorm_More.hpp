@@ -1,5 +1,5 @@
     // More storms, all values are first estimates. Included at the end of CfgStorms.
-    // ai_skill_coef follows the fog: 1 from a value of 0.7 on, 0.8 at 0.5, 0.5 at 0.3, 0.2 with clear sight. See "Storms of the mod" in extras\design\DESIGN.md
+    // ai_skill_coef follows the fog: 1 from a value of 0.7 on, 0.8 at 0.5, 0.5 at 0.3, 0.2 with clear sight. See "Storms of the mod" in docs\DESIGN.md
 
 
     // --- Dust and heat

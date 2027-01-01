@@ -70,7 +70,7 @@ private _values = +_baseValues;
 _values set ["classname", _name];
 _values set ["displayname", _name];
 _values set ["scope", 2];
-// the preset it starts from, for storm_editor_fnc_exportPreset
+// the preset it starts from, for storm_dev_fnc_editor_exportPreset
 _values set ["addedfrom", _baseValues getOrDefault ["classname", _base]];
 
 if ( isNil QGVAR(addedPresets) ) then { GVAR(addedPresets) = createHashMap };

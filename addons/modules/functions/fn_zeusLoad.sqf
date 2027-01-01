@@ -31,7 +31,7 @@ private _combo = _display displayCtrl IDC_STORM_PRESET;
 [_display displayCtrl IDC_STORM_DURATION,  _display displayCtrl IDC_STORM_DURATION_EDIT,  _duration / 60]         call FUNC(initSlider);
 [_display displayCtrl IDC_STORM_INTENSITY, _display displayCtrl IDC_STORM_INTENSITY_EDIT, round (_intensity * 100)] call FUNC(initSlider);
 
-// the effect presets are the unnamed modifier, see storm_modules_fnc_joinModifiers
+// the effect presets and the view distance are the unnamed modifier, see storm_modules_fnc_joinModifiers
 private _changes = (_modifiers select { _x isEqualType createHashMap }) param [0, createHashMap];
 {
     _x params ["", "_effect", "_idc"];
@@ -39,6 +39,8 @@ private _changes = (_modifiers select { _x isEqualType createHashMap }) param [0
     if ( _chosen isEqualType [] ) then { _chosen = _chosen select 0 };
     [_display displayCtrl _idc, _chosen, _effect] call FUNC(fillEffectPresets);
 } forEach STORM_EFFECTS;
+private _viewDistance = _changes getOrDefault ["fog_viewDistance", ""];
+(_display displayCtrl IDC_STORM_VIEW_DISTANCE) ctrlSetText ([str _viewDistance, ""] select (_viewDistance isEqualTo ""));
 
 (_display displayCtrl IDC_STORM_ACTION) lbSetCurSel 0;
 [_display] call FUNC(zeusUpdate);

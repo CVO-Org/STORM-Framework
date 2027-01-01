@@ -27,6 +27,7 @@
 #define IDC_STORM_AI_SKILL 58109
 #define IDC_STORM_LIGHTNING 58110
 #define IDC_STORM_MODIFIERS 58111
+#define IDC_STORM_VIEW_DISTANCE 58112
 
 // check mark in the list of the modifiers
 #define CHECK_ON "\a3\ui_f\data\gui\rsccommon\rsccheckbox\checkbox_checked_ca.paa"

@@ -1,5 +1,5 @@
 // Root classes of the framework. They are empty here: effect addons add their effects and effect presets,
-// the presets addon adds the storms. See extras/design/DESIGN.md for all entries.
+// the presets addon adds the storms. See docs/DESIGN.md for all entries.
 
 // One class per effect, only from mods
 // class particle {
