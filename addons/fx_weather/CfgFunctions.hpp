@@ -7,7 +7,6 @@ class CfgFunctions {
             class applyLocalValues {};
             class applyRainParams {};
             class getCurrent {};
-            class getGusts {};
             class getLocalValues {};
             class getNaturalTemperature {};
             class getRainParams {};
@@ -25,7 +24,6 @@ class CfgFunctions {
             class weatherGetWarnings {};
             class weatherRemove {};
             class weatherUpdate {};
-            class windLoop {};
 
         };
     };

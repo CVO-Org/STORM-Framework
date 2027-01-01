@@ -29,6 +29,8 @@
         description = CSTRING(Heatwave_desc);
 
         weather = QEGVAR(fx_weather,Heatwave);
+        wind_speed = 1.5;
+        wind_gusts = 0;
         particles[] = {QEGVAR(fx_particle,HeatShimmer)};
         class postProcessing {
             colorCorrections = QEGVAR(fx_post,CC_Heat);
@@ -43,6 +45,8 @@
         description = CSTRING(GroundBlizzard_desc);
 
         weather = QEGVAR(fx_weather,GroundBlizzard);
+        wind_speed = 12;
+        wind_gusts = 1;
         fog_viewDistance = 130;
         particles[] = {QEGVAR(fx_particle,SnowHaze)};
         blowing[] = {QEGVAR(sfx_blowing,SnowStreamers)};
@@ -62,6 +66,8 @@
         description = CSTRING(IceFog_desc);
 
         weather = QEGVAR(fx_weather,IceFog);
+        wind_speed = 0;
+        wind_gusts = 0;
         fog_viewDistance = 55;
         particles[] = {QEGVAR(fx_particle,FrostMist), QEGVAR(fx_particle,IceCrystals)};
         class postProcessing {
@@ -79,6 +85,8 @@
         description = CSTRING(Thunderstorm_desc);
 
         weather = QEGVAR(fx_weather,Thunderstorm);
+        wind_speed = 8;
+        wind_gusts = 0.8;
         fog_viewDistance = 350;
         particles[] = {QEGVAR(fx_particle,Leaves), QEGVAR(fx_particle,Twigs), QEGVAR(fx_particle,RainSplash)};
         sounds[] = {QEGVAR(fx_sound,WindBursts)};
@@ -101,6 +109,9 @@
         description = CSTRING(Gale_desc);
 
         weather = QEGVAR(fx_weather,Gale);
+        wind_speed = 18;
+        wind_gusts = 1;
+        wind_gustPause = 8;
         particles[] = {QEGVAR(fx_particle,Leaves), QEGVAR(fx_particle,Leaves_Dry), QEGVAR(fx_particle,Twigs)};
         sounds[] = {QEGVAR(fx_sound,WindBursts)};
         ai_skill = QEGVAR(sfx_skill,reducedVisibility);
@@ -131,6 +142,8 @@
         description = CSTRING(Hailstorm_desc);
 
         weather = QEGVAR(fx_weather,Hailstorm);
+        wind_speed = 8;
+        wind_gusts = 0.8;
         fog_viewDistance = 350;
         particles[] = {QEGVAR(fx_particle,Hail), QEGVAR(fx_particle,Hail_Large)};
         sounds[] = {QEGVAR(fx_sound,AmbienceHail), QEGVAR(fx_sound,WindBursts)};
@@ -161,6 +174,8 @@
         description = CSTRING(Monsoon_desc);
 
         weather = QEGVAR(fx_weather,Monsoon);
+        wind_speed = 2;
+        wind_gusts = 0.1;
         fog_viewDistance = 130;
         particles[] = {QEGVAR(fx_particle,RainSplash)};
         class postProcessing {
@@ -183,6 +198,9 @@
         description = CSTRING(Hurricane_desc);
 
         weather = QEGVAR(fx_weather,Hurricane);
+        wind_speed = 30;
+        wind_gusts = 1;
+        wind_gustPause = 6;
         fog_viewDistance = 55;
         particles[] = {QEGVAR(fx_particle,Branches), QEGVAR(fx_particle,Leaves), QEGVAR(fx_particle,RainSplash)};
         sounds[] = {QEGVAR(fx_sound,WindBursts)};
@@ -208,6 +226,8 @@
         description = CSTRING(AshRain_desc);
 
         weather = QEGVAR(fx_weather,AshRain);
+        wind_speed = 3;
+        wind_gusts = 0.2;
         fog_viewDistance = 55;
         particles[] = {QEGVAR(fx_particle,Ash)};
         class postProcessing {
@@ -230,6 +250,8 @@
         description = CSTRING(MeteorShower_desc);
 
         weather = QEGVAR(fx_weather,ClearSky);
+        wind_speed = 0;
+        wind_gusts = 0;
         debris[] = {QEGVAR(sfx_debris,Meteors)};
 
         class modifiers {
@@ -249,6 +271,8 @@
         description = CSTRING(Armageddon_desc);
 
         weather = QEGVAR(fx_weather,Armageddon);
+        wind_speed = 6;
+        wind_gusts = 0.5;
         fog_viewDistance = 350;
         particles[] = {QEGVAR(fx_particle,Ash), QEGVAR(fx_particle,Embers)};
         sounds[] = {QEGVAR(fx_sound,WindBursts)};
@@ -283,6 +307,8 @@
         description = CSTRING(NuclearFallout_desc);
 
         weather = QEGVAR(fx_weather,NuclearFallout);
+        wind_speed = 2;
+        wind_gusts = 0.1;
         fog_viewDistance = 130;
         particles[] = {QEGVAR(fx_particle,Ash_Light)};
         class postProcessing {
@@ -303,6 +329,8 @@
         description = CSTRING(IonStorm_desc);
 
         weather = QEGVAR(fx_weather,Sandstorm);
+        wind_speed = 15;
+        wind_gusts = 1;
         fog_viewDistance = 130;
         class postProcessing {
             colorCorrections = QEGVAR(fx_post,CC_Frosted_Blue_Purple);
@@ -322,6 +350,8 @@
         description = CSTRING(WildfireSmoke_desc);
 
         weather = QEGVAR(fx_weather,WildfireSmoke);
+        wind_speed = 6;
+        wind_gusts = 0.5;
         fog_viewDistance = 55;
         particles[] = {QEGVAR(fx_particle,Smoke_50), QEGVAR(fx_particle,Smoke_100), QEGVAR(fx_particle,Smoke_High), QEGVAR(fx_particle,Ash_Glowing), QEGVAR(fx_particle,Sparks), QEGVAR(fx_particle,Sparks_Soft)};
         class postProcessing {
@@ -344,6 +374,9 @@
         description = CSTRING(Firestorm_desc);
 
         weather = QEGVAR(fx_weather,Firestorm);
+        // the hot air of the fires sucks in the wind
+        wind_speed = 10;
+        wind_gusts = 0.8;
         fog_viewDistance = 350;
         particles[] = {QEGVAR(fx_particle,Smoke_100), QEGVAR(fx_particle,Ash_Glowing), QEGVAR(fx_particle,Sparks), QEGVAR(fx_particle,Sparks_Soft)};
         sounds[] = {QEGVAR(fx_sound,WindBursts)};

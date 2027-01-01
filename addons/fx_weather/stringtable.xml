@@ -1,47 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="storm">
     <Package name="fx_weather">
-        <Container name="CBA_Settings">
-            <Key ID="STR_storm_fx_weather_set_gusts">
-                <English>Gusts during a storm</English>
-                <German>Böen während eines Sturms</German>
-            </Key>
-            <Key ID="STR_storm_fx_weather_set_gusts_advanced">
-                <English>Advanced (own gusts)</English>
-                <German>Erweitert (eigene Böen)</German>
-            </Key>
-            <Key ID="STR_storm_fx_weather_set_gusts_desc">
-                <English>Advanced: storms with wind make their own gusts, which rise and fall smoothly and are gone when the storm ends. Normal: the gusts of the game. A strong gust of the game can stay for minutes after the storm. Used from the next start or change of a storm.</English>
-                <German>Erweitert: Stürme mit Wind machen eigene Böen, die weich an- und abschwellen und mit dem Ende des Sturms weg sind. Normal: die Böen des Spiels. Eine starke Böe des Spiels kann nach dem Sturm noch minutenlang bleiben. Gilt ab dem nächsten Start oder Wechsel eines Sturms.</German>
-            </Key>
-            <Key ID="STR_storm_fx_weather_set_gusts_normal">
-                <English>Normal (gusts of the game)</English>
-                <German>Normal (Böen des Spiels)</German>
-            </Key>
-        </Container>
-        <Container name="CBA_Settings_Categories">
-            <Key ID="STR_storm_fx_weather_set_cat_main">
-                <English>storm - FX Weather</English>
-                <German>storm - FX Weather</German>
-            </Key>
-        </Container>
         <Container name="Entries">
-            <Key ID="STR_storm_fx_weather_entry_gustPause">
-                <English>Pause between gusts</English>
-                <German>Pause zwischen Böen</German>
-            </Key>
-            <Key ID="STR_storm_fx_weather_entry_gustPause_desc">
-                <English>Average time between two of the storm's own gusts. Empty is 12 seconds.</English>
-                <German>Mittlere Zeit zwischen zwei eigenen Böen des Sturms. Leer sind es 12 Sekunden.</German>
-            </Key>
-            <Key ID="STR_storm_fx_weather_entry_gusts">
-                <English>Gusts</English>
-                <German>Böen</German>
-            </Key>
-            <Key ID="STR_storm_fx_weather_entry_gusts_desc">
-                <English>With wind, the storm makes its own gusts: at 1 up to 40 % more wind.</English>
-                <German>Mit Wind macht der Sturm eigene Böen: bei 1 bis zu 40 % mehr Wind.</German>
-            </Key>
             <Key ID="STR_storm_fx_weather_entry_humidity">
                 <English>Wet ground</English>
                 <German>Nasser Boden</German>
@@ -105,14 +65,6 @@
             <Key ID="STR_storm_fx_weather_entry_waves_desc">
                 <English>Only visible with Manual Override in the weather settings of the mission.</English>
                 <German>Nur sichtbar, wenn der Wert in den Wettereinstellungen der Mission manuell festgelegt ist.</German>
-            </Key>
-            <Key ID="STR_storm_fx_weather_entry_wind">
-                <English>Wind</English>
-                <German>Wind</German>
-            </Key>
-            <Key ID="STR_storm_fx_weather_entry_wind_desc">
-                <English>Speed, the direction stays as it is. 10 is a fresh breeze, 20 a gale, 32 a hurricane.</English>
-                <German>Geschwindigkeit, die Richtung bleibt, wie sie ist. 10 ist eine frische Brise, 20 ein Sturm, 32 ein Orkan.</German>
             </Key>
         </Container>
         <Container name="Warnings">

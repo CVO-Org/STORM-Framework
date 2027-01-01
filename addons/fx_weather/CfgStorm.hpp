@@ -1,7 +1,7 @@
 #include "\zrn\storm\addons\core\script_entries.hpp"
 
 class CfgStorm_Effects {
-    // clouds, rain or snow, wind, gusts, waves, lightning, temperature and wet ground. The server changes them for everyone
+    // clouds, rain or snow, waves, lightning, temperature and wet ground. The server changes them for everyone
     class weather {
         runOn = "server";
         onApply  = QFUNC(weatherApply);
@@ -14,9 +14,6 @@ class CfgStorm_Effects {
         class entries {
             ENTRY_NUMBER_EMPTY(overcast,0,1,0.01,"");
             ENTRY_NUMBER_EMPTY(rain,0,1,0.01,"");
-            ENTRY_NUMBER_EMPTY(wind,0,60,0.5,"m/s");
-            ENTRY_NUMBER_EMPTY(gusts,0,1,0.01,"");
-            ENTRY_NUMBER_EMPTY(gustPause,1,120,1,"s");
             ENTRY_NUMBER_EMPTY(waves,0,1,0.01,"");
             ENTRY_NUMBER_EMPTY(lightnings,0,1,0.01,"");
             ENTRY_NUMBER_EMPTY(temperature,-40,40,0.5,"°C");
@@ -37,9 +34,6 @@ class CfgStorm_EffectPresets {
 
         overcast = "";      // 0..1. Rain and snow need at least 0.5, better 0.52
         rain = "";          // 0..1, also the amount of snow. 0 keeps it dry. With "", the engine starts rain on its own above overcast 0.5
-        wind = "";          // speed in m/s, the direction stays. 10 is a fresh breeze, 20 a gale, 32 a hurricane
-        gusts = "";         // 0..1. With wind and the setting "Advanced", the storm makes its own gusts: at 1 up to 40 % on top of the wind. Otherwise the engine's gusts
-        gustPause = "";     // average seconds between two of the storm's own gusts. "" is 12
         waves = "";         // 0..1. Only visible with "Manual Override" in the Eden intel settings
         lightnings = "";    // 0..1. Same, and never with snow
         temperature = "";   // change in degrees Celsius, on top of the temperature of ACE. -15 is 15 degrees colder
@@ -58,8 +52,6 @@ class CfgStorm_EffectPresets {
         scope = 2;
         overcast = 0;
         rain = 0;
-        wind = 0;
-        gusts = 0;
         waves = 0;
         lightnings = 0;
         humidity = 0;
@@ -69,8 +61,6 @@ class CfgStorm_EffectPresets {
         scope = 2;
         overcast = 1;
         rain = 0;
-        wind = 15;
-        gusts = 1;
         waves = 1;
         lightnings = 0;
         humidity = 0;
@@ -80,8 +70,6 @@ class CfgStorm_EffectPresets {
         scope = 2;
         overcast = 1;
         rain = 1;
-        wind = 7.5;
-        gusts = 1;
         waves = 0.5;
         lightnings = 0;
         temperature = -15;
@@ -111,9 +99,6 @@ class CfgStorm_EffectPresets {
     };
 
     class GVAR(SnowStorm_Calm): GVAR(SnowStorm) {
-        wind = 5;
-        gusts = 0.3;
-        gustPause = 25;
 
         class RainParticles: RainParticles {
             dropSpeed = 4;

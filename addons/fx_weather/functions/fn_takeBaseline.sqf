@@ -42,7 +42,7 @@ if ( !isNil QGVAR(baseline) ) then {
         && { overcast > (_overcast min _target) - TOLERANCE }
         && { overcast < (_overcast max _target) + TOLERANCE };
 
-    // the minute is for wind, which needs some seconds as well
+    // the minute is for rain, which needs some seconds as well
     _keep = _since < KEEP_MIN || { _since < KEEP_MAX && _onTheWay };
 };
 

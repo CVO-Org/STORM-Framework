@@ -8,7 +8,7 @@
 * None
 *
 * Return Value:
-* "overcast", "rain", "gusts", "waves", "lightnings", "humidity": 0..1, "wind": vector in m/s <HASHMAP>
+* "overcast", "rain", "waves", "lightnings", "humidity": 0..1 <HASHMAP>
 *
 * Example:
 * [] call storm_fx_weather_fnc_getCurrent
@@ -19,9 +19,7 @@
 createHashMapFromArray [
     ["overcast",   overcast  ],
     ["rain",       rain      ],
-    ["gusts",      gusts     ],
     ["waves",      waves     ],
     ["lightnings", lightnings],
-    ["humidity",   humidity  ],
-    ["wind",       wind      ]
+    ["humidity",   humidity  ]
 ]

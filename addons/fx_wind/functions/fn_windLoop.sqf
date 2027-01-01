@@ -13,10 +13,10 @@
 * Server: sets the wind every frame for the whole storm, with the storm's own gusts on top.
 *
 * Notes:
-* - The engine's gusts are off while a storm sets the wind, see storm_fx_weather_fnc_weatherApply. A gust of the engine can stay
+* - The engine's gusts are off while a storm sets the wind, see storm_fx_wind_fnc_apply. A gust of the engine can stay
 *   for minutes after the storm, ours fade out with the transition.
 * - Only the server calculates the gusts. setWind is global, so every machine gets the same wind.
-* - storm_fx_weather_gust: [start, duration, strength 0..1, angle] of the current or next gust.
+* - storm_fx_wind_gust: [start, duration, strength 0..1, angle] of the current or next gust.
 *
 * Arguments:
 * None
@@ -25,13 +25,13 @@
 * None
 *
 * Example:
-* [storm_fx_weather_fnc_windLoop] call CBA_fnc_addPerFrameHandler
+* [storm_fx_wind_fnc_windLoop] call CBA_fnc_addPerFrameHandler
 *
 * Public: No
 */
 
 private _time = CBA_missionTime;
-private _wind = ["wind"] call FUNC(getValue);
+private _wind = [_time] call FUNC(getWind);
 
 if ( isNil QGVAR(gust) || { _time > (GVAR(gust) select 0) + (GVAR(gust) select 1) } ) then {
     private _pause = GVAR(transition) get "gustPause";
@@ -55,4 +55,5 @@ if ( _phase > 0 && { _speed > 0.1 } ) then {
     _wind = _wind vectorAdd _gust;
 };
 
-["wind", _wind, 0] call FUNC(setValue);
+// locked, otherwise the engine changes it again
+setWind [_wind select 0, _wind select 1, true];

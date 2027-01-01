@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * Server: how strong the storm's own gusts are at a given time of the running transition. They aren't the engine's gusts,
-* see storm_fx_weather_fnc_windLoop.
+* see storm_fx_wind_fnc_windLoop.
 *
 * Arguments:
 * 0: Time <NUMBER> (default: CBA_missionTime)
@@ -12,7 +12,7 @@
 * 0..1, the value "gusts" of the preset times the intensity <NUMBER>
 *
 * Example:
-* [] call storm_fx_weather_fnc_getGusts
+* [] call storm_fx_wind_fnc_getGusts
 *
 * Public: No
 */

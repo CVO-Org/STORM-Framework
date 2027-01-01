@@ -17,6 +17,8 @@ class CfgStorms {
         description = CSTRING(Sandstorm_desc);
 
         weather = QEGVAR(fx_weather,Sandstorm);
+        wind_speed = 15;
+        wind_gusts = 1;
         fog_viewDistance = 30;
         particles[] = {QEGVAR(fx_particle,Dust_35), QEGVAR(fx_particle,Dust_High), QEGVAR(fx_particle,SandGrains)};
         blowing[] = {QEGVAR(sfx_blowing,SandStreamers)};
@@ -87,6 +89,8 @@ class CfgStorms {
     // what all three have in common
     class SnowBase: StormBase {
         weather = QEGVAR(fx_weather,SnowStorm);
+        wind_speed = 7.5;
+        wind_gusts = 1;
         fog_viewDistance = 13;
         sounds[] = {QEGVAR(fx_sound,WindBursts)};
         class postProcessing {
@@ -139,6 +143,9 @@ class CfgStorms {
         description = CSTRING(CalmSnowfall_desc);
 
         weather = QEGVAR(fx_weather,SnowStorm_Calm);
+        wind_speed = 5;
+        wind_gusts = 0.3;
+        wind_gustPause = 25;
         particles[] = {QEGVAR(fx_particle,Snow)};
         sounds_coef = 0.3;
         blink_coef = 0.3;
