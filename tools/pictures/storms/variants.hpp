@@ -94,7 +94,7 @@ class CfgStorms {
     // scene, the rest of the storm unchanged. No storm of the mod uses them yet: these are only for pictures
     // Sandstorm with the own clouds and streaks on top of its dust: Sandstorm 6,500 + 500 + 730
     class Sandstorm_own: Sandstorm {
-        particles[] = {"storm_fx_particle_Branches", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_100", "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4", "storm_fx_particle_SandBands"};
+        particles[] = {"storm_fx_particle_Branches", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_100", "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4"};
     };
     class Sandstorm_own_fog70: Sandstorm_own {
         fog_viewDistance = 55;
@@ -103,35 +103,35 @@ class CfgStorms {
     // The sandstorm with the modifier Drift as it was before the own clouds, with SandHaze and SandLow: to compare
     class Drift_before: Sandstorm {
         fog_viewDistance = 55;
-        particles[] = {"storm_fx_particle_SandBands", "storm_fx_particle_SandGrains", "storm_fx_particle_SandHaze", "storm_fx_particle_SandLow", "storm_fx_particle_SandPuffs", "storm_fx_particle_SandPuffs_Dark", "storm_fx_particle_SandPuffs_High"};
+        particles[] = {"storm_fx_particle_SandGrains", "storm_fx_particle_SandHaze", "storm_fx_particle_SandLow", "storm_fx_particle_SandPuffs", "storm_fx_particle_SandPuffs_Dark", "storm_fx_particle_SandPuffs_High"};
     };
     class Drift_fog90: Sandstorm {
         fog_viewDistance = 25;
-        particles[] = {"storm_fx_particle_SandBands", "storm_fx_particle_SandGrains", "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4", "storm_fx_particle_Dust_Cloud_Own_High", "storm_fx_particle_SandPuffs", "storm_fx_particle_SandPuffs_Dark", "storm_fx_particle_SandPuffs_High"};
+        particles[] = {"storm_fx_particle_SandGrains", "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4", "storm_fx_particle_Dust_Cloud_Own_High", "storm_fx_particle_SandPuffs", "storm_fx_particle_SandPuffs_Dark", "storm_fx_particle_SandPuffs_High"};
     };
 
     // the own particles alone: no weather, fog, colours or other particles
-    class ownbands_alone: StormBase {
+    class ownstreamers_alone: StormBase {
         scope = 2;
-        particles[] = {"storm_fx_particle_SandBands"};
+        blowing[] = {"storm_sfx_blowing_SandStreamers"};
     };
     class ownclouds_alone: StormBase {
         scope = 2;
         particles[] = {"storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4"};
     };
 
-    class Sandstorm_bands: Sandstorm {
-        particles[] = {"storm_fx_particle_Dust_35", "storm_fx_particle_SandBands", "storm_fx_particle_SandGrains"};
+    class Sandstorm_streamers: Sandstorm {
+        particles[] = {"storm_fx_particle_Dust_35", "storm_fx_particle_SandGrains"};
     };
     // alone, with the wind of the storm but without its fog, colours and other particles
-    class snowstreaks_alone: StormBase {
+    class snowstreamers_alone: StormBase {
         scope = 2;
         weather = "storm_fx_weather_GroundBlizzard";
-        particles[] = {"storm_fx_particle_SnowBands"};
+        blowing[] = {"storm_sfx_blowing_SnowStreamers"};
     };
-    class sandstreaks_alone: StormBase {
+    class sandstreamers_alone: StormBase {
         scope = 2;
         weather = "storm_fx_weather_Sandstorm";
-        particles[] = {"storm_fx_particle_SandBands"};
+        blowing[] = {"storm_sfx_blowing_SandStreamers"};
     };
 };

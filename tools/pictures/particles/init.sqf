@@ -63,7 +63,7 @@ particleshots_fnc_next = {
         ["Snow",         10, [0.25, 0.5]],
         ["Snow_25",      12, [1]],
         ["Sandstorm",    30, [0.5, 1]],
-        ["SandBands",      10, [0.5, 1]],
+        ["SandStreamers",  15, [0.5, 1]],
         ["Dust_Cloud_Own", 20, [0.5, 1]]
     ], { _x select 0 }] call pictures_fnc_only);
 
@@ -80,7 +80,7 @@ particleshots_fnc_next = {
 
     // --- own sand streaks over time: one still can't show whether single streaks move. A picture every 3.4 s or so
     if ( [["Own_Burst"]] call pictures_fnc_only isNotEqualTo [] ) then {
-        ["shots_SandBands", 0, 1] call storm_core_fnc_request;
+        ["shots_SandStreamers", 0, 1] call storm_core_fnc_request;
         uiSleep 8;
         {
             [format ["foot_Own_Burst_%1", _x]] call pictures_fnc_shot;
@@ -104,7 +104,7 @@ particleshots_fnc_next = {
                 _source setParticleParams [_shape, "", "Billboard", 1, 20, [0, 0, 0], [0, 0, 0], 0, 1.275, 1, 0,
                     [2], [[0.25, 0.2, 0.15, 1]], [1000], 0, 0, "", "", _source];
             };
-            // the class spreads its bands 25 m around the source, so it needs more of them
+            // the class spreads its clouds 25 m around the source, so it needs more of them
             _source setDropInterval ([0.5, 0.02] select (_shape isEqualType ""));
             _sources pushBack _source;
             ["check", "own diag", str _shape, "source at " + str getPosATL _source, "player at " + str getPosATL player] call pictures_fnc_log;

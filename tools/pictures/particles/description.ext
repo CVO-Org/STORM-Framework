@@ -48,8 +48,9 @@ class CfgStorms {
     };
 
     // STORM's own textures, all four pictures of each
-    class shots_SandBands: shots_Dust_35 {
-        particles[] = {"storm_fx_particle_SandBands"};
+    class shots_SandStreamers: shots_base {
+        scope = 2;
+        blowing[] = {"storm_sfx_blowing_SandStreamers"};
     };
     class shots_Dust_Cloud_Own: shots_Dust_35 {
         particles[] = {"storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4"};

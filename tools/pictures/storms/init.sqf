@@ -213,7 +213,7 @@ storms_fnc_views = {
     params ["_storm", "_intensity", ["_dusty", false]];
     private _views = pictures_run get "views";
     if ( "foot" in _views ) then { [_storm, "foot", _intensity] call storms_fnc_times };
-    // the wind blows from left to right, and away from the camera. Bands and streaks look different from both sides
+    // the wind blows from left to right, and away from the camera. Streamers look different from both sides
     {
         _x params ["_view", "_turn"];
         if !( _view in _views ) then { continue };
