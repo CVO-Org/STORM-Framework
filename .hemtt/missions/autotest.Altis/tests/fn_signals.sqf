@@ -56,6 +56,24 @@
         ["every preset with a signal has one that exists, and a range", _wrong, []] call autotest_fnc_checkEqual;
     }],
 
+    ["The wind of every storm is enough for its effects", {
+        private _wrong = [];
+        {
+            private _storm = configName _x;
+            private _slots = [_storm] call storm_core_fnc_getStormSlots;
+            private _weather = ["CfgStorm_EffectPresets", (_slots getOrDefault ["weather", ["", ""]]) select 1] call storm_core_fnc_loadClass;
+            private _wind = _weather getOrDefault ["wind", ""];
+            // the storm leaves the wind alone
+            if ( _wind isEqualTo "" ) then { continue };
+            {
+                private _values = ["CfgStorm_EffectPresets", _y select 1] call storm_core_fnc_loadClass;
+                if ( [_values, _wind] call storm_core_fnc_getSignalIntensity <= 0 ) then { _wrong pushBack [_storm, _y select 1] };
+            } forEach _slots;
+        } forEach ("getNumber (_x >> 'scope') == 2" configClasses (configFile >> "CfgStorms"));
+        ["no effect is in a storm for nothing", _wrong, []] call autotest_fnc_checkEqual;
+        ["the leaves of the monsoon come down with the rain", [["CfgStorm_EffectPresets", (["Monsoon"] call storm_core_fnc_getStormSlots) get "leaves" select 1] call storm_core_fnc_loadClass, 0] call storm_core_fnc_getSignalIntensity, 1] call autotest_fnc_checkEqual;
+    }],
+
     ["The stronger one counts", {
         private _weak   = ["weak",   createHashMapFromArray [["amount", 2]], 1];
         private _strong = ["strong", createHashMapFromArray [["amount", 10]], 0.5];

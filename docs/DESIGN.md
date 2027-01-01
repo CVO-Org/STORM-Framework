@@ -416,7 +416,7 @@ Since 2027-01-01 there are 21 storms. 13 of the 35 before were another storm wit
 | Meteors (`storm_sfx_debris_Meteors`), harmless | `MeteorShower` 1 |
 | Meteors that kill (`storm_sfx_debris_Meteors_Dangerous`) | `MeteorShower` with `Severe` 1 |
 | Large hailstones (`storm_sfx_debris_Hailstones`), they injure from 80 % on | `Hailstorm` with `Severe` 1 |
-| Leaves from the trees (`storm_sfx_leaves_Wind`), as many as the wind allows | `Hurricane`, `Gale` and `Thunderstorm` 1, `Monsoon` and `Hailstorm` 0.6, `Sandstorm`, `IonStorm`, `WildfireSmoke` and `Firestorm` 0.5 |
+| Leaves from the trees (`storm_sfx_leaves_Wind`), as many as the wind allows | `Hurricane`, `Gale` and `Thunderstorm` 1, `Hailstorm` 0.6, `Monsoon` 0.6 without the wind (`leaves_signal = ""`), because the rain brings them down, `Sandstorm`, `IonStorm`, `WildfireSmoke` and `Firestorm` 0.5 |
 | Fires around the players (`storm_sfx_fires_`), [harmless](#fires) | `Firestorm` `Firestorm` 1, `WildfireSmoke` `Wildfire` 1 |
 | [Streamers](#streamers) of sand (`storm_sfx_blowing_SandStreamers`) | `Sandstorm` 1, also with `Drift` |
 | Streamers of snow (`storm_sfx_blowing_SnowStreamers`) | `Snowstorm`, `Whiteout`, `GroundBlizzard` 1 |
@@ -1755,7 +1755,7 @@ If a storm and a signal both want an effect, the stronger one counts and nothing
 | A background setting, without a storm | The one of the signal. A preset without a signal does nothing there |
 | Both | The one that wants more of it counts: intensity times the main entry of the preset, like `maxTrees`, `spots` or `irritation` |
 
-So a storm never makes an effect stronger than the wind allows, and a storm with little wind has few leaves.
+So a storm never makes an effect stronger than the wind allows, and a storm with little wind has few leaves. A single storm can leave the signal out: `leaves_signal = ""`.
 
 **In code:** `storm_core_fnc_getSignal` returns the value, `storm_core_fnc_getSignalIntensity` what it means for a preset, and `storm_core_fnc_getSource` picks the stronger one. `storm_core_signals` holds a name and its code, registered in preInit on every machine. Nothing is sent: the game already sends the wind, and effects that the server places follow the wind of the server.
 

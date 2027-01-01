@@ -169,7 +169,9 @@
         };
         ai_skill = QEGVAR(sfx_skill,reducedVisibility);
         ai_skill_coef = 0.8;
+        // the heavy rain brings them down, there is hardly any wind
         leaves = QEGVAR(sfx_leaves,Wind);
+        leaves_signal = "";
         leaves_coef = 0.6;
         lightning[] = {QEGVAR(sfx_lightning,Distant)};
         lightning_coef = 0.5;
