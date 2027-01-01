@@ -10,7 +10,7 @@
 //   Import every class only once per mission.
 // - Give your classes a prefix of your own. A storm with the same name as one of the mod is laid over it: see Sandstorm below.
 // - A storm has one property per effect: the name of an effect preset (weather, fog, ai_skill, blink, leaves, ...), a list of them
-//   (particles[], blowing[], sounds[], lightning[], debris[]) or a class (postProcessing). They can be from the mod or from your mission.
+//   (particles[], blowing[], plumes[], sounds[], lightning[], debris[]) or a class (postProcessing). They can be from the mod or from your mission.
 // - <property>_coef makes one effect weaker or stronger than the rest, 0 to 1.5. <property>_<entry> changes one value of its effect preset.
 // - Keep a storm at about 15,000 particles or less: Snow has 6,000, every Dust and SnowBurst 3,000, Branches 540.
 //

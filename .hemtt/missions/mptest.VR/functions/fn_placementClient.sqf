@@ -1,6 +1,7 @@
 /*
 * Author: Zorn
-* What this machine knows about the places of the placement scenario, about the trees with leaves, the fires and the streamers.
+* What this machine knows about the places of the placement scenario, about the trees with leaves, the fires, the streamers and the
+* plumes.
 * Used on the clients (action "placement" of mptest_fnc_scenarioClient) and on the server.
 *
 * Arguments:
@@ -17,6 +18,7 @@
 * 6: The player: [can be hurt, is over water, deaths] <ARRAY>
 * 7: The fires: [client loop runs, list from the server, fires that are shown right now, lights] <ARRAY>
 * 8: The streamers: [client loop runs, list from the server, bursts that blow right now] <ARRAY>
+* 9: The same for the plumes <ARRAY>
 *
 * Example:
 * call mptest_fnc_placementClient;
@@ -26,7 +28,11 @@
 
 private _state = storm_core_placement_client getOrDefault ["mptest_places", createHashMap];
 
-private _streamers = storm_core_placement_client getOrDefault ["streamers", createHashMap];
+private _fnc_bursts = {
+    params ["_type"];
+    private _data = storm_core_placement_client getOrDefault [_type, createHashMap];
+    [_type in storm_core_placement_client, _data getOrDefault ["list", []], count (_data getOrDefault ["shown", createHashMap])]
+};
 private _fires = storm_core_placement_client getOrDefault ["fires", createHashMap];
 private _leaves = storm_core_placement_client getOrDefault ["leaves", createHashMap];
 private _sources = _leaves getOrDefault ["shown", createHashMap];
@@ -54,9 +60,6 @@ private _trees = (_leaves getOrDefault ["list", []]) apply {
         count (_fires getOrDefault ["shown", createHashMap]),
         count (missionNamespace getVariable ["storm_sfx_fires_lights", createHashMap])
     ],
-    [
-        "streamers" in storm_core_placement_client,
-        _streamers getOrDefault ["list", []],
-        count (_streamers getOrDefault ["shown", createHashMap])
-    ]
+    ["streamers"] call _fnc_bursts,
+    ["plumes"] call _fnc_bursts
 ]

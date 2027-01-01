@@ -81,39 +81,6 @@
         colorVar[] = {0.03, 0.03, 0.03, 0.03};
     };
 
-    // Denser places: a group that flies with the wind. Only all of them together are a cloud
-    class GVAR(SandPuffs): GVAR(Sand_base) {
-        particleFSFrameCount = 13;
-        lifeTime = 5;
-        lifeTimeVar = 1;
-        positionVar[] = {3, 1, 3};
-        moveVelocityVar[] = {0.7, 0.2, 0.7};
-        size[] = {1.5, 3, 4.5, 6};
-        sizeVar = 1;
-        color[] = {{0.5, 0.41, 0.3, 0}, {0.5, 0.41, 0.3, 0.16}, {0.5, 0.41, 0.3, 0.11}, {0.5, 0.41, 0.3, 0}};
-    };
-
-    class GVAR(SandPuffs_Dark): GVAR(SandPuffs) {
-        color[] = {{0.32, 0.25, 0.17, 0}, {0.32, 0.25, 0.17, 0.16}, {0.32, 0.25, 0.17, 0.11}, {0.32, 0.25, 0.17, 0}};
-    };
-
-    // above the horizon
-    class GVAR(SandPuffs_High): GVAR(SandPuffs) {
-        lifeTime = 7;
-        positionVar[] = {5, 2, 5};
-        size[] = {4, 7, 10, 12};
-        sizeVar = 2;
-        color[] = {{0.52, 0.38, 0.22, 0}, {0.52, 0.38, 0.22, 0.15}, {0.52, 0.38, 0.22, 0.11}, {0.52, 0.38, 0.22, 0}};
-    };
-
-    // for all denser places, also those close to the ground
-    class GVAR(SandPuffs_Night): GVAR(SandPuffs) {
-        particleFSFrameCount = 8;
-        size[] = {1.5, 2.5, 3.5, 4};
-        sizeVar = 0.5;
-        color[] = {{0.2, 0.16, 0.12, 0}, {0.2, 0.16, 0.12, 0.1}, {0.2, 0.16, 0.12, 0.07}, {0.2, 0.16, 0.12, 0}};
-    };
-
     // Grains close to the eyes, every one is a particle of its own. Several in one picture look like a swarm of insects
     class GVAR(SandGrains): GVAR(Sand_base) {
         particleFSIndex = 13;
@@ -176,13 +143,4 @@
         size[] = {2, 3.5, 5};
         sizeVar = 0.5;
         color[] = {{0.28, 0.3, 0.33, 0}, {0.28, 0.3, 0.33, 0.07}, {0.28, 0.3, 0.33, 0.07}, {0.28, 0.3, 0.33, 0}};
-    };
-
-    class GVAR(SnowPuffs): GVAR(SandPuffs) {
-        particleFSFrameCount = 8;
-        color[] = {{0.82, 0.88, 0.95, 0}, {0.82, 0.88, 0.95, 0.05}, {0.82, 0.88, 0.95, 0.04}, {0.82, 0.88, 0.95, 0}};
-    };
-
-    class GVAR(SnowPuffs_Night): GVAR(SandPuffs_Night) {
-        color[] = {{0.28, 0.3, 0.33, 0}, {0.28, 0.3, 0.33, 0.1}, {0.28, 0.3, 0.33, 0.07}, {0.28, 0.3, 0.33, 0}};
     };

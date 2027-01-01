@@ -10,7 +10,7 @@ class CfgStorms {
     };
 
 
-    // --- Sand and dust: about 2,300 particles
+    // --- Sand and dust: about 4,600 particles
     class Sandstorm: StormBase {
         scope = 2;
         displayName = CSTRING(Sandstorm);
@@ -20,6 +20,7 @@ class CfgStorms {
         fog_viewDistance = 30;
         particles[] = {QEGVAR(fx_particle,Dust_35), QEGVAR(fx_particle,Dust_High), QEGVAR(fx_particle,SandGrains)};
         blowing[] = {QEGVAR(sfx_blowing,SandStreamers)};
+        plumes[] = {QEGVAR(sfx_blowing,SandPlumes)};
         sounds[] = {QEGVAR(fx_sound,WindBursts)};
         class postProcessing {
             colorCorrections = QEGVAR(fx_post,CC_Mars_Storm);
@@ -69,7 +70,7 @@ class CfgStorms {
                 displayName = CSTRING(modifier_Drift);
                 description = CSTRING(modifier_Drift_desc);
                 fog_viewDistance = 55;
-                particles[] = {QEGVAR(fx_particle,SandGrains), QEGVAR(fx_particle,Dust_Cloud_Own), QEGVAR(fx_particle,Dust_Cloud_Own_2), QEGVAR(fx_particle,Dust_Cloud_Own_3), QEGVAR(fx_particle,Dust_Cloud_Own_4), QEGVAR(fx_particle,Dust_Cloud_Own_High), QEGVAR(fx_particle,SandPuffs), QEGVAR(fx_particle,SandPuffs_Dark), QEGVAR(fx_particle,SandPuffs_High)};
+                particles[] = {QEGVAR(fx_particle,SandGrains), QEGVAR(fx_particle,Dust_Cloud_Own), QEGVAR(fx_particle,Dust_Cloud_Own_2), QEGVAR(fx_particle,Dust_Cloud_Own_3), QEGVAR(fx_particle,Dust_Cloud_Own_4), QEGVAR(fx_particle,Dust_Cloud_Own_High)};
             };
             class Thunder {
                 displayName = CSTRING(modifier_Thunder);

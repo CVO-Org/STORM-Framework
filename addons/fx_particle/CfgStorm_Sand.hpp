@@ -1,6 +1,7 @@
     // Moving sand, made for the modifier Drift of Sandstorm. Included at the end of CfgStorm_EffectPresets. It has the own
-    // clouds of CfgStorm_Own.hpp instead of SandHaze and SandLow now; these two stay for missions
-    // Live particles of all of them at full intensity: about 2,400 by day, 2,800 at night
+    // clouds of CfgStorm_Own.hpp instead of SandHaze and SandLow now; these two stay for missions. The denser clouds that fly with the wind
+    // are the plumes of sfx_blowing
+    // Live particles of all of them at full intensity: about 1,900 by day, 2,100 at night
 
     // even haze around the player: 500, at night 1,250
     class GVAR(SandHaze): GVAR(base) {
@@ -31,38 +32,6 @@
         placeRadius = 24;
     };
 
-    // denser places that fly with the wind: 100 each
-    class GVAR(SandPuffs): GVAR(base) {
-        scope = 2;
-        cloudlet = QGVAR(SandPuffs);
-        cloudletNight = QGVAR(SandPuffs_Night);
-        interval = 0.05;
-        intervalNight = 0.035;
-        leadTime = 3;
-        leadTimeAir = 3;
-        windTime = 2.5;
-        height = 1.5;
-        holdTime = 1.5;
-        followWind = 0.7;
-        placeRadius = 28;
-        placeHeight = 1;
-    };
-
-    class GVAR(SandPuffs_Dark): GVAR(SandPuffs) {
-        cloudlet = QGVAR(SandPuffs_Dark);
-    };
-
-    // the same above the horizon: 280
-    class GVAR(SandPuffs_High): GVAR(SandPuffs) {
-        cloudlet = QGVAR(SandPuffs_High);
-        interval = 0.025;
-        intervalNight = 0.018;
-        height = 4;
-        sources = 2;
-        placeRadius = 35;
-        placeHeight = 7;
-    };
-
     // single grains close to the eyes: 750
     class GVAR(SandGrains): GVAR(base) {
         scope = 2;
@@ -75,7 +44,7 @@
         height = 1.5;
     };
 
-    // --- Snow of GroundBlizzard: about 700 live particles by day, 1,200 at night. The streamers of sfx_blowing come on top
+    // --- Snow of GroundBlizzard: about 500 live particles by day, 1,000 at night. The streamers and plumes of sfx_blowing come on top
     class GVAR(SnowHaze): GVAR(SandHaze) {
         cloudlet = QGVAR(SnowHaze);
         cloudletNight = QGVAR(SnowHaze_Night);
@@ -96,12 +65,4 @@
         intervalNight = 0.012;
         windTime = 0;
         altitudeMax = 40;
-    };
-    class GVAR(SnowPuffs): GVAR(SandPuffs) {
-        cloudlet = QGVAR(SnowPuffs);
-        cloudletNight = QGVAR(SnowPuffs_Night);
-        interval = 0.025;
-        intervalNight = 0;
-        sources = 2;
-        holdTime = 1.4;
     };

@@ -1,7 +1,8 @@
 /*
 * Author: Zorn
-* The effect "blowing": presets, what the server asks for, the spots of the streamers, how many a group gets, when they are dropped, the
-* bursts on the client, how a streak flies, and the cleanup. How places are chosen and sent is tested in the suite "placement", and that two clients have the
+* The effects "blowing" and "plumes": presets, what the server asks for, the spots of the streamers, how many a group gets, when they are
+* dropped, the bursts on the client, how a streak flies, and the cleanup. The plumes share most of it, so their tests only cover what is
+* different: kinds of cloud, free places without even ground, and the limit for many of them. How places are chosen and sent is tested in the suite "placement", and that two clients have the
 * same spots and bursts in the mission mptest.VR. What the streaks look like is nothing a test can tell.
 *
 * Arguments:
@@ -18,6 +19,10 @@
 
 #define SAND "storm_sfx_blowing_SandStreamers"
 #define SNOW "storm_sfx_blowing_SnowStreamers"
+#define SAND_PLUMES "storm_sfx_blowing_SandPlumes"
+#define SNOW_PLUMES "storm_sfx_blowing_SnowPlumes"
+// seconds that the way of a plume has to be free
+#define FREE_TIME 1.5
 // see storm_sfx_blowing_fnc_findPlaces
 #define BUMP 0.3
 #define RISE_MAX 0.12
@@ -34,6 +39,13 @@ autotest_helper_fnc_blowingShown = {
     (storm_core_placement_client getOrDefault ["streamers", createHashMap]) getOrDefault ["shown", createHashMap]
 };
 
+autotest_helper_fnc_plumesActive = {
+    (storm_core_placement_server getOrDefault ["plumes", createHashMap]) getOrDefault ["active", []]
+};
+autotest_helper_fnc_plumesShown = {
+    (storm_core_placement_client getOrDefault ["plumes", createHashMap]) getOrDefault ["shown", createHashMap]
+};
+
 // turns the wind, and waits for it. The game can have a gust on top, so only the direction is exact
 autotest_helper_fnc_blowingWind = {
     params ["_speed", "_direction"];
@@ -48,8 +60,9 @@ autotest_helper_fnc_blowingWind = {
 // what the server asks for, for one preset at an intensity
 autotest_helper_fnc_blowingRequest = {
     params ["_targets", "_name", "_intensity", ["_visibility", 20000]];
-    storm_sfx_blowing_slots = createHashMapFromArray [["autotest", [_name, [_name] call storm_sfx_blowing_fnc_getValues, _intensity]]];
-    private _request = [_targets, _visibility] call storm_sfx_blowing_fnc_getRequest;
+    private _values = [_name] call storm_sfx_blowing_fnc_getValues;
+    storm_sfx_blowing_slots = createHashMapFromArray [["autotest", [_name, _values, _intensity]]];
+    private _request = [_targets, _values get "effect", _visibility] call storm_sfx_blowing_fnc_getRequest;
     storm_sfx_blowing_slots = nil;
     _request
 };
@@ -90,10 +103,35 @@ autotest_helper_fnc_blowingWrong = {
     _wrong
 };
 
+// the same for a plume. Its height depends on the kind: [lowest, highest, metres around the centre]
+autotest_helper_fnc_plumesWrong = {
+    params ["_found", "_wind", "_center", "_radius"];
+    private _limits = createHashMapFromArray [["normal", [1.5, 3.5, 28]], ["dark", [1.5, 3.5, 28]], ["high", [4, 11, 35]]];
+    private _wrong = [];
+    {
+        _x params ["_place", "_data"];
+        _data params ["_spot"];
+        _spot params ["_start", "_name", "_kind"];
+        (_limits getOrDefault [_kind, [0, -1, 0]]) params ["_low", "_high", "_far"];
+        private _height = (_start select 2) - ((getTerrainHeightASL _start) max 0);
+
+        if ( count _spot isNotEqualTo 3 || { _name isNotEqualTo SAND_PLUMES } ) then { _wrong pushBack ["spot", _spot] };
+        if ( _place distance2D _center > (_radius min _far) + 0.1 ) then { _wrong pushBack ["too far away", _kind, _place distance2D _center] };
+        if ( (_start vectorAdd (_wind vectorMultiply 2)) distance2D _place > 0.1 ) then { _wrong pushBack ["doesn't start upwind", _start] };
+        if ( _height < _low - 0.05 || { _height > _high + 0.05 } ) then { _wrong pushBack ["height", _kind, _height] };
+        if ( lineIntersectsSurfaces [_start, _start vectorAdd [0, 0, 20]] isNotEqualTo [] ) then { _wrong pushBack ["roof", _start] };
+        if ( lineIntersectsSurfaces [_start, _start vectorAdd (_wind vectorMultiply FREE_TIME)] isNotEqualTo [] ) then { _wrong pushBack ["wall", _start] };
+    } forEach _found;
+    _wrong
+};
+
+// neither streamers nor plumes
 autotest_helper_fnc_checkNoStreamers = {
-    ["no loop on the server", [{ !("streamers" in storm_core_placement_server) }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
-    ["no loop on the client", [{ !("streamers" in storm_core_placement_client) }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
-    ["nothing for late joiners", (["streamers"] call autotest_helper_fnc_placementAnswer) select 1, []] call autotest_fnc_checkEqual;
+    {
+        [_x + ": no loop on the server", [{ !(_this in storm_core_placement_server) }, 5, _x] call autotest_fnc_waitFor] call autotest_fnc_check;
+        [_x + ": no loop on the client", [{ !(_this in storm_core_placement_client) }, 3, _x] call autotest_fnc_waitFor] call autotest_fnc_check;
+        [_x + ": nothing for late joiners", ([_x] call autotest_helper_fnc_placementAnswer) select 1, []] call autotest_fnc_checkEqual;
+    } forEach ["streamers", "plumes"];
     private _variables = allVariables missionNamespace select {
         (_x select [0, 18]) == "storm_sfx_blowing_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
@@ -137,7 +175,7 @@ autotest_helper_fnc_checkNoStreamers = {
                 ["autotest_a", [SAND, [SAND] call storm_sfx_blowing_fnc_getValues, _sand]],
                 ["autotest_b", [SNOW, [SNOW] call storm_sfx_blowing_fnc_getValues, _snow]]
             ];
-            private _request = [[player], _visibility] call storm_sfx_blowing_fnc_getRequest;
+            private _request = [[player], "blowing", _visibility] call storm_sfx_blowing_fnc_getRequest;
             ["preset", "count", "radius", "groupRadius"] apply { _request getOrDefault [_x, -1] }
         };
         ["the stronger preset counts: sand", [1, 0.5] call _fnc_request, [SAND, 12, 20, 10]] call autotest_fnc_checkEqual;
@@ -145,7 +183,7 @@ autotest_helper_fnc_checkNoStreamers = {
         ["dense fog: closer, and fewer", [1, 0, 13] call _fnc_request, [SAND, 9, 15, 7.5]] call autotest_fnc_checkEqual;
         ["none at intensity 0", [0, 0] call _fnc_request, [-1, -1, -1, -1]] call autotest_fnc_checkEqual;
         storm_sfx_blowing_slots = nil;
-        ["none without a storm", count ([[player]] call storm_sfx_blowing_fnc_getRequest), 0] call autotest_fnc_checkEqual;
+        ["none without a storm", count ([[player], "blowing"] call storm_sfx_blowing_fnc_getRequest), 0] call autotest_fnc_checkEqual;
     }],
 
     ["Spots on flat ground, on slopes and next to a house", {
@@ -549,6 +587,197 @@ autotest_helper_fnc_checkNoStreamers = {
         };
         ["some blow, but never all", _most > 0 && { _most < 12 }, _most] call autotest_fnc_check;
         ["still 12", count call autotest_helper_fnc_blowingActive in [11, 12], count call autotest_helper_fnc_blowingActive] call autotest_fnc_check;
+
+        [0] call storm_core_fnc_stop;
+        [10] call autotest_helper_fnc_checkClean;
+        call autotest_helper_fnc_checkNoStreamers;
+    }, 90],
+
+    ["Plumes: presets and kinds of cloud", {
+        private _names = "getText (_x >> 'effect') == 'plumes' && { getNumber (_x >> 'scope') == 2 }" configClasses (configFile >> "CfgStorm_EffectPresets");
+        _names = _names apply { configName _x };
+        _names sort true;
+        ["all presets", _names, [SAND_PLUMES, SNOW_PLUMES]] call autotest_fnc_checkEqual;
+
+        {
+            private _name = _x;
+            private _values = [_name] call storm_sfx_blowing_fnc_getValues;
+            private _numbers = ["spots", "spotinterval", "spotintervalnight", "radius", "windtime", "height", "placeheight", "bursttime", "pausetime", "lifemin", "lifemax"];
+            [_name + ": all numbers are numbers", _numbers select { !((_values getOrDefault [_x, ""]) isEqualType 0) }, []] call autotest_fnc_checkEqual;
+
+            // the preset itself, and every kind laid over it
+            {
+                private _what = format ["%1, kind '%2'", _name, _x];
+                private _kind = [_name, _x] call storm_sfx_blowing_fnc_getValues;
+                private _day = configFile >> "CfgCloudlets" >> _kind get "cloudlet";
+                private _night = configFile >> "CfgCloudlets" >> _kind get "cloudletnight";
+                [_what + ": classes for day and night", isClass _day && { isClass _night }] call autotest_fnc_check;
+                [_what + ": the radius is within that of the preset", (_kind get "radius") <= (_values get "radius"), _kind get "radius"] call autotest_fnc_check;
+                [_what + ": not below the shortest interval", (_kind get "spotinterval") >= 0.001, _kind get "spotinterval"] call autotest_fnc_check;
+            } forEach ([""] + keys (_values get "kinds"));
+        } forEach _names;
+
+        private _kinds = ([SAND_PLUMES] call storm_sfx_blowing_fnc_getValues) get "kinds";
+        ["kinds of the sand with their shares", ["normal", "dark", "high"] apply { (_kinds getOrDefault [_x, createHashMap]) getOrDefault ["share", 0] }, [5, 4, 7]] call autotest_fnc_checkEqual;
+        ["the snow has one kind", count (([SNOW_PLUMES] call storm_sfx_blowing_fnc_getValues) get "kinds"), 0] call autotest_fnc_checkEqual;
+        private _fnc_some = { ["height", "placeheight", "radius", "cloudlet"] apply { _this get _x } };
+        ["values of a kind", ([SAND_PLUMES, "high"] call storm_sfx_blowing_fnc_getValues) call _fnc_some, [4, 7, 35, SAND_PLUMES + "_High"]] call autotest_fnc_checkEqual;
+        ["a kind takes the rest from the preset", ([SAND_PLUMES, "normal"] call storm_sfx_blowing_fnc_getValues) call _fnc_some, [1.5, 2, 28, SAND_PLUMES]] call autotest_fnc_checkEqual;
+        ["the preset stays as it is", ([SAND_PLUMES] call storm_sfx_blowing_fnc_getValues) call _fnc_some, [1.5, 2, 35, SAND_PLUMES]] call autotest_fnc_checkEqual;
+
+        storm_core_classCache set ["cfgstorm_effectpresets/autotest_noclass", createHashMapFromArray [["classname", "autotest_noclass"], ["scope", 2], ["effect", "plumes"], ["cloudlet", SNOW_PLUMES],
+            ["kinds", createHashMapFromArray [["wrong", createHashMapFromArray [["cloudlet", "autotest_missing"]]]]]
+        ]];
+        ["a kind without a class is rejected", count (["autotest_noclass"] call storm_sfx_blowing_fnc_getValues), 0] call autotest_fnc_checkEqual;
+    }],
+
+    ["Plumes: what is wanted", {
+        private _fnc_request = {
+            params ["_name", ["_intensity", 1], ["_visibility", 20000]];
+            private _request = [[player], _name, _intensity, _visibility] call autotest_helper_fnc_blowingRequest;
+            ["preset", "count", "radius", "groupRadius", "leadTime"] apply {
+                private _value = _request getOrDefault [_x, -1];
+                if ( _value isEqualType 0 ) then { round (_value * 10) / 10 } else { _value }
+            }
+        };
+        ["sand", [SAND_PLUMES] call _fnc_request, [SAND_PLUMES, 16, 35, 17.5, 5]] call autotest_fnc_checkEqual;
+        ["snow at half the intensity", [SNOW_PLUMES, 0.5] call _fnc_request, [SNOW_PLUMES, 4, 28, 14, 5]] call autotest_fnc_checkEqual;
+        ["dense fog: closer, and fewer", [SAND_PLUMES, 1, 14] call _fnc_request, [SAND_PLUMES, 6.9, 15, 7.5, 5]] call autotest_fnc_checkEqual;
+        ["streamers keep their own time ahead", ([SAND] call _fnc_request) select 4, 2.5] call autotest_fnc_checkEqual;
+
+        // one effect without the other
+        {
+            _x params ["_name", "_other"];
+            storm_sfx_blowing_slots = createHashMapFromArray [["autotest", [_name, [_name] call storm_sfx_blowing_fnc_getValues, 1]]];
+            [_name + ": nothing of the other effect", count ([[player], _other, 20000] call storm_sfx_blowing_fnc_getRequest), 0] call autotest_fnc_checkEqual;
+            private _needed = ["streamers", "plumes"] select { [] call (storm_core_placement_types get _x get "isNeeded") };
+            [_name + ": only its own loop", _needed, [["plumes"], ["streamers"]] select (_other isEqualTo "plumes")] call autotest_fnc_checkEqual;
+            storm_sfx_blowing_slots = nil;
+        } forEach [[SAND, "plumes"], [SAND_PLUMES, "blowing"]];
+    }],
+
+    ["Plumes: places, and which kind", {
+        private _windBefore = wind;
+        private _fnc_find = {
+            params ["_center", "_radius", "_count"];
+            private _result = [];
+            isNil {
+                private _request = [[player], SAND_PLUMES, 1] call autotest_helper_fnc_blowingRequest;
+                _result = [[_center, _radius, _count, _request] call storm_sfx_blowing_fnc_findPlaces, wind];
+            };
+            _result
+        };
+        ["condition: wind from the west", [10, 90] call autotest_helper_fnc_blowingWind, wind] call autotest_fnc_check;
+
+        private _kinds = [];
+        private _wrong = [];
+        for "_i" from 1 to 40 do {
+            ([autotest_base, 35, 18] call _fnc_find) params ["_found", "_wind"];
+            _kinds append (_found apply { _x select 1 select 0 select 2 });
+            _wrong append ([_found, _wind, autotest_base, 35] call autotest_helper_fnc_plumesWrong);
+        };
+        ["next to the runway: nearly every search finds a place", count _kinds > 550, count _kinds] call autotest_fnc_check;
+        ["next to the runway: all of them are fine", _wrong, []] call autotest_fnc_checkEqual;
+        {
+            _x params ["_kind", "_share"];
+            private _got = ({ _x isEqualTo _kind } count _kinds) / (count _kinds max 1);
+            [format ["share of the kind '%1'", _kind], abs (_got - _share) < 0.09, format ["%1, expected %2", _got, _share]] call autotest_fnc_check;
+        } forEach [["normal", 5 / 16], ["dark", 4 / 16], ["high", 7 / 16]];
+
+        private _place = autotest_base vectorAdd [0, 40, 0];
+        private _house = createVehicle ["Land_i_House_Small_01_V1_F", _place, [], 0, "CAN_COLLIDE"];
+        uiSleep 1;
+        {
+            _x params ["_what", "_offset"];
+            private _center = _place vectorAdd _offset;
+            private _count = 0;
+            private _wrong = [];
+            for "_i" from 1 to 5 do {
+                ([_center, 12, 100] call _fnc_find) params ["_near", "_wind"];
+                _count = _count + count _near;
+                _wrong append ([_near, _wind, _center, 12] call autotest_helper_fnc_plumesWrong);
+            };
+            [format ["house: places %1 are found", _what], _count > 10, _count] call autotest_fnc_check;
+            [format ["house: places %1: none under its roof, and none blows through it", _what], _wrong, []] call autotest_fnc_checkEqual;
+        } forEach [["that start at it", [20, 0, 0]], ["that blow towards it", [0, 0, 0]]];
+        deleteVehicle _house;
+
+        ["none for someone in an aircraft", ([autotest_base vectorAdd [0, 0, 150], 35, 10] call _fnc_find) select 0, []] call autotest_fnc_checkEqual;
+        setWind [_windBefore select 0, _windBefore select 1, true];
+    }, 90],
+
+    ["Plumes: sources on the client", {
+        private _date = date;
+        private _place = getPosASL player;
+        private _fnc_source = {
+            params ["_name", "_kind"];
+            private _data = [];
+            isNil {
+                // the frame rate of the test run must not change the numbers
+                storm_fx_particle_fpsFactor = 1;
+                _data = [[_place, _name, _kind]] call storm_sfx_blowing_fnc_startPlume;
+            };
+            deleteVehicle (_data select 0);
+            [_data select 1, round ((_data select 2) * 1e5)]
+        };
+        private _fnc_all = { [[SAND_PLUMES, "normal"], [SAND_PLUMES, "dark"], [SAND_PLUMES, "high"], [SNOW_PLUMES, ""]] apply { _x call _fnc_source } };
+
+        setDate [2035, 6, 21, 12, 0];
+        ["it is day", [{ sunOrMoon > 0.5 }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["class and interval of each kind by day", call _fnc_all, [[SAND_PLUMES, 1700], [SAND_PLUMES + "_Dark", 2720], [SAND_PLUMES + "_High", 1540], [SNOW_PLUMES, 800]]] call autotest_fnc_checkEqual;
+        setDate [2035, 6, 21, 0, 0];
+        ["it is night", [{ sunOrMoon < 0.5 }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["class and interval of each kind at night", call _fnc_all, [[SAND_PLUMES + "_Night", 1500], [SAND_PLUMES + "_Night", 2400], [SAND_PLUMES + "_Night", 1400], [SNOW_PLUMES + "_Night", 800]]] call autotest_fnc_checkEqual;
+        setDate _date;
+
+        // many groups near the camera: 4,000 particles per second are too many, 1,500 are allowed
+        private _plumes = [];
+        for "_i" from 1 to 4 do { _plumes pushBack ["#particlesource" createVehicleLocal [0, 0, 0], "", 0.001, 0.001] };
+        [_plumes] call storm_sfx_blowing_fnc_thinPlumes;
+        private _rate = 0;
+        { _rate = _rate + 1 / (_x select 3) } forEach _plumes;
+        ["all of them together stay below the limit", abs (_rate - 1500) < 1, _rate] call autotest_fnc_check;
+        ["all get thinner by the same", count ((_plumes apply { _x select 3 }) arrayIntersect (_plumes apply { _x select 3 })), 1] call autotest_fnc_checkEqual;
+        private _one = [_plumes select 0];
+        [_one] call storm_sfx_blowing_fnc_thinPlumes;
+        ["a single one has its own number again", _one select 0 select 3, 0.001] call autotest_fnc_checkEqual;
+        { deleteVehicle (_x select 0) } forEach _plumes;
+    }, 40],
+
+    ["Plumes alone, through a storm", {
+        // no other effect: they have to work by themselves, for example in plain fog
+        storm_core_classCache set ["cfgstorms/autotest_plumes", createHashMapFromArray [
+            ["classname", "autotest_plumes"], ["scope", 2], ["displayname", ""],
+            ["plumes", [SAND_PLUMES]]
+        ]];
+        ["autotest_plumes", 0, 1] call storm_core_fnc_request;
+        ["16 places", [{ count call autotest_helper_fnc_plumesActive isEqualTo 16 }, 20] call autotest_fnc_waitFor, count call autotest_helper_fnc_plumesActive] call autotest_fnc_check;
+        ["no streamers", "streamers" in storm_core_placement_server, false] call autotest_fnc_checkEqual;
+        ["late joiners get the list", (["plumes"] call autotest_helper_fnc_placementAnswer) select 1 isNotEqualTo []] call autotest_fnc_check;
+        ["all near the player", (call autotest_helper_fnc_plumesActive) select { (_x select 0) distance2D player > 36 }, []] call autotest_fnc_checkEqual;
+        private _lists = [];
+        isNil {
+            _lists = [
+                (storm_core_placement_client getOrDefault ["plumes", createHashMap]) getOrDefault ["list", []],
+                (call autotest_helper_fnc_plumesActive) apply { _x select 1 select 0 }
+            ];
+        };
+        _lists = _lists apply { private _texts = _x apply { str _x }; _texts sort true; _texts };
+        ["the client has the places with their kinds", _lists select 0, _lists select 1] call autotest_fnc_checkEqual;
+
+        private _most = 0;
+        private _wrong = 0;
+        private _end = diag_tickTime + 12;
+        while { diag_tickTime < _end } do {
+            isNil {
+                private _shown = call autotest_helper_fnc_plumesShown;
+                _most = _most max count _shown;
+                _wrong = _wrong + ({ isNull (_x select 1 select 0) } count values _shown);
+            };
+            uiSleep 0.2;
+        };
+        ["some blow, but never all", _most > 0 && { _most < 16 }, _most] call autotest_fnc_check;
+        ["every one that blows has a source", _wrong, 0] call autotest_fnc_checkEqual;
 
         [0] call storm_core_fnc_stop;
         [10] call autotest_helper_fnc_checkClean;

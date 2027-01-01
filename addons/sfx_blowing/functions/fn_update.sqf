@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* onUpdate of the effect "blowing", on the server: stores the intensity for the next run of the loop.
+* onUpdate of the effects "blowing" and "plumes", on the server: stores the intensity for the next run of the loop.
 *
 * Arguments:
 * 0: Slot ID <STRING>

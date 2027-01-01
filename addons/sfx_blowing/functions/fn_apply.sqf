@@ -2,10 +2,10 @@
 
 /*
 * Author: Zorn
-* onApply of the effect "blowing", on the server: stores the preset of the slot. The spots come from the loop of core_placement.
+* onApply of the effects "blowing" and "plumes", on the server: stores the preset of the slot. The spots come from the loop of core_placement.
 *
 * Notes:
-* - storm_sfx_blowing_slots holds slot ID -> [effect preset, values, intensity].
+* - storm_sfx_blowing_slots holds slot ID -> [effect preset, values, intensity], for both effects.
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -29,4 +29,4 @@ if ( count _values isEqualTo 0 ) exitWith {};
 if ( isNil QGVAR(slots) ) then { GVAR(slots) = createHashMap };
 GVAR(slots) set [_slot, [_name, _values, _intensity]];
 
-[STREAMERS] call EFUNC(core_placement,startLoop);
+[[STREAMERS, PLUMES] select ((_values get "effect") == EFFECT_PLUMES)] call EFUNC(core_placement,startLoop);

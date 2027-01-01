@@ -103,11 +103,11 @@ class CfgStorms {
     // The sandstorm with the modifier Drift as it was before the own clouds, with SandHaze and SandLow: to compare
     class Drift_before: Sandstorm {
         fog_viewDistance = 55;
-        particles[] = {"storm_fx_particle_SandGrains", "storm_fx_particle_SandHaze", "storm_fx_particle_SandLow", "storm_fx_particle_SandPuffs", "storm_fx_particle_SandPuffs_Dark", "storm_fx_particle_SandPuffs_High"};
+        particles[] = {"storm_fx_particle_SandGrains", "storm_fx_particle_SandHaze", "storm_fx_particle_SandLow"};
     };
     class Drift_fog90: Sandstorm {
         fog_viewDistance = 25;
-        particles[] = {"storm_fx_particle_SandGrains", "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4", "storm_fx_particle_Dust_Cloud_Own_High", "storm_fx_particle_SandPuffs", "storm_fx_particle_SandPuffs_Dark", "storm_fx_particle_SandPuffs_High"};
+        particles[] = {"storm_fx_particle_SandGrains", "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4", "storm_fx_particle_Dust_Cloud_Own_High"};
     };
 
     // the own particles alone: no weather, fog, colours or other particles

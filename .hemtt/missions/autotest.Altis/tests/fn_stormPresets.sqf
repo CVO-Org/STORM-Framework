@@ -29,12 +29,14 @@
 autotest_presets_blowing = createHashMapFromArray [
     ["Sandstorm", "SandStreamers"], ["Snowstorm", "SnowStreamers"], ["Whiteout", "SnowStreamers"], ["GroundBlizzard", "SnowStreamers"]
 ];
+// the same for the plumes
+autotest_presets_plumes = createHashMapFromArray [["Sandstorm", "SandPlumes"], ["GroundBlizzard", "SnowPlumes"]];
 
 // What every storm has to do at intensity 1, written down here on purpose and not read from the mod:
 // [name, weather, overcast, rain, wind, view distance in the fog, particles, sound coef, post, skill coef,
 //  optional: sounds, post coef, blink [[preset, coef]], lightning [[preset, coef], ...], interference [[preset, coef]],
 //  debris [[preset, coef]], fires [[preset, coef]]]
-// Which storms have streamers is in autotest_presets_blowing
+// Which storms have streamers and plumes is in autotest_presets_blowing and autotest_presets_plumes
 // "" is something the storm doesn't change. The name can have modifiers: "storm + modifier". The fog is the view distance in metres
 autotest_presets_expected = [
     // a storm without modifiers, then once with each of its modifiers
@@ -45,7 +47,7 @@ autotest_presets_expected = [
     ["Sandstorm + Brown",       "Sandstorm", 1, 0, 15, 30, ["Dust_35", "Dust_High", "SandGrains"], 1, ["CC_Sand_Brown", "FG_Storm", "DB_20"], 1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
     ["Sandstorm + Green",       "Sandstorm", 1, 0, 15, 30, ["Dust_35", "Dust_High", "SandGrains"], 1, ["CC_Alias", "FG_Storm", "DB_20"], 1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
     ["Sandstorm + Pale",        "Sandstorm", 1, 0, 15, 30, ["Dust_35", "Dust_High", "SandGrains"], 1, ["CC_01", "FG_Storm", "DB_20"], 1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
-    ["Sandstorm + Drift",       "Sandstorm", 1, 0, 15, 55, ["SandGrains", "Dust_Cloud_Own", "Dust_Cloud_Own_2", "Dust_Cloud_Own_3", "Dust_Cloud_Own_4", "Dust_Cloud_Own_High", "SandPuffs", "SandPuffs_Dark", "SandPuffs_High"], 1, ["CC_Mars_Storm", "FG_Storm", "DB_20"], 1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
+    ["Sandstorm + Drift",       "Sandstorm", 1, 0, 15, 55, ["SandGrains", "Dust_Cloud_Own", "Dust_Cloud_Own_2", "Dust_Cloud_Own_3", "Dust_Cloud_Own_4", "Dust_Cloud_Own_High"], 1, ["CC_Mars_Storm", "FG_Storm", "DB_20"], 1, ["WindBursts"], 1, [["Sand", 1]], [], [], [["Debris", 0.3]]],
     ["Sandstorm + Thunder",     "Sandstorm", 1, 0, 15, 30, ["Dust_35", "Dust_High", "SandGrains"], 1, ["CC_Mars_Storm", "FG_Storm", "DB_20"], 1, ["WindBursts"], 1, [["Sand", 1]], [["Approaching", 1]], [["Light", 0.5]], [["Debris", 0.3]]],
     ["Snowstorm",               "SnowStorm", 1, 1, 7.5, 13, ["Snow", "SnowHaze", "SnowHaze_High"], 1, ["CC_ColdSnow", "FG_Storm_10", "DB_15"], 1, ["WindBursts"], 1, [["Snow", 1]]],
     ["Snowstorm + LessFog",     "SnowStorm", 1, 1, 7.5, 45, ["Snow", "SnowHaze", "SnowHaze_High"], 1, ["CC_ColdSnow", "FG_Storm_10", "DB_15"], 1, ["WindBursts"], 1, [["Snow", 1]]],
@@ -57,7 +59,7 @@ autotest_presets_expected = [
 
     ["DustHaze",                "", "", "", "", 350, ["Dust_50", "Dust_High", "HeatShimmer"], 0, ["CC_01", "FG_Basic", ""], 0.5, [], 0.5, [["Sand", 0.3]], []],
     ["Heatwave",                "Heatwave", 0, 0, 1.5, "", ["HeatShimmer"], 0, ["CC_Heat", "", ""], 0, [], 1, [], []],
-    ["GroundBlizzard",          "GroundBlizzard", "", 0, 12, 130, ["SnowHaze", "SnowPuffs"],1, ["CC_ColdSnow", "FG_Storm_10", ""], 1, ["WindBursts"], 1, [["Snow", 1]], []],
+    ["GroundBlizzard",          "GroundBlizzard", "", 0, 12, 130, ["SnowHaze"], 1, ["CC_ColdSnow", "FG_Storm_10", ""], 1, ["WindBursts"], 1, [["Snow", 1]], []],
     ["IceFog",                  "IceFog", "", 0, 0, 55, ["FrostMist", "IceCrystals"], 0, ["CC_IceFog", "FG_Basic", ""], 1, [], 1, [], []],
     ["Thunderstorm",            "Thunderstorm", 1, 1, 8, 350, ["Leaves", "Twigs", "RainSplash"], 1, ["CC_ColdSnow_Bleak", "", ""], 0.5, ["WindBursts"], 1, [], [["Approaching", 1], ["Lethal_Rare", 1]], [["Light", 0.3]], [["Debris", 0.2]]],
     ["Gale",                    "Gale", 0.7, 0, 18, "", ["Leaves", "Leaves_Dry", "Twigs"], 1, ["", "", ""], 0.2, ["WindBursts"], 1, [["Wind", 1]], [], [], [["Debris", 0.5]]],
@@ -133,6 +135,23 @@ autotest_presets_fnc_particles = {
     private _sum = 0;
     {
         _y params ["_effect", "_effectPreset", "_coef"];
+        if ( _effect isEqualTo "plumes" ) then {
+            // around one group: all spots, with the pauses between two bursts
+            private _preset = [_effectPreset] call storm_sfx_blowing_fnc_getValues;
+            private _kinds = [];
+            { _kinds pushBack [_x, _y get "share"] } forEach (_preset get "kinds");
+            if ( _kinds isEqualTo [] ) then { _kinds = [["", 1]] };
+            private _shares = 0;
+            { _shares = _shares + (_x select 1) } forEach _kinds;
+            private _spotTime = (_preset get "bursttime") / ((_preset get "bursttime") + (_preset get "pausetime"));
+            {
+                _x params ["_kind", "_share"];
+                private _values = [_effectPreset, _kind] call storm_sfx_blowing_fnc_getValues;
+                private _lifeTime = getNumber (configFile >> "CfgCloudlets" >> (_values get "cloudlet") >> "lifeTime");
+                _sum = _sum + (_preset get "spots") * _share / _shares * _lifeTime / (_values get "spotinterval") * _spotTime * _coef;
+            } forEach _kinds;
+            continue;
+        };
         if ( _effect isNotEqualTo "particle" ) then { continue };
         private _values = ["CfgStorm_EffectPresets", _effectPreset] call storm_core_fnc_getPreset;
         private _lifeTime = getNumber (configFile >> "CfgCloudlets" >> (_values get "cloudlet") >> "lifeTime");
@@ -192,7 +211,7 @@ autotest_presets_fnc_checkClean = {
     [{ call (_this select 0) isEqualTo [] }, 25, [_fnc_left]] call autotest_fnc_waitFor;
     ["no effect has left a variable", call _fnc_left, []] call autotest_fnc_checkEqual;
 
-    // the spots of the streamers go with the next run of the server, 2 s later at most
+    // the spots of the streamers and plumes go with the next run of the server, 2 s later at most
     [{ allMissionObjects "#particlesource" isEqualTo [] }, 3] call autotest_fnc_waitFor;
     // whose source is it? Its class can't be read, so the log says where it is and what still runs
     private _foreign = allMissionObjects "#particlesource";
@@ -224,8 +243,11 @@ autotest_presets_fnc_checkValues = {
     params ["_expected", "_intensity", "_before", "_unit"];
     _expected params ["_name", "_weather", "_overcast", "_rain", "_wind", "_fog", "_particles", "_soundCoef", "_post", "_skillCoef", ["_sounds", ["WindBursts"]], ["_postCoef", 1], ["_blink", []], ["_lightning", []], ["_interference", []], ["_debris", []], ["_fires", []]];
 
-    private _streamers = autotest_presets_blowing getOrDefault [([_name] call autotest_presets_fnc_split) select 0, ""];
-    private _blowing = [[[_streamers, 1]], []] select (_streamers isEqualTo "");
+    private _storm = ([_name] call autotest_presets_fnc_split) select 0;
+    ([autotest_presets_blowing, autotest_presets_plumes] apply {
+        private _preset = _x getOrDefault [_storm, ""];
+        [[[_preset, 1]], []] select (_preset isEqualTo "")
+    }) params ["_blowing", "_plumes"];
 
     private _slots = storm_core_state get "slots";
     private _got = [_slots getOrDefault ["weather", ["", ""]], _slots getOrDefault ["ai_skill", ["", ""]]] apply { _x select 1 };
@@ -299,7 +321,7 @@ autotest_presets_fnc_checkValues = {
         _expectedSources = _expectedSources + (_preset get "sources");
     } forEach _particles;
     // debris has its own sources, for a trail and for the dust, and so have the trees that drop leaves, the strikes that burn,
-    // the fires around the players and the streamers
+    // the fires around the players, the streamers and the plumes
     private _sources = [];
     isNil {
         private _others = [];
@@ -307,7 +329,9 @@ autotest_presets_fnc_checkValues = {
         { _others append ((_y select 1) apply { _x select 0 }) } forEach ((storm_core_placement_client getOrDefault ["leaves", createHashMap]) getOrDefault ["shown", createHashMap]);
         { _others append (_x select 1) } forEach (missionNamespace getVariable ["storm_sfx_lightning_fires", []]);
         { _others append (_y select 1) } forEach ((storm_core_placement_client getOrDefault ["fires", createHashMap]) getOrDefault ["shown", createHashMap]);
-        { _others pushBack (_y select 1 select 0) } forEach ((storm_core_placement_client getOrDefault ["streamers", createHashMap]) getOrDefault ["shown", createHashMap]);
+        {
+            { _others pushBack (_y select 1 select 0) } forEach ((storm_core_placement_client getOrDefault [_x, createHashMap]) getOrDefault ["shown", createHashMap]);
+        } forEach ["streamers", "plumes"];
         _sources = allMissionObjects "#particlesource" - _others;
     };
     ["all sources of the presets in the game, and no others", count _sources, _expectedSources] call autotest_fnc_checkEqual;
@@ -329,15 +353,17 @@ autotest_presets_fnc_checkValues = {
     {
         _x params ["_effect", "_presets"];
         private _targets = [_effect] call autotest_presets_fnc_targets;
-        private _names = _presets apply { format ["storm_sfx_%1_%2", _effect, _x select 0] };
+        // the plumes are the second effect of their addon
+        private _addon = [_effect, "blowing"] select (_effect isEqualTo "plumes");
+        private _names = _presets apply { format ["storm_sfx_%1_%2", _addon, _x select 0] };
         [_effect + ": presets", _targets apply { _x select 0 }, _names] call autotest_fnc_checkEqual;
         private _wrong = [];
         { if ( abs ((_x select 1) - ((_presets param [_forEachIndex, ["", 0]]) select 1) * _intensity) > 0.01 ) then { _wrong pushBack _x } } forEach _targets;
         [_effect + ": own intensity", _wrong, []] call autotest_fnc_checkEqual;
         if ( _effect isEqualTo "interference" ) then { continue };
-        private _active = count (missionNamespace getVariable [format ["storm_sfx_%1_slots", _effect], createHashMap]);
+        private _active = count (if ( _addon isEqualTo "blowing" ) then { [_effect] call storm_sfx_blowing_fnc_getSlots } else { missionNamespace getVariable [format ["storm_sfx_%1_slots", _effect], createHashMap] });
         [_effect + ": active", _active, count _presets] call autotest_fnc_checkEqual;
-    } forEach [["blink", _blink], ["lightning", _lightning], ["interference", _interference], ["debris", _debris], ["fires", _fires], ["blowing", _blowing]];
+    } forEach [["blink", _blink], ["lightning", _lightning], ["interference", _interference], ["debris", _debris], ["fires", _fires], ["blowing", _blowing], ["plumes", _plumes]];
     ["compass is disturbed", !isNil "storm_sfx_interference_compass", _interference isNotEqualTo []] call autotest_fnc_checkEqual;
 
     // spotDistance has the factor 0.1

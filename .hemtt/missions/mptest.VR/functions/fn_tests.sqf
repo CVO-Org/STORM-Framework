@@ -100,6 +100,8 @@ private _fnc_test = {
     ["N05", STORMS, "wait", [], [["task", false]]] call _fnc_test,
     ["N06", STORMS, "wait", [], [["task", false]]] call _fnc_test,
     ["N07", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["N08", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["N09", STORMS, "wait", [], [["task", false]]] call _fnc_test,
 
     // debris: only with the option "debris" (fn_scenarioDebris.sqf)
     ["D01", STORMS, "wait", [], [["task", false]]] call _fnc_test,
