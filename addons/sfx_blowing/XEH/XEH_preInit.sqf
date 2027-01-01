@@ -25,7 +25,7 @@ private _common = createHashMapFromArray [
 ];
 
 private _streamers = createHashMapFromArray [
-    ["isNeeded",       { [EFFECT_STREAMERS] call FUNC(getSlots) isNotEqualTo [] }],
+    ["isNeeded",       { GETMGVAR(set_background,"") isNotEqualTo "" || { [EFFECT_STREAMERS] call FUNC(getSlots) isNotEqualTo [] } }],
     ["getRequest",     { params ["_targets"]; [_targets, EFFECT_STREAMERS] call FUNC(getRequest) }],
     ["show",           { params ["_spot"]; [_spot] call FUNC(startBurst) }],
     // another speed, tilt and model all the time, so no two streaks in a row look the same
@@ -49,3 +49,7 @@ private _plumes = createHashMapFromArray [
 ];
 _plumes merge _common;
 [PLUMES, _plumes] call EFUNC(core_placement,register);
+
+
+// after the types, a setting can start the loop
+#include "initSettings.inc.sqf"

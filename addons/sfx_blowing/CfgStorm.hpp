@@ -33,6 +33,7 @@ class CfgStorm_Effects {
             ENTRY_NUMBER(pauseTime,0,60,0.5,"s");
             ENTRY_NUMBER(lifeMin,5,600,1,"s");
             ENTRY_NUMBER(lifeMax,5,600,1,"s");
+            ENTRY_SIGNAL;
         };
     };
 
@@ -104,6 +105,11 @@ class CfgStorm_EffectPresets {
         // seconds a spot stays. Every spot gets a random time in between
         lifeMin = 8;
         lifeMax = 16;
+
+        // value of the world that the streaks follow, and where the intensity is 0 and 1. "": only the storm counts
+        signal = "";
+        signalMin = 5;
+        signalMax = 14;
     };
 
     // Streamers: long, thin bands of sand or snow over the ground. About 100 live streaks around a group at full intensity
@@ -111,10 +117,14 @@ class CfgStorm_EffectPresets {
         scope = 2;
         cloudlet = QGVAR(SandStreamers);
         cloudletNight = QGVAR(SandStreamers_Night);
+        signal = "wind";
     };
     class GVAR(SnowStreamers): GVAR(SandStreamers) {
         cloudlet = QGVAR(SnowStreamers);
         cloudletNight = QGVAR(SnowStreamers_Night);
+        // snow is lighter than sand
+        signalMin = 3;
+        signalMax = 8;
     };
 
 

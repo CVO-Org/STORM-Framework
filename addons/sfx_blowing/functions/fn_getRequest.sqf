@@ -5,8 +5,9 @@
 * Server, in every run of the loop: how many spots of streamers or plumes are wanted right now, and where.
 *
 * Notes:
-* - Only one preset of each effect counts: the one that wants the most spots. So from the streamers of a sandstorm to those of a snowstorm, it
-*   changes halfway.
+* - Only one preset of each effect counts: the one that wants the most spots, see storm_core_fnc_getSource. So from the streamers of a
+*   sandstorm to those of a snowstorm, it changes halfway.
+* - The background setting can want streamers without a storm, through the wind.
 * - In dense fog, spots far away cost performance and nobody sees them. The radius ends where the sight ends, and there are fewer
 *   spots in the same proportion, like the particles of storm_fx_particle_fnc_getReach.
 *
@@ -27,16 +28,15 @@
 
 params ["_targets", "_effect", "_visibility"];
 
-private _name = "";
-private _values = createHashMap;
-private _count = 0;
-{
-    _x params ["_slotName", "_slotValues", "_intensity"];
-    private _wanted = _intensity * (_slotValues get "spots");
-    if ( _wanted > _count ) then { _name = _slotName; _values = _slotValues; _count = _wanted };
-} forEach ([_effect] call FUNC(getSlots));
+private _background = [];
+if ( _effect == EFFECT_STREAMERS && { GETMGVAR(set_background,"") isNotEqualTo "" } ) then {
+    _background = [GVAR(set_background), [GVAR(set_background)] call FUNC(getValues)];
+};
 
-if ( _count <= 0 ) exitWith { createHashMap };
+private _source = [[_effect] call FUNC(getSlots), "spots", _background] call EFUNC(core,getSource);
+if ( _source isEqualTo [] ) exitWith { createHashMap };
+_source params ["_name", "_values", "_intensity"];
+private _count = _intensity * (_values get "spots");
 
 if ( isNil "_visibility" ) then {
     // a pilot above the fog must not bring back the spots that nobody on the ground can see
