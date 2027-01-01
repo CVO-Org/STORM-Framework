@@ -5,7 +5,8 @@
 * On a terrain with trees (-World Stratis) also with leaves on three of its trees: do the references to them arrive, also late?
 * And with the fires of sfx_fires, large ones on the ground, so they work on every terrain. And with the streamers of sfx_blowing: the same
 * spots for everyone, and the same moment of a burst. They are only drawn on the clients, so the time of the mission has to be the same.
-* The same for the plumes, where the kind of each cloud also has to be the same.
+* The same for the plumes, where the kind of each cloud also has to be the same. Both have a steady wind: when it turns, the server drops all
+* spots, and then no burst can be compared. Without a storm, ACE would turn it as it likes.
 * And the server forces the two settings of the particles: that has to reach a client that is there, and one that joins late.
 * Each time a client asks for the whole lists, the server writes a line to the log (initServer.sqf).
 * No player may die: mptest_fnc_protectPlayer runs on every client from the moment it joins.
@@ -41,6 +42,13 @@
 #define BURST_LATE 0.5
 // seconds that the clock of a client may be off, with the way of the answer
 #define CLOCK_OFF 1
+// The steady wind for the streamers and the plumes: m/s, and degrees where it blows to
+#define WIND_SPEED 8
+#define WIND_DIRECTION 90
+// Seconds until it has to be there. From a calm start the game can take half a minute
+#define WIND_TIMEOUT 60
+// degrees that it may be off: a gust of the game can be on top
+#define WIND_OFF 5
 // metres around the site for the trees and for the players. Together below the 400 m in which a client shows leaves
 #define TREE_RADIUS 150
 #define SPOT_RADIUS 100
@@ -206,6 +214,8 @@ private _fnc_compareSpots = {
     [_test, _isSame, format ["%1 has the %2 of the server | list %3, server %4", _name, _type, count _list, count _sent]] call _fnc_check;
 };
 
+private _fnc_windText = { format ["%1 m/s to %2 degrees", (vectorMagnitude wind) toFixed 1, windDir toFixed 1] };
+
 // Every burst of a client has to start when the function of the mod says for its spot, and the clock has to be that of the server. So two
 // clients blow at the same moment, and nobody has to send it
 private _fnc_checkBursts = {
@@ -213,10 +223,16 @@ private _fnc_checkBursts = {
     _what params ["_type", "_test", "", "_least"];
     private _spots = createHashMap;
     { _spots set [[_x select 0] call storm_core_placement_fnc_getKey, _x] } forEach ([_type] call _fnc_sentSpots);
+    private _windText = call _fnc_windText;
     ([_unit, "bursts", [14, _type], 40] call _fnc_ask) params [["_bursts", []], ["_clock", -1]];
     // how far the clock of the client is behind, including the way of the answer
     private _behind = CBA_missionTime - _clock;
     [_test, abs _behind < CLOCK_OFF, format ["%1 has the time of the server | %2 s behind", _name, _behind]] call _fnc_check;
+
+    // why bursts can be at unknown spots: the server has dropped the old ones, for example because the wind has turned
+    private _now = ([_type] call _fnc_sentSpots) apply { [_x select 0] call storm_core_placement_fnc_getKey };
+    [_test, "INFO", format ["2P %1: the %2 while watching | wind %3 before, %4 after, %5 of %6 spots are still there, %7 in the list now",
+        _name, _type, _windText, call _fnc_windText, { _x in _spots } count _now, count _spots, count _now]] call mptest_fnc_log;
 
     private _wrong = [];
     private _known = 0;
@@ -299,6 +315,25 @@ private _roof = lineIntersectsSurfaces [_shedPlace vectorAdd [0, 0, 0.5], _shedP
 ["N07", _roof isNotEqualTo [], format ["a dedicated server sees the roof of a house | %1 surfaces", count _roof]] call _fnc_check;
 deleteVehicle _shed;
 
+// A steady wind until the end of this part. ACE only moves the wind on the server, and only the server reads this variable
+private _aceBefore = missionNamespace getVariable ["ace_weather_disableWindSimulation", false];
+private _windBefore = wind;
+private _fnc_freeWind = {
+    // unlocked, and ACE goes on with its own, as after a storm (storm_fx_weather_fnc_weatherRemove)
+    setWind [_windBefore select 0, _windBefore select 1, false];
+    ace_weather_disableWindSimulation = _aceBefore;
+};
+private _windTextBefore = call _fnc_windText;
+ace_weather_disableWindSimulation = true;
+setWind [WIND_SPEED * sin WIND_DIRECTION, WIND_SPEED * cos WIND_DIRECTION, true];
+private _windStart = diag_tickTime;
+private _isSteady = [{
+    private _turn = abs (windDir - WIND_DIRECTION);
+    vectorMagnitude wind > 0.8 * WIND_SPEED && { (_turn min (360 - _turn)) < WIND_OFF }
+}, WIND_TIMEOUT] call _fnc_waitFor;
+["N07", _isSteady, format ["steady wind on the server | %1 after %2 s, %3 before, ACE's wind was paused before: %4",
+    call _fnc_windText, (diag_tickTime - _windStart) toFixed 1, _windTextBefore, _aceBefore]] call _fnc_check;
+
 // also without a storm. The spots come and go as in one, so the list also changes while client 2 joins
 private _blowing = ["storm_sfx_blowing_SandStreamers", "storm_sfx_blowing_SandPlumes"] apply { +([_x] call storm_sfx_blowing_fnc_getValues) };
 storm_sfx_blowing_slots = createHashMapFromArray [
@@ -325,6 +360,7 @@ if ( isNull _player2 ) exitWith {
     call _fnc_freeSettings;
     ["mptest_fires"] call storm_sfx_fires_fnc_remove;
     { [_x] call storm_sfx_blowing_fnc_remove } forEach ["mptest_streamers", "mptest_plumes"];
+    call _fnc_freeWind;
     { [_x] call storm_sfx_leaves_fnc_removeTree } forEach _trees;
 };
 [_player2, "client 2"] call _fnc_checkSafe;
@@ -377,6 +413,7 @@ uiSleep 3;
 mptest_placementCount = 0;
 ["mptest_fires"] call storm_sfx_fires_fnc_remove;
 { [_x] call storm_sfx_blowing_fnc_remove } forEach ["mptest_streamers", "mptest_plumes"];
+call _fnc_freeWind;
 { [_x] call storm_sfx_leaves_fnc_removeTree } forEach _trees;
 private _ended = [{ [TYPE, "leaves", "fires", "streamers", "plumes"] findIf { _x in storm_core_placement_server } isEqualTo -1 }, 10] call _fnc_waitFor;
 ["N03", _ended, format ["the loops of the server end | %1, left: %2", _ended, keys storm_core_placement_server]] call _fnc_check;
