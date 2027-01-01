@@ -14,7 +14,7 @@
 * Modifiers, see storm_core_fnc_request <ARRAY>
 *
 * Example:
-* [["Red"], ["", "", "", ""], 60] call storm_modules_fnc_joinModifiers
+* [["Red"], ["", "", "", "", ""], 60] call storm_modules_fnc_joinModifiers
 *
 * Public: No
 */

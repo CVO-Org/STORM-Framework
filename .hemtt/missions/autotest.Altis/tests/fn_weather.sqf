@@ -186,7 +186,7 @@
         ["nothing left", _left, []] call autotest_fnc_checkEqual;
         private _jip = ["storm_fx_weather_rainParams", "storm_fx_weather_localValues", "storm_fx_wind_engineGusts"] select { !isNil { cba_events_eventNamespaceJIP getVariable _x } };
         ["no JIP event left", _jip, []] call autotest_fnc_checkEqual;
-        ["no wind loop left", cba_common_perFrameHandlerArray findIf { (_x select 0) isEqualTo storm_fx_wind_fnc_windLoop }, -1] call autotest_fnc_checkEqual;
+        ["no wind loop left", (cba_common_perFrameHandlerArray + (missionNamespace getVariable ["cba_common_eachFrameHandlerArray", []])) findIf { (_x select 0) isEqualTo storm_fx_wind_fnc_windLoop }, -1] call autotest_fnc_checkEqual;
         [] call autotest_helper_fnc_checkClean;
     }, 40],
 

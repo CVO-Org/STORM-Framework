@@ -664,7 +664,7 @@ The server reads the setting whenever a storm starts or changes, so a change cou
 - **In presets:** `gusts` (0..1) is the strength. It moves with the intensity like the other values, from what was set last to `gusts x intensity`, so at the end of a storm the gusts fade out with the transition and nothing is left. `gustPause` (seconds, optional, default 12) is how often: 6 for `Hurricane`, 8 for `Gale`, 25 for `CalmSnowfall`. A storm without `wind_gusts`, or with 0 like `IceFog` and `MeteorShower`, has no gusts.
 - A storm with `wind_gusts` but without `wind_speed` doesn't control the wind. There the engine's gusts are set as before, like with Normal.
 - `setGusts` works with and without "Manual Override" for the wind (measured on 2026-12-22), so Advanced works in every mission.
-- Tested: a hurricane of 30 m/s with our gusts reached 41 m/s, and the engine's gusts stayed 0. After the end, with the wind locked at the baseline, it stayed exactly there for 60 s, so no gust was left (autotest on VR, weather suite).
+- Tested: a hurricane of 30 m/s with our gusts reached 41 m/s, and the engine's gusts stayed 0. After the end, with the wind locked at the baseline, it stayed exactly there for 60 s, so no gust was left (autotest on VR, today in the wind suite).
 
 ### Temperature
 
