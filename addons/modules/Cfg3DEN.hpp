@@ -10,11 +10,15 @@
         }; \
     }
 
+class ctrlListbox;
+
 class Cfg3DEN {
     class Attributes {
         class Default;
         class Title: Default {
-            class Controls;
+            class Controls {
+                class Title;
+            };
         };
         class Combo: Title {
             class Controls: Controls {
@@ -25,12 +29,30 @@ class Cfg3DEN {
 
         // List of all storms. The combo box of the game can't show display names of the mission and the mods together
         class GVAR(Preset): Combo {
-            attributeLoad = QUOTE([ARR_2(_this controlsGroupCtrl 100,_value)] call FUNC(fillPresets));
+            attributeLoad = QUOTE([ARR_2(_this controlsGroupCtrl 100,_value)] call FUNC(fillPresets); [ARR_2('storm',_this controlsGroupCtrl 100)] call FUNC(edenModifiers));
             class Controls: Controls {
                 class Title: Title {};
                 class Value: Value {
                     // without this, the list is empty when several modules are edited at once
-                    onLoad = QUOTE([_this select 0] call FUNC(fillPresets));
+                    onLoad = QUOTE([_this select 0] call FUNC(fillPresets); [ARR_2('storm',_this select 0)] call FUNC(edenModifiers));
+                };
+            };
+        };
+
+        // The modifiers of that storm, each with a check mark. Saved as one text with the names, separated by commas
+        class GVAR(Modifiers): Title {
+            h = QUOTE(EDEN_H(30));
+            attributeLoad = QUOTE([ARR_3('modifiers',_this controlsGroupCtrl 100,_value)] call FUNC(edenModifiers));
+            attributeSave = QUOTE(([_this controlsGroupCtrl 100] call FUNC(readModifiers)) joinString toString [44]);
+            class Controls: Controls {
+                class Title: Title {};
+                class Value: ctrlListbox {
+                    idc = 100;
+                    x = QUOTE(EDEN_W(48));
+                    y = 0;
+                    w = QUOTE(EDEN_W(82));
+                    h = QUOTE(EDEN_H(30));
+                    onLoad = QUOTE([ARR_2('modifiers',_this select 0)] call FUNC(edenModifiers));
                 };
             };
         };

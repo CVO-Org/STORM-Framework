@@ -6,16 +6,20 @@ class CfgFunctions {
 
             class addDamage {};
             class addEffectPreset {};
-            class addStormPreset {};
+            class addStorm {};
             class callEffect {};
             class checkEntry {};
+            class checkStorm {};
             class canRunEffect {};
             class clearMarks {};
+            class derivePreset {};
             class getBurnTime {};
             class getFogParams {};
             class getFollowObject {};
             class getIntensity {};
             class getPreset {};
+            class getProperties {};
+            class getStorm {};
             class getStormSlots {};
             class getVisibility {};
             class getWarnings {};
@@ -28,6 +32,8 @@ class CfgFunctions {
             class isEyeProtection {};
             class isOutside {};
             class isValidDuration {};
+            class layStorm {};
+            class listModifiers {};
             class listPresets {};
             class loadClass {};
             class logWarnings {};

@@ -27,18 +27,21 @@ private _input = [
     [_logic, "Preset", ""]   call FUNC(readAttribute),
     [_logic, "Duration", 0]  call FUNC(readAttribute),
     [_logic, "Intensity", 0] call FUNC(readAttribute),
-    (STORM_EFFECTS apply { [_logic, _x select 0, ""] call FUNC(readAttribute) }) - [""],
+    [
+        ([_logic, "Modifiers", ""] call FUNC(readAttribute)) splitString ", ",
+        STORM_EFFECTS apply { [_logic, _x select 0, ""] call FUNC(readAttribute) }
+    ] call FUNC(joinModifiers),
     _overcast
 ];
 
 if ( (_logic getVariable [QGVAR(checked), []]) isEqualTo _input ) exitWith {};
 _logic setVariable [QGVAR(checked), _input];
 
-_input params ["_action", "_preset", "_duration", "_intensity", "_effectPresets"];
+_input params ["_action", "_preset", "_duration", "_intensity", "_modifiers"];
 if ( _action isNotEqualTo "START" || { _preset isEqualTo "" } ) exitWith {};
 
 [] call FUNC(addPresets);
-private _warnings = [_preset, _duration, _intensity, _overcast, _effectPresets] call EFUNC(core,getWarnings);
+private _warnings = [_preset, _duration, _intensity, _overcast, _modifiers] call EFUNC(core,getWarnings);
 if ( _warnings isEqualTo [] ) exitWith {};
 
 [([LLSTRING(warning_eden)] + _warnings) joinString "<br/>", MESSAGE_WARNING, MESSAGE_TIME] call BIS_fnc_3DENNotification;

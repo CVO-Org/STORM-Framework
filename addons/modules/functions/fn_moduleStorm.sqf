@@ -38,7 +38,10 @@ private _request = [
     _logic getVariable ["Preset", ""],
     _logic getVariable ["Duration", 0],
     _logic getVariable ["Intensity", 1],
-    (STORM_EFFECTS apply { _logic getVariable [_x select 0, ""] }) - [""]
+    [
+        (_logic getVariable ["Modifiers", ""]) splitString ", ",
+        STORM_EFFECTS apply { _logic getVariable [_x select 0, ""] }
+    ] call FUNC(joinModifiers)
 ];
 
 // Modules run while the mission is still loading. The effects need the weather the mission really starts with

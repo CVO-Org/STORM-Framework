@@ -11,7 +11,7 @@
 * Value <NUMBER, STRING, ARRAY>
 *
 * Example:
-* [configFile >> "CfgStorm_Presets" >> "storm_presets_SnowStorm" >> "scope"] call storm_core_fnc_readValue
+* [configFile >> "CfgStorms" >> "Snowstorm" >> "scope"] call storm_core_fnc_readValue
 *
 * Public: No
 */

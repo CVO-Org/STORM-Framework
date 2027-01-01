@@ -1,18 +1,100 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="storm">
     <Package name="presets">
+        <Container name="Modifiers">
+            <Key ID="STR_storm_presets_modifier_Bleak">
+                <English>Bleak</English>
+                <German>Trostlos</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Bleak_desc">
+                <English>Dull, dark colours.</English>
+                <German>Matte, dunkle Farben.</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Brown">
+                <English>Brown</English>
+                <German>Braun</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Brown_desc">
+                <English>Dark brown dust that takes away much of the light.</English>
+                <German>Dunkelbrauner Staub, der viel Licht schluckt.</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Drift">
+                <English>Drifting sand</English>
+                <German>Treibender Sand</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Drift_desc">
+                <English>Sand that drifts past in bands and clouds. You see farther than in the plain storm.</English>
+                <German>Sand, der in Bändern und Wolken vorbeizieht. Du siehst weiter als im einfachen Sturm.</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Green">
+                <English>Green</English>
+                <German>Grün</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Green_desc">
+                <English>Green light, for foreign worlds or chemicals in the air.</English>
+                <German>Grünes Licht, für fremde Welten oder Chemikalien in der Luft.</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_LessFog">
+                <English>Less fog</English>
+                <German>Weniger Nebel</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_LessFog_desc">
+                <English>You see farther than in the plain storm.</English>
+                <German>Du siehst weiter als im einfachen Sturm.</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Pale">
+                <English>Pale</English>
+                <German>Blass</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Pale_desc">
+                <English>Paler colours.</English>
+                <German>Blassere Farben.</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Red">
+                <English>Red</English>
+                <German>Rot</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Red_desc">
+                <English>Red dust.</English>
+                <German>Roter Staub.</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Severe">
+                <English>Dangerous</English>
+                <German>Gefährlich</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Severe_Armageddon_desc">
+                <English>Impacts close to the players. They kill, destroy vehicles and let buildings collapse.</English>
+                <German>Einschläge nahe bei den Spielern. Sie töten, zerstören Fahrzeuge und lassen Gebäude einstürzen.</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Severe_Hailstorm_desc">
+                <English>Large stones above 80 % strength. They injure everyone without a roof.</English>
+                <German>Große Körner ab 80 % Stärke. Sie verletzen jeden, der kein Dach über sich hat.</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Severe_MeteorShower_desc">
+                <English>Impacts close to the players. They kill and destroy vehicles. A roof protects.</English>
+                <German>Einschläge nahe bei den Spielern. Sie töten und zerstören Fahrzeuge. Ein Dach schützt.</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Thunder">
+                <English>Lightning</English>
+                <German>Blitze</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Thunder_desc">
+                <English>Lightning that comes closer and disturbs compass and radios. The strikes are harmless.</English>
+                <German>Blitze, die näher kommen und Kompass und Funk stören. Die Einschläge sind harmlos.</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Yellow">
+                <English>Yellow</English>
+                <German>Gelb</German>
+            </Key>
+            <Key ID="STR_storm_presets_modifier_Yellow_desc">
+                <English>Pale yellow desert sand.</English>
+                <German>Blassgelber Wüstensand.</German>
+            </Key>
+        </Container>
         <Container name="Storms">
             <Key ID="STR_storm_presets_Armageddon">
                 <English>Armageddon</English>
                 <German>Armageddon</German>
-            </Key>
-            <Key ID="STR_storm_presets_Armageddon_Severe">
-                <English>Armageddon (dangerous)</English>
-                <German>Armageddon (gefährlich)</German>
-            </Key>
-            <Key ID="STR_storm_presets_Armageddon_Severe_desc">
-                <English>Armageddon with impacts close to the players. They kill, destroy vehicles and let buildings collapse.</English>
-                <German>Armageddon mit Einschlägen nahe bei den Spielern. Sie töten, zerstören Fahrzeuge und lassen Gebäude einstürzen.</German>
             </Key>
             <Key ID="STR_storm_presets_Armageddon_desc">
                 <English>Burning meteors break through dark clouds in a rain of ash and embers. The ground shakes and lightning strikes. Nobody is harmed.</English>
@@ -25,6 +107,14 @@
             <Key ID="STR_storm_presets_AshRain_desc">
                 <English>Ash falls from a dark sky, with distant lightning and glowing rocks that fly past. The rocks are harmless.</English>
                 <German>Asche fällt aus einem dunklen Himmel, mit fernen Blitzen und glühenden Brocken, die vorbeifliegen. Die Brocken sind harmlos.</German>
+            </Key>
+            <Key ID="STR_storm_presets_CalmSnowfall">
+                <English>Calm snowfall</English>
+                <German>Ruhiger Schneefall</German>
+            </Key>
+            <Key ID="STR_storm_presets_CalmSnowfall_desc">
+                <English>Dense snowfall with little wind and quiet sounds.</English>
+                <German>Dichter Schneefall mit wenig Wind und leisen Geräuschen.</German>
             </Key>
             <Key ID="STR_storm_presets_DenseFog">
                 <English>Dense fog</English>
@@ -41,14 +131,6 @@
             <Key ID="STR_storm_presets_DustHaze_desc">
                 <English>Dust in hot, still air. Wind and clouds of the mission stay as they are.</English>
                 <German>Staub in heißer, stehender Luft. Wind und Wolken der Mission bleiben, wie sie sind.</German>
-            </Key>
-            <Key ID="STR_storm_presets_Duststorm_Green">
-                <English>Dust storm, green</English>
-                <German>Staubsturm, grün</German>
-            </Key>
-            <Key ID="STR_storm_presets_Duststorm_Green_desc">
-                <English>A sandstorm with green light, for foreign worlds or chemicals in the air.</English>
-                <German>Ein Sandsturm mit grünem Licht, für fremde Welten oder Chemikalien in der Luft.</German>
             </Key>
             <Key ID="STR_storm_presets_Firestorm">
                 <English>Firestorm</English>
@@ -71,20 +153,12 @@
                 <German>Schneetreiben am Boden</German>
             </Key>
             <Key ID="STR_storm_presets_GroundBlizzard_desc">
-                <English>No new snow: the wind blows lying snow along the ground. The air above stays clearer.</English>
-                <German>Kein neuer Schnee: Der Wind treibt liegenden Schnee über den Boden. Weiter oben ist die Luft klarer.</German>
+                <English>No new snow: the wind blows lying snow along the ground.</English>
+                <German>Kein neuer Schnee: Der Wind treibt liegenden Schnee über den Boden.</German>
             </Key>
             <Key ID="STR_storm_presets_Hailstorm">
                 <English>Hailstorm</English>
                 <German>Hagelsturm</German>
-            </Key>
-            <Key ID="STR_storm_presets_Hailstorm_Severe">
-                <English>Hailstorm (dangerous)</English>
-                <German>Hagelsturm (gefährlich)</German>
-            </Key>
-            <Key ID="STR_storm_presets_Hailstorm_Severe_desc">
-                <English>The hailstorm with large stones above 80 % strength. They injure everyone without a roof.</English>
-                <German>Der Hagelsturm mit großen Körnern ab 80 % Stärke. Sie verletzen jeden, der kein Dach über sich hat.</German>
             </Key>
             <Key ID="STR_storm_presets_Hailstorm_desc">
                 <English>Hail that gets bigger with the strength of the storm. It is harmless.</English>
@@ -111,8 +185,8 @@
                 <German>Eisnebel</German>
             </Key>
             <Key ID="STR_storm_presets_IceFog_desc">
-                <English>Freezing fog on the ground with glittering ice crystals in still air.</English>
-                <German>Eiskalter Nebel am Boden mit glitzernden Eiskristallen in stiller Luft.</German>
+                <English>Freezing fog with glittering ice crystals in still air.</English>
+                <German>Eiskalter Nebel mit glitzernden Eiskristallen in stiller Luft.</German>
             </Key>
             <Key ID="STR_storm_presets_IonStorm">
                 <English>Ion storm</English>
@@ -125,14 +199,6 @@
             <Key ID="STR_storm_presets_MeteorShower">
                 <English>Meteor shower</English>
                 <German>Meteoritenschauer</German>
-            </Key>
-            <Key ID="STR_storm_presets_MeteorShower_Severe">
-                <English>Meteor shower (dangerous)</English>
-                <German>Meteoritenschauer (gefährlich)</German>
-            </Key>
-            <Key ID="STR_storm_presets_MeteorShower_Severe_desc">
-                <English>The meteor shower with impacts close to the players. They kill and destroy vehicles. A roof protects.</English>
-                <German>Der Meteoritenschauer mit Einschlägen nahe bei den Spielern. Sie töten und zerstören Fahrzeuge. Ein Dach schützt.</German>
             </Key>
             <Key ID="STR_storm_presets_MeteorShower_desc">
                 <English>Meteors with long trails of fire cross a clear sky and hit the ground with a flash and a bang. Best at night. They are harmless.</English>
@@ -158,113 +224,17 @@
                 <English>Sandstorm</English>
                 <German>Sandsturm</German>
             </Key>
-            <Key ID="STR_storm_presets_Sandstorm_Brown">
-                <English>Sandstorm, brown</English>
-                <German>Sandsturm, braun</German>
-            </Key>
-            <Key ID="STR_storm_presets_Sandstorm_Brown_desc">
-                <English>Dark brown dust that takes away much of the light.</English>
-                <German>Dunkelbrauner Staub, der viel Licht schluckt.</German>
-            </Key>
-            <Key ID="STR_storm_presets_Sandstorm_Drift">
-                <English>Sandstorm, drifting sand</English>
-                <German>Sandsturm, treibender Sand</German>
-            </Key>
-            <Key ID="STR_storm_presets_Sandstorm_Drift_desc">
-                <English>Sand that drifts past in bands and clouds. You see farther than in the plain sandstorm.</English>
-                <German>Sand, der in Bändern und Wolken vorbeizieht. Du siehst weiter als im einfachen Sandsturm.</German>
-            </Key>
-            <Key ID="STR_storm_presets_Sandstorm_Light">
-                <English>Sandstorm, light</English>
-                <German>Sandsturm, hell</German>
-            </Key>
-            <Key ID="STR_storm_presets_Sandstorm_Light_desc">
-                <English>A sandstorm with paler colours and less fog.</English>
-                <German>Ein Sandsturm in blasseren Farben und mit weniger Nebel.</German>
-            </Key>
-            <Key ID="STR_storm_presets_Sandstorm_Red">
-                <English>Sandstorm, red</English>
-                <German>Sandsturm, rot</German>
-            </Key>
-            <Key ID="STR_storm_presets_Sandstorm_Red_desc">
-                <English>A sandstorm of red dust.</English>
-                <German>Ein Sandsturm aus rotem Staub.</German>
-            </Key>
-            <Key ID="STR_storm_presets_Sandstorm_Thunder">
-                <English>Sandstorm with dry lightning</English>
-                <German>Sandsturm mit trockenen Blitzen</German>
-            </Key>
-            <Key ID="STR_storm_presets_Sandstorm_Thunder_desc">
-                <English>A sandstorm with lightning that comes closer, and with less fog than the plain one.</English>
-                <German>Ein Sandsturm mit Blitzen, die näher kommen, und mit weniger Nebel als der einfache.</German>
-            </Key>
-            <Key ID="STR_storm_presets_Sandstorm_Yellow">
-                <English>Sandstorm, yellow</English>
-                <German>Sandsturm, gelb</German>
-            </Key>
-            <Key ID="STR_storm_presets_Sandstorm_Yellow_desc">
-                <English>A sandstorm of pale yellow desert sand.</English>
-                <German>Ein Sandsturm aus blassgelbem Wüstensand.</German>
-            </Key>
             <Key ID="STR_storm_presets_Sandstorm_desc">
-                <English>Dense orange sand with strong wind. At full strength you see about 25 m.</English>
-                <German>Dichter orangefarbener Sand mit starkem Wind. Bei voller Stärke siehst du etwa 25 m weit.</German>
+                <English>Dense orange sand with strong wind. At full strength you see about 30 m.</English>
+                <German>Dichter orangefarbener Sand mit starkem Wind. Bei voller Stärke siehst du etwa 30 m weit.</German>
             </Key>
-            <Key ID="STR_storm_presets_SnowStorm">
+            <Key ID="STR_storm_presets_Snowstorm">
                 <English>Snowstorm</English>
                 <German>Schneesturm</German>
             </Key>
-            <Key ID="STR_storm_presets_SnowStorm_Bleak">
-                <English>Snowstorm, bleak</English>
-                <German>Schneesturm, trostlos</German>
-            </Key>
-            <Key ID="STR_storm_presets_SnowStorm_Bleak_desc">
-                <English>The snowstorm in dull, dark colours.</English>
-                <German>Der Schneesturm in matten, dunklen Farben.</German>
-            </Key>
-            <Key ID="STR_storm_presets_SnowStorm_Calm">
-                <English>Snowstorm, calm</English>
-                <German>Schneesturm, ruhig</German>
-            </Key>
-            <Key ID="STR_storm_presets_SnowStorm_Calm_Bleak">
-                <English>Snowstorm, calm and bleak</English>
-                <German>Schneesturm, ruhig und trostlos</German>
-            </Key>
-            <Key ID="STR_storm_presets_SnowStorm_Calm_Bleak_desc">
-                <English>Dense snowfall with little wind, in dull, dark colours.</English>
-                <German>Dichter Schneefall mit wenig Wind, in matten, dunklen Farben.</German>
-            </Key>
-            <Key ID="STR_storm_presets_SnowStorm_Calm_desc">
-                <English>Dense snowfall with little wind and quiet sounds.</English>
-                <German>Dichter Schneefall mit wenig Wind und leisen Geräuschen.</German>
-            </Key>
-            <Key ID="STR_storm_presets_SnowStorm_Thunder">
-                <English>Snowstorm with lightning</English>
-                <German>Schneesturm mit Blitzen</German>
-            </Key>
-            <Key ID="STR_storm_presets_SnowStorm_Thunder_desc">
-                <English>The snowstorm with lightning close by. The strikes are harmless.</English>
-                <German>Der Schneesturm mit Blitzen in der Nähe. Die Einschläge sind harmlos.</German>
-            </Key>
-            <Key ID="STR_storm_presets_SnowStorm_WhiteOut">
-                <English>Snowstorm, white-out</English>
-                <German>Schneesturm, Whiteout</German>
-            </Key>
-            <Key ID="STR_storm_presets_SnowStorm_WhiteOut_desc">
-                <English>The snowstorm with even more snow in the air. Sky and ground look the same.</English>
-                <German>Der Schneesturm mit noch mehr Schnee in der Luft. Himmel und Boden sehen gleich aus.</German>
-            </Key>
-            <Key ID="STR_storm_presets_SnowStorm_desc">
+            <Key ID="STR_storm_presets_Snowstorm_desc">
                 <English>Heavy snow with strong wind. At full strength you see about 25 m.</English>
                 <German>Starker Schneefall mit starkem Wind. Bei voller Stärke siehst du etwa 25 m weit.</German>
-            </Key>
-            <Key ID="STR_storm_presets_SnowStorm_lessFog">
-                <English>Snowstorm, less fog</English>
-                <German>Schneesturm, weniger Nebel</German>
-            </Key>
-            <Key ID="STR_storm_presets_SnowStorm_lessFog_desc">
-                <English>The snowstorm with a longer sight, about 125 m at full strength.</English>
-                <German>Der Schneesturm mit mehr Sicht, bei voller Stärke etwa 125 m.</German>
             </Key>
             <Key ID="STR_storm_presets_Thunderstorm">
                 <English>Thunderstorm</English>
@@ -273,6 +243,14 @@
             <Key ID="STR_storm_presets_Thunderstorm_desc">
                 <English>Rain, wind and lightning that comes closer. Now and then a strike can kill.</English>
                 <German>Regen, Wind und Blitze, die näher kommen. Ab und zu kann ein Einschlag töten.</German>
+            </Key>
+            <Key ID="STR_storm_presets_Whiteout">
+                <English>White-out</English>
+                <German>Whiteout</German>
+            </Key>
+            <Key ID="STR_storm_presets_Whiteout_desc">
+                <English>The snowstorm with even more snow in the air. Sky and ground look the same.</English>
+                <German>Der Schneesturm mit noch mehr Schnee in der Luft. Himmel und Boden sehen gleich aus.</German>
             </Key>
             <Key ID="STR_storm_presets_WildfireSmoke">
                 <English>Wildfire smoke</English>

@@ -21,7 +21,7 @@
 * Empty if the value fits, otherwise the reason in English, for the log <STRING>
 *
 * Example:
-* ["fog", "visibility", 200] call storm_core_fnc_checkEntry
+* ["fog", "viewDistance", 200] call storm_core_fnc_checkEntry
 *
 * Public: Yes
 */

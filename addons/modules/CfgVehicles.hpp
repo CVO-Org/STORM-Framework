@@ -57,6 +57,14 @@ class CfgVehicles {
                 typeName = "STRING";
                 defaultValue = QUOTE([] call FUNC(getDefaultPreset));
             };
+            class Modifiers: Default {
+                property = QGVAR(Storm_Modifiers);
+                displayName = CSTRING(modifiers);
+                tooltip = CSTRING(modifiers_desc);
+                control = QGVAR(Modifiers);
+                typeName = "STRING";
+                defaultValue = "''";
+            };
             class Duration: Default {
                 property = QGVAR(Storm_Duration);
                 displayName = CSTRING(duration);

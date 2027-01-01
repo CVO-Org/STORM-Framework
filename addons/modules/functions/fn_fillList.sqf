@@ -14,7 +14,7 @@
 * None
 *
 * Example:
-* [_combo, [["storm_presets_SnowStorm", "Snowstorm"]], ""] call storm_modules_fnc_fillList
+* [_combo, [["Snowstorm", "Snowstorm"]], ""] call storm_modules_fnc_fillList
 *
 * Public: No
 */

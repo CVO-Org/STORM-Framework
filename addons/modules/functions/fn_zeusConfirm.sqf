@@ -27,12 +27,15 @@ private _input = [
     _preset lbData lbCurSel _preset,
     round (sliderPosition (_display displayCtrl IDC_STORM_DURATION) * 60),
     sliderPosition (_display displayCtrl IDC_STORM_INTENSITY) / 100,
-    (STORM_EFFECTS apply {
-        private _combo = _display displayCtrl (_x select 2);
-        _combo lbData lbCurSel _combo
-    }) - [""]
+    [
+        [_display displayCtrl IDC_STORM_MODIFIERS] call FUNC(readModifiers),
+        STORM_EFFECTS apply {
+            private _combo = _display displayCtrl (_x select 2);
+            _combo lbData lbCurSel _combo
+        }
+    ] call FUNC(joinModifiers)
 ];
-_input params ["_stop", "_name", "_duration", "_intensity", "_effectPresets"];
+_input params ["_stop", "_name", "_duration", "_intensity", "_modifiers"];
 
 private _fnc_finish = {
     params ["_display", "_input"];
@@ -41,7 +44,7 @@ private _fnc_finish = {
     _display closeDisplay 1;
 };
 
-private _warnings = if ( _stop ) then { [] } else { [_name, _duration, _intensity, overcast, _effectPresets] call EFUNC(core,getWarnings) };
+private _warnings = if ( _stop ) then { [] } else { [_name, _duration, _intensity, overcast, _modifiers] call EFUNC(core,getWarnings) };
 
 if ( _warnings isEqualTo [] ) exitWith {
     [_display, _input] call _fnc_finish;

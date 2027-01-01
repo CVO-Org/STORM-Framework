@@ -2,83 +2,91 @@
 
 /*
 * Author: Zorn
-* Returns the slots of a storm preset. Everything that can't be used is skipped with a log line, the rest still works:
-* - effects that are not loaded
-* - effect presets that are unknown, a base class or belong to another effect
-* - effect presets for a slot that is already taken, the first one is used
+* Returns the slots of a storm with its modifiers. Everything that can't be used is skipped with a log line, the rest still works,
+* see storm_core_fnc_getStorm. Of two effect presets for the same slot, the first one is used.
 *
 * Notes:
-* - An empty result doesn't mean that the storm preset is valid. Check it with storm_core_fnc_getPreset first.
+* - An empty result doesn't mean that the storm is valid. Check it with storm_core_fnc_getPreset first.
 *
 * Arguments:
-* 0: Storm preset, not case-sensitive <STRING>
-* 1: Effect presets that are used instead of those of the same effect in the storm <ARRAY> (default: [])
+* 0: Storm, not case-sensitive <STRING>
+* 1: Modifiers, see storm_core_fnc_request <ARRAY> (default: [])
 *
 * Return Value:
-* Slot ID -> [effect, effect preset, coef]. Empty if the storm preset was rejected or nothing in it can be used <HASHMAP>
+* Slot ID -> [effect, effect preset, coef]. Empty if the storm was rejected or nothing in it can be used <HASHMAP>
 *
 * Example:
-* ["storm_presets_SnowStorm"] call storm_core_fnc_getStormSlots
+* ["Sandstorm", ["Red"]] call storm_core_fnc_getStormSlots
 *
 * Public: No
 */
 
-params [ ["_storm", "", [""]], ["_replacements", [], [[]]] ];
+params [ ["_name", "", [""]], ["_modifiers", [], [[]]] ];
 
 private _slots = createHashMap;
-private _preset = ["CfgStorm_Presets", _storm] call FUNC(getPreset);
-if ( count _preset isEqualTo 0 ) exitWith { _slots };
+private _storm = [_name, _modifiers] call FUNC(getStorm);
+if ( count _storm isEqualTo 0 ) exitWith { _slots };
+
+private _properties = [] call FUNC(getProperties);
+
+private _fnc_add = {
+    params ["_effectPreset", "_coef"];
+
+    // logs the reason itself
+    private _resolved = [_effectPreset] call FUNC(resolveEffectPreset);
+    if ( _resolved isEqualTo [] ) exitWith {};
+    _resolved params ["_effect", "_slot", "_effectPreset"];
+
+    if ( _slot in _slots ) exitWith {
+        WARNING_4("Storm '%1': slot '%2' is already used by '%3' - '%4' skipped",_name,_slot,(_slots get _slot) select 1,_effectPreset);
+    };
+    _slots set [_slot, [_effect, _effectPreset, _coef min COEF_MAX]];
+};
+
+// one effect preset, with the entries that the storm changes
+private _fnc_addSingle = {
+    params ["_values", "_property", "_effect", "_coef"];
+
+    private _start = _property + "_";
+    private _changes = createHashMap;
+    {
+        if ( (_x find _start) isNotEqualTo 0 || { _x isEqualTo (_start + "coef") } || { _x in _properties } ) then { continue };
+        _changes set [_x select [count _start], _values get _x];
+    } forEach keys _values;
+
+    private _effectPreset = _values getOrDefault [_property, ""];
+    if ( count _changes > 0 ) then {
+        if ( _effectPreset isEqualTo "" ) then { _effectPreset = _effect getOrDefault ["defaultpreset", ""] };
+        if ( _effectPreset isEqualTo "" ) exitWith {
+            WARNING_3("Storm '%1': the entries %2 are skipped because there is no effect preset for '%3'",_name,keys _changes,_property);
+        };
+        _effectPreset = [_effectPreset, _changes] call FUNC(derivePreset);
+    };
+    if ( _effectPreset isEqualTo "" ) exitWith {};
+
+    [_effectPreset, _coef * (_values getOrDefault [_start + "coef", 1])] call _fnc_add;
+};
 
 // HashMaps have no fixed order - sorted, so a slot that is used twice always goes to the same preset
-private _groups = keys _preset select { (_preset get _x) isEqualType createHashMap };
-
-// effect in lower case -> effect presets. One that can't be used is skipped, then the storm keeps its own
-private _replaced = createHashMap;
-{
-    // logs the reason itself
-    private _resolved = [_x] call FUNC(resolveEffectPreset);
-    if ( _resolved isEqualTo [] ) then { continue };
-
-    private _group = toLowerANSI (_resolved select 0);
-    (_replaced getOrDefault [_group, [], true]) pushBack (_resolved select 2);
-    _groups pushBackUnique _group;
-} forEach _replacements;
-
-_groups sort true;
+private _sorted = keys _properties;
+_sorted sort true;
 
 {
-    private _group = _x;
-    private _values = _preset getOrDefault [_group, createHashMap];
-    private _effectPresets = [_values get "presets"] param [0, [], [[]]];
-    private _coef = [_values get "coef"] param [0, 1, [0]];
+    private _property = _x;
+    private _effect = ["CfgStorm_Effects", _properties get _property] call FUNC(loadClass);
+    private _types = _effect getOrDefault ["types", []];
+    private _coef = _storm getOrDefault [_property + "_coef", 1];
 
-    if ( _group in _replaced ) then { _effectPresets = _replaced get _group };
-    if ( _effectPresets isEqualTo [] ) then { continue };
-
-    if ( count (["CfgStorm_Effects", _group] call FUNC(loadClass)) isEqualTo 0 ) then {
-        WARNING_2("Storm preset '%1': effect '%2' is not loaded - skipped",_storm,_group);
-        continue
+    switch ( true ) do {
+        case ( _types isNotEqualTo [] ): {
+            private _values = _storm getOrDefault [_property, createHashMap];
+            { [_values, toLowerANSI _x, _effect, _coef] call _fnc_addSingle } forEach _types;
+        };
+        case ( (_effect getOrDefault ["stackable", 0]) isEqualTo 1 ): {
+            { [_x, _coef] call _fnc_add } forEach (_storm getOrDefault [_property, []]);
+        };
+        default { [_storm, _property, _effect, 1] call _fnc_addSingle };
     };
-
-    {
-        // logs the reason itself
-        private _resolved = [_x] call FUNC(resolveEffectPreset);
-        if ( _resolved isEqualTo [] ) then { continue };
-
-        _resolved params ["_effect", "_slot", "_effectPreset"];
-
-        if ( _effect != _group ) then {
-            WARNING_4("Storm preset '%1': effect preset '%2' belongs to effect '%3' and not to '%4' - skipped",_storm,_effectPreset,_effect,_group);
-            continue
-        };
-
-        if ( _slot in _slots ) then {
-            WARNING_4("Storm preset '%1': slot '%2' is already used by '%3' - '%4' skipped",_storm,_slot,(_slots get _slot) select 1,_effectPreset);
-            continue
-        };
-
-        _slots set [_slot, [_effect, _effectPreset, _coef]];
-    } forEach _effectPresets;
-} forEach _groups;
+} forEach _sorted;
 
 _slots

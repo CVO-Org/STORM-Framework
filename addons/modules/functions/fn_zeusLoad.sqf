@@ -23,16 +23,21 @@ params ["_display"];
 
 _display setVariable [QGVAR(logic), missionNamespace getVariable ["BIS_fnc_initCuratorAttributes_target", objNull]];
 
-(missionNamespace getVariable [QGVAR(lastInput), [false, "", 600, 1]]) params ["", "_preset", "_duration", "_intensity", ["_effectPresets", []]];
+(missionNamespace getVariable [QGVAR(lastInput), [false, "", 600, 1]]) params ["", "_preset", "_duration", "_intensity", ["_modifiers", []]];
 
-[_display displayCtrl IDC_STORM_PRESET, _preset] call FUNC(fillPresets);
+private _combo = _display displayCtrl IDC_STORM_PRESET;
+[_combo, _preset] call FUNC(fillPresets);
+[_display displayCtrl IDC_STORM_MODIFIERS, _combo, _modifiers select { _x isEqualType "" }] call FUNC(initModifiers);
 [_display displayCtrl IDC_STORM_DURATION,  _display displayCtrl IDC_STORM_DURATION_EDIT,  _duration / 60]         call FUNC(initSlider);
 [_display displayCtrl IDC_STORM_INTENSITY, _display displayCtrl IDC_STORM_INTENSITY_EDIT, round (_intensity * 100)] call FUNC(initSlider);
 
+// the effect presets are the unnamed modifier, see storm_modules_fnc_joinModifiers
+private _changes = (_modifiers select { _x isEqualType createHashMap }) param [0, createHashMap];
 {
     _x params ["", "_effect", "_idc"];
-    private _index = _effectPresets findIf { ((["CfgStorm_EffectPresets", _x] call EFUNC(core,loadClass)) getOrDefault ["effect", ""]) == _effect };
-    [_display displayCtrl _idc, _effectPresets param [_index, ""], _effect] call FUNC(fillEffectPresets);
+    private _chosen = _changes getOrDefault [(["CfgStorm_Effects", _effect] call EFUNC(core,loadClass)) get "property", ""];
+    if ( _chosen isEqualType [] ) then { _chosen = _chosen select 0 };
+    [_display displayCtrl _idc, _chosen, _effect] call FUNC(fillEffectPresets);
 } forEach STORM_EFFECTS;
 
 (_display displayCtrl IDC_STORM_ACTION) lbSetCurSel 0;

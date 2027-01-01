@@ -139,7 +139,7 @@
                 <German>Feste Höhe (m)</German>
             </Key>
             <Key ID="STR_storm_modules_value_Altitude_desc">
-                <English>-500 to 5000. Above sea level: the visibility counts there, for fog in a valley. Empty: where most players are, and it follows them.</English>
+                <English>-500 to 5000. Above sea level: the view distance counts there, for fog in a valley. Empty: where most players are, and it follows them.</English>
                 <German>-500 bis 5000. Über dem Meeresspiegel: Dort gilt die Sichtweite, für Nebel in einem Tal. Leer: wo die meisten Spieler sind, und er folgt ihnen.</German>
             </Key>
             <Key ID="STR_storm_modules_value_Attraction">
@@ -366,11 +366,11 @@
                 <English>-40 to 40, on top of the temperature of ACE. -15 is 15 degrees colder.</English>
                 <German>-40 bis 40, zusätzlich zur Temperatur von ACE. -15 ist 15 Grad kälter.</German>
             </Key>
-            <Key ID="STR_storm_modules_value_Visibility">
-                <English>Visibility (m)</English>
+            <Key ID="STR_storm_modules_value_ViewDistance">
+                <English>View distance (m)</English>
                 <German>Sichtweite (m)</German>
             </Key>
-            <Key ID="STR_storm_modules_value_Visibility_desc">
+            <Key ID="STR_storm_modules_value_ViewDistance_desc">
                 <English>0.5 to 5000. At this distance an outline can just be guessed.</English>
                 <German>0.5 bis 5000. In dieser Entfernung ist ein Umriss gerade noch zu erahnen.</German>
             </Key>
@@ -449,6 +449,18 @@
             <Key ID="STR_storm_modules_intensity_percent">
                 <English>Intensity (%)</English>
                 <German>Stärke (%)</German>
+            </Key>
+            <Key ID="STR_storm_modules_modifiers">
+                <English>Modifiers</English>
+                <German>Modifikatoren</German>
+            </Key>
+            <Key ID="STR_storm_modules_modifiers_desc">
+                <English>What changes the storm. Click to choose, more than one is possible. Where two change the same thing, the lower one in the list counts.</English>
+                <German>Was den Sturm verändert. Zum Auswählen anklicken, auch mehrere. Wo zwei dasselbe ändern, zählt der untere in der Liste.</German>
+            </Key>
+            <Key ID="STR_storm_modules_modifiers_none">
+                <English>This storm has no modifiers</English>
+                <German>Dieser Sturm hat keine Modifikatoren</German>
             </Key>
             <Key ID="STR_storm_modules_preset">
                 <English>Storm</English>

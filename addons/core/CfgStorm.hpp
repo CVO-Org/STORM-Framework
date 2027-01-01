@@ -7,6 +7,11 @@
 //     onApply = "";            // functions of the effect
 //     onUpdate = "";           // optional
 //     onRemove = "";
+//     property = "particles";  // its name in a storm. What it looks like there:
+//                              // - by default the name of one effect preset:  weather = "";
+//     stackable = 1;           // - optional, a list of effect presets:       particles[] = {};
+//     types[] = {};            // - optional, a class with one per type:      class postProcessing { blur = ""; };
+//     defaultPreset = "";      // optional, for a storm that only changes entries: fog_viewDistance = 30;
 //     slot = "";               // optional default for all presets of the effect
 //     getWarnings = "";        // optional
 // };
@@ -20,10 +25,21 @@ class CfgStorm_Effects {};
 // };
 class CfgStorm_EffectPresets {};
 
-// Flat list of storms, from mods and missions. One sub class per effect, named like the effect
-// class storm_presets_base {
-//     scope = 0;               // 0: base class, 2: usable
+// Flat list of storms, from mods and missions. All values are those at intensity 1. A class of the mission is laid over the storm of a mod
+// with the same name
+// class Sandstorm {
+//     scope = 2;                       // 0: base class, 2: usable
 //     displayName = "";
-//     class particle { presets[] = {}; coef = 1; };
+//     description = "";
+//     fog_viewDistance = 30;           // <property>_<entry>: changes one entry of the effect preset
+//     particles[] = {};
+//     particles_coef = 1;              // <property>_coef: how strong the effect is compared with the rest, 0 to 1.5
+//     class modifiers {
+//         class LessFog {              // the same properties, laid over the storm if it is chosen
+//             displayName = "";
+//             description = "";
+//             fog_viewDistance = 100;
+//         };
+//     };
 // };
-class CfgStorm_Presets {};
+class CfgStorms {};

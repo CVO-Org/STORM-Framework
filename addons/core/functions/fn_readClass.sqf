@@ -14,7 +14,7 @@
 * Values, the keys are lower case. Sub classes are HashMaps as well <HASHMAP>
 *
 * Example:
-* [configFile >> "CfgStorm_Presets" >> "storm_presets_SnowStorm"] call storm_core_fnc_readClass
+* [configFile >> "CfgStorms" >> "Snowstorm"] call storm_core_fnc_readClass
 *
 * Public: No
 */
