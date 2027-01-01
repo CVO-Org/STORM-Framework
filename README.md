@@ -31,7 +31,7 @@ The mod has to be loaded on the server and on all clients. There is one storm at
 
 - **Your own storm:** start the scenario **STORM Editor** (Singleplayer > Scenarios). You see the storm in the game while you change it. Then copy it as text into the `description.ext` of your mission.
 - **Watch and rate the storms:** start the scenario **STORM Feedback** (Singleplayer > Scenarios). Choose a storm in the list or play all of them, on any terrain. "Copy ratings" copies your ratings as text. Paste it into a [GitHub issue](https://github.com/CVO-Org/STORM-Framework/issues/new), so we can make the storms better.
-- **Addon options:** particle amount, volume of the wind, falling leaves, blinking and more. If your frame rate drops in a storm, lower the particle amount first.
+- **Addon options:** particle amount, volume of the wind, falling leaves, blinking and more. If your frame rate drops in a storm, lower the particle amount first. A server or a mission can force these options. For a fair PvP, force "Particle amount" to 100 % and turn "Fewer particles at low frame rate" off.
 
 ## Storms
 There are 21 storms, and some of them have modifiers. Zeus, the Eden editor and the STORM Editor show these texts too, when you hold the mouse over a storm in the list.

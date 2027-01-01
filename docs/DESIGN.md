@@ -38,7 +38,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 |---|---|
 | `main` | Macros, version, shared strings |
 | `core` | Config loading, public functions, state, events, loop, cleanup |
-| `core_placement` | Places around the players for effects: groups, choice, list for every client, showing what is near. Used by leaves, fires, streamers, lightning and debris, and by the fog for who counts as a player, see [Shared placement](#shared-placement) |
+| `core_placement` | Places around the players for effects: groups, choice, list for every client, showing what is near. Used by leaves, fires, streamers, plumes, lightning and debris, and by the fog for who counts as a player, see [Shared placement](#shared-placement) |
 | `fx_weather` | Effects `weather` (overcast, rain, wind, gusts, waves, lightning, temperature, wet ground) and `fog` |
 | `fx_particle` | Particle sources around the player |
 | `fx_sound` | Steady wind in 2D, gusts in 3D around the player and at buildings |
@@ -48,7 +48,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `sfx_debris` | Falling rocks, flying debris and large hailstones near the players |
 | `sfx_leaves` | Leaves falling from trees near the players, with or without a storm |
 | `sfx_fires` | Fires around the players, on the ground and in plants |
-| `sfx_blowing` | Sand and snow that the wind blows over the ground near the players: the [streamers](#streamers) |
+| `sfx_blowing` | Sand and snow that the wind blows over the ground near the players: the [streamers](#streamers) and the [plumes](#plumes) |
 | `sfx_blink` | Blinking of players without eye protection |
 | `sfx_interference` | Disturbed compass, radios and electronic devices |
 | `presets` | The storms that ship with the mod |
@@ -154,8 +154,9 @@ The state therefore has one entry per active effect preset, called a slot. Its I
 | `leaves` | `leaves` | One | The trees are picked by the new preset |
 | `fires` | `fires` | One | The fires are picked by the new preset |
 | `blowing` | `blowing_<preset>` | Any number | Of several presets with streamers, the one that wants more spots counts. So they change half way |
+| `plumes` | `plumes_<preset>` | Any number | The same. `SandPlumes` has twice as many spots as `SnowPlumes`, so they change after two thirds of the way |
 
-- **Stackable:** particles, sounds, lightning strikes, debris and blowing sand and snow. Any number of presets can be active together.
+- **Stackable:** particles, sounds, lightning strikes, debris, streamers and plumes. Any number of presets can be active together.
 - **Exclusive:** weather, fog, AI skill, exposure, blinking, interference, leaves and fires. They change values that exist only once, so two presets would overwrite each other's wind, for example. Post-processing is exclusive per type and layer.
 
 If two effect presets of a storm have the same exclusive slot, for example the same layer of post-processing, the first one is used and the other is skipped with a log line.
@@ -369,7 +370,7 @@ Since 2027-01-01 there are 21 storms. 13 of the 35 before were another storm wit
 | `Whiteout` | `SnowStorm` | 13 m | `Snow`, `SnowHaze`, `SnowHaze_High`, `SnowBurst_35` | `CC_ColdSnow`, `FG_Storm_10`, `DB_20` | `Snow` | | 1 |
 | `DustHaze` | Unchanged | 350 m | `Dust_50`, `Dust_High`, `HeatShimmer` | `CC_01`, `FG_Basic`, 0.5 | `Sand`, 0.3 | | 0.5 |
 | `Heatwave` | `Heatwave` | Unchanged | `HeatShimmer` | `CC_Heat` | | | Unchanged |
-| `GroundBlizzard` | `GroundBlizzard` | 130 m | `SnowHaze`, `SnowPuffs` | `CC_ColdSnow`, `FG_Storm_10` | `Snow` | | 1 |
+| `GroundBlizzard` | `GroundBlizzard` | 130 m | `SnowHaze` | `CC_ColdSnow`, `FG_Storm_10` | `Snow` | | 1 |
 | `IceFog` | `IceFog` | 55 m | `FrostMist`, `IceCrystals` | `CC_IceFog`, `FG_Basic` | | | 1 |
 | `Thunderstorm` | `Thunderstorm` | 350 m | `Leaves`, `Twigs`, `RainSplash` | `CC_ColdSnow_Bleak` | | `Approaching`, `Lethal_Rare` | 0.5 |
 | `Gale` | `Gale` | Unchanged | `Leaves`, `Leaves_Dry`, `Twigs` | | `Wind` | | 0.2 |
@@ -391,7 +392,7 @@ Since 2027-01-01 there are 21 storms. 13 of the 35 before were another storm wit
 | `Pale` | `Sandstorm` | `CC_01` | `Sandstorm_Light` |
 | `Red`, `Yellow`, `Brown` | `Sandstorm` | `CC_Sand_Red`, `CC_Sand_Yellow`, `CC_Sand_Brown` | `Sandstorm_Red`, `_Yellow`, `_Brown` |
 | `Green` | `Sandstorm` | `CC_Alias` | `Duststorm_Green` |
-| `Drift` | `Sandstorm` | View distance 55 m. The streamers stay. Particles `SandGrains`, `Dust_Cloud_Own` 1 to 4 and `_High`, `SandPuffs`, `SandPuffs_Dark`, `SandPuffs_High` | `Sandstorm_Drift` |
+| `Drift` | `Sandstorm` | View distance 55 m. The streamers and plumes stay. Particles `SandGrains`, `Dust_Cloud_Own` 1 to 4 and `_High` | `Sandstorm_Drift` |
 | `Thunder` | `Sandstorm` | Lightning `Approaching`, interference `Light` 0.5 | `Sandstorm_Thunder` |
 | `LessFog` | `Snowstorm` | View distance 45 m | `SnowStorm_lessFog` |
 | `Thunder` | `Snowstorm` | Lightning `Approaching` and `NonLethal_Frequent`, interference `Light` 0.3 | `SnowStorm_Thunder` |
@@ -401,7 +402,7 @@ Since 2027-01-01 there are 21 storms. 13 of the 35 before were another storm wit
 - A number after a name is the coefficient.
 - Leaves, blinking and the AI are part of the storm and not of a modifier, so they stay the same with less fog.
 - Nearly all use the sound `WindBursts` on top of the wind that is always there.
-- A sandstorm has about 3,300 live particles, a snowstorm 7,800, the calm one 6,000 (see [Particle limit](#particle-limit)).
+- A sandstorm has about 4,600 live particles, a snowstorm 7,800, the calm one 6,000 (see [Particle limit](#particle-limit)).
 - The autotest suite `stormPresets` starts every one of them with all effects, also with each modifier.
 - "AI" is the coefficient of `ai_skill`. It follows the view distance, because the AI should be as helpless as the sight is bad: 1 up to 55 m, 0.8 at 130 m, 0.5 at 350 m, 0.2 with clear sight. Measured, see [How well the AI sees and hits](#how-well-the-ai-sees-and-hits).
 - More effects, with their coefficient:
@@ -420,6 +421,8 @@ Since 2027-01-01 there are 21 storms. 13 of the 35 before were another storm wit
 | Fires around the players (`storm_sfx_fires_`), [harmless](#fires) | `Firestorm` `Firestorm` 1, `WildfireSmoke` `Wildfire` 1 |
 | [Streamers](#streamers) of sand (`storm_sfx_blowing_SandStreamers`) | `Sandstorm` 1, also with `Drift` |
 | Streamers of snow (`storm_sfx_blowing_SnowStreamers`) | `Snowstorm`, `Whiteout`, `GroundBlizzard` 1 |
+| [Plumes](#plumes) of sand (`storm_sfx_blowing_SandPlumes`) | `Sandstorm` 1, also with `Drift` |
+| Plumes of snow (`storm_sfx_blowing_SnowPlumes`) | `GroundBlizzard` 1. Not `Snowstorm` and `Whiteout`: there is no room left for them in the frame rate |
 | Compass, radios and devices (`storm_sfx_interference_`), only in storms with lightning or ash | `IonStorm` `Heavy` 1; `Light`: `Armageddon`, `NuclearFallout` and `Sandstorm` with `Thunder` 0.5, `Thunderstorm`, `Hurricane`, `AshRain` and `Snowstorm` with `Thunder` 0.3 |
 
 - Rain looks like the rain of the terrain. On a winter terrain the rain storms bring snow, and nothing splashes.
@@ -757,7 +760,7 @@ Values of a particle preset. Only `cloudlet` is necessary, missing values come f
 | `followWind` | 0: the source stands still and the wind draws a band, 1: it flies with the wind and makes a dense group |
 | `placeRadius`, `placeHeight` | Metres around the player for the places, and how much higher than `height` they can be |
 
-- **Moving sand:** in a fog, particles that are spread over 100 m can't be seen. The modifier `Drift` of `Sandstorm` has dense groups close to the player instead: `SandPuffs`, which fly with the wind. A new place has to be free: no roof above it, no wall and no steep ground on the way downwind. So no sand starts in a house. The flat streaks over the ground are an effect of their own, the [streamers](#streamers).
+- **Moving sand:** in a fog, particles that are spread over 100 m can't be seen. The clouds close to the player that fly with the wind are an effect of their own, the [plumes](#plumes), and so are the flat streaks over the ground, the [streamers](#streamers). A preset with a `holdTime` also has places of its own, but every client picks them by itself. Such a place has to be free: no roof above it, no wall and no steep ground on the way downwind.
 - **Two layers of clouds:** dust, smoke and haze start near the ground, and a preset with `_High` adds larger clouds from 4 to 15 m, also right above the player. It is a preset of its own, because more variation in height would thin out the dust at the ground. The dust and smoke at the ground have 70 % of their old number for it, so the total stays below the old one. The upper classes have no `circleRadius`: with it, nothing was visible above the player. Dust and soft clouds are darker than the fog there, in its colour nobody saw them. In the dense fog of `Sandstorm` they can still hardly be seen when looking up (video, 2026-12-29). `GroundBlizzard` has no upper layer, because the air above it is clear.
 - **Night:** lamps and headlights light up particles, but not the fog. Bright sand would glow in front of black, so it has darker and smaller classes at night. The change comes when `sunOrMoon` falls below 0.5. The class for the night must use the same `particleShape` and `particleFSNtieth` as the one for the day: `setParticleClass` on a running source doesn't change `particleFSNtieth`, and a change from a single picture to a picture of the `Universal` sheet shows the whole sheet.
 - **In a building:** particles go through roofs and walls, so snow and leaves would fall in the room. While the player is in a building or under the roof of one, a preset with a `cloudletInside` uses 8 sources. Each one stands at a random place outside for about half a second, 3 to 24 m away, and only where no building is above it or on the way of its particles. So the storm can be seen through windows and doors, and the room stays empty.
@@ -770,6 +773,14 @@ Values of a particle preset. Only `cloudlet` is necessary, missing values come f
 - **Larger hail in a stronger storm:** `Hail_Large` starts at intensity 0.5 and comes on top of `Hail`.
 - **Amount:** the number of particles is proportional to intensity and client setting: half the intensity, half the particles. The old beta changed the interval in a straight line instead, so nearly nothing was visible until shortly before full intensity.
 - **Frame rate:** below 30 FPS the amount goes down by 5 % per second, to no less than half of what the client setting allows. Above 40 FPS it comes back. A second client setting turns this off.
+- **Fair PvP:** particles also hide things, so whoever has fewer of them sees more. Each player decides about both settings, but a server or a mission can force them (Zorn, 2027-01-01). A PvP server has to force **both**: `storm_fx_particle_set_amount` to 100 % and `storm_fx_particle_set_adaptive` off. With only one of them, some players still have thinner clouds. In `cba_settings.sqf` of the server or the mission:
+
+  ```sqf
+  force storm_fx_particle_set_amount = 1;
+  force storm_fx_particle_set_adaptive = false;
+  ```
+
+  What stays different: the random place of each particle in a cloud, and the particle setting in the video options of the game.
 - **Late joiners** get the right drop rate at once. The air around them still needs a few seconds to fill.
 - **Placement:** every frame and in world directions, not with `attachTo`. A banking aircraft or a tilted camera would swing an attached source around.
 - **Height:** a cloudlet with a `circleRadius` needs `onSurface = "false"`, like the classes of STORM. Otherwise the game puts its particles on the ground, far below an aircraft.
@@ -808,10 +819,11 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `sfx_leaves`, all trees together | At most 20 drops per second on a client, about 300 to 400 |
 | `sfx_fires`, each fire: embers 210, flames 50 to 75, glow 12 to 24, a large one also smoke 35 and sparks 80 | About 270 to 430, ten fires of `Firestorm` about 3,300 |
 | `sfx_blowing`, the streamers of one group | About 100 |
-| `SnowHaze`, `SnowPuffs` and the streamers of `GroundBlizzard` | About 800 by day, 1,300 at night |
+| `sfx_blowing`, the plumes of one group | About 2,700, by day and at night. All groups near a camera together at most about 7,000 |
+| All of `GroundBlizzard` together: `SnowHaze`, streamers and plumes | About 3,300 by day, 3,800 at night |
 | `SnowHaze_High`, in the snowstorms | 150 by day, 300 at night |
 | `Dust_Cloud_Own` 1 to 4 and `_High` together, STORM's own soft clouds | 500, 100 of them in the upper layer |
-| All of `Sandstorm` with `Drift` together | About 1,900 by day and at night |
+| All of `Sandstorm` with `Drift` together | About 4,100 by day and at night |
 
 **In dense fog there are fewer** (Zorn, 2026-12-28): the particles start only as far away as one can see (`storm_core_fnc_getVisibility`, at least 15 m), and their number goes down as much as the radius. So it stays as dense where one can see. This counts for presets with a `circleRadius` or with places. The numbers above are those without fog: at 15 m of sight or less, `Dust_100` has 160 instead of 1,050.
 
@@ -819,7 +831,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 
 | Storm of the old beta | Presets | Live particles | Now |
 |---|---|---|---|
-| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | 2,200: `Dust_35`, `Dust_High`, `SandGrains` and the streamers. The sand flies close to the player: in this fog nothing can be seen of `Dust_100`. No branches (Zorn, 2026-12-28), and dust that flies with the wind and lives for 12 seconds instead of 30 |
+| Sandstorm | `Branches`, `Dust_35`, `Dust_100` | 6,540 | 4,600: `Dust_35`, `Dust_High`, `SandGrains`, the streamers and the plumes. The sand flies close to the player: in this fog nothing can be seen of `Dust_100`. No branches (Zorn, 2026-12-28), and dust that flies with the wind and lives for 12 seconds instead of 30 |
 | SnowStorm | `Snow` | 30,000, far over the limit | 6,000, because the flakes live for 6 seconds instead of 30 |
 
 The vectors of a class in `CfgCloudlets` are `{x, up, y}`, not `{x, y, up}`. In the wrong order, the height was swapped with one of the horizontal directions. All classes of STORM have the right order now.
@@ -1133,6 +1145,61 @@ Sand and snow blow over the ground in long, thin bands, in short gusts: the stre
 - **What is different from particles:** the spots are around the players, not around the camera. A camera far away from all players sees none, and neither does a player more than 100 m above the ground. At 25 m/s the server is too slow to fill the way evenly: it only looks every 2 seconds, so for about a quarter of the time there is no spot within 40 m ahead (calculated).
 - **Size of the messages** (calculated, not measured): about 115 bytes for a new spot, a third of it the name of the preset, and 5 for one that is gone. A lone group gets about 0.9 new spots per second while it stands, 1.3 while it walks and 2.2 while it runs, and loses as many. For 10 groups apart from each other, with 120 spots, that is about 1.1, 1.5 and 2.7 KB/s for each client. The most is 6 new spots for every group every 2 seconds, when all of them drive: about 3.6 KB/s. The whole list of them, about 12 KB, only goes to a client that joins.
 - **Cost of the search:** a call makes at most 30 tries for all its spots together, each with 9 heights of the ground and up to 2 lines. Where hardly any place is free, a group fills more slowly.
+
+## Plumes
+
+Long clouds of sand or snow that fly past with the wind. They replaced the puffs of `Drift` and `GroundBlizzard`, and they make a fog look like something that moves instead of a calm wall. Second effect of `sfx_blowing`: `plumes`, presets `SandPlumes` and `SnowPlumes`. They don't need any other effect of a storm.
+
+They work like the [streamers](#streamers) and share their code: the server picks the spots, the bursts come from the time of the mission, a spot is dropped when the wind turns, and in dense fog there are fewer. So in a PvP all players see the same cloud at the same place and time. What is different:
+
+| Entry of a preset | Meaning | Sand | Snow |
+|---|---|---|---|
+| `spots` | Spots around every group of players at intensity 1 | 16 | 8 |
+| `spotInterval`, `spotIntervalNight` | Seconds between two particles of one spot while it blows. At night 0 for the same | By kind | 0.008 |
+| `radius` | Metres around a player for the spots | By kind | 28 |
+| `windTime` | Seconds that the cloud starts upwind of the spot | 2 | 2 |
+| `height`, `placeHeight` | Metres above the ground, and how much higher at most | By kind | 1.5, 2 |
+| `burstTime`, `pauseTime` | Seconds that a spot blows, and seconds until it does again | 3, 2 | 3, 2 |
+| `lifeMin`, `lifeMax` | Seconds that a spot stays | 8, 16 | 8, 16 |
+| `kinds` | Different clouds in one preset | Three | None |
+
+- **Kinds of cloud:** the class `kinds` names them, each with its `share` and the entries that are different from the preset. The server picks one for every spot and sends its name, so everyone sees the same mix.
+
+  | Kind of `SandPlumes` | Share | `spotInterval`, at night | `radius` | `height`, `placeHeight` |
+  |---|---|---|---|---|
+  | `Normal` | 5 | 0.017, 0.015 | 28 | 1.5, 2 |
+  | `Dark` | 4 | 0.0272, 0.024 | 28 | 1.5, 2 |
+  | `High`, above the horizon | 7 | 0.0154, 0.014 | 35 | 4, 7 |
+- **Where:** no roof above the start, and nothing in the way for 1.5 seconds downwind. They fly above bumps, so the ground doesn't have to be even as for the streamers. They don't follow a slope.
+- **What is sent:** the start of the cloud, the preset and the kind.
+- **Ahead of someone who moves:** 5 seconds (`LEAD_TIME_PLUMES`), twice as much as for the streamers. A particle needs the 2 seconds of `windTime` and about 0.3 until the wind has it up to speed, so a cloud arrives after 2.3 seconds and is seen for about 3 more. And the spots drift back while the player goes on. Calculated in a wind of 15 m/s, not measured: how much of a cloud is within 30 m and 45 degrees ahead, compared with someone who stands, and the share of the time with nearly nothing there. In a wind of 12 m/s it is nearly the same.
+
+  | Speed | No lead | 2.5 s, as for the streamers | 5 s |
+  |---|---|---|---|
+  | 1.5 m/s | 59 %, 2 % | 73 %, 1 % | 88 %, 0 % |
+  | 4 m/s | 29 %, 17 % | 51 %, 3 % | 87 %, 0 % |
+  | 6 m/s | 13 %, 50 % | 46 %, 6 % | 92 %, 0 % |
+  | 12 m/s | 3 %, 85 % | 31 %, 14 % | 70 %, 1 % |
+- **Many groups near each other:** the particles of all plumes on a client are limited to 1,500 per second, about 7,000 live ones. A group has 540 to 600. Above that, all of them get thinner by the same factor, like the leaves. Otherwise a large battle could reach the [particle limit](#particle-limit), and the smoke of the players would go first.
+- **How they look:** large and faint particles that start far apart. Close together, or in shorter and denser bursts, they made balls with an edge (videos, 2027-01-01). With the wind from the side they are fainter than when they come towards you.
+- **Frame time:** on one PC, by day, about 0.3 to 0.7 ms more per frame than the puffs, one usable round each. At night it isn't measured.
+
+Plain fog with plumes, as an own storm in the `description.ext` of a mission. The clouds need some wind to move:
+
+```cpp
+class CfgStorms {
+    import DenseFog from CfgStorms;
+
+    class myMission_movingFog: DenseFog {
+        displayName = "Moving fog";
+        fog_viewDistance = 100;                                 // metres
+        plumes[] = {"storm_sfx_blowing_SnowPlumes"};
+        plumes_coef = 0.5;                                      // half as many clouds
+    };
+};
+```
+
+Without a storm of its own, for a storm that is there already: `["DenseFog", 600, 1, [createHashMapFromArray [["plumes", ["storm_sfx_blowing_SnowPlumes"]]]]] call storm_core_fnc_request`.
 
 ## Blinking
 
@@ -1645,7 +1712,7 @@ Every effect declares three things. They are independent of each other.
 | Reach | Effects | What defines it |
 |---|---|---|
 | World | `weather`, `fog`, new: `wind` | One value for everyone. The server sets it, the game sends it to all machines |
-| Place | `leaves`, `lightning`, `fires`, `debris`, `blowing` | A placed event: the server picks time and place, every client shows it near its camera |
+| Place | `leaves`, `lightning`, `fires`, `debris`, `blowing`, `plumes` | A placed event: the server picks time and place, every client shows it near its camera |
 | Player | `particle`, `post`, `exposure`, `sound` | Follows the camera. Every client on its own, nothing is sent |
 | Unit | `blink`, `interference`, `ai_skill` | Changes what a unit can do, on the machine where the unit is local |
 
@@ -1667,7 +1734,7 @@ If a storm and a signal both want an effect, the stronger one counts and nothing
 
 | Signal | Comes from | Followed by |
 |---|---|---|
-| Wind speed | The wind of the game | Wind sound (already), leaves, streamers, eye irritation, gust sounds |
+| Wind speed | The wind of the game | Wind sound (already), leaves, streamers, plumes, eye irritation, gust sounds |
 | View distance | Fog and dense particles together | AI skill |
 | Rain | The rain of the game | Rain splashes, puddles |
 | Temperature | The temperature of the storm | Heat shimmer, ice crystals |
@@ -1680,7 +1747,7 @@ If a storm and a signal both want an effect, the stronger one counts and nothing
 
 ### Shared placement
 
-Several effects pick places around the players, each in its own way. The addon `core_placement` does this once. The leaves (#248), the fires and the streamers (#261) use all of it. Lightning and debris (#261) are single events without a list, so they only use its targets and groups.
+Several effects pick places around the players, each in its own way. The addon `core_placement` does this once. The leaves (#248), the fires, the streamers (#261) and the plumes use all of it. Lightning and debris (#261) are single events without a list, so they only use its targets and groups.
 
 1. Server: forms groups of players, the same way every time.
 2. Server: picks places for each group by the rule of the effect, not closer than its `distanceMin`, and up to the number its intensity allows.
@@ -1768,7 +1835,7 @@ One small release per step:
 |---|---|---|
 | 0.6.1 | A storm is one class with parameters and modifiers. First, because the wind and view distance steps build on it | #239 |
 | 0.6.2 | `core_placement`, with the leaves as its first user. They look the same afterwards, only a Zeus gets none of their own next to normal players | #248 |
-| 0.6.3 | Lightning, fires and debris use it. The streamers become a placed effect | #261 |
+| 0.6.3 | Lightning, fires and debris use it. The streamers become a placed effect, and the plumes come as another one | #261 |
 | 0.6.4 | Signals in `core`, with the wind first | #249 |
 | 0.6.5 | `fx_wind` leaves `fx_weather` and takes the wind sounds along | #262 |
 | 0.6.6 | Rename the addons, once and last, and move the presets of the engines to `presets` | #250 |
