@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Client: creates the light of a fire, still dark. storm_sfx_fires_fnc_clientTick makes it brighter and lets it flicker.
+* Client: creates the light of a fire, still dark. storm_sfx_fires_fnc_updateLights makes it brighter and lets it flicker.
 *
 * Arguments:
 * 0: Position ASL <ARRAY>

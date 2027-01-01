@@ -38,14 +38,15 @@ private _heading = [_now, _side, _calm] call FUNC(getHeading);
 if ( vectorMagnitude wind >= WIND_LEAST ) then { _data set [5, (windDir + 180) mod 360] };
 
 private _chance = (CBA_missionTime - _lastUpdate) / ([_values, _intensity] call FUNC(getInterval));
-private _targets = call FUNC(getTargets);
+private _targets = [] call EFUNC(core_placement,getTargets);
 
 {
     if ( random 1 >= _chance ) then { continue };
 
-    private _position = [_now, _x, _targets, _heading] call FUNC(getPosition);
+    // any member, so the strikes aren't always around the same player
+    private _position = [_now, selectRandom (_x select 1), _targets, _heading] call FUNC(getPosition);
     if ( _position isNotEqualTo [] ) then {
         // the slot keeps its last thunder, so the next strike plays another one
         _data set [2, [_position, _name, _data param [2, []]] call FUNC(handleStrike)];
     };
-} forEach ([_targets, _now get "distancemax"] call FUNC(groupTargets));
+} forEach ([_targets, _now get "distancemax"] call EFUNC(core_placement,groupTargets));

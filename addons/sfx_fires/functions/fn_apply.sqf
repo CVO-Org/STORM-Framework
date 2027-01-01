@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* onApply of the effect "fires", on the server: stores the preset of the slot. The fires come from the loop of the addon.
+* onApply of the effect "fires", on the server: stores the preset of the slot. The fires come from the loop of core_placement.
 *
 * Notes:
 * - storm_sfx_fires_slots holds slot ID -> [effect preset, values, intensity].
@@ -29,4 +29,4 @@ if ( count _values isEqualTo 0 ) exitWith {};
 if ( isNil QGVAR(slots) ) then { GVAR(slots) = createHashMap };
 GVAR(slots) set [_slot, [_name, _values, _intensity]];
 
-[] call FUNC(startLoop);
+[PLACES] call EFUNC(core_placement,startLoop);

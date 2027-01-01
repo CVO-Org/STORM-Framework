@@ -3,6 +3,7 @@
 * The placement part of the scenario (dedicated server, scheduled): every client has the same list of places, one that joins late
 * gets it too, and one that joins after the end gets nothing. With a type of its own (mptest_fnc_placementType), without a storm.
 * On a terrain with trees (-World Stratis) also with leaves on three of its trees: do the references to them arrive, also late?
+* And with the fires of sfx_fires, large ones on the ground, so they work on every terrain.
 * No player may die: mptest_fnc_protectPlayer runs on every client from the moment it joins.
 * Only with the word "placement" in the options of tools\mptest-local.ps1. Meant for a short round of its own, together with "only":
 * it starts client 2 and client 3.
@@ -24,6 +25,8 @@
 #define JOIN_TIMEOUT 180
 #define TYPE "mptest_places"
 #define TREES 3
+// fires for a group of players
+#define FIRES 4
 // metres around the site for the trees and for the players. Together below the 400 m in which a client shows leaves
 #define TREE_RADIUS 150
 #define SPOT_RADIUS 100
@@ -108,6 +111,41 @@ private _fnc_checkNoLeaves = {
         format ["%1 has no leaves | loop %2, list %3, particle sources %4, stored %5", _name, _runs, _got, _sources, _isStored]] call _fnc_check;
 };
 
+private _fnc_sentFires = { (storm_core_placement_server getOrDefault ["fires", createHashMap]) getOrDefault ["sent", []] };
+
+// The fires of a client against those that the server sent. The server lights one every 2 seconds, and a group that moves gets others:
+// so it waits until there are enough, and asks again while the list is changing
+private _fnc_compareFires = {
+    params ["_unit", "_name"];
+    private _sent = [];
+    private _list = [];
+    private _shown = -1;
+    private _isSame = [{
+        _sent = +(call _fnc_sentFires);
+        (([_unit, "placement"] call _fnc_ask) param [7, []]) params [["_runs", false], ["_got", []], ["_count", -1]];
+        _list = _got;
+        _shown = _count;
+        _runs && { count _sent >= FIRES } && { count _list isEqualTo count _sent } && { _shown isEqualTo count _sent } && {
+            _sent findIf {
+                (_list select (_sent find _x)) params ["_position", "_kind"];
+                _position vectorDistance (_x select 0) > 0.1 || { _kind isNotEqualTo (_x select 1) }
+            } isEqualTo -1
+        }
+    }, 40] call _fnc_waitFor;
+    ["N06", _isSame, format ["%1 has and shows the fires of the server | list %2, shown %3, server %4", _name, count _list, _shown, count _sent]] call _fnc_check;
+};
+
+private _fnc_checkNoFires = {
+    params ["_unit", "_name"];
+    private _state = [];
+    // the lights fade for 6 seconds
+    private _isGone = [{
+        _state = ([_unit, "placement"] call _fnc_ask) param [7, []];
+        _state isEqualTo [false, [], 0, 0, false]
+    }, 15] call _fnc_waitFor;
+    ["N06", _isGone, format ["%1 has no fires | loop, list, shown, lights, stored: %2", _name, _state]] call _fnc_check;
+};
+
 // ---------------------------------------------------------------- leaves on trees of the terrain, before client 2 joins
 [_player1, "client 1"] call _fnc_checkSafe;
 private _start = getPosATL _player1;
@@ -139,10 +177,18 @@ uiSleep 4;
 [_player1, "N01", "client 1"] call _fnc_compare;
 if ( _hasTrees ) then { [_player1, "client 1"] call _fnc_compareTrees };
 
+// without a storm: only large fires, which need no grass and no plants, and they burn until the end of this part
+private _values = ["storm_sfx_fires_Firestorm"] call storm_sfx_fires_fnc_getValues;
+{ _values set _x } forEach [["maxfires", FIRES], ["plantshare", 0], ["largeshare", 1], ["lifemin", 3600], ["lifemax", 3600]];
+storm_sfx_fires_slots = createHashMapFromArray [["mptest_fires", ["storm_sfx_fires_Firestorm", _values, 1]]];
+["fires"] call storm_core_placement_fnc_startLoop;
+[_player1, "client 1"] call _fnc_compareFires;
+
 // ---------------------------------------------------------------- client 2 joins late
 private _player2 = [2, "N02"] call _fnc_join;
 if ( isNull _player2 ) exitWith {
     mptest_placementCount = 0;
+    ["mptest_fires"] call storm_sfx_fires_fnc_remove;
     { [_x] call storm_sfx_leaves_fnc_removeTree } forEach _trees;
 };
 [_player2, "client 2"] call _fnc_checkSafe;
@@ -151,6 +197,8 @@ if ( _hasTrees ) then {
     [_player2] call _fnc_toTrees;
     [_player2, "client 2, a late joiner"] call _fnc_compareTrees;
 };
+[_player2, "client 2, a late joiner"] call _fnc_compareFires;
+[_player1, "client 1, after client 2 has joined"] call _fnc_compareFires;
 
 // ---------------------------------------------------------------- the list changes while both are there
 private _before = +(call _fnc_sent);
@@ -163,8 +211,9 @@ uiSleep 3;
 
 // ---------------------------------------------------------------- the end
 mptest_placementCount = 0;
+["mptest_fires"] call storm_sfx_fires_fnc_remove;
 { [_x] call storm_sfx_leaves_fnc_removeTree } forEach _trees;
-private _ended = [{ !(TYPE in storm_core_placement_server) && { !("leaves" in storm_core_placement_server) } }, 10] call _fnc_waitFor;
+private _ended = [{ [TYPE, "leaves", "fires"] findIf { _x in storm_core_placement_server } isEqualTo -1 }, 10] call _fnc_waitFor;
 ["N03", _ended, format ["the loops of the server end | %1, left: %2", _ended, keys storm_core_placement_server]] call _fnc_check;
 uiSleep 3;
 (call mptest_fnc_placementClient) params ["_runs", "", "", "_shows", "_isStored"];
@@ -176,6 +225,8 @@ if ( _hasTrees ) then {
     [_player1, "client 1"] call _fnc_checkNoLeaves;
     [_player2, "client 2"] call _fnc_checkNoLeaves;
 };
+[_player1, "client 1"] call _fnc_checkNoFires;
+[_player2, "client 2"] call _fnc_checkNoFires;
 
 // ---------------------------------------------------------------- client 3 joins after the end, client 2 makes room for it
 [_player2, "client 2 at the end"] call _fnc_checkSafe;
@@ -187,4 +238,5 @@ private _player3 = [3, "N03"] call _fnc_join;
 if ( isNull _player3 ) exitWith {};
 [_player3, "N03", "client 3, joined after the end", true] call _fnc_checkNothing;
 if ( _hasTrees ) then { [_player3, "client 3, joined after the end"] call _fnc_checkNoLeaves };
+[_player3, "client 3, joined after the end"] call _fnc_checkNoFires;
 [_player3, "client 3"] call _fnc_checkSafe;

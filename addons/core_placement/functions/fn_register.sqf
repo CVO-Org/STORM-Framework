@@ -15,7 +15,8 @@
 * Keys of the definition for the server:
 * - isNeeded: [] -> <BOOL>. False ends the loop once the list is empty, and keeps it from starting.
 * - getRequest: [targets] -> <HASHMAP>, what is wanted in this tick, see storm_core_placement_fnc_selectPlaces. Empty for nothing.
-* - findPlaces: [position ATL, radius, count] -> [[place, data], ...]. The rule for a place.
+* - findPlaces: [position ATL, radius, count, request] -> [[place, data], ...]. The rule for a place. The request is the answer of
+*   getRequest, with every key that the effect has put into it for itself.
 * - isValid: [place, data] -> <BOOL>. False drops a place that is active. (default: always true)
 * - getList: [active] -> the list that is sent. The first element of an entry is the place. (default: [[place, data], ...])
 * - onStop: called when the loop ends. (default: nothing)

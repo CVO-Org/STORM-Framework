@@ -38,7 +38,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 |---|---|
 | `main` | Macros, version, shared strings |
 | `core` | Config loading, public functions, state, events, loop, cleanup |
-| `core_placement` | Places around the players for effects: groups, choice, list for every client, showing what is near. Used by the leaves, see [Shared placement](#shared-placement) |
+| `core_placement` | Places around the players for effects: groups, choice, list for every client, showing what is near. Used by leaves, fires, lightning and debris, and by the fog for who counts as a player, see [Shared placement](#shared-placement) |
 | `fx_weather` | Effects `weather` (overcast, rain, wind, gusts, waves, lightning, temperature, wet ground) and `fog` |
 | `fx_particle` | Particle sources around the player |
 | `fx_sound` | Steady wind in 2D, gusts in 3D around the player and at buildings |
@@ -669,7 +669,7 @@ How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
 - **Intensity and transitions:** the sight gets shorter by the same share in every moment, counted from 500 m. A storm with 13 m has about 45 m at intensity 0.75, 90 m at 0.5 and 400 m at 0.2. With the old values it was 22, 42 and 135 m, so weak storms were already thick. The old entry `curve`, which made up for this in the old light sandstorm, is gone. The decay follows the fog that is denser at that moment.
 - **Less than 16 m** needs a fog that gets thinner with altitude, because the density of the game ends at 1. Then the base goes above the players. A `halfHeight` of 0 becomes 88 m for this. Of the storms this is only so in the snowstorms.
 - **Decay:** `halfHeight` is rounded to a decay that clients in multiplayer can get, a multiple of 1/127. That is 44 m for 0.0157 and 18 m for 0.0393.
-- **Altitude of the players:** the median of the ground below them, so a few players on a mountain don't move the fog of all others. Zeus and headless clients don't count, unless there is nobody else. It is never below sea level (#81), and moves by about 5 m per second at most.
+- **Altitude of the players:** the median of the ground below them, so a few players on a mountain don't move the fog of all others. Who counts is the [rule for all placed effects](#around-whom), so a Zeus, or a unit that a Zeus remote-controls, only counts without any normal player. It is never below sea level (#81), and moves by about 5 m per second at most. While nobody counts, for example when everyone is dead, a running storm keeps its altitude, and one that starts then begins at sea level.
 - **Holding:** the server sets the fog again every few seconds, always for a bit longer than that. So a change never ends, and the engine never picks its own forecast.
 - **End of a transition:** the fog slows down and lands softly, up to 9 seconds after the end. The shortest `setFog` lasts 4 seconds and is set again every second, so at the end about a second of the change is still missing. Setting it at once would be a small jump.
 - **After the storm** the server sets the fog from before the storm once more with a duration of an hour. Otherwise the engine picks a new forecast for the clouds too, and they would never get back to their baseline.
@@ -894,10 +894,10 @@ The names are `storm_sfx_lightning_` and the name in the table. Missing values c
 
 - **The storm decides** which ones it uses, see [Storms of the mod](#storms-of-the-mod). A storm can use both presets, for example many harmless strikes and a few lethal ones.
 - **Time:** the server decides once per second, by chance. The interval is an average, so two strikes can follow each other closely. The number of strikes is proportional to the intensity: at 0.5 the presets have one every 36 seconds.
-- **Groups:** players within the `distanceMax` of this moment of each other share their strikes. A hundred players in one place cause as many strikes as one.
-- **Place:** at a random distance between the two limits, in a random direction within the area. `distanceMin` counts for every player. `attraction` can move a strike a bit beyond `distanceMax`.
+- **Around whom:** the [rule for all placed effects](#around-whom). A Zeus draws strikes only when no normal player is connected.
+- **Groups:** players within the `distanceMax` of this moment of each other share their strikes. A hundred players in one place cause as many strikes as one. Each strike is around a random one of them.
+- **Place:** at a random distance between the two limits, in a random direction within the area. `distanceMin` counts for every player who counts as a target. So a strike can hit a Zeus who stands next to normal players. `attraction` can move a strike a bit beyond `distanceMax`.
 - **Tall objects** are trees, masts, towers and buildings from 5 m height on.
-- **No targets:** Zeus players, spectators, headless clients, the dead and hidden units. Strikes don't look for them, and don't harm them either. Everyone with a Zeus logic counts as Zeus, so somebody who tests a storm alone as Zeus sees no strikes.
 
 ### What a strike does
 
@@ -916,7 +916,7 @@ The names are `storm_sfx_lightning_` and the name in the table. Missing values c
 - **Distance for damage:** the current goes down to the ground. A strike in a treetop also hits those standing below it.
 - **Units** get a burn with ACE medical. From damage 1 on it is at the head, which is fatal unless the settings of ACE say otherwise. Without ACE medical it is normal damage.
 - **Vehicles** get damage to all parts, at most 85 % each, so they don't explode. Damage of 1 or more destroys them. The crew is safe as long as the vehicle isn't destroyed.
-- **Never harmed:** units inside a building, everything invulnerable or hidden, buildings, mines and explosives. There are no craters.
+- **Never harmed:** units inside a building, spectators, headless clients, everything invulnerable or hidden, buildings, mines and explosives. There are no craters. A Zeus is [harmed like everyone else](#who-is-harmed).
 - **Fire:** in the grass there are flames for a bit more than half of the time, then only embers and smoke. A tree glows in its crown, but never burns down or falls. Nothing burns on water, roads and snow, and on buildings, masts and vehicles. Full rain takes away 70 % of the time. A client shows at most 12 fires at once, and none further away than 1,500 m. They don't spread.
 - **Bolt:** the models `Lightning1_F` and `Lightning2_F` touch the ground 36 and 39 m beside their middle. The client moves them, so their foot is at the strike.
 - **Mark:** a burnt spot of 2 to 3 m, see [Marks on the ground](#marks-on-the-ground).
@@ -1003,10 +1003,10 @@ Meteors that break through dark clouds, for the storm `Armageddon`: larger and f
 
 ### How it works
 
-- **Time and groups** work as for the strikes. The number of showers is proportional to the intensity.
+- **Time, groups and around whom** work as for the strikes. All objects of a shower come down around the same random player of the group. The number of showers is proportional to the intensity.
 - **Flight:** a start, a velocity, a gravity and a drag. The server follows this way in lines until something stops it, and sends the flight with the impact in one event. Every client calculates the same way from it, so all see the impact at the same place.
 - **What stops an object:** the ground, roofs, walls, trunks and the sea. At a wall it falls down. Crowns of trees, units and vehicles don't stop it.
-- **`distanceMin`** counts for every player and for the whole way, so a harmless object never flies through a player.
+- **`distanceMin`** counts for every player who counts as a target, and for the whole way, so a harmless object never flies through one of them. It can fly through a Zeus next to normal players.
 - **On the client** an object is a local simple object without collision, so it can't push a player or stop a car. A roadway LOD would stay solid, so only models without one are used. A trail goes on for `burnTime`, with a fifth of the particles, and at the end of `lifeTime` the object sinks into the ground. One per-frame handler moves all objects and ends with the last one.
 - **End of the storm:** all objects of the slot disappear at once, also those in the air. Those can't harm anything any more.
 - **Models and sounds** are from the base game (`a3\structures_f`, `a3\sounds_f\weapons\hits`), except for:
@@ -1020,7 +1020,7 @@ Meteors that break through dark clouds, for the storm `Armageddon`: larger and f
 - The server finds units and vehicles at the moment of the impact, and sends each one its damage, so it counts once. With ACE medical a unit gets one wound like from a blow (`punch`). `storm_core_fnc_addDamage` does this for the strikes too.
 - **Roofs protect** units and vehicles, as long as the building doesn't collapse: everything that would stop an object does. Crowns of trees and other debris don't. That is why `storm_core_fnc_isOutside` isn't used here.
 - Below a wall, the damage comes when the object reaches the ground.
-- **Never harmed:** Zeus players, spectators, headless clients, everything invulnerable or hidden, the crew of a vehicle that isn't destroyed, mines and explosives. Buildings only with `damageBuilding`, see [Meteors](#meteors).
+- **Never harmed:** spectators, headless clients, everything invulnerable or hidden, the crew of a vehicle that isn't destroyed, mines and explosives. A Zeus is [harmed like everyone else](#who-is-harmed). Buildings only with `damageBuilding`, see [Meteors](#meteors).
 
 ### Limit
 
@@ -1077,14 +1077,15 @@ Fires burn around the players for a while, then others start elsewhere (Zorn, 20
 
 | Entry of a preset | Meaning | `Firestorm` | `Wildfire` |
 |---|---|---|---|
-| `maxFires` | Fires around a player at intensity 1 | 10 | 6 |
+| `maxFires` | Fires around every group of players at intensity 1, also for a lone player | 10 | 6 |
 | `plantShare` | Share of the fires that burn in a tree or a bush | 0.35 | 0.5 |
 | `largeShare` | Share of the other ones that are large. The rest burns flat in the grass | 0.5 | 0 |
 | `radius`, `distanceMin` | Metres around a player in which fires start, and none closer than that | 300, 50 | 120, 20 |
 | `lifeMin`, `lifeMax` | Seconds a fire burns | 60, 300 | 60, 300 |
 
-- **The server picks the places,** every 2 seconds, so all players see the same fires. The list goes to every client as a JIP event and is only sent when it changes. Flames, smoke, embers and lights are local.
-- **Around whom:** every player's unit and every unit a Zeus remote-controls. A Zeus who is only a camera counts as nobody. Not dead, hidden, headless clients, Zeus and spectator logics, ACE spectators. This is still the rule of the fires alone; they get the one of the [leaves](#around-whom) with #261. At most one new fire per player every 2 seconds. Players close to each other share their fires. A fire goes out when its time is over or when no player is within 1.5 times `radius`.
+- **The server picks the places,** every 2 seconds, so all players see the same fires. Choice, list and showing are those of the [shared placement](#shared-placement), with the type `fires`. Flames, smoke, embers and lights are local.
+- **Around whom:** the [rule for all placed effects](#around-whom). Players within half the `radius` of each other are a group and share their fires. With the whole `radius`, two players with a few hundred metres between them would get only half as many. Where the areas of several groups overlap, their fires count together: a group only gets a new one while fewer than `maxFires` are within `radius` of its first player, no matter whose they are. Otherwise a player between many groups would have the fires of all of them.
+- **One after the other:** a group gets at most one new fire every 2 seconds. When it has too many because the storm gets weaker, they go out at the same pace, first the ones that would end soonest. A fire also goes out when its time is over or when no player is within 1.5 times `radius`.
 - **Where:** a plant of the terrain within 40 m of a random place, or the ground. Flat fires need a ground where grass grows and no road. A plant from 4 m height on burns in its crown.
 - **Embers** fly up from every fire, live for about 25 seconds and go far with the wind.
 - **Lights:** the game handles only a few at once, so at most 4 fires have one: the closest ones, and a large fire counts as three times closer. Fires within 40 m of each other share a light, which gets brighter for it. More can exist for the 6 seconds in which old ones fade.
@@ -1638,7 +1639,7 @@ If a storm and a signal both want an effect, the stronger one counts and nothing
 
 ### Shared placement
 
-Five effects pick places around the players, each in its own way. The addon `core_placement` does this once. The leaves use it (#248). Lightning, fires, debris and streaks follow with #261; until then they keep their own copies of these functions and their own rules.
+Five effects pick places around the players, each in its own way. The addon `core_placement` does this once. The leaves (#248) and the fires (#261) use all of it. Lightning and debris (#261) are single events without a list, so they only use its targets and groups. The streaks follow with #261.
 
 1. Server: forms groups of players, the same way every time.
 2. Server: picks places for each group by the rule of the effect, not closer than its `distanceMin`, and up to the number its intensity allows.
@@ -1650,10 +1651,12 @@ An effect only brings its rule for a place ("the crown of a tree", "open ground 
 #### How an effect uses it
 
 - In preInit, on every machine, it registers a type with `storm_core_placement_fnc_register`: a HashMap with code and a few numbers. The header of that function describes every key.
-- **Server:** `getRequest` says what is wanted in this tick (number, radius, distance, lifetime, more areas, see `storm_core_placement_fnc_selectPlaces`), `findPlaces` is the rule for a place, `isNeeded` keeps the loop alive. Optional: `isValid` drops a place early, `getList` changes what is sent, `onStop` cleans up.
+- **Server:** `getRequest` says what is wanted in this tick (number, radius, distance, lifetime, more areas, see `storm_core_placement_fnc_selectPlaces`), `findPlaces` is the rule for a place and gets the request too, with any keys the effect adds for itself, `isNeeded` keeps the loop alive. Optional: `isValid` drops a place early, `getList` changes what is sent, `onStop` cleans up.
 - **Client:** `show` and `hide`. Optional: `getState` decides whether a place is shown and when it is shown anew, `afterTick` is where an effect keeps to its limit.
+- Two keys of the request are optional. `groupRadius` is the distance within which players share their places, normally `radius`. With a smaller one the areas of groups overlap, so the places of other groups within `radius` count too before a group gets a new one. It only holds back new places. What a group loses still depends on its own places alone, so nothing flickers. `stepMax` is how many places a group gets in one tick, or loses because it has too many, normally without a limit.
 - `storm_core_placement_fnc_startLoop` starts the loop when the effect is needed. The loops of the server and the client end by themselves.
 - A place is an object or a position ASL. The list of each type is one JIP event with its own ID, `storm_core_placement_list_<type>`. An empty list takes it away, so a client that joins later gets nothing.
+- **Single events** like a strike need no type: `getTargets` and `groupTargets` are enough.
 
 #### Around whom
 
@@ -1663,6 +1666,11 @@ The rule of `storm_core_placement_fnc_getTargets` (Zorn, 2027-01-01):
 - If no normal player is connected, both count: a Zeus alone on the server, or in singleplayer, is testing.
 - A normal player who is dead or a spectator is still there, so the Zeus doesn't take over until the respawn. A headless client is not a player.
 - Never counted: the dead, hidden units, spectators (also of ACE), and logics without a body. So a Zeus who is only a camera gets nothing, but the unit it controls does when no normal player is there.
+- The altitude of the [fog](#fog) uses the same rule, although the fog isn't placed around anyone.
+
+#### Who is harmed
+
+Damage makes no difference between a Zeus and everyone else (Zorn, 2027-01-01). A Zeus who wants to be invincible can already set that up: `allowDamage false` and the setting of ACE medical for a unit are respected. Lightning and debris ask `storm_core_placement_fnc_isTarget`, so spectators, headless clients, hidden units and the dead are left out.
 
 #### What moves later
 

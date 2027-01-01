@@ -118,6 +118,7 @@ autotest_helper_fnc_placementUnregister = {
 
         ["a Zeus next to a normal player doesn't count", [player, _normal] call _fnc_targets, [_normal]] call autotest_fnc_checkEqual;
         ["a Zeus alone counts", [player] call _fnc_targets, [player]] call autotest_fnc_checkEqual;
+        ["damage makes no difference: a Zeus takes part like everyone else", [player] call storm_core_placement_fnc_isTarget] call autotest_fnc_check;
         ["also without stand-ins", [] call storm_core_placement_fnc_getTargets, [player]] call autotest_fnc_checkEqual;
 
         _second setVariable ["bis_fnc_moduleRemoteControl_owner", player];
@@ -143,6 +144,32 @@ autotest_helper_fnc_placementUnregister = {
         unassignCurator _curator;
         call autotest_helper_fnc_placementDelete;
         ["the Zeus is gone", [{ allCurators isEqualTo [] && { isNull getAssignedCuratorLogic player } }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+    }],
+
+    ["Who takes part in the game", {
+        private _fnc_isTarget = { [_this] call storm_core_placement_fnc_isTarget };
+        ["the player", player call _fnc_isTarget] call autotest_fnc_check;
+
+        private _unit = [10, 0, 0] call autotest_helper_fnc_placementUnit;
+        ["a normal unit", _unit call _fnc_isTarget] call autotest_fnc_check;
+        _unit setVariable ["bis_fnc_moduleRemoteControl_owner", player];
+        ["a unit that a Zeus controls", _unit call _fnc_isTarget] call autotest_fnc_check;
+        _unit setVariable ["bis_fnc_moduleRemoteControl_owner", nil];
+        _unit setVariable ["ace_spectator_isSet", true];
+        ["not a spectator", _unit call _fnc_isTarget, false] call autotest_fnc_checkEqual;
+        _unit setVariable ["ace_spectator_isSet", nil];
+        _unit hideObjectGlobal true;
+        ["not a hidden unit", _unit call _fnc_isTarget, false] call autotest_fnc_checkEqual;
+        _unit hideObjectGlobal false;
+        _unit setDamage 1;
+        ["not a dead one", _unit call _fnc_isTarget, false] call autotest_fnc_checkEqual;
+        ["nothing", objNull call _fnc_isTarget, false] call autotest_fnc_checkEqual;
+
+        {
+            [_x + " is left out by its class", _x isKindOf ["VirtualMan_F", configFile >> "CfgVehicles"]] call autotest_fnc_check;
+        } forEach ["HeadlessClient_F", "VirtualCurator_F", "VirtualSpectator_F"];
+
+        call autotest_helper_fnc_placementDelete;
     }],
 
     ["Picking places", {
@@ -172,6 +199,9 @@ autotest_helper_fnc_placementUnregister = {
         ["the data of the finder is kept", _picked findIf { (_x select 1) isNotEqualTo "data" }, -1] call autotest_fnc_checkEqual;
         ["the time comes from the request", _picked findIf { (_x select 2) isNotEqualTo 120 }, -1] call autotest_fnc_checkEqual;
         ["the finder is asked once, for more than needed", autotest_placementAsked apply { [(_x select 0) distance2D player < 1, _x select 1, _x select 2] }, [[true, 100, 24]]] call autotest_fnc_checkEqual;
+        autotest_placementAsked = [];
+        [[player], [], 100, [["autotest_own", "value"]]] call _fnc_pick;
+        ["it gets the request too, with the keys of the effect", (autotest_placementAsked select 0 select 3) getOrDefault ["autotest_own", ""], "value"] call autotest_fnc_checkEqual;
 
         // all that are allowed: 30, without the one that is too close and the one outside
         private _all = ([[player], [], 100, [["count", 100]]] call _fnc_pick) apply { _x select 0 };
@@ -243,6 +273,145 @@ autotest_helper_fnc_placementUnregister = {
         autotest_placementFound = nil;
         autotest_placementAsked = nil;
         autotest_placementInvalid = nil;
+    }],
+
+    ["Groups of another size, and one place after the other", {
+        autotest_placementFound = [];
+        autotest_placementAsked = [];
+        // none of them is exactly in the middle
+        for "_i" from 0 to 39 do { autotest_placementFound pushBack ([-101 + _i * 5, 20, 0] call autotest_helper_fnc_placementPlace) };
+        private _definition = createHashMapFromArray [
+            ["findPlaces", { autotest_placementAsked pushBack [_this select 1, _this select 2]; autotest_placementFound apply { [_x, "data"] } }],
+            ["isValid",    { true }]
+        ];
+        private _fnc_pick = {
+            params ["_targets", "_active", "_time", ["_more", []]];
+            autotest_placementAsked = [];
+            private _request = createHashMapFromArray ([["count", 3], ["radius", 100], ["distanceMin", 10], ["lifeMin", 1000], ["lifeMax", 1000]] + _more);
+            [_targets, _request, _active, _definition, _time] call storm_core_placement_fnc_selectPlaces
+        };
+
+        // two players 80 m apart
+        private _west = [-40, 0, 0] call autotest_helper_fnc_placementUnit;
+        private _east = [40, 0, 0] call autotest_helper_fnc_placementUnit;
+        private _both = [_west, _east];
+        ["groupRadius: without it, the radius counts and they share their places", count ([_both, [], 0] call _fnc_pick), 3] call autotest_fnc_checkEqual;
+
+        // only the places at both ends: each is within the radius of one of them, and too far away for the other
+        private _small = [["groupRadius", 50]];
+        private _everywhere = autotest_placementFound;
+        autotest_placementFound = (_everywhere select [0, 9]) + (_everywhere select [33, 7]);
+        private _apart = [_both, [], 0, _small] call _fnc_pick;
+        private _ofWest = { (_x select 0) distance2D _west < (_x select 0) distance2D _east } count _apart;
+        ["groupRadius: with a smaller one, each has places of its own", [count _apart, _ofWest], [6, 3]] call autotest_fnc_checkEqual;
+        ["groupRadius: the places are still picked within the radius", autotest_placementAsked, [[100, 9], [100, 9]]] call autotest_fnc_checkEqual;
+
+        // only the places in the middle, within the radius of both
+        autotest_placementFound = _everywhere select [11, 19];
+        private _shared = [_both, [], 0, _small] call _fnc_pick;
+        ["groupRadius: places near both count for both", count _shared, 3] call autotest_fnc_checkEqual;
+        ["groupRadius: and no more are looked for", autotest_placementAsked, [[100, 9]]] call autotest_fnc_checkEqual;
+
+        // one of the two groups is always the first in the loop
+        private _ofOne = _everywhere select [11, 3] apply { [_x, "data", 1000] };
+        private _ofOther = _everywhere select [27, 3] apply { [_x, "data", 1000] };
+        ["groupRadius: what a group keeps counts for the other one", [_ofOne, _ofOther] apply { [_both, _x, 1, _small] call _fnc_pick }, [_ofOne, _ofOther]] call autotest_fnc_checkEqual;
+        ["groupRadius: too many near both, but not too many of their own: all stay", count ([_both, _ofOne + _ofOther, 1, _small] call _fnc_pick), 6] call autotest_fnc_checkEqual;
+
+        // a lone player may have 1 and a group of 4 may have 3. The lone one loses 2 of 3 places, so the others get 2
+        private _four = [_east] + ([[40, 3, 0], [40, -3, 0], [43, 0, 0]] apply { _x call autotest_helper_fnc_placementUnit });
+        private _afterTrim = [[_west] + _four, _ofOne, 1, _small + [["loneShare", 0.34]]] call _fnc_pick;
+        ["groupRadius: places that were just dropped don't count", [count _afterTrim, count (_afterTrim arrayIntersect _ofOne)], [3, 1]] call autotest_fnc_checkEqual;
+        autotest_placementFound = _everywhere;
+
+        // adding
+        private _more = [["count", 5], ["stepMax", 2]];
+        private _sizes = [];
+        private _asked = [];
+        private _list = [];
+        for "_t" from 1 to 4 do {
+            _list = [[_west], _list, _t, _more] call _fnc_pick;
+            _sizes pushBack count _list;
+            _asked pushBack (autotest_placementAsked apply { _x select 1 });
+        };
+        ["stepMax: a group gets no more than this in each run", _sizes, [2, 4, 5, 5]] call autotest_fnc_checkEqual;
+        ["stepMax: and no more are looked for", _asked, [[6], [6], [3], []]] call autotest_fnc_checkEqual;
+        ["stepMax: it counts for each group", count ([_both, [], 0, _more + [["groupRadius", 50]]] call _fnc_pick), 4] call autotest_fnc_checkEqual;
+
+        // trimming. The times are mixed up, so the order of the list can't help
+        private _times = [1300, 1100, 1500, 1200, 1400];
+        private _active = _times apply { [autotest_placementFound select (_times find _x), "data", _x] };
+        private _fnc_times = { private _ends = _this apply { _x select 2 }; _ends sort true; _ends };
+        private _less = [["count", 1], ["stepMax", 2]];
+        private _first = [[_west], _active, 10, _less] call _fnc_pick;
+        ["stepMax: too many, the ones that end soonest go first", _first call _fnc_times, [1300, 1400, 1500]] call autotest_fnc_checkEqual;
+        private _second = [[_west], _first, 11, _less] call _fnc_pick;
+        ["stepMax: the next ones go in the next run", _second call _fnc_times, [1500]] call autotest_fnc_checkEqual;
+        ["stepMax: then it stays", [[_west], _second, 12, _less] call _fnc_pick, _second] call autotest_fnc_checkEqual;
+        ["stepMax: without it, all of them go at once", ([[_west], _active, 10, [["count", 1]]] call _fnc_pick) call _fnc_times, [1500]] call autotest_fnc_checkEqual;
+        ["stepMax: places whose time is up don't wait for it", ([[_west], _active, 1450, [["count", 0], ["stepMax", 1]]] call _fnc_pick) call _fnc_times, []] call autotest_fnc_checkEqual;
+
+        call autotest_helper_fnc_placementDelete;
+        autotest_placementFound = nil;
+        autotest_placementAsked = nil;
+    }],
+
+    ["Many groups next to each other", {
+        // 6 lone players in a row, 30 m apart: a group each, but every place is within the radius of several of them
+        private _targets = [-75, -45, -15, 15, 45, 75] apply { [_x, 0, 0] call autotest_helper_fnc_placementUnit };
+        autotest_placementFound = [];
+        // none of them is exactly in the middle between two players
+        for "_i" from 0 to 80 do {
+            { autotest_placementFound pushBack ([-201 + _i * 5, _x, 0] call autotest_helper_fnc_placementPlace) } forEach [20, -20];
+        };
+        private _definition = createHashMapFromArray [
+            ["findPlaces", { autotest_placementFound apply { [_x, "data"] } }],
+            ["isValid",    { true }]
+        ];
+        private _request = createHashMapFromArray [
+            ["count", 5], ["stepMax", 1], ["radius", 100], ["groupRadius", 20], ["distanceMin", 10], ["lifeMin", 1000], ["lifeMax", 1000]
+        ];
+        ["each player is a group", count ([_targets, 20] call storm_core_placement_fnc_groupTargets), 6] call autotest_fnc_checkEqual;
+        private _fnc_near = {
+            params ["_list", "_unit"];
+            { (_x select 0) distance2D _unit <= 100 } count _list
+        };
+
+        private _list = [];
+        private _tooMany = [];
+        private _lost = 0;
+        private _runs = 0;
+        // 5 runs are enough, one more shows that nothing changes
+        for "_t" from 1 to 20 do {
+            private _next = [_targets, _request, _list, _definition, _t] call storm_core_placement_fnc_selectPlaces;
+            _lost = _lost + count (_list - _next);
+            {
+                private _place = _x select 0;
+                private _distances = _targets apply { _x distance2D _place };
+                private _near = [_list, _targets select (_distances find selectMin _distances)] call _fnc_near;
+                if ( _near >= 5 ) then { _tooMany pushBack [_t, _place, _near] };
+            } forEach (_next - _list);
+            if ( _next isEqualTo _list ) then { break };
+            _list = _next;
+            _runs = _t;
+        };
+        ["it comes to an end", _runs <= 5, _runs] call autotest_fnc_check;
+        ["nobody gets a new place with 5 within the radius", _tooMany, []] call autotest_fnc_checkEqual;
+        ["no place is lost on the way", _lost, 0] call autotest_fnc_checkEqual;
+        private _counts = _targets apply { [_list, _x] call _fnc_near };
+        ["at least 5 within the radius of everyone", selectMin _counts >= 5, _counts] call autotest_fnc_check;
+        ["far fewer than 5 for each of the 6", count _list <= 15, count _list] call autotest_fnc_check;
+
+        private _isStable = true;
+        for "_t" from 21 to 40 do {
+            private _order = +_targets;
+            if ( _t % 2 isEqualTo 0 ) then { reverse _order };
+            if ( ([_order, _request, _list, _definition, _t] call storm_core_placement_fnc_selectPlaces) isNotEqualTo _list ) then { _isStable = false };
+        };
+        ["then it stays like this", _isStable] call autotest_fnc_check;
+
+        call autotest_helper_fnc_placementDelete;
+        autotest_placementFound = nil;
     }],
 
     ["Sending the list", {

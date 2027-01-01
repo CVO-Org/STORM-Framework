@@ -5,17 +5,14 @@ class CfgFunctions {
             file = PATH_TO_FUNC;
 
             class apply {};
-            class clientTick {};
             class createFire {};
             class createLight {};
-            class findPosition {};
-            class getTargets {};
+            class findPlaces {};
+            class getRequest {};
             class getValues {};
-            class receiveFires {};
             class remove {};
-            class serverTick {};
-            class startLoop {};
             class update {};
+            class updateLights {};
 
         };
     };

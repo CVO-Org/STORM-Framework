@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* onUpdate of the effect "fires", on the server: stores the intensity for the loop of the addon.
+* onUpdate of the effect "fires", on the server: stores the intensity for the next run of the loop.
 *
 * Arguments:
 * 0: Slot ID <STRING>

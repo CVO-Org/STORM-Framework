@@ -272,8 +272,12 @@
             <German>Blätter: Bäume des Geländes für alle</German>
         </Key>
         <Key ID="STR_mptest_N05_title">
-            <English>Places: no player gets hurt</English>
-            <German>Plätze: kein Spieler wird verletzt</German>
+            <English>No player gets hurt</English>
+            <German>Kein Spieler wird verletzt</German>
+        </Key>
+        <Key ID="STR_mptest_N06_title">
+            <English>Fires: the same fires for everyone</English>
+            <German>Feuer: dieselben Feuer für alle</German>
         </Key>
         <Key ID="STR_mptest_D01_title">
             <English>Debris: the same impacts for everyone</English>

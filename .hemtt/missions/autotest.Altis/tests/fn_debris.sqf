@@ -316,33 +316,38 @@ autotest_helper_fnc_checkNoDebris = {
         call autotest_helper_fnc_debrisDelete;
     }, 120],
 
-    ["Who can be a target", {
-        ["the player is in the list", call storm_sfx_debris_fnc_getTargets, [player]] call autotest_fnc_checkEqual;
+    ["A Zeus isn't spared", {
+        // AI units, never the player. Who can be a target is tested in the suite "placement"
+        private _zeus     = [[0, 2, 0]]  call autotest_helper_fnc_debrisUnit;
+        private _immortal = [[0, -2, 0]] call autotest_helper_fnc_debrisUnit;
+        _immortal allowDamage false;
+        _zeus setVariable ["bis_fnc_moduleRemoteControl_owner", player];
+        private _curator = (createGroup [sideLogic, true]) createUnit ["ModuleCurator_F", [0, 0, 0], [], 0, "NONE"];
+        _zeus assignCurator _curator;
+        // the wiki only speaks of players: the log says if the unit has the rights, or is only controlled by a Zeus
+        private _hasRights = [{ !isNull getAssignedCuratorLogic _this }, 5, _zeus] call autotest_fnc_waitFor;
+        [format ["the unit has Zeus rights of its own: %1", _hasRights]] call autotest_fnc_log;
+        uiSleep 2;
+        private _before = [_immortal] call autotest_helper_fnc_debrisState;
 
-        private _unit = [[0, 0, 0]] call autotest_helper_fnc_debrisUnit;
-        ["a normal unit", [_unit] call storm_sfx_debris_fnc_isTarget] call autotest_fnc_check;
-        _unit setVariable ["ace_spectator_isSet", true];
-        ["not a spectator", [_unit] call storm_sfx_debris_fnc_isTarget, false] call autotest_fnc_checkEqual;
-        _unit setVariable ["ace_spectator_isSet", nil];
-        _unit hideObjectGlobal true;
-        ["not a hidden unit", [_unit] call storm_sfx_debris_fnc_isTarget, false] call autotest_fnc_checkEqual;
-        _unit hideObjectGlobal false;
-        _unit setDamage 1;
-        ["not a dead one", [_unit] call storm_sfx_debris_fnc_isTarget, false] call autotest_fnc_checkEqual;
+        call autotest_helper_fnc_debrisRecord;
+        private _site = AGLToASL SITE;
+        [_site, _site, ["storm_sfx_debris_Rocks_Dangerous"] call storm_sfx_debris_fnc_getValues] call storm_sfx_debris_fnc_damageArea;
+        uiSleep 2;
 
-        {
-            [_x + " is left out by its class", _x isKindOf ["VirtualMan_F", configFile >> "CfgVehicles"]] call autotest_fnc_check;
-        } forEach ["HeadlessClient_F", "VirtualCurator_F", "VirtualSpectator_F"];
+        private _medical = !isNil "ace_medical_fnc_addDamageToUnit";
+        private _state = [_zeus] call autotest_helper_fnc_debrisState;
+        private _wounds = [_state select 1, _state select 3] select _medical;
+        // 2 m away: damage 1.5 / 3 = 0.5, with ACE also its factor and some chance
+        ["the unit of the Zeus is injured", _wounds > 0.1 && { _wounds < 1 }, _state] call autotest_fnc_check;
+        ["by one damage event", [_zeus] call autotest_helper_fnc_debrisHits, 1] call autotest_fnc_checkEqual;
+        ["allowDamage false protects", [_immortal] call autotest_helper_fnc_debrisState, _before] call autotest_fnc_checkEqual;
 
-        private _curator = createGroup sideLogic createUnit ["ModuleCurator_F", [0, 0, 0], [], 0, "NONE"];
-        player assignCurator _curator;
-        ["the player is Zeus", [{ !isNull getAssignedCuratorLogic player }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
-        ["not a Zeus player", [player] call storm_sfx_debris_fnc_isTarget, false] call autotest_fnc_checkEqual;
+        // the other suites need a game without a Zeus
         unassignCurator _curator;
         deleteVehicle _curator;
-        ["the player is no Zeus any more", [{ [player] call storm_sfx_debris_fnc_isTarget }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
-
         call autotest_helper_fnc_debrisDelete;
+        ["the Zeus is gone", [{ allCurators isEqualTo [] }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
     }],
 
     ["What stops an object", {
@@ -592,11 +597,14 @@ autotest_helper_fnc_checkNoDebris = {
         [""] call storm_sfx_debris_fnc_clear;
 
         autotest_flights = [];
+        // the parts come down up to 1200 m away from SITE, and the player is closer than that
+        player allowDamage false;
         ["storm_sfx_debris_Module_SpaceDebris_Dangerous"] call _fnc_module;
         ["lethal: the unit dies", [{ !alive _this }, 45, _unit] call autotest_fnc_waitFor, damage _unit] call autotest_fnc_check;
         ["and the car is destroyed", [{ !alive _this }, 10, _car] call autotest_fnc_waitFor, damage _car] call autotest_fnc_check;
         uiSleep 12;
         [""] call storm_sfx_debris_fnc_clear;
+        player allowDamage true;
 
         // near the player, so all of it is created
         autotest_flights = [];
