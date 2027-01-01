@@ -72,6 +72,7 @@ class CfgStorm_Effects {
             ENTRY_NUMBER(pauseTime,0,60,0.5,"s");
             ENTRY_NUMBER(lifeMin,5,600,1,"s");
             ENTRY_NUMBER(lifeMax,5,600,1,"s");
+            ENTRY_SIGNAL;
         };
     };
 };
@@ -159,6 +160,11 @@ class CfgStorm_EffectPresets {
         // compared with the others. Every other entry replaces the one of the preset: cloudlet, cloudletNight, spotInterval,
         // spotIntervalNight, height, placeHeight, and radius if it is smaller
         class kinds {};
+
+        // value of the world that the clouds follow, and where the intensity is 0 and 1. "": only the storm counts
+        signal = "";
+        signalMin = 5;
+        signalMax = 14;
     };
 
     // Plumes: about 2,700 live particles around a group at full intensity, also at night
@@ -169,6 +175,7 @@ class CfgStorm_EffectPresets {
         spots = 16;
         spotIntervalNight = 0.015;
         radius = 35;
+        signal = "wind";
         class kinds {
             class Normal {
                 share = 5;
@@ -198,5 +205,9 @@ class CfgStorm_EffectPresets {
         cloudlet = QGVAR(SnowPlumes);
         cloudletNight = QGVAR(SnowPlumes_Night);
         spotInterval = 0.008;
+        signal = "wind";
+        // as for the streamers
+        signalMin = 3;
+        signalMax = 8;
     };
 };

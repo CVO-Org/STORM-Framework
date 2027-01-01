@@ -1165,7 +1165,9 @@ They work like the [streamers](#streamers) and share their code: the server pick
 | `burstTime`, `pauseTime` | Seconds that a spot blows, and seconds until it does again | 3, 2 | 3, 2 |
 | `lifeMin`, `lifeMax` | Seconds that a spot stays | 8, 16 | 8, 16 |
 | `kinds` | Different clouds in one preset | Three | None |
+| `signal`, `signalMin`, `signalMax` | What the clouds follow, and the values for intensity 0 and 1 | `wind`, 5, 14 m/s | `wind`, 3, 8 m/s |
 
+- **They follow the wind** like the streamers, see [Signals](#signals), but only in a storm. The background setting is for the streamers alone: plumes are made for a fog, and about 2,700 live particles per group are a lot for a day without a storm.
 - **Kinds of cloud:** the class `kinds` names them, each with its `share` and the entries that are different from the preset. The server picks one for every spot and sends its name, so everyone sees the same mix.
 
   | Kind of `SandPlumes` | Share | `spotInterval`, at night | `radius` | `height`, `placeHeight` |
@@ -1187,7 +1189,7 @@ They work like the [streamers](#streamers) and share their code: the server pick
 - **How they look:** large and faint particles that start far apart. Close together, or in shorter and denser bursts, they made balls with an edge (videos, 2027-01-01). With the wind from the side they are fainter than when they come towards you.
 - **Frame time:** on one PC, by day, about 0.3 to 0.7 ms more per frame than the puffs, one usable round each. At night it isn't measured.
 
-Plain fog with plumes, as an own storm in the `description.ext` of a mission. The clouds need some wind to move:
+Plain fog with plumes, as an own storm in the `description.ext` of a mission. The clouds follow the wind of the mission: none up to 3 m/s, all of them from 8 m/s on:
 
 ```cpp
 class CfgStorms {
@@ -1739,7 +1741,7 @@ If a storm and a signal both want an effect, the stronger one counts and nothing
 
 | Signal | Comes from | Followed by | Status |
 |---|---|---|---|
-| `wind`, in m/s | The wind of the game, with its gusts | Wind sound, gust sounds, leaves, streamers, eye irritation | Built (#249) |
+| `wind`, in m/s | The wind of the game, with its gusts | Wind sound, gust sounds, leaves, streamers, plumes, eye irritation | Built (#249) |
 | View distance | Fog and dense particles together | AI skill | 0.7 (#263) |
 | Rain | The rain of the game | Rain splashes, puddles | 0.7 |
 | Temperature | The temperature of the storm | Heat shimmer, ice crystals | 0.7 |
@@ -1758,8 +1760,6 @@ If a storm and a signal both want an effect, the stronger one counts and nothing
 So a storm never makes an effect stronger than the wind allows, and a storm with little wind has few leaves. A single storm can leave the signal out: `leaves_signal = ""`.
 
 **In code:** `storm_core_fnc_getSignal` returns the value, `storm_core_fnc_getSignalIntensity` what it means for a preset, and `storm_core_fnc_getSource` picks the stronger one. `storm_core_signals` holds a name and its code, registered in preInit on every machine. Nothing is sent: the game already sends the wind, and effects that the server places follow the wind of the server.
-
-**Not with the signal yet:** the [plumes](#plumes) only follow the storm. They are clouds of a dense storm, and no setting wants them without one.
 
 **Autotest:** the wind of the game takes its time and turns as it likes, so the tests give the signal a fixed value with `autotest_helper_fnc_windSignal`.
 

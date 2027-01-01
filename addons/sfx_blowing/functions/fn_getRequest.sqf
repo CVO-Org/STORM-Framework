@@ -7,7 +7,7 @@
 * Notes:
 * - Only one preset of each effect counts: the one that wants the most spots, see storm_core_fnc_getSource. So from the streamers of a
 *   sandstorm to those of a snowstorm, it changes halfway.
-* - The background setting can want streamers without a storm, through the wind.
+* - The background setting can want streamers without a storm, through the wind. Not plumes: they are made for the fog of a storm.
 * - In dense fog, spots far away cost performance and nobody sees them. The radius ends where the sight ends, and there are fewer
 *   spots in the same proportion, like the particles of storm_fx_particle_fnc_getReach.
 *
