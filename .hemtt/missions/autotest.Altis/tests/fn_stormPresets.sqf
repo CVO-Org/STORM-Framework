@@ -170,7 +170,7 @@ autotest_presets_fnc_checkClean = {
 
     // a deleted source is still listed until the end of the frame, and the variables go in the same one
     [{ allMissionObjects "#particlesource" isEqualTo [] }, 1] call autotest_fnc_waitFor;
-    // whose source is it? Nobody can read its class. The game makes its own ones as well, for example the bubbles of a player under water
+    // whose source is it? Its class can't be read, so the log says where it is and what still runs
     private _foreign = allMissionObjects "#particlesource";
     if ( _foreign isNotEqualTo [] ) then {
         private _running = (cba_common_perFrameHandlerArray + (missionNamespace getVariable ["cba_common_eachFrameHandlerArray", []])) apply { _x select 0 };
