@@ -99,7 +99,8 @@ autotest_presets_fnc_slots = {
 // slot IDs a storm should have for the effects with several presets, sorted
 autotest_presets_fnc_expectedSlots = {
     params ["_effect", "_presets"];
-    private _slots = _presets apply { format ["%1_storm_fx_%1_%2", _effect, _x] };
+    // all sounds of the storms but the hail are those of the wind
+    private _slots = _presets apply { format ["%1_storm_fx_%2_%3", _effect, [_effect, "wind"] select (_effect isEqualTo "sound" && { _x isNotEqualTo "AmbienceHail" }), _x] };
     _slots sort true;
     _slots
 };
@@ -118,8 +119,8 @@ autotest_presets_fnc_count = {
     // as in the config, without the checks of core
     private _values = ["CfgStorms", _storm] call storm_core_fnc_getPreset;
     { _values = [_values, (_values get "modifiers") getOrDefault [toLowerANSI _x, createHashMap]] call storm_core_fnc_layStorm } forEach _modifiers;
-    // the fog of most storms is only a changed entry of the default preset
-    private _listed = parseNumber ("fog_viewdistance" in _values && { !("fog" in _values) });
+    // the fog and the wind of most storms are only changed entries of the default preset
+    private _listed = { _x params ["_effect", "_entry"]; _entry in _values && { !(_effect in _values) } } count [["fog", "fog_viewdistance"], ["wind", "wind_speed"]];
     {
         private _value = _values getOrDefault [_x, ""];
         if ( _value isEqualType createHashMap ) then { _value = values _value select { _x isEqualType "" } };
@@ -178,7 +179,7 @@ autotest_presets_fnc_createUnit = {
 
 // everything of every effect is gone, and weather, fog and AI are as before
 autotest_presets_fnc_checkClean = {
-    params ["_before", "_unit", ["_hasWeather", true]];
+    params ["_before", "_unit", ["_hasWeather", true], ["_hasWind", true]];
     [] call autotest_helper_fnc_windSignal;
     // also takes away the marks on the ground, which would stay for up to 10 minutes
     [8] call autotest_helper_fnc_checkClean;
@@ -190,22 +191,25 @@ autotest_presets_fnc_checkClean = {
     if ( _hasWeather ) then {
         private _rain = storm_fx_weather_baseline get "rain";
         ["rain as before", [{ abs (rain - _this) < 0.1 }, 5, _rain] call autotest_fnc_waitFor, format ["%1, before %2", rain, _rain]] call autotest_fnc_check;
-        private _gusts = storm_fx_weather_baseline get "gusts";
-        ["the engine's gusts as before", [{ abs (gusts - _this) < 0.01 }, 2, _gusts] call autotest_fnc_waitFor, format ["%1, before %2", gusts, _gusts]] call autotest_fnc_check;
         private _overcast = storm_fx_weather_baseline get "overcast";
         ["clouds move back", abs (overcastForecast - _overcast) < 0.02, format ["%1, before %2", overcastForecast, _overcast]] call autotest_fnc_check;
+    };
+    if ( _hasWind ) then {
+        private _gusts = storm_fx_wind_baseline get "gusts";
+        ["the engine's gusts as before", [{ abs (gusts - _this) < 0.01 }, 2, _gusts] call autotest_fnc_waitFor, format ["%1, before %2", gusts, _gusts]] call autotest_fnc_check;
     };
     ["rain parameters as before", rainParams, _before get "rainParams"] call autotest_fnc_checkEqual;
     ["fog as before", abs (fog - ((_before get "fog") select 0)) < 0.02, format ["%1, before %2", fogParams, _before get "fog"]] call autotest_fnc_check;
 
     // the AI is restored for at least 5 seconds, and the temperature needs at least 5 as well.
-    // Only the weather baseline stays until the clouds are back
+    // Only the weather from before the storm stays until the clouds are back, and the wind from before it for a storm that follows
     private _fnc_left = {
         private _left = allVariables missionNamespace apply { toLowerANSI _x } select {
             ((_x select [0, 9]) isEqualTo "storm_fx_" || { (_x select [0, 10]) isEqualTo "storm_sfx_" })
             && { !("_fnc_" in _x) }
             && { !("_set_" in _x) }
-            && { !(_x in ["storm_fx_weather_baseline", "storm_fx_weather_lastend", "storm_fx_sound_wind"]) } // the wind can be heard without a storm as well
+            // the wind can be heard without a storm as well
+            && { !(_x in ["storm_fx_weather_baseline", "storm_fx_weather_lastend", "storm_fx_wind_baseline", "storm_fx_wind_lastend", "storm_fx_wind_sound"]) }
             && { !isNil { missionNamespace getVariable _x } }
         };
         _left sort true;
@@ -232,7 +236,7 @@ autotest_presets_fnc_checkClean = {
     ["no debris left", allSimpleObjects [] select { _x getVariable ["storm_sfx_debris_isDebris", false] }, []] call autotest_fnc_checkEqual;
     // the thunder of the last strike is still heard after the storm: up to 29 s late and 55 s long
     ["no sound left", [{ allMissionObjects "#soundonvehicle" isEqualTo [] }, 90] call autotest_fnc_waitFor] call autotest_fnc_check;
-    private _jip = ["storm_core_update", "storm_fx_weather_rainParams", "storm_fx_weather_localValues"] select { !isNil { cba_events_eventNamespaceJIP getVariable _x } };
+    private _jip = ["storm_core_update", "storm_fx_weather_rainParams", "storm_fx_weather_localValues", "storm_fx_wind_engineGusts"] select { !isNil { cba_events_eventNamespaceJIP getVariable _x } };
     ["no JIP event left from any effect", _jip, []] call autotest_fnc_checkEqual;
 
     ["skill of the AI as before", abs ((_unit skill "spotDistance") - 0.8) < 0.001, _unit skill "spotDistance"] call autotest_fnc_check;
@@ -275,22 +279,25 @@ autotest_presets_fnc_checkValues = {
         // the rain of the game follows with some seconds delay
         private _rainReached = [{ abs (rain - _this) < 0.15 }, 10, _target get "rain"] call autotest_fnc_waitFor;
         ["rain or snow in the game", _rainReached, format ["%1, expected %2", rain, _target get "rain"]] call autotest_fnc_check;
+    };
 
-        // "": the storm leaves the wind alone
-        if ( _wind isNotEqualTo "" ) then {
-            private _baseWind = vectorMagnitude (_baseline get "wind");
-            private _windSpeed = _baseWind + (_wind - _baseWind) * _intensity;
-            ["wind at the target", abs (vectorMagnitude (_target get "wind") - _windSpeed) < 0.01, format ["got %1 m/s, expected %2", vectorMagnitude (_target get "wind"), _windSpeed]] call autotest_fnc_check;
-            // a hurricane needs longer
-            private _strong = [{ vectorMagnitude wind >= 0.7 * _this }, 5 max _windSpeed, _windSpeed] call autotest_fnc_waitFor;
-            ["wind in the game is strong enough", _strong, format ["%1 m/s, set %2", vectorMagnitude wind, _windSpeed]] call autotest_fnc_check;
+    // "": the storm leaves the wind alone
+    if ( _wind isNotEqualTo "" ) then {
+        private _target = vectorMagnitude (storm_fx_wind_transition get "target");
+        private _baseWind = vectorMagnitude (storm_fx_wind_baseline get "wind");
+        private _windSpeed = _baseWind + (_wind - _baseWind) * _intensity;
+        ["wind at the target", abs (_target - _windSpeed) < 0.01, format ["got %1 m/s, expected %2", _target, _windSpeed]] call autotest_fnc_check;
+        // a hurricane needs longer
+        private _strong = [{ vectorMagnitude wind >= 0.7 * _this }, 5 max _windSpeed, _windSpeed] call autotest_fnc_waitFor;
+        ["wind in the game is strong enough", _strong, format ["%1 m/s, set %2", vectorMagnitude wind, _windSpeed]] call autotest_fnc_check;
 
-            // the storm's own gusts on top, the engine's are off
-            private _gusts = storm_fx_weather_transition get "gustTarget";
-            private _most = _windSpeed * (1 + GUST_FACTOR * _gusts) + WIND_EXTRA;
-            ["wind in the game isn't too strong", vectorMagnitude wind < _most, format ["%1 m/s, set %2, at most %3", vectorMagnitude wind, _windSpeed, _most]] call autotest_fnc_check;
-        };
+        // the storm's own gusts on top, the engine's are off
+        private _gusts = storm_fx_wind_transition get "gustTarget";
+        private _most = _windSpeed * (1 + GUST_FACTOR * _gusts) + WIND_EXTRA;
+        ["wind in the game isn't too strong", vectorMagnitude wind < _most, format ["%1 m/s, set %2, at most %3", vectorMagnitude wind, _windSpeed, _most]] call autotest_fnc_check;
         ["the engine's gusts are off", gusts < 0.01, gusts] call autotest_fnc_check;
+    } else {
+        ["wind isn't touched", "wind" in _slots, false] call autotest_fnc_checkEqual;
     };
 
     if ( _fog isNotEqualTo "" ) then {
@@ -474,7 +481,7 @@ private _tests = [
 
         [6] call storm_core_fnc_stop;
         uiSleep 5;
-        [_before, _unit, (_expected select 1) isNotEqualTo ''] call autotest_presets_fnc_checkClean;
+        [_before, _unit, (_expected select 1) isNotEqualTo '', (_expected select 4) isNotEqualTo ''] call autotest_presets_fnc_checkClean;
         deleteVehicle _unit;
     ", _forEachIndex], 180];
 } forEach autotest_presets_expected;
@@ -514,7 +521,7 @@ _tests append [
         {
             _x params ["_storm", "_count"];
             [_storm + ": all presets can be used", [_storm] call autotest_presets_fnc_count, [_count, _count]] call autotest_fnc_checkEqual;
-        } forEach [ ["myMission_WhiteOut", 12], ["myMission_DustOnly", 3], ["Sandstorm + myMission_Night", 15] ];
+        } forEach [ ["myMission_WhiteOut", 13], ["myMission_DustOnly", 3], ["Sandstorm + myMission_Night", 16] ];
 
         private _post = ["CfgStorm_EffectPresets", "myMission_post_Dark"] call storm_core_fnc_getPreset;
         ["own colours: changed value", _post get "brightness", 0.6] call autotest_fnc_checkEqual;
@@ -547,6 +554,8 @@ _tests append [
         // what the first storm changed goes back to the baseline when the second one doesn't use it. Nothing for later suites
         storm_fx_weather_baseline = nil;
         storm_fx_weather_lastEnd = nil;
+        storm_fx_wind_baseline = nil;
+        storm_fx_wind_lastEnd = nil;
     }, 90]
 ];
 

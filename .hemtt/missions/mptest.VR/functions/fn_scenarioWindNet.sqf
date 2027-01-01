@@ -42,11 +42,11 @@ mptest_windCalls = 0;
 
 private _fnc_counted = {
     params ["_handle"];
-    // the mod's handler is removed by storm_fx_weather_fnc_weatherRemove through storm_fx_weather_windHandle
-    if ( !isNil "storm_fx_weather_windHandle" ) then { [storm_fx_weather_windHandle] call CBA_fnc_removePerFrameHandler };
-    storm_fx_weather_windHandle = [{
+    // the mod's handler is removed by storm_fx_wind_fnc_remove through storm_fx_wind_windHandle
+    if ( !isNil "storm_fx_wind_windHandle" ) then { [storm_fx_wind_windHandle] call CBA_fnc_removePerFrameHandler };
+    storm_fx_wind_windHandle = [{
         mptest_windCalls = mptest_windCalls + 1;
-        call storm_fx_weather_fnc_windLoop;
+        call storm_fx_wind_fnc_windLoop;
     }, _handle] call CBA_fnc_addPerFrameHandler;
 };
 
@@ -54,7 +54,7 @@ private _fnc_case = {
     params ["_case", "_repeat"];
     private _storm = _case isNotEqualTo "calm";
     if ( _storm ) then {
-        ["storm_fx_weather_set_gusts", ["advanced", "normal"] select (_case isEqualTo "normal"), 0, "server"] call CBA_settings_fnc_set;
+        ["storm_fx_wind_set_gusts", ["advanced", "normal"] select (_case isEqualTo "normal"), 0, "server"] call CBA_settings_fnc_set;
         uiSleep 1;
         ["mptest_storm_Wind", 5, 1] call storm_core_fnc_request;
         uiSleep 7;
@@ -91,6 +91,6 @@ for "_repeat" from 1 to REPEATS do {
     { [_x, _repeat] call _fnc_case } forEach ["calm", "frame", "limited", "normal"];
 };
 
-["storm_fx_weather_set_gusts", "advanced", 0, "server"] call CBA_settings_fnc_set;
+["storm_fx_wind_set_gusts", "advanced", 0, "server"] call CBA_settings_fnc_set;
 PASSWORD serverCommand "#monitords 0";
 "done" call _fnc_line;

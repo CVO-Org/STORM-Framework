@@ -353,7 +353,7 @@ deleteVehicle _shed;
 private _aceBefore = missionNamespace getVariable ["ace_weather_disableWindSimulation", false];
 private _windBefore = wind;
 private _fnc_freeWind = {
-    // unlocked, and ACE goes on with its own, as after a storm (storm_fx_weather_fnc_weatherRemove)
+    // unlocked, and ACE goes on with its own, as after a storm (storm_fx_wind_fnc_remove)
     setWind [_windBefore select 0, _windBefore select 1, false];
     ace_weather_disableWindSimulation = _aceBefore;
 };

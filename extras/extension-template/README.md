@@ -53,7 +53,7 @@ Open `addons\storms\CfgStorms.hpp`. A storm is made of parts, called effect pres
 
 | File in `addons\storms` | What it changes |
 |---|---|
-| `effects\weather.hpp` | Clouds, rain, wind, temperature, wet ground |
+| `effects\weather.hpp` | Clouds, rain, temperature, wet ground |
 | `effects\fog.hpp` | How far you can see |
 | `effects\particle.hpp` | How much dust or snow there is |
 | `CfgCloudlets.hpp` | What a dust particle looks like |

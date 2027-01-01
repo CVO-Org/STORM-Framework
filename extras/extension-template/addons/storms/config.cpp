@@ -10,6 +10,7 @@ class CfgPatches {
         requiredAddons[] = {
             "storm_core",
             "storm_fx_weather",
+            "storm_fx_wind",
             "storm_fx_fog",
             "storm_fx_particle",
             "storm_fx_sound",

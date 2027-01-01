@@ -173,7 +173,8 @@ uiSleep 15;
 } forEach [ [_player1, "client 1"], [_player6, "client 6"] ];
 ["W04", abs (overcast - (_before param [1, 0])) < 0.05, format ["clouds of the server | %1, client before the storm %2", overcast, _before param [1, 0]]] call _fnc_check;
 ["W04", !(missionNamespace getVariable ["ace_weather_disableWindSimulation", false]), "ACE's wind runs again |"] call _fnc_check;
-["W04", isNil { cba_events_eventNamespaceJIP getVariable "storm_fx_weather_rainParams" } && { isNil { cba_events_eventNamespaceJIP getVariable "storm_fx_weather_localValues" } }, "no JIP event left |"] call _fnc_check;
+private _jip = ["storm_fx_weather_rainParams", "storm_fx_weather_localValues", "storm_fx_wind_engineGusts"] select { !isNil { cba_events_eventNamespaceJIP getVariable _x } };
+["W04", _jip isEqualTo [], format ["no JIP event left | %1", _jip]] call _fnc_check;
 
 [_player1, "client 1 after the storm", 0] call _fnc_weatherTemperature;
 mptest_temperature params ["_samples", "_lost"];

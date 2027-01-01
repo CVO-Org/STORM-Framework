@@ -61,8 +61,8 @@
         {
             private _storm = configName _x;
             private _slots = [_storm] call storm_core_fnc_getStormSlots;
-            private _weather = ["CfgStorm_EffectPresets", (_slots getOrDefault ["weather", ["", ""]]) select 1] call storm_core_fnc_loadClass;
-            private _wind = _weather getOrDefault ["wind", ""];
+            private _preset = ["CfgStorm_EffectPresets", (_slots getOrDefault ["wind", ["", ""]]) select 1] call storm_core_fnc_loadClass;
+            private _wind = _preset getOrDefault ["speed", ""];
             // the storm leaves the wind alone
             if ( _wind isEqualTo "" ) then { continue };
             {

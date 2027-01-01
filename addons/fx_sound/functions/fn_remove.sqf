@@ -12,7 +12,7 @@
 * None
 *
 * Example:
-* ["sound_storm_fx_sound_WindLong"] call storm_fx_sound_fnc_remove
+* ["sound_storm_fx_wind_WindLong"] call storm_fx_sound_fnc_remove
 *
 * Public: No
 */
