@@ -93,7 +93,7 @@ autotest_helper_fnc_blowingWrong = {
 autotest_helper_fnc_checkNoStreamers = {
     ["no loop on the server", [{ !("streamers" in storm_core_placement_server) }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
     ["no loop on the client", [{ !("streamers" in storm_core_placement_client) }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
-    ["no JIP event left", isNil { cba_events_eventNamespaceJIP getVariable "storm_core_placement_list_streamers" }] call autotest_fnc_check;
+    ["nothing for late joiners", (["streamers"] call autotest_helper_fnc_placementAnswer) select 1, []] call autotest_fnc_checkEqual;
     private _variables = allVariables missionNamespace select {
         (_x select [0, 18]) == "storm_sfx_blowing_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
@@ -162,8 +162,9 @@ autotest_helper_fnc_checkNoStreamers = {
         };
 
         ["condition: wind from the west", [10, 90] call autotest_helper_fnc_blowingWind, wind] call autotest_fnc_check;
-        ([autotest_base, 20, 40] call _fnc_find) params ["_flat", "_wind"];
-        ["next to the runway: nearly every search finds a spot, not more than asked for", count _flat > 30 && { count _flat <= 40 }, count _flat] call autotest_fnc_check;
+        ([autotest_base, 20, 18] call _fnc_find) params ["_flat", "_wind"];
+        ["next to the runway: nearly every search finds a spot, not more than asked for", count _flat > 14 && { count _flat <= 18 }, count _flat] call autotest_fnc_check;
+        ["never more than 30 tries in a call", count ([autotest_base, 20, 100] call _fnc_find select 0) <= 30] call autotest_fnc_check;
         ["next to the runway: all of them are fine", [_flat, _wind, autotest_base, 20] call autotest_helper_fnc_blowingWrong, []] call autotest_fnc_checkEqual;
         ["next to the runway: hardly any rise", _flat select { abs (_x select 1 select 0 select 2) > 0.05 }, []] call autotest_fnc_checkEqual;
         ["the spots have the preset and the direction of the wind", _flat select { (_x select 1 select 0 select 1) isNotEqualTo SAND || { abs ((_x select 1 select 1) - 90) > 3 } }, []] call autotest_fnc_checkEqual;
@@ -196,14 +197,35 @@ autotest_helper_fnc_checkNoStreamers = {
         {
             _x params ["_what", "_offset"];
             private _center = _place vectorAdd _offset;
-            ([_center, 12, 100] call _fnc_find) params ["_near", "_wind"];
-            [format ["house: spots %1 are found", _what], count _near > 10, count _near] call autotest_fnc_check;
-            [format ["house: spots %1: none under its roof, and none blows through it", _what], [_near, _wind, _center, 12] call autotest_helper_fnc_blowingWrong, []] call autotest_fnc_checkEqual;
+            private _count = 0;
+            private _wrong = [];
+            // a call has only 30 tries
+            for "_i" from 1 to 5 do {
+                ([_center, 12, 100] call _fnc_find) params ["_near", "_wind"];
+                _count = _count + count _near;
+                _wrong append ([_near, _wind, _center, 12] call autotest_helper_fnc_blowingWrong);
+            };
+            [format ["house: spots %1 are found", _what], _count > 10, _count] call autotest_fnc_check;
+            [format ["house: spots %1: none under its roof, and none blows through it", _what], _wrong, []] call autotest_fnc_checkEqual;
         } forEach [
             // the way starts 2 s of wind before the place
             ["that start at it", [20, 0, 0]],
             ["that blow towards it", [0, 0, 0]]
         ];
+
+        // what a call costs where nothing is free: the way starts on open ground, and the wall is 8 m downwind. So every try needs both lines
+        private _runs = 50;
+        private _blocked = [];
+        private _time = 0;
+        isNil {
+            private _request = [[player], SAND, 1] call autotest_helper_fnc_blowingRequest;
+            _request set ["windTime", 0];
+            private _start = diag_tickTime;
+            for "_i" from 1 to _runs do { _blocked append ([_place vectorAdd [-8, 0, 0], 1, 18, _request] call storm_sfx_blowing_fnc_findPlaces) };
+            _time = (diag_tickTime - _start) * 1000 / _runs;
+        };
+        ["in front of a wall: no spot", _blocked, []] call autotest_fnc_checkEqual;
+        [format ["a search without any free spot takes %1 ms", _time toFixed 2]] call autotest_fnc_log;
         deleteVehicle _house;
 
         ["none for someone in an aircraft", ([autotest_base vectorAdd [0, 0, 150], 20, 10] call _fnc_find) select 0, []] call autotest_fnc_checkEqual;
@@ -350,7 +372,7 @@ autotest_helper_fnc_checkNoStreamers = {
         ]];
         ["autotest_blowing", 0, 1] call storm_core_fnc_request;
         ["12 spots", [{ count call autotest_helper_fnc_blowingActive isEqualTo 12 }, 20] call autotest_fnc_waitFor, count call autotest_helper_fnc_blowingActive] call autotest_fnc_check;
-        ["late joiners get the list", !isNil { cba_events_eventNamespaceJIP getVariable "storm_core_placement_list_streamers" }] call autotest_fnc_check;
+        ["late joiners get the list", (["streamers"] call autotest_helper_fnc_placementAnswer) select 1 isNotEqualTo []] call autotest_fnc_check;
         ["all near the player", (call autotest_helper_fnc_blowingActive) select { (_x select 0) distance2D player > 21 }, []] call autotest_fnc_checkEqual;
         private _lists = [];
         isNil {
@@ -359,6 +381,8 @@ autotest_helper_fnc_checkNoStreamers = {
                 (call autotest_helper_fnc_blowingActive) apply { _x select 1 select 0 }
             ];
         };
+        // not in the same order: a new spot goes to the end of the list that is sent
+        _lists = _lists apply { private _texts = _x apply { str _x }; _texts sort true; _texts };
         ["the client has the spots, without what only the server needs", _lists select 0, _lists select 1] call autotest_fnc_checkEqual;
         private _most = 0;
         private _end = diag_tickTime + 15;

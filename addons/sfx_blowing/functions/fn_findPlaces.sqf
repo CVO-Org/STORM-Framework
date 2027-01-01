@@ -17,6 +17,8 @@
 #define ROOF 20
 // tries per spot
 #define TRIES 8
+// tries of one call for all spots together. Where hardly any place is free, a group fills more slowly, and the server doesn't stutter
+#define TRIES_ALL 30
 
 /*
 * Author: Zorn
@@ -32,7 +34,7 @@
 * Arguments:
 * 0: Position ATL <ARRAY>
 * 1: Largest distance to it in metres <NUMBER>
-* 2: How many at most <NUMBER>
+* 2: How many at most, and never more than TRIES_ALL <NUMBER>
 * 3: Request, the keys from "preset" on are used, see storm_sfx_blowing_fnc_getRequest <HASHMAP>
 *
 * Return Value:
@@ -56,13 +58,16 @@ private _ahead = wind vectorMultiply (_request get "windTime");
 private _part = (vectorMagnitude wind) * _life / PARTS;
 private _step = wind vectorMultiply (_life / PARTS);
 private _found = [];
+private _left = TRIES_ALL;
 
 for "_i" from 1 to _count do {
+    if ( _left <= 0 ) then { break };
     private _height = (_request get "height") + random (_request get "placeHeight");
     // once for all tries, or one of them would nearly always be lucky
     private _maxRise = RISE_ALL + random (RISE_NONE - RISE_ALL);
 
-    for "_try" from 1 to TRIES do {
+    for "_try" from 1 to (TRIES min _left) do {
+        _left = _left - 1;
         // the square root spreads them evenly over the area
         private _place = _center getPos [_radius * sqrt random 1, random 360];
         private _start = _place vectorDiff _ahead;

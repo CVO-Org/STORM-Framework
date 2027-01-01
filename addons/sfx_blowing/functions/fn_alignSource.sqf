@@ -12,9 +12,9 @@
 /*
 * Author: Zorn
 * Client: turns the next streaks of a source along the wind. The game can only do that for particles of the type "SpaceObject", and only by
-* script. Each call also tilts them a bit to one side and takes another model from "storm_sfx_blowing_shapes" of the class than the call before, and the wind takes some along faster than others. The game can't animate the
-* picture of such a particle, but see-through streaks that slide through each other change their look all the time. Everything else stays
-* as in the class.
+* script. Each call also tilts them a bit to one side and takes another model from "storm_sfx_blowing_shapes" of the class than the call
+* before, and the wind takes some along faster than others. The game can't animate the picture of such a particle, but see-through streaks
+* that slide through each other change their look all the time. Everything else stays as in the class.
 * On a slope the streak lies parallel to the ground and flies along it. It starts with the speed of the wind, and its weight keeps it at the
 * height: a lighter one rises, a heavier one sinks, and the drag of the air keeps that speed even.
 *
