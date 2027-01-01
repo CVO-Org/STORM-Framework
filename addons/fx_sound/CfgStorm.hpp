@@ -38,6 +38,7 @@ class CfgStorm_Effects {
             ENTRY_NUMBER(intensityStart,0,0.95,0.05,"");
             ENTRY_NUMBER(volume,0,5,0.1,"");
             ENTRY_NUMBER(interval,1,120,1,"s");
+            ENTRY_SIGNAL;
         };
     };
 };
@@ -70,6 +71,11 @@ class CfgStorm_EffectPresets {
         // all types: silent up to this intensity
         intensityStart = 0;
 
+        // value of the world that the sound follows, and where the intensity is 0 and 1. "": only the storm counts
+        signal = "";
+        signalMin = 3;
+        signalMax = 18;
+
         // "ambience"
         // volume at intensity 1, 0 to 5
         volume = 1;
@@ -78,19 +84,25 @@ class CfgStorm_EffectPresets {
     };
 
 
-    // 2D layers for the whole storm. The hurricane joins in when it gets strong
+    // 2D layers of the steady wind. They play all the time, also without a storm, so a storm doesn't have to name them, see
+    // storm_fx_sound_fnc_windTick. Light wind can just be heard, 15 m/s is loud, and in a strong storm a deeper roar joins in
     class GVAR(AmbienceWind): GVAR(base) {
         scope = 2;
         type = "ambience";
         sounds[] = {QGVAR(AmbienceWind1), QGVAR(AmbienceWind2), QGVAR(AmbienceWind3)};
         volume = 1.8;
+        signal = "wind";
+        signalMin = 2;
+        signalMax = 20;
     };
     class GVAR(AmbienceHurricane): GVAR(base) {
         scope = 2;
         type = "ambience";
         sounds[] = {QGVAR(AmbienceHurricane1), QGVAR(AmbienceHurricane2), QGVAR(AmbienceHurricane3)};
         volume = 1.4;
-        intensityStart = 0.5;
+        signal = "wind";
+        signalMin = 16;
+        signalMax = 32;
     };
     // hailstones that patter down everywhere around the player. The single large ones are in sfx_debris
     class GVAR(AmbienceHail): GVAR(base) {
@@ -108,6 +120,7 @@ class CfgStorm_EffectPresets {
         distanceMin = 10;
         distanceMax = 75;
         pauseMin = 2;
+        signal = "wind";
     };
 
 
@@ -117,12 +130,14 @@ class CfgStorm_EffectPresets {
         direction = "WIND";
         distanceMin = 250;
         distanceMax = 1000;
+        signal = "wind";
     };
 
 
     class GVAR(WindBursts): GVAR(base) {
         scope = 2;
         sounds[] = {QGVAR(WindBurst1), QGVAR(WindBurst2), QGVAR(WindBurst3), QGVAR(WindBurst4), QGVAR(WindBurst5)};
+        signal = "wind";
     };
 
 
@@ -138,6 +153,8 @@ class CfgStorm_EffectPresets {
         distanceMax = 40;
         pauseMin = 3;
         pauseMax = 25;
-        intensityStart = 0.4;
+        signal = "wind";
+        signalMin = 8;
+        signalMax = 20;
     };
 };
