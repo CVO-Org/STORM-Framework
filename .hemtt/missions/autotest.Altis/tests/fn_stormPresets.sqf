@@ -512,7 +512,7 @@ _tests append [
         {
             _x params ["_storm", "_count"];
             [_storm + ": all presets can be used", [_storm] call autotest_presets_fnc_count, [_count, _count]] call autotest_fnc_checkEqual;
-        } forEach [ ["myMission_WhiteOut", 12], ["myMission_DustOnly", 3], ["Sandstorm + myMission_Night", 14] ];
+        } forEach [ ["myMission_WhiteOut", 12], ["myMission_DustOnly", 3], ["Sandstorm + myMission_Night", 15] ];
 
         private _post = ["CfgStorm_EffectPresets", "myMission_post_Dark"] call storm_core_fnc_getPreset;
         ["own colours: changed value", _post get "brightness", 0.6] call autotest_fnc_checkEqual;
