@@ -23,7 +23,7 @@
 * Preset was added. Otherwise there is a log line with the reason <BOOL>
 *
 * Example:
-* ["myFog", "storm_fx_weather_fog", createHashMapFromArray [["viewDistance", 200]]] call storm_core_fnc_addEffectPreset
+* ["myFog", "storm_fx_fog_Default", createHashMapFromArray [["viewDistance", 200]]] call storm_core_fnc_addEffectPreset
 *
 * Public: Yes
 */

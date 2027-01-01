@@ -42,13 +42,13 @@ class weathertest_fx_Warm: weathertest_fx_Cold {
 };
 
 // fog suite (tests\fn_fog.sqf)
-import storm_fx_weather_fog from CfgStorm_EffectPresets;
+import storm_fx_fog_Default from CfgStorm_EffectPresets;
 
-class fogtest_fx_55: storm_fx_weather_fog {
+class fogtest_fx_55: storm_fx_fog_Default {
     viewDistance = 55;
 };
 // thinner with altitude, like the engine makes it
-class fogtest_fx_13: storm_fx_weather_fog {
+class fogtest_fx_13: storm_fx_fog_Default {
     viewDistance = 13;
     halfHeight = 44;
 };

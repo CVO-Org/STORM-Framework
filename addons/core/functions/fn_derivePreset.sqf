@@ -18,7 +18,7 @@
 * Name of the new effect preset <STRING>
 *
 * Example:
-* ["storm_fx_weather_fog", createHashMapFromArray [["viewdistance", 30]]] call storm_core_fnc_derivePreset
+* ["storm_fx_fog_Default", createHashMapFromArray [["viewdistance", 30]]] call storm_core_fnc_derivePreset
 *
 * Public: No
 */

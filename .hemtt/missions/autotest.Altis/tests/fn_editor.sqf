@@ -29,7 +29,7 @@
 #define IDC_EDITOR_TIME_TEXT 58262
 
 #define STORM "editortest_Static"
-#define FOG "storm_fx_weather_fog"
+#define FOG "storm_fx_fog_Default"
 #define SNOW "storm_fx_particle_Snow_25"
 #define BLUR "storm_fx_post_DB_20"
 

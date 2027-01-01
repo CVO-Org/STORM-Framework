@@ -24,7 +24,7 @@
 #define IDC_LIGHTNING 58110
 
 #define ROOT "CfgStorm_EffectPresets"
-#define FOG "storm_fx_weather_fog"
+#define FOG "storm_fx_fog_Default"
 #define SKILL "storm_sfx_skill_reducedVisibility"
 
 // effect presets in the running storm, sorted
@@ -201,7 +201,7 @@ autotest_presets_entries = {
         ["effect presets", call autotest_presets_used, ["autotest_fog", "autotest_skill"]] call autotest_fnc_checkEqual;
         ["values are in the state", call autotest_presets_sent, ["autotest_fog", "autotest_skill"]] call autotest_fnc_checkEqual;
 
-        ["fog of the module", [{ abs (([storm_fx_weather_fog get "altitude"] call storm_core_fnc_getVisibility) - 35.5) < 2 }, 10] call autotest_fnc_waitFor, fogParams] call autotest_fnc_check;
+        ["fog of the module", [{ abs (([storm_fx_fog_transition get "altitude"] call storm_core_fnc_getVisibility) - 35.5) < 2 }, 10] call autotest_fnc_waitFor, fogParams] call autotest_fnc_check;
         private _fnc_general = { ((missionNamespace getVariable ["storm_sfx_skill_factors", []]) param [0, -1]) };
         ["skill of the module", [{ abs ((call (_this select 0)) - 0.5) < 0.01 }, 5, [_fnc_general]] call autotest_fnc_waitFor, call _fnc_general] call autotest_fnc_check;
         ["skill of the preset it starts from", abs ((storm_sfx_skill_factors param [1, -1]) - 0.3) < 0.01, storm_sfx_skill_factors] call autotest_fnc_check;

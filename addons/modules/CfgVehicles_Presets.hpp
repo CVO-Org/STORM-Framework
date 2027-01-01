@@ -79,7 +79,7 @@
         scope = 2;
         displayName = CSTRING(Preset_Fog);
         GVAR(effect) = "fog";
-        GVAR(base) = QEGVAR(fx_weather,fog);
+        GVAR(base) = QEGVAR(fx_fog,Default);
 
         class Attributes: AttributesBase {
             PRESET_START(Preset_Fog,StartFrom_Fog);

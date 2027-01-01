@@ -39,7 +39,8 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `main` | Macros, version, shared strings |
 | `core` | Config loading, public functions, state, events, loop, cleanup |
 | `core_placement` | Places around the players for effects: groups, choice, list for every client, showing what is near. Used by leaves, fires, streamers, plumes, lightning and debris, and by the fog for who counts as a player, see [Shared placement](#shared-placement) |
-| `fx_weather` | Effects `weather` (overcast, rain, wind, gusts, waves, lightning, temperature, wet ground) and `fog` |
+| `fx_weather` | Overcast, rain, wind, gusts, waves, lightning, temperature, wet ground |
+| `fx_fog` | Fog, set by how far one can see in metres, see [Fog](#fog) |
 | `fx_particle` | Particle sources around the player |
 | `fx_sound` | Steady wind in 2D, gusts in 3D around the player and at buildings |
 | `fx_post` | Post-processing |
@@ -341,7 +342,7 @@ class CfgStorms {
 | A class with one effect preset per type | `postProcessing` with `colorCorrections`, `filmGrain`, `blur` |
 
 - **Coefficient:** `<property>_coef`, 0 to 1.5, 1 without an entry. In `postProcessing` also per type, for example `blur_coef`. The target intensity of a slot is `request intensity * coefficient`, limited to 0..1.
-- **A single value:** `<property>_<entry>` changes one entry of the effect preset, checked like every other value ([Types and limits of the values](#types-and-limits-of-the-values)). Not for lists, they have more than one effect preset. An effect can name a `defaultPreset`, so `fog_viewDistance` alone is enough. `core` makes an effect preset from it with a name like `storm_fx_weather_fog(viewdistance=30)`. The state carries its values, and it is in no list.
+- **A single value:** `<property>_<entry>` changes one entry of the effect preset, checked like every other value ([Types and limits of the values](#types-and-limits-of-the-values)). Not for lists, they have more than one effect preset. An effect can name a `defaultPreset`, so `fog_viewDistance` alone is enough. `core` makes an effect preset from it with a name like `storm_fx_fog_Default(viewdistance=30)`. The state carries its values, and it is in no list.
 - **Take an effect out:** `""` or `{}`.
 - **A new effect preset** replaces the whole effect: changed values of the old one go away with it, only the coefficient stays. This also holds for a class that inherits from the storm.
 - `description` says in one or two sentences what the storm is like. Zeus, Eden and the editor show it as the tooltip in the list of storms. Optional.
@@ -670,9 +671,9 @@ How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
 | `halfHeight` | Metres further up where the fog is only half as dense. 0: the same at every altitude. Only for a fog made by hand for one terrain, no storm of the mod uses it |
 | `altitude` | Optional, metres above sea level: the view distance counts there and not where the players are, for fog in a valley |
 
-**Metres instead of the values of the game (Zorn, 2026-12-28).** A density of 0.4 could mean a sight of 200 or of 13 m, depending on decay, base and terrain. `storm_core_fnc_getFogParams` calculates these from the metres, with the formula from [WEATHER-ENGINE.md](WEATHER-ENGINE.md#fog). `storm_core_fnc_getVisibility` is the other way round.
+**Metres instead of the values of the game (Zorn, 2026-12-28).** A density of 0.4 could mean a sight of 200 or of 13 m, depending on decay, base and terrain. `storm_fx_fog_fnc_getFogParams` calculates these from the metres, with the formula from [WEATHER-ENGINE.md](WEATHER-ENGINE.md#fog). `storm_core_fnc_getVisibility` is the other way round. It stays in `core`, because the particles, leaves, streamers and plumes use it too, and they must not depend on `fx_fog`. Both take the numbers of the formula from `addons\core\script_fog.hpp`.
 
-**One preset (#239, #266):** `storm_fx_weather_fog` is static, the same at every altitude. A storm only names its view distance (`fog_viewDistance`). How that becomes fog is the business of the fog addon alone. The presets `Even`, `Layer` and `Ground` are gone: a fog shaped to the altitude only works when it is made by hand for one terrain and mission. Before, the sandstorms and snowstorms had a deep layer (half as dense every 44 m), and `Armageddon`, `GroundBlizzard` and `IceFog` a fog on the ground (every 18 m).
+**One preset (#239, #266):** `storm_fx_fog_Default` is static, the same at every altitude. A storm only names its view distance (`fog_viewDistance`). How that becomes fog is the business of the fog addon alone. The presets `Even`, `Layer` and `Ground` are gone: a fog shaped to the altitude only works when it is made by hand for one terrain and mission. Before, the sandstorms and snowstorms had a deep layer (half as dense every 44 m), and `Armageddon`, `GroundBlizzard` and `IceFog` a fog on the ground (every 18 m).
 
 - **Intensity and transitions:** the sight gets shorter by the same share in every moment, counted from 500 m. A storm with 13 m has about 45 m at intensity 0.75, 90 m at 0.5 and 400 m at 0.2. With the old values it was 22, 42 and 135 m, so weak storms were already thick. The old entry `curve`, which made up for this in the old light sandstorm, is gone. The decay follows the fog that is denser at that moment.
 - **Less than 16 m** needs a fog that gets thinner with altitude, because the density of the game ends at 1. Then the base goes above the players. A `halfHeight` of 0 becomes 88 m for this. Of the storms this is only so in the snowstorms.
@@ -1861,7 +1862,7 @@ One small release per step:
 | 0.6.2 | `core_placement`, with the leaves as its first user. They look the same afterwards, only a Zeus gets none of their own next to normal players | #248 |
 | 0.6.3 | Lightning, fires and debris use it. The streamers become a placed effect, and the plumes come as another one | #261 |
 | 0.6.4 | Signals in `core`, with the wind first | #249 |
-| 0.6.5 | `fx_wind` leaves `fx_weather` and takes the wind sounds along | #262 |
+| 0.6.5 | `fx_fog` and `fx_wind` leave `fx_weather`. The wind takes its sounds along | #262 |
 | 0.6.6 | Rename the addons, once and last, and move the presets of the engines to `presets` | #250 |
 | 0.7 | Signals for view distance, rain and temperature | #263 |
 

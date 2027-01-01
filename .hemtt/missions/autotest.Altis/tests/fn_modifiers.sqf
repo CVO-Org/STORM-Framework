@@ -64,7 +64,7 @@ autotest_modifiers_changed = {
         private _name = (_slots get "fog") select 0;
         private _preset = ["CfgStorm_EffectPresets", _name] call storm_core_fnc_getPreset;
         ["the others stay", ["effect", "halfheight", "altitude"] apply { _preset get _x }, ["fog", 0, ""]] call autotest_fnc_checkEqual;
-        ["the default preset stays as it is", (["CfgStorm_EffectPresets", "storm_fx_weather_fog"] call storm_core_fnc_getPreset) get "viewdistance", 1000] call autotest_fnc_checkEqual;
+        ["the default preset stays as it is", (["CfgStorm_EffectPresets", "storm_fx_fog_Default"] call storm_core_fnc_getPreset) get "viewdistance", 1000] call autotest_fnc_checkEqual;
         ["it isn't in the list of effect presets", (["CfgStorm_EffectPresets"] call storm_core_fnc_listPresets) findIf { (_x select 0) == _name }, -1] call autotest_fnc_checkEqual;
         ["the same value gives the same preset", (([[]] call autotest_modifiers_slots) get "fog") select 0, _name] call autotest_fnc_checkEqual;
     }],
@@ -167,7 +167,7 @@ autotest_modifiers_changed = {
     }],
 
     ["Request with modifiers", {
-        private _sight = { [[] call storm_fx_weather_fnc_getPlayerAltitude] call storm_core_fnc_getVisibility };
+        private _sight = { [[] call storm_fx_fog_fnc_getPlayerAltitude] call storm_core_fnc_getVisibility };
         [STORM, 0, 1, ["LessFog"]] call storm_core_fnc_request;
         private _state = missionNamespace getVariable ["storm_core_state", createHashMap];
         ["storm", _state getOrDefault ["storm", ""], STORM] call autotest_fnc_checkEqual;

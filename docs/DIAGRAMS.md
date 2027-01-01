@@ -209,7 +209,8 @@ flowchart LR
     end
 
     subgraph server["Effects on the server"]
-        fx_weather["fx_weather<br/>weather, fog"]
+        fx_weather["fx_weather<br/>weather"]
+        fx_fog["fx_fog<br/>fog"]
         sfx_lightning["sfx_lightning<br/>lightning"]
         sfx_debris["sfx_debris<br/>debris"]
         sfx_leaves["sfx_leaves<br/>leaves"]
@@ -241,7 +242,7 @@ flowchart LR
     sfx_blowing -->|"its rule for a place,<br/>what to show"| placement
     sfx_lightning -->|"around whom,<br/>groups"| placement
     sfx_debris -->|"around whom,<br/>groups"| placement
-    fx_weather -->|"who counts as a player,<br/>for the fog"| placement
+    fx_fog -->|"who counts as a player"| placement
     server -.->|"own events: what every player sees"| client
 ```
 
@@ -265,7 +266,7 @@ flowchart TD
     subgraph srv["Server"]
         ADD["storm_core_addedPresets, storm_core_addedStorms<br/>presets and storms made by a script,<br/>an Eden module or a changed value"]
         EARLY["storm_core_early<br/>requests from before the mission runs"]
-        BASE["storm_fx_weather_baseline<br/>the weather of the mission, for the end of the storm"]
+        BASE["storm_fx_weather_baseline, storm_fx_fog_baseline<br/>weather and fog of the mission, for the end of the storm"]
     end
 
     subgraph net["Network"]
@@ -300,7 +301,7 @@ flowchart TD
 | What is applied on this machine | `storm_core_activeSlots`: slot -> effect, effect preset, revision of the last `onApply` | `fn_loop` | Until the last slot is gone |
 | The current intensity | Nowhere. Calculated from the state and the time of the server | `fn_getIntensity` | - |
 | Requests from `init.sqf` or `initServer.sqf` | `storm_core_early`, on the server | The event handlers in `XEH_preInit.sqf` | Until one frame after the mission starts |
-| The weather before the storm | `storm_fx_weather_baseline`, on the server | `fx_weather`, `fn_takeBaseline` | Stored when a storm starts. Kept for a while after its end, in case the next storm starts before the weather is back |
+| The weather before the storm | `storm_fx_weather_baseline` and `storm_fx_fog_baseline`, on the server | `fx_weather`, `fn_takeBaseline`, and `fx_fog`, `fn_apply` | Stored when a storm starts. Kept for a while after its end, in case the next storm starts before the weather is back |
 | What an effect needs while it runs | Variables of its own add-on, on the machine that runs it | The effect | Until its `onRemove` |
 | Places around the players: the trees with leaves, the fires and the spots of the streamers and plumes | `storm_core_placement_server` on the server, `storm_core_placement_client` on the clients: type -> list and what is active or shown. The definitions are in `storm_core_placement_types` | `core_placement` | Until the list is empty and the effect isn't needed any more. The definitions stay for the mission |
 | Settings | CBA settings of each add-on (`XEH/initSettings.inc.sqf`) | Server admin, mission maker, player | Profile or mission |
