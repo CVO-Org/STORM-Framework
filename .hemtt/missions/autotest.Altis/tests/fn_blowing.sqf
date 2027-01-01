@@ -1,7 +1,7 @@
 /*
 * Author: Zorn
 * The effect "blowing": presets, what the server asks for, the spots of the streamers, how many a group gets, when they are dropped, the
-* bursts on the client and the cleanup. How places are chosen and sent is tested in the suite "placement", and that two clients have the
+* bursts on the client, how a streak flies, and the cleanup. How places are chosen and sent is tested in the suite "placement", and that two clients have the
 * same spots and bursts in the mission mptest.VR. What the streaks look like is nothing a test can tell.
 *
 * Arguments:
@@ -373,6 +373,135 @@ autotest_helper_fnc_checkNoStreamers = {
 
         isNil { ["streamers", []] call storm_core_placement_fnc_receiveList };
         call autotest_helper_fnc_checkNoStreamers;
+    }, 60],
+
+    ["A burst has one axis", {
+        private _windBefore = wind;
+        // the way of a burst without its source: [direction, velocity, upright vector, seconds]
+        private _fnc_way = {
+            params ["_rise"];
+            private _data = [[getPosASL player, SAND, _rise, [0, 0, 1], 5]] call storm_sfx_blowing_fnc_startBurst;
+            deleteVehicle (_data select 0);
+            _data select 3
+        };
+        private _fnc_level = { [_this select 0, _this select 1, 0] };
+        // degrees between two vectors. The cosine can be a bit more than 1
+        private _fnc_angle = { params ["_a", "_b"]; acos (((_a vectorCos _b) min 1) max -1) };
+
+        ["condition: wind from the west", [10, 90] call autotest_helper_fnc_blowingWind, wind] call autotest_fnc_check;
+        private _ways = [];
+        private _wind = [0, 0, 0];
+        isNil {
+            _wind = wind call _fnc_level;
+            for "_i" from 1 to 40 do { _ways pushBack ([0] call _fnc_way) };
+        };
+        private _angles = _ways apply { [_x select 0, _wind] call _fnc_angle };
+        ["at most 4 degrees from the wind", selectMax _angles < 4.2, selectMax _angles] call autotest_fnc_check;
+        ["not all of them the same", selectMax _angles - selectMin _angles > 1, [selectMin _angles, selectMax _angles]] call autotest_fnc_check;
+        ["as fast as the wind", _ways select { abs (vectorMagnitude (_x select 1) - vectorMagnitude _wind) > 0.05 }, []] call autotest_fnc_checkEqual;
+
+        // uphill and downhill
+        {
+            private _rise = _x;
+            private _way = [];
+            isNil { _wind = wind call _fnc_level; _way = [_rise] call _fnc_way };
+            _way params ["_direction", "_velocity"];
+            [format ["rise %1: flies the way it points", _rise], [_direction, _velocity] call _fnc_angle < 0.1, _way] call autotest_fnc_check;
+            [format ["rise %1: climbs with the ground", _rise], abs ((_velocity select 2) - _rise * vectorMagnitude _wind) < 0.05, _velocity] call autotest_fnc_check;
+        } forEach [0.1, -0.2];
+
+        // the wind turns while bursts blow
+        private _list = [0, 1, 2, 3, 4, 5] apply { [getPosASL player vectorAdd [_x, 10, 0.1], SAND, 0, [0, 0, 1], 5] };
+        isNil { ["streamers", _list] call storm_core_placement_fnc_receiveList };
+        ["condition: a burst blows", [{ count call autotest_helper_fnc_blowingShown > 0 }, 8] call autotest_fnc_waitFor] call autotest_fnc_check;
+        // the way of every burst when it is seen for the first time, and the wind of that moment. They start one after the other
+        private _first = createHashMap;
+        private _changed = [];
+        private _compared = 0;
+        private _start = diag_tickTime;
+        private _isTurned = false;
+        while { diag_tickTime < _start + 5 } do {
+            if ( !_isTurned && { diag_tickTime > _start + 2 } ) then { setWind [0, -10, true]; _isTurned = true };
+            isNil {
+                {
+                    private _key = [_x, _y select 0];
+                    private _way = _y select 1 select 3;
+                    if !( _key in _first ) then { _first set [_key, [+_way, wind]]; continue };
+                    (_first get _key) params ["_wayBefore", "_windThen"];
+                    if ( _way isNotEqualTo _wayBefore ) then { _changed pushBackUnique _key };
+                    if ( [_windThen, wind] call _fnc_angle > 45 ) then { _compared = _compared + 1 };
+                } forEach (call autotest_helper_fnc_blowingShown);
+            };
+            uiSleep 0.05;
+        };
+        ["a burst keeps its axis when the wind turns", _compared > 0 && { _changed isEqualTo [] }, [_compared, _changed]] call autotest_fnc_check;
+        isNil { ["streamers", []] call storm_core_placement_fnc_receiveList };
+
+        // hardly any wind, and none
+        {
+            setWind [_x, 0, true];
+            [{ vectorMagnitude wind < 0.3 }, 5] call autotest_fnc_waitFor;
+            private _way = [0] call _fnc_way;
+            _way params ["_direction", "_velocity"];
+            [format ["wind of %1 m/s: there is a direction", _x], abs (vectorMagnitude _direction - 1) < 0.01 && { (_direction + _velocity) findIf { !finite _x } < 0 }, [wind, _way]] call autotest_fnc_check;
+            [format ["wind of %1 m/s: the streaks hardly move", _x], vectorMagnitude _velocity < 0.4, _velocity] call autotest_fnc_check;
+        } forEach [0.1, 0];
+
+        setWind [_windBefore select 0, _windBefore select 1, true];
+        call autotest_helper_fnc_checkNoStreamers;
+    }, 60],
+
+    ["The wind doesn't move a streak in flight", {
+        // One particle with the values of the class, and a script that tells where it is. The wind turns by 90 degrees while it flies
+        private _windBefore = wind;
+        private _config = configFile >> "CfgCloudlets" >> SAND;
+        private _fnc_fly = {
+            params ["_rubbing"];
+            [10, 90] call autotest_helper_fnc_blowingWind;
+            private _start = getPosASL player vectorAdd [0, 5, 2];
+            private _direction = vectorNormalized [wind select 0, wind select 1, 0];
+            private _velocity = [wind select 0, wind select 1, 0];
+            autotest_particles = [];
+            drop [
+                [getText (_config >> "particleShape"), 1, 0, 1, 0], "", "SpaceObject",
+                0.5, 6, ASLToAGL _start, _velocity,
+                0, getNumber (_config >> "weight"), getNumber (_config >> "volume"), _rubbing,
+                [1], [[1, 1, 1, 1]], [1], 0, 0,
+                "helpers\particle.sqf", "helpers\particle.sqf", "", 0, false, -1, [[0, 0, 0, 0]],
+                [_direction, [0, 0, 1]]
+            ];
+            uiSleep 1;
+            private _isTurned = [10, 180] call autotest_helper_fnc_blowingWind;
+            uiSleep 6;
+            // metres along the axis, metres away from it, metres up
+            private _flight = autotest_particles apply {
+                private _way = (AGLToASL _x) vectorDiff _start;
+                private _along = [_way select 0, _way select 1, 0] vectorDotProduct _direction;
+                [_along, vectorMagnitude ([_way select 0, _way select 1, 0] vectorDiff (_direction vectorMultiply _along)), _way select 2]
+            };
+            autotest_particles = nil;
+            [format ["rubbing %1, wind %2 m/s: [along, aside, up] every 0.5 s: %3", _rubbing, vectorMagnitude _velocity, _flight]] call autotest_fnc_log;
+            [_flight, _isTurned, vectorMagnitude _velocity]
+        };
+
+        ["rubbing of the class", getNumber (_config >> "rubbing"), 0] call autotest_fnc_checkEqual;
+        ([0] call _fnc_fly) params ["_flight", "_isTurned", "_speed"];
+        ["condition: the wind has turned", _isTurned] call autotest_fnc_check;
+        ["condition: the particle tells where it is", count _flight > 8, count _flight] call autotest_fnc_check;
+        private _aside = selectMax ([0] + (_flight apply { _x select 1 }));
+        ["it stays on its axis", _aside < 0.2, _aside] call autotest_fnc_check;
+        private _along = selectMax ([0] + (_flight apply { _x select 0 }));
+        ["it keeps its speed for 6 s", abs (_along / (6 * _speed) - 1) < 0.1, _along / (6 * _speed)] call autotest_fnc_check;
+        // a streak is only 0.1 m above the ground
+        private _up = selectMax ([0] + (_flight apply { abs (_x select 2) }));
+        ["it keeps its height", _up < 0.1, _up] call autotest_fnc_check;
+
+        // the same with rubbing, or the test above would say nothing
+        ([5] call _fnc_fly) params ["_flightBefore"];
+        private _asideBefore = selectMax ([0] + (_flightBefore apply { _x select 1 }));
+        ["condition: with rubbing the wind takes it along", _asideBefore > 5, _asideBefore] call autotest_fnc_check;
+
+        setWind [_windBefore select 0, _windBefore select 1, true];
     }, 60],
 
     ["Particles of the night", {
