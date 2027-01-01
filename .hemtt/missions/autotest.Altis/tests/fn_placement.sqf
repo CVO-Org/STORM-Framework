@@ -296,10 +296,33 @@ autotest_helper_fnc_placementUnregister = {
         private _east = [40, 0, 0] call autotest_helper_fnc_placementUnit;
         private _both = [_west, _east];
         ["groupRadius: without it, the radius counts and they share their places", count ([_both, [], 0] call _fnc_pick), 3] call autotest_fnc_checkEqual;
-        private _apart = [_both, [], 0, [["groupRadius", 50]]] call _fnc_pick;
+
+        // only the places at both ends: each is within the radius of one of them, and too far away for the other
+        private _small = [["groupRadius", 50]];
+        private _everywhere = autotest_placementFound;
+        autotest_placementFound = (_everywhere select [0, 9]) + (_everywhere select [33, 7]);
+        private _apart = [_both, [], 0, _small] call _fnc_pick;
         private _ofWest = { (_x select 0) distance2D _west < (_x select 0) distance2D _east } count _apart;
         ["groupRadius: with a smaller one, each has places of its own", [count _apart, _ofWest], [6, 3]] call autotest_fnc_checkEqual;
         ["groupRadius: the places are still picked within the radius", autotest_placementAsked, [[100, 9], [100, 9]]] call autotest_fnc_checkEqual;
+
+        // only the places in the middle, within the radius of both
+        autotest_placementFound = _everywhere select [11, 19];
+        private _shared = [_both, [], 0, _small] call _fnc_pick;
+        ["groupRadius: places near both count for both", count _shared, 3] call autotest_fnc_checkEqual;
+        ["groupRadius: and no more are looked for", autotest_placementAsked, [[100, 9]]] call autotest_fnc_checkEqual;
+
+        // one of the two groups is always the first in the loop
+        private _ofOne = _everywhere select [11, 3] apply { [_x, "data", 1000] };
+        private _ofOther = _everywhere select [27, 3] apply { [_x, "data", 1000] };
+        ["groupRadius: what a group keeps counts for the other one", [_ofOne, _ofOther] apply { [_both, _x, 1, _small] call _fnc_pick }, [_ofOne, _ofOther]] call autotest_fnc_checkEqual;
+        ["groupRadius: too many near both, but not too many of their own: all stay", count ([_both, _ofOne + _ofOther, 1, _small] call _fnc_pick), 6] call autotest_fnc_checkEqual;
+
+        // a lone player may have 1 and a group of 4 may have 3. The lone one loses 2 of 3 places, so the others get 2
+        private _four = [_east] + ([[40, 3, 0], [40, -3, 0], [43, 0, 0]] apply { _x call autotest_helper_fnc_placementUnit });
+        private _afterTrim = [[_west] + _four, _ofOne, 1, _small + [["loneShare", 0.34]]] call _fnc_pick;
+        ["groupRadius: places that were just dropped don't count", [count _afterTrim, count (_afterTrim arrayIntersect _ofOne)], [3, 1]] call autotest_fnc_checkEqual;
+        autotest_placementFound = _everywhere;
 
         // adding
         private _more = [["count", 5], ["stepMax", 2]];
@@ -331,6 +354,64 @@ autotest_helper_fnc_placementUnregister = {
         call autotest_helper_fnc_placementDelete;
         autotest_placementFound = nil;
         autotest_placementAsked = nil;
+    }],
+
+    ["Many groups next to each other", {
+        // 6 lone players in a row, 30 m apart: a group each, but every place is within the radius of several of them
+        private _targets = [-75, -45, -15, 15, 45, 75] apply { [_x, 0, 0] call autotest_helper_fnc_placementUnit };
+        autotest_placementFound = [];
+        // none of them is exactly in the middle between two players
+        for "_i" from 0 to 80 do {
+            { autotest_placementFound pushBack ([-201 + _i * 5, _x, 0] call autotest_helper_fnc_placementPlace) } forEach [20, -20];
+        };
+        private _definition = createHashMapFromArray [
+            ["findPlaces", { autotest_placementFound apply { [_x, "data"] } }],
+            ["isValid",    { true }]
+        ];
+        private _request = createHashMapFromArray [
+            ["count", 5], ["stepMax", 1], ["radius", 100], ["groupRadius", 20], ["distanceMin", 10], ["lifeMin", 1000], ["lifeMax", 1000]
+        ];
+        ["each player is a group", count ([_targets, 20] call storm_core_placement_fnc_groupTargets), 6] call autotest_fnc_checkEqual;
+        private _fnc_near = {
+            params ["_list", "_unit"];
+            { (_x select 0) distance2D _unit <= 100 } count _list
+        };
+
+        private _list = [];
+        private _tooMany = [];
+        private _lost = 0;
+        private _runs = 0;
+        // 5 runs are enough, one more shows that nothing changes
+        for "_t" from 1 to 20 do {
+            private _next = [_targets, _request, _list, _definition, _t] call storm_core_placement_fnc_selectPlaces;
+            _lost = _lost + count (_list - _next);
+            {
+                private _place = _x select 0;
+                private _distances = _targets apply { _x distance2D _place };
+                private _near = [_list, _targets select (_distances find selectMin _distances)] call _fnc_near;
+                if ( _near >= 5 ) then { _tooMany pushBack [_t, _place, _near] };
+            } forEach (_next - _list);
+            if ( _next isEqualTo _list ) then { break };
+            _list = _next;
+            _runs = _t;
+        };
+        ["it comes to an end", _runs <= 5, _runs] call autotest_fnc_check;
+        ["nobody gets a new place with 5 within the radius", _tooMany, []] call autotest_fnc_checkEqual;
+        ["no place is lost on the way", _lost, 0] call autotest_fnc_checkEqual;
+        private _counts = _targets apply { [_list, _x] call _fnc_near };
+        ["at least 5 within the radius of everyone", selectMin _counts >= 5, _counts] call autotest_fnc_check;
+        ["far fewer than 5 for each of the 6", count _list <= 15, count _list] call autotest_fnc_check;
+
+        private _isStable = true;
+        for "_t" from 21 to 40 do {
+            private _order = +_targets;
+            if ( _t % 2 isEqualTo 0 ) then { reverse _order };
+            if ( ([_order, _request, _list, _definition, _t] call storm_core_placement_fnc_selectPlaces) isNotEqualTo _list ) then { _isStable = false };
+        };
+        ["then it stays like this", _isStable] call autotest_fnc_check;
+
+        call autotest_helper_fnc_placementDelete;
+        autotest_placementFound = nil;
     }],
 
     ["Sending the list", {

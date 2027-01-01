@@ -1077,14 +1077,14 @@ Fires burn around the players for a while, then others start elsewhere (Zorn, 20
 
 | Entry of a preset | Meaning | `Firestorm` | `Wildfire` |
 |---|---|---|---|
-| `maxFires` | Fires for every group of players at intensity 1, also for a lone player | 10 | 6 |
+| `maxFires` | Fires around every group of players at intensity 1, also for a lone player | 10 | 6 |
 | `plantShare` | Share of the fires that burn in a tree or a bush | 0.35 | 0.5 |
 | `largeShare` | Share of the other ones that are large. The rest burns flat in the grass | 0.5 | 0 |
 | `radius`, `distanceMin` | Metres around a player in which fires start, and none closer than that | 300, 50 | 120, 20 |
 | `lifeMin`, `lifeMax` | Seconds a fire burns | 60, 300 | 60, 300 |
 
 - **The server picks the places,** every 2 seconds, so all players see the same fires. Choice, list and showing are those of the [shared placement](#shared-placement), with the type `fires`. Flames, smoke, embers and lights are local.
-- **Around whom:** the [rule for all placed effects](#around-whom). Players within half the `radius` of each other are a group and share their fires. With the whole `radius`, two players with a few hundred metres between them would get only half as many.
+- **Around whom:** the [rule for all placed effects](#around-whom). Players within half the `radius` of each other are a group and share their fires. With the whole `radius`, two players with a few hundred metres between them would get only half as many. Where the areas of several groups overlap, their fires count together: a group only gets a new one while fewer than `maxFires` are within `radius` of its first player, no matter whose they are. Otherwise a player between many groups would have the fires of all of them.
 - **One after the other:** a group gets at most one new fire every 2 seconds. When it has too many because the storm gets weaker, they go out at the same pace, first the ones that would end soonest. A fire also goes out when its time is over or when no player is within 1.5 times `radius`.
 - **Where:** a plant of the terrain within 40 m of a random place, or the ground. Flat fires need a ground where grass grows and no road. A plant from 4 m height on burns in its crown.
 - **Embers** fly up from every fire, live for about 25 seconds and go far with the wind.
@@ -1653,7 +1653,7 @@ An effect only brings its rule for a place ("the crown of a tree", "open ground 
 - In preInit, on every machine, it registers a type with `storm_core_placement_fnc_register`: a HashMap with code and a few numbers. The header of that function describes every key.
 - **Server:** `getRequest` says what is wanted in this tick (number, radius, distance, lifetime, more areas, see `storm_core_placement_fnc_selectPlaces`), `findPlaces` is the rule for a place and gets the request too, with any keys the effect adds for itself, `isNeeded` keeps the loop alive. Optional: `isValid` drops a place early, `getList` changes what is sent, `onStop` cleans up.
 - **Client:** `show` and `hide`. Optional: `getState` decides whether a place is shown and when it is shown anew, `afterTick` is where an effect keeps to its limit.
-- Two keys of the request are optional. `groupRadius` is the distance within which players share their places, normally `radius`. `stepMax` is how many places a group gets in one tick, or loses because it has too many, normally without a limit.
+- Two keys of the request are optional. `groupRadius` is the distance within which players share their places, normally `radius`. With a smaller one the areas of groups overlap, so the places of other groups within `radius` count too before a group gets a new one. It only holds back new places. What a group loses still depends on its own places alone, so nothing flickers. `stepMax` is how many places a group gets in one tick, or loses because it has too many, normally without a limit.
 - `storm_core_placement_fnc_startLoop` starts the loop when the effect is needed. The loops of the server and the client end by themselves.
 - A place is an object or a position ASL. The list of each type is one JIP event with its own ID, `storm_core_placement_list_<type>`. An empty list takes it away, so a client that joins later gets nothing.
 - **Single events** like a strike need no type: `getTargets` and `groupTargets` are enough.
