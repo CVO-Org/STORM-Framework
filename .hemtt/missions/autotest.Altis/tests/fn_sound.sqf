@@ -108,6 +108,9 @@ autotest_helper_fnc_soundStorm = {
     }, 130],
 
     ["Presets", {
+        // the presets follow the wind: with a strong one, only the storm sets the intensity. Until the suite puts it back
+        [60] call autotest_helper_fnc_windSignal;
+
         // storms of this suite, the effect presets are the real ones
         storm_core_classCache = createHashMap;
         {
@@ -152,8 +155,10 @@ autotest_helper_fnc_soundStorm = {
             private _preset = ["CfgStorm_EffectPresets", _x] call storm_core_fnc_getPreset;
             [_x + ": stackable slot", ([_x] call storm_core_fnc_resolveEffectPreset) param [1, ""], "sound_" + _x] call autotest_fnc_checkEqual;
 
-            private _missing = ["distancemin", "distancemax", "pausemin", "pausemax", "volume", "intensitystart", "interval"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
+            private _missing = ["distancemin", "distancemax", "pausemin", "pausemax", "volume", "intensitystart", "interval", "signalmin", "signalmax"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
             [_x + ": all values are numbers", _missing, []] call autotest_fnc_checkEqual;
+
+            [_x + ": follows the wind", _preset get "signal", ["wind", ""] select (_x isEqualTo "storm_fx_sound_AmbienceHail")] call autotest_fnc_checkEqual;
 
             private _sounds = _preset get "sounds";
             [_x + ": has sounds", count _sounds > 1, _sounds] call autotest_fnc_check;
@@ -326,15 +331,16 @@ autotest_helper_fnc_soundStorm = {
     }, 40],
 
     ["Gusts only in stronger wind", {
-        // silent up to intensity 0.4
-        ["sound_Gusts", 0, 0.3] call storm_core_fnc_request;
+        // silent up to 8 m/s, however strong the storm is
+        [7] call autotest_helper_fnc_windSignal;
+        ["sound_Gusts", 0, 1] call storm_core_fnc_request;
         uiSleep 2;
         ["the slot exists", call autotest_helper_fnc_soundSlots, [SLOT("Gusts")]] call autotest_fnc_checkEqual;
         private _new = [{ [SLOT("Gusts")] call autotest_helper_fnc_soundPlays }, 6] call autotest_fnc_waitFor;
         ["no gust in weak wind", _new, false] call autotest_fnc_checkEqual;
 
         // at intensity 1 the pause is 7.4 seconds at most, also for the first gust
-        ["sound_Gusts", 0, 1] call storm_core_fnc_request;
+        [60] call autotest_helper_fnc_windSignal;
         private _start = CBA_missionTime;
         ["a gust in strong wind", [{ [SLOT("Gusts")] call autotest_helper_fnc_soundPlays }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
         [format ["first gust after %1 s", CBA_missionTime - _start]] call autotest_fnc_log;
@@ -404,8 +410,7 @@ autotest_helper_fnc_soundStorm = {
         ["wind at 0",            [_wind, 0, 0],         0   ] call _check;
         ["wind at a half",       [_wind, 0.5, 0],       0.9 ] call _check;
         ["wind at 1",            [_wind, 1, 0],         1.8 ] call _check;
-        ["hurricane at a half",  [_hurricane, 0.5, 0],  0   ] call _check;
-        ["hurricane at 0.75",    [_hurricane, 0.75, 0], 0.7 ] call _check;
+        ["hurricane at a half",  [_hurricane, 0.5, 0],  0.7 ] call _check;
         ["inside a building",    [_wind, 1, 1],         0.72] call _check;
 
         ["storm_fx_sound_set_volume", 0.5, 0, "client"] call CBA_settings_fnc_set;
@@ -415,19 +420,21 @@ autotest_helper_fnc_soundStorm = {
 
     ["2D layers overlap and stop with the storm", {
         ["sound_Ambience", ["AmbienceWind", "AmbienceHurricane"]] call autotest_helper_fnc_soundStorm;
-        ["sound_Ambience", 0, 0.4] call storm_core_fnc_request;
+        // the roar starts at 16 m/s
+        [12] call autotest_helper_fnc_windSignal;
+        ["sound_Ambience", 0, 1] call storm_core_fnc_request;
         uiSleep 1.5;
         private _first = [SLOT("AmbienceWind"), "playing"] call autotest_helper_fnc_soundValue;
         ["the wind plays at once", count _first, 1] call autotest_fnc_checkEqual;
         ["the game knows the sound", soundParams (_first select 0) isNotEqualTo []] call autotest_fnc_check;
-        // volume 0.72 in the command, 1 in CfgSounds
+        // volume 1 in the command and in CfgSounds
         [format ["parameters of the sound: %1", soundParams (_first select 0)]] call autotest_fnc_log;
-        ["the hurricane is silent at 0.4", [SLOT("AmbienceHurricane"), "playing"] call autotest_helper_fnc_soundValue, []] call autotest_fnc_checkEqual;
+        ["the hurricane is silent at 12 m/s", [SLOT("AmbienceHurricane"), "playing"] call autotest_helper_fnc_soundValue, []] call autotest_fnc_checkEqual;
         ["a timer for each layer", call autotest_helper_fnc_soundTimers, 2] call autotest_fnc_checkEqual;
 
-        ["sound_Ambience", 0, 1] call storm_core_fnc_request;
+        [60] call autotest_helper_fnc_windSignal;
         private _joined = [{ ([SLOT("AmbienceHurricane"), "playing"] call autotest_helper_fnc_soundValue) isNotEqualTo [] }, 4] call autotest_fnc_waitFor;
-        ["it joins in at 1", _joined] call autotest_fnc_check;
+        ["it joins in when the wind gets stronger", _joined] call autotest_fnc_check;
 
         private _overlap = [{ count ([SLOT("AmbienceWind"), "playing"] call autotest_helper_fnc_soundValue) isEqualTo 2 }, 17] call autotest_fnc_waitFor;
         ["the next section starts before the first one ends", _overlap && { soundParams (_first select 0) isNotEqualTo [] }] call autotest_fnc_check;
@@ -495,6 +502,9 @@ autotest_helper_fnc_soundStorm = {
     }],
 
     ["Shelter from the wind", {
+        // the tests before had a fixed wind
+        [] call autotest_helper_fnc_windSignal;
+
         ["on foot in the open", [player] call storm_fx_sound_fnc_getInside, 0] call autotest_fnc_checkEqual;
 
         {

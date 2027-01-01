@@ -39,7 +39,8 @@ if ( player isNotEqualTo GVAR(unit) || { !alive player } ) then {
     GVAR(delayed) = false;
 };
 
-([] call FUNC(getSource)) params ["_rate", "_preset", "_intensity"];
+([] call FUNC(getSource)) params ["", ["_preset", createHashMap], ["_intensity", 0]];
+private _rate = _intensity * (_preset getOrDefault ["irritation", 0]);
 GVAR(preset) = _preset;
 
 private _canBlink = [] call FUNC(canBlink);

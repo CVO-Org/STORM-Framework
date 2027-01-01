@@ -1,14 +1,10 @@
-// Background: falling leaves without a storm, whenever the wind is strong enough. The server decides, so it is the same for everyone
+// Background: falling leaves without a storm, whenever the wind is strong enough (preset storm_sfx_leaves_Wind). The server decides, so it is the same for everyone
 [
     QSET(background),
-    "LIST",
+    "CHECKBOX",
     SETLSTRING(background),
     [LSTRING(set_cat_main)],
-    [
-        ["", QGVAR(Breeze), QGVAR(Storm)],
-        [LSTRING(set_background_off), LSTRING(preset_Breeze), LSTRING(preset_Storm)],
-        0
-    ],
+    false,
     1,
     { if ( isServer ) then { [PLACES] call EFUNC(core_placement,startLoop) } }
 ] call CBA_fnc_addSetting;

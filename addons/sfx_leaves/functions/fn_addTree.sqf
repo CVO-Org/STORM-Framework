@@ -13,7 +13,7 @@
 *
 * Arguments:
 * 0: Tree <OBJECT>
-* 1: Effect preset <STRING> (default: "storm_sfx_leaves_Breeze")
+* 1: Effect preset <STRING> (default: "storm_sfx_leaves_Wind")
 * 2: Intensity, 0..1 <NUMBER> (default: 1)
 * 3: Seconds, -1 until the mission ends <NUMBER> (default: -1)
 * 4: Helper object, the leaves stop when it is deleted <OBJECT> (default: objNull)
@@ -22,12 +22,12 @@
 * None
 *
 * Example:
-* [cursorObject, "storm_sfx_leaves_Storm", 0.5, 600] call storm_sfx_leaves_fnc_addTree
+* [cursorObject, "storm_sfx_leaves_Wind", 0.5, 600] call storm_sfx_leaves_fnc_addTree
 *
 * Public: Yes
 */
 
-params [ ["_tree", objNull, [objNull]], ["_name", QGVAR(Breeze), [""]], ["_intensity", 1, [0]], ["_duration", -1, [0]], ["_helper", objNull, [objNull]] ];
+params [ ["_tree", objNull, [objNull]], ["_name", QGVAR(Wind), [""]], ["_intensity", 1, [0]], ["_duration", -1, [0]], ["_helper", objNull, [objNull]] ];
 
 if ( !isServer ) exitWith { [QGVAR(addTree), _this] call CBA_fnc_serverEvent };
 

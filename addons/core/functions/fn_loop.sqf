@@ -4,6 +4,7 @@
 * Author: Zorn
 * Every machine: one run of the effect loop, once per second while there is a storm.
 * Compares the state with the effects that are active on this machine, calls the effect functions and cleans up after the last slot.
+* A preset with a signal is as strong as the signal makes it, but never stronger than the storm.
 *
 * Notes:
 * - storm_core_activeSlots holds slot ID -> [effect, effect preset, revision of the last onApply].
@@ -54,7 +55,7 @@ private _slots = createHashMap;
     // not the job of this machine, or there is no player unit yet: the next run tries again
     if !( [_effect] call FUNC(canRunEffect) ) then { continue };
 
-    private _intensity = [_state, _slot] call FUNC(getIntensity);
+    private _intensity = ([_state, _slot] call FUNC(getIntensity)) min ([["CfgStorm_EffectPresets", _effectPreset] call FUNC(loadClass)] call FUNC(getSignalIntensity));
 
     private _active = GVAR(activeSlots) getOrDefault [_slot, ["", "", -1]];
     if ( (_active select 2) isNotEqualTo _revision ) then {

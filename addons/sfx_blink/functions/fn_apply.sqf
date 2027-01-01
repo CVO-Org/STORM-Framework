@@ -6,7 +6,7 @@
 * through the slot, the timer decides when the player blinks.
 *
 * Notes:
-* - storm_sfx_blink_slots holds slot ID -> HashMap with the values of the slot. Normally there is only the slot "blink".
+* - storm_sfx_blink_slots holds slot ID -> [effect preset, values, intensity]. Normally there is only the slot "blink".
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -26,9 +26,6 @@ params ["_slot", "_name", "_intensity"];
 
 if ( isNil QGVAR(slots) ) then { GVAR(slots) = createHashMap };
 
-GVAR(slots) set [_slot, createHashMapFromArray [
-    ["preset",    [_name] call FUNC(getValues)],
-    ["intensity", _intensity]
-]];
+GVAR(slots) set [_slot, [_name, [_name] call FUNC(getValues), _intensity]];
 
 [] call FUNC(startTick);

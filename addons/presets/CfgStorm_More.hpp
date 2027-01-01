@@ -90,7 +90,7 @@
         lightning[] = {QEGVAR(sfx_lightning,Approaching), QEGVAR(sfx_lightning,Lethal_Rare)};
         interference = QEGVAR(sfx_interference,Light);
         interference_coef = 0.3;
-        leaves = QEGVAR(sfx_leaves,Storm);
+        leaves = QEGVAR(sfx_leaves,Wind);
         debris[] = {QEGVAR(sfx_debris,Debris)};
         debris_coef = 0.2;
     };
@@ -105,7 +105,7 @@
         sounds[] = {QEGVAR(fx_sound,WindBursts)};
         ai_skill = QEGVAR(sfx_skill,reducedVisibility);
         ai_skill_coef = 0.2;
-        leaves = QEGVAR(sfx_leaves,Storm);
+        leaves = QEGVAR(sfx_leaves,Wind);
         blink = QEGVAR(sfx_blink,Wind);
         debris[] = {QEGVAR(sfx_debris,Debris)};
         debris_coef = 0.5;
@@ -142,7 +142,7 @@
         lightning[] = {QEGVAR(sfx_lightning,Approaching)};
         lightning_coef = 0.3;
         blink = QEGVAR(sfx_blink,Wind);
-        leaves = QEGVAR(sfx_leaves,Storm);
+        leaves = QEGVAR(sfx_leaves,Wind);
         leaves_coef = 0.6;
 
         class modifiers {
@@ -169,7 +169,9 @@
         };
         ai_skill = QEGVAR(sfx_skill,reducedVisibility);
         ai_skill_coef = 0.8;
-        leaves = QEGVAR(sfx_leaves,Storm);
+        // the heavy rain brings them down, there is hardly any wind
+        leaves = QEGVAR(sfx_leaves,Wind);
+        leaves_signal = "";
         leaves_coef = 0.6;
         lightning[] = {QEGVAR(sfx_lightning,Distant)};
         lightning_coef = 0.5;
@@ -192,7 +194,7 @@
         ai_skill = QEGVAR(sfx_skill,reducedVisibility);
         lightning[] = {QEGVAR(sfx_lightning,Approaching), QEGVAR(sfx_lightning,NonLethal_Frequent)};
         debris[] = {QEGVAR(sfx_debris,Debris)};
-        leaves = QEGVAR(sfx_leaves,Storm);
+        leaves = QEGVAR(sfx_leaves,Wind);
         blink = QEGVAR(sfx_blink,Wind);
         interference = QEGVAR(sfx_interference,Light);
         interference_coef = 0.3;
@@ -310,7 +312,7 @@
         ai_skill_coef = 0.8;
         lightning[] = {QEGVAR(sfx_lightning,NonLethal_Frequent), QEGVAR(sfx_lightning,Lethal), QEGVAR(sfx_lightning,Distant)};
         interference = QEGVAR(sfx_interference,Heavy);
-        leaves = QEGVAR(sfx_leaves,Storm);
+        leaves = QEGVAR(sfx_leaves,Wind);
         leaves_coef = 0.5;
     };
 
@@ -328,7 +330,8 @@
         };
         ai_skill = QEGVAR(sfx_skill,reducedVisibility);
         blink = QEGVAR(sfx_blink,Sand);
-        leaves = QEGVAR(sfx_leaves,Breeze);
+        leaves = QEGVAR(sfx_leaves,Wind);
+        leaves_coef = 0.5;
         exposure = QEGVAR(fx_post,Exposure_Smoke);
         fires = QEGVAR(sfx_fires,Wildfire);
     };
@@ -356,5 +359,6 @@
         blink_coef = 0.5;
         fires = QEGVAR(sfx_fires,Firestorm);
         lightning[] = {QEGVAR(sfx_lightning,Distant), QEGVAR(sfx_lightning,Dry)};
-        leaves = QEGVAR(sfx_leaves,Breeze);
+        leaves = QEGVAR(sfx_leaves,Wind);
+        leaves_coef = 0.5;
     };

@@ -321,7 +321,7 @@ private _hasTrees = count _trees isEqualTo TREES;
 if ( _hasTrees ) then {
     ["N04", "INFO", format ["2P trees | on %1, %2 m from the start", worldName, round (_start distance2D _site)]] call mptest_fnc_log;
     [_player1] call _fnc_toTrees;
-    { [_x, "storm_sfx_leaves_Storm", 1] call storm_sfx_leaves_fnc_addTree } forEach _trees;
+    { [_x, "storm_sfx_leaves_Wind", 1] call storm_sfx_leaves_fnc_addTree } forEach _trees;
 } else {
     ["N04", "INFO", format ["2P skipped | %1 has no safe place with %2 trees within %3 m", worldName, TREES, SEARCH_RADIUS]] call mptest_fnc_log;
 };

@@ -14,8 +14,7 @@ class CfgStorm_Effects {
             ENTRY_NUMBER(darkness,0,1,0.05,"");
             ENTRY_NUMBER(blur,0,10,0.1,"");
             ENTRY_NUMBER(gogglesDust,0,100,0.1,"/s");
-            ENTRY_NUMBER(windMin,0,60,0.5,"m/s");
-            ENTRY_NUMBER(windMax,0,60,0.5,"m/s");
+            ENTRY_SIGNAL;
         };
     };
 };
@@ -38,9 +37,10 @@ class CfgStorm_EffectPresets {
         // 0 for none
         gogglesDust = 0;
 
-        // Background (setting without a storm): wind in m/s at which the irritation is 0 and the full value of the preset
-        windMin = 6;
-        windMax = 15;
+        // value of the world that the irritation follows, and where it is 0 and the full value of the preset. "": only the storm counts
+        signal = "";
+        signalMin = 6;
+        signalMax = 15;
     };
 
 
@@ -65,5 +65,6 @@ class CfgStorm_EffectPresets {
         scope = 2;
         irritation = 0.5;
         darkness = 0.85;
+        signal = "wind";
     };
 };

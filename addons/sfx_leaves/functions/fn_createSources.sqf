@@ -23,7 +23,7 @@
 * [[particle source, interval without the limit]], empty if there is nothing to drop <ARRAY>
 *
 * Example:
-* [cursorObject, "storm_sfx_leaves_Breeze", 1, "leaves"] call storm_sfx_leaves_fnc_createSources
+* [cursorObject, "storm_sfx_leaves_Wind", 1, "leaves"] call storm_sfx_leaves_fnc_createSources
 *
 * Public: No
 */

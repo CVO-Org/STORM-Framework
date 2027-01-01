@@ -52,8 +52,10 @@ if ( isNil "_visibility" ) then {
     { _visibility = _visibility min ([(getPosASL _x) select 2] call EFUNC(core,getVisibility)) } forEach _targets;
 };
 
-private _radius = _values get "radius";
-private _margin = 1;
+private _radiusMax = _values get "radiusmax";
+private _radius = linearConversion [0, 1, _intensity, _values get "radiusmin", _radiusMax, true];
+// trees that drop leaves already stay when a gust is over and the radius gets smaller
+private _margin = (_radiusMax / _radius) max 1;
 private _upwind = [];
 if ( _visibility < _radius ) then {
     _radius = _radius min (_visibility max FOG_RADIUS_MIN);

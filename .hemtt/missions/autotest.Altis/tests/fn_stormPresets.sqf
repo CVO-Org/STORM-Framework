@@ -166,6 +166,8 @@ autotest_presets_fnc_remember = {
 };
 
 autotest_presets_fnc_createUnit = {
+    // as strong as the effects that follow the wind can get, so only the storm decides. The wind itself takes its time
+    [60] call autotest_helper_fnc_windSignal;
     private _unit = createGroup [west, true] createUnit ["B_Soldier_F", autotest_base vectorAdd [50, 50, 0], [], 20, "NONE"];
     _unit setSkill ["spotDistance", 0.8];
     // some storms have lethal strikes
@@ -177,6 +179,7 @@ autotest_presets_fnc_createUnit = {
 // everything of every effect is gone, and weather, fog and AI are as before
 autotest_presets_fnc_checkClean = {
     params ["_before", "_unit", ["_hasWeather", true]];
+    [] call autotest_helper_fnc_windSignal;
     // also takes away the marks on the ground, which would stay for up to 10 minutes
     [8] call autotest_helper_fnc_checkClean;
     // What a strike has set on fire goes on for up to 3 minutes after the storm. Only now: until the storm has ended, a strike can start
@@ -334,7 +337,32 @@ autotest_presets_fnc_checkValues = {
         } forEach ["streamers", "plumes"];
         _sources = allMissionObjects "#particlesource" - _others;
     };
+    // A deleted source is still in the game until the next frame, and bursts end all the time. Afterwards it is null, a real leftover isn't
+    private _frame = diag_frameNo;
+    waitUntil { diag_frameNo > _frame + 1 };
+    _sources = _sources select { !isNull _x };
     ["all sources of the presets in the game, and no others", count _sources, _expectedSources] call autotest_fnc_checkEqual;
+    // whose are they? The class of a source can't be read, so the log says which places of the effects are close to it
+    if ( count _sources isNotEqualTo _expectedSources ) then {
+        isNil {
+            private _own = [];
+            { _own append ((_y select 2) apply { _x select 0 }) } forEach (missionNamespace getVariable ["storm_fx_particle_sources", createHashMap]);
+            [format ["%1 sources of the presets, debris %2, strikes that burn %3", count _own, count (missionNamespace getVariable ["storm_sfx_debris_objects", []]), count (missionNamespace getVariable ["storm_sfx_lightning_fires", []])]] call autotest_fnc_log;
+            {
+                private _source = _x;
+                private _near = [];
+                {
+                    private _distances = (_y getOrDefault ["list", []]) apply {
+                        private _place = _x select 0;
+                        if ( _place isEqualType objNull ) then { _place = getPosASL _place };
+                        round ((getPosASL _source) vectorDistance _place)
+                    };
+                    if ( _distances isNotEqualTo [] ) then { _near pushBack format ["%1 %2 m", _x, selectMin _distances] };
+                } forEach (missionNamespace getVariable ["storm_core_placement_client", createHashMap]);
+                [format ["extra source: %1 at %2 (ASL), %3 m from the player, attached to %4, nearest places: %5", _source, getPosASL _source, round (_source distance player), attachedTo _source, _near joinString ", "]] call autotest_fnc_log;
+            } forEach (_sources - _own);
+        };
+    };
 
     ["sounds", ["storm_fx_sound_slots"] call autotest_presets_fnc_slots, ["sound", _sounds] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
     private _soundIntensity = (values (missionNamespace getVariable ["storm_fx_sound_slots", createHashMap])) apply { _x get "intensity" };

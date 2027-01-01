@@ -31,7 +31,7 @@ private _interval = _preset get "interval";
 private _intensity = _data get "intensity";
 private _state = missionNamespace getVariable [QEGVAR(core,state), createHashMap];
 if ( _slot in (_state getOrDefault ["slots", createHashMap]) ) then {
-    _intensity = [_state, _slot, CBA_missionTime + _interval / 2] call EFUNC(core,getIntensity);
+    _intensity = ([_state, _slot, CBA_missionTime + _interval / 2] call EFUNC(core,getIntensity)) min ([_preset] call EFUNC(core,getSignalIntensity));
 };
 
 private _inside = [[] call EFUNC(core,getFollowObject)] call FUNC(getInside);

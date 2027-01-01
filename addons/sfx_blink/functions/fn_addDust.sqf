@@ -23,7 +23,10 @@
 */
 
 private _rate = 0;
-{ _rate = _rate max (((_y get "preset") getOrDefault ["gogglesdust", 0]) * (_y get "intensity")) } forEach GETMGVAR(slots,createHashMap);
+{
+    _y params ["", "_values", "_intensity"];
+    _rate = _rate max ((_values getOrDefault ["gogglesdust", 0]) * _intensity);
+} forEach GETMGVAR(slots,createHashMap);
 if ( _rate <= 0 ) exitWith {};
 
 if (

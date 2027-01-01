@@ -13,14 +13,14 @@ class CfgStorm_Effects {
 
         class entries {
             ENTRY_NUMBER(maxTrees,0,50,1,"");
-            ENTRY_NUMBER(radius,10,500,5,"m");
+            ENTRY_NUMBER(radiusMin,10,500,5,"m");
+            ENTRY_NUMBER(radiusMax,10,500,5,"m");
             ENTRY_NUMBER(distanceMin,0,100,1,"m");
             ENTRY_NUMBER(lifeMin,1,600,1,"s");
             ENTRY_NUMBER(lifeMax,1,600,1,"s");
-            ENTRY_NUMBER(windMin,0,60,0.5,"m/s");
-            ENTRY_NUMBER(windMax,0,60,0.5,"m/s");
             ENTRY_NUMBER(intervalMin,0.01,60,0.01,"s");
             ENTRY_NUMBER(intervalMax,0.01,60,0.01,"s");
+            ENTRY_SIGNAL;
 
             // CfgCloudlets can't change while the game runs, and a mission can't add classes there. "" drops nothing
             class leaves {
@@ -41,21 +41,23 @@ class CfgStorm_EffectPresets {
 
         // Trees with falling leaves around a group of players at intensity 1. A lone player gets half of them,
         // a group of 4 or more all of them. 0 at intensity 0
-        maxTrees = 6;
-        // metres around a player in which trees are chosen, and no tree closer than distanceMin
-        radius = 80;
+        maxTrees = 12;
+        // metres around a player in which trees are chosen, near intensity 0 and at 1, and no tree closer than distanceMin
+        radiusMin = 80;
+        radiusMax = 120;
         distanceMin = 5;
         // seconds a tree drops leaves before another one takes over. Every tree gets a random time in between
-        lifeMin = 20;
-        lifeMax = 60;
-
-        // Without a storm (background setting): wind in m/s at which the intensity is 0 and 1
-        windMin = 4;
-        windMax = 12;
+        lifeMin = 15;
+        lifeMax = 50;
 
         // seconds between two leaves of a tree, at intensity 1 and near 0. A large crown drops more
-        intervalMin = 1.6;
-        intervalMax = 12;
+        intervalMin = 0.4;
+        intervalMax = 6;
+
+        // value of the world that the leaves follow, and where the intensity is 0 and 1. "": only the storm counts
+        signal = "";
+        signalMin = 4;
+        signalMax = 15;
 
         // CfgCloudlets class for each kind of plant, see CfgStorm_Trees.hpp. "" drops nothing from this kind
         leaves  = QGVAR(Leaf);
@@ -63,21 +65,9 @@ class CfgStorm_EffectPresets {
         bush    = QGVAR(Leaf_Small);
     };
 
-    // Autumn: a few trees drop leaves gently
-    class GVAR(Breeze): GVAR(base) {
+    // From a few leaves in a breeze to many in a storm
+    class GVAR(Wind): GVAR(base) {
         scope = 2;
-    };
-
-    // Storm: many trees, more leaves
-    class GVAR(Storm): GVAR(base) {
-        scope = 2;
-        maxTrees = 12;
-        radius = 120;
-        lifeMin = 10;
-        lifeMax = 40;
-        windMin = 8;
-        windMax = 20;
-        intervalMin = 0.4;
-        intervalMax = 6;
+        signal = "wind";
     };
 };

@@ -7,8 +7,8 @@
 * Author: Zorn
 * Function of the modules that give one tree falling leaves.
 * - Eden (storm_sfx_leaves_Tree): on the server, when the module is activated. A synchronised object comes first,
-*   otherwise the plant of the terrain nearest to the module. Preset, intensity and duration come from the attributes.
-* - Zeus (storm_sfx_leaves_Tree_Breeze, _Storm): on the machine of the Zeus. The nearest plant gets the preset of the
+*   otherwise the plant of the terrain nearest to the module. Intensity and duration come from the attributes.
+* - Zeus (storm_sfx_leaves_Tree_Few, _Many): on the machine of the Zeus. The nearest plant gets the intensity of the
 *   module until the mission ends. The module stays at the tree: when a Zeus deletes it, the leaves stop. If the plant
 *   already has leaves of a module, they are taken away together with both modules.
 *
@@ -36,17 +36,17 @@ if ( isNull _tree ) then {
     _tree = (nearestTerrainObjects [getPosATL _logic, ["TREE", "SMALL TREE", "BUSH"], SEARCH_RADIUS, true, true]) param [0, objNull];
 };
 
-private _zeusPreset = getText (configOf _logic >> QGVAR(preset));
+private _zeusIntensity = configOf _logic >> QGVAR(intensity);
 
 // Zeus
-if ( _zeusPreset isNotEqualTo "" ) exitWith {
+if ( isNumber _zeusIntensity ) exitWith {
     if ( isNull _tree ) then {
         [objNull, LLSTRING(module_noTree)] call BIS_fnc_showCuratorFeedbackMessage;
         deleteVehicle _logic;
     } else {
         // shows the Zeus which plant it is
         _logic setPosATL getPosATL _tree;
-        [QGVAR(toggleTree), [_tree, _zeusPreset, _logic]] call CBA_fnc_serverEvent;
+        [QGVAR(toggleTree), [_tree, getNumber _zeusIntensity, _logic]] call CBA_fnc_serverEvent;
     };
 };
 
@@ -58,8 +58,8 @@ if ( isNull _tree ) exitWith {
 private _duration = _logic getVariable ["Duration", 0];
 [
     _tree,
-    _logic getVariable ["Preset", QGVAR(Breeze)],
-    _logic getVariable ["Intensity", 1],
+    QGVAR(Wind),
+    _logic getVariable ["Intensity", 0.3],
     [-1, _duration] select (_duration > 0),
     _logic
 ] call FUNC(addTree);

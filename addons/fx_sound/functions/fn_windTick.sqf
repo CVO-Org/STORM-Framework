@@ -36,11 +36,11 @@
 
 if ( isNil QGVAR(wind) ) then {
     GVAR(wind) = createHashMapFromArray [
-        ["next", 0], ["nextGust", 0], ["average", vectorMagnitude wind], ["last", CBA_missionTime], ["queues", createHashMap], ["playing", []]
+        ["next", 0], ["nextGust", 0], ["average", ["wind"] call EFUNC(core,getSignal)], ["last", CBA_missionTime], ["queues", createHashMap], ["playing", []]
     ];
 };
 
-private _speed = vectorMagnitude wind;
+private _speed = ["wind"] call EFUNC(core,getSignal);
 private _seconds = (CBA_missionTime - (GVAR(wind) get "last")) max 0 min AVERAGE;
 private _average = GVAR(wind) get "average";
 _average = _average + (_speed - _average) * _seconds / AVERAGE;
