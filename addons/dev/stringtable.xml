@@ -1,0 +1,949 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="dev">
+        <Container name="Editor">
+            <Key ID="STR_storm_dev_editor_action">
+                <English>STORM Editor</English>
+                <German>STORM-Editor</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_add">
+                <English>+ Add a preset</English>
+                <German>+ Preset hinzufügen</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_apply">
+                <English>Apply</English>
+                <German>Übernehmen</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_apply_desc">
+                <English>Sends the storm once with a short transition, like Live.</English>
+                <German>Sendet den Sturm einmal mit kurzem Übergang, wie Live.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_base">
+                <English>Base storm</English>
+                <German>Basis-Sturm</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_base_desc">
+                <English>The storm to start from. Every usable storm of the loaded mods.</English>
+                <German>Der Sturm, von dem aus gebaut wird. Jeder nutzbare Sturm der geladenen Mods.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_close">
+                <English>Close</English>
+                <German>Schließen</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_close_desc">
+                <English>Closes the editor. A storm keeps running.</English>
+                <German>Schließt den Editor. Ein Sturm läuft weiter.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_coef">
+                <English>Coef</English>
+                <German>Koeffizient</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_coef_desc">
+                <English>Strength of this effect against the rest of the storm. 1 is as strong as the storm, 0 turns it off.</English>
+                <German>Stärke dieses Effekts gegenüber dem Rest des Sturms. 1 ist so stark wie der Sturm, 0 schaltet ihn ab.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_date">
+                <English>Date</English>
+                <German>Datum</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_date_desc">
+                <English>Year, month and day as YYYY-MM-DD. Set with setDate: the weather and the storm stay as they are.</English>
+                <German>Jahr, Monat und Tag als JJJJ-MM-TT. Gesetzt mit setDate: Wetter und Sturm bleiben, wie sie sind.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_duration">
+                <English>Transition (s)</English>
+                <German>Übergang (s)</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_duration_desc">
+                <English>Seconds for Start and Stop, to test transitions and cross-fades. 0 changes everything at once.</English>
+                <German>Sekunden für Start und Stop, um Übergänge und Überblendungen zu testen. 0 ändert alles sofort.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_effect_ai_skill">
+                <English>AI skill</English>
+                <German>KI-Fähigkeiten</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_effect_blink">
+                <English>Blinking</English>
+                <German>Blinzeln</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_effect_debris">
+                <English>Flying debris</English>
+                <German>Umherfliegende Trümmer</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_effect_fog">
+                <English>Fog</English>
+                <German>Nebel</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_effect_interference">
+                <English>Interference</English>
+                <German>Störungen</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_effect_leaves">
+                <English>Leaves</English>
+                <German>Laub</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_effect_lightning">
+                <English>Lightning strikes</English>
+                <German>Blitzeinschläge</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_effect_particle">
+                <English>Particles</English>
+                <German>Partikel</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_effect_post">
+                <English>Post-processing</English>
+                <German>Post-Processing</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_effect_sound">
+                <English>Sound</English>
+                <German>Sound</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_effect_tooltip">
+                <English>%1 presets, %2 changed values</English>
+                <German>%1 Presets, %2 geänderte Werte</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_effect_weather">
+                <English>Weather</English>
+                <German>Wetter</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_effects">
+                <English>Effects</English>
+                <German>Effekte</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_exclusive">
+                <English>exclusive: one preset</English>
+                <German>exklusiv: ein Preset</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_exportPreset_copied">
+                <English>STORM: %1 copied as editor text. Import it in the library of the preset editor.</English>
+                <German>STORM: %1 als Editor-Text kopiert. In der Bibliothek des Preset-Editors importieren.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_intensity">
+                <English>Intensity</English>
+                <German>Intensität</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_intensity_desc">
+                <English>Strength of the storm, 0 to 100 %.</English>
+                <German>Stärke des Sturms, 0 bis 100 %.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_copied">
+                <English>Copied to the clipboard.</English>
+                <German>In die Zwischenablage kopiert.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_delete">
+                <English>Delete</English>
+                <German>Löschen</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_deleteAsk">
+                <English>Delete &quot;%1&quot; from the library?</English>
+                <German>&quot;%1&quot; aus der Bibliothek löschen?</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_delete_desc">
+                <English>Deletes the selected entry, after asking.</English>
+                <German>Löscht den ausgewählten Eintrag nach einer Rückfrage.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_duplicate">
+                <English>Duplicate</English>
+                <German>Duplizieren</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_duplicate_desc">
+                <English>Copies the selected entry.</English>
+                <German>Kopiert den ausgewählten Eintrag.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_exportAll">
+                <English>Config: all</English>
+                <German>Config: alle</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_exportAll_desc">
+                <English>Config text of every entry, each class imported once.</English>
+                <German>Config-Text aller Einträge, jede Klasse nur einmal importiert.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_exportConfig">
+                <English>Config text</English>
+                <German>Config-Text</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_exportConfig_desc">
+                <English>Config text of the selected entry for description.ext. Goes to the text field and the clipboard.</English>
+                <German>Config-Text des ausgewählten Eintrags für die description.ext. Kommt ins Textfeld und in die Zwischenablage.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_exportText">
+                <English>Editor text</English>
+                <German>Editor-Text</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_exportText_desc">
+                <English>The selected entry as editor text, to share it and import it again.</English>
+                <German>Der ausgewählte Eintrag als Editor-Text, um ihn weiterzugeben und wieder zu importieren.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_import">
+                <English>Import</English>
+                <German>Importieren</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_import_desc">
+                <English>Adds editor text from the text field to the library, or from the clipboard if the field is empty or still holds an export.</English>
+                <German>Fügt Editor-Text aus dem Textfeld der Bibliothek hinzu, oder aus der Zwischenablage, wenn das Feld leer ist oder noch einen Export enthält.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_imported">
+                <English>Imported: %1</English>
+                <German>Importiert: %1</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_load">
+                <English>Load</English>
+                <German>Laden</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_load_desc">
+                <English>Loads the selected entry into the dialog.</English>
+                <German>Lädt den ausgewählten Eintrag in den Dialog.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_loaded">
+                <English>Loaded: %1</English>
+                <German>Geladen: %1</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_nameTaken">
+                <English>&quot;%1&quot; is already in the library.</English>
+                <German>&quot;%1&quot; ist schon in der Bibliothek.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_new">
+                <English>New</English>
+                <German>Neu</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_new_desc">
+                <English>Starts again from the base storm, without changes and with a new name.</English>
+                <German>Beginnt wieder beim Basis-Sturm, ohne Änderungen und mit einem neuen Namen.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_noName">
+                <English>The storm needs a name.</English>
+                <German>Der Sturm braucht einen Namen.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_prefix">
+                <English>Class prefix</English>
+                <German>Klassen-Präfix</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_prefix_desc">
+                <English>Start of the class names in the config text, for example the tag of the mission.</English>
+                <German>Anfang der Klassennamen im Config-Text, zum Beispiel das Kürzel der Mission.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_rename">
+                <English>Rename</English>
+                <German>Umbenennen</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_rename_desc">
+                <English>Gives the selected entry the name from the storm area.</English>
+                <German>Gibt dem ausgewählten Eintrag den Namen aus dem Sturmbereich.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_replaceAsk">
+                <English>&quot;%1&quot; is already in the library. Replace it?</English>
+                <German>&quot;%1&quot; ist schon in der Bibliothek. Ersetzen?</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_save">
+                <English>Save</English>
+                <German>Speichern</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_save_desc">
+                <English>Saves the storm of the dialog in the profile, under its name. Change the name first to keep the old entry.</English>
+                <German>Speichert den Sturm des Dialogs im Profil, unter seinem Namen. Zum Behalten des alten Eintrags vorher den Namen ändern.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_saved">
+                <English>Saved: %1</English>
+                <German>Gespeichert: %1</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_text">
+                <English>Text</English>
+                <German>Text</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_lib_text_desc">
+                <English>Exports appear here. Paste editor text here to import it.</English>
+                <German>Exporte erscheinen hier. Editor-Text zum Importieren hier einfügen.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_library">
+                <English>Library</English>
+                <German>Bibliothek</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_live">
+                <English>Live: show changes after about 3 s</English>
+                <German>Live: Änderungen nach etwa 3 s zeigen</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_live_desc">
+                <English>While a storm of the editor runs, each change is sent about 3 seconds after the last one, with a short transition.</English>
+                <German>Während ein Sturm des Editors läuft, wird jede Änderung etwa 3 Sekunden nach der letzten mit kurzem Übergang gesendet.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_load_base">
+                <English>Not loaded: the base storm %1 is missing.</English>
+                <German>Nicht geladen: Der Basis-Sturm %1 fehlt.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_load_broken">
+                <English>Left out: a part of the text isn't an entry of the editor.</English>
+                <German>Weggelassen: Ein Teil des Textes ist kein Eintrag des Editors.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_load_coef">
+                <English>Coef of %1 stays as in the base storm, %2 is not possible.</English>
+                <German>Koeffizient von %1 bleibt wie im Basis-Sturm, %2 ist nicht möglich.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_load_effect">
+                <English>Left out: effect %1 is not loaded.</English>
+                <German>Weggelassen: Effekt %1 ist nicht geladen.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_load_exclusive">
+                <English>Effect %1 takes only one preset: %2.</English>
+                <German>Effekt %1 nimmt nur ein Preset: %2.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_load_preset">
+                <English>Left out: preset %1 of %2 is missing.</English>
+                <German>Weggelassen: Preset %1 von %2 fehlt.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_load_value">
+                <English>Left out: %1, %2: %3</English>
+                <German>Weggelassen: %1, %2: %3</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_load_version">
+                <English>Not loaded: format %1, this editor reads format %2.</English>
+                <German>Nicht geladen: Format %1, dieser Editor liest Format %2.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_mapClick">
+                <English>Map</English>
+                <German>Karte</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_mapClick_desc">
+                <English>Opens the map: a click on land moves you there.</English>
+                <German>Öffnet die Karte: Ein Klick auf Land bringt dich dorthin.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_mapClick_hint">
+                <English>Click on the map where you want to be.</English>
+                <German>Klicke auf der Karte, wo du hin willst.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_mapClick_water">
+                <English>Not in the water. Click on land.</English>
+                <German>Nicht ins Wasser. Klicke auf Land.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_name">
+                <English>Name</English>
+                <German>Name</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_name_desc">
+                <English>Class name of the storm in the export: letters, numbers and _.</English>
+                <German>Klassenname des Sturms im Export: Buchstaben, Zahlen und _.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_noPreset">
+                <English>No preset: this effect is off in the storm.</English>
+                <German>Kein Preset: Dieser Effekt ist im Sturm aus.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_none">
+                <English>(none: effect off)</English>
+                <German>(keins: Effekt aus)</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_place">
+                <English>Time and place</English>
+                <German>Zeit und Ort</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_remove">
+                <English>Remove</English>
+                <German>Entfernen</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_remove_desc">
+                <English>Takes the selected preset out of the storm.</English>
+                <German>Nimmt das ausgewählte Preset aus dem Sturm.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_resetAll">
+                <English>All back</English>
+                <German>Alle zurück</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_resetAll_desc">
+                <English>Sets every value of this preset back to that of the preset.</English>
+                <German>Setzt jeden Wert dieses Presets auf den des Presets zurück.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_reset_desc">
+                <English>Back to the value of the preset.</English>
+                <German>Zurück auf den Wert des Presets.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_row_limits">
+                <English>%1 to %2 %3</English>
+                <German>%1 bis %2 %3</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_row_preset">
+                <English>Preset: %1</English>
+                <German>Preset: %1</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_scenario">
+                <English>STORM Editor</English>
+                <German>STORM-Editor</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_scenario_desc">
+                <English>Build a storm, see it in the game at once, and copy it into your mission.</English>
+                <German>Einen Sturm bauen, ihn sofort im Spiel sehen und in die eigene Mission übernehmen.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_serverOnly">
+                <English>Not the host: the base storm is started without the changes of the dialog.</English>
+                <German>Nicht der Host: Der Basis-Sturm startet ohne die Änderungen des Dialogs.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_spot_Altis_Airport">
+                <English>Airport</English>
+                <German>Flughafen</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_spot_Altis_Kavala">
+                <English>Kavala</English>
+                <German>Kavala</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_spot_Altis_Pyrgos">
+                <English>Pyrgos</English>
+                <German>Pyrgos</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_spot_Altis_SaltFlats">
+                <English>Salt flats</English>
+                <German>Salzebene</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_spots">
+                <English>Spot</English>
+                <German>Ort</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_spots_desc">
+                <English>Places of this terrain from CfgStorm_Editor.</English>
+                <German>Orte dieser Karte aus CfgStorm_Editor.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_stackable">
+                <English>stackable: any number of presets</English>
+                <German>stapelbar: beliebig viele Presets</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_start">
+                <English>Start</English>
+                <German>Start</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_start_desc">
+                <English>Starts the storm with the transition of the dialog.</English>
+                <German>Startet den Sturm mit dem Übergang aus dem Dialog.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_status">
+                <English>Status</English>
+                <German>Status</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_status_ends">
+                <English>(the storm ends)</English>
+                <German>(der Sturm endet)</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_status_holds">
+                <English>holds its intensity</English>
+                <German>hält seine Intensität</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_status_none">
+                <English>No storm. The weather is that of the scenario.</English>
+                <German>Kein Sturm. Das Wetter ist das des Szenarios.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_status_running">
+                <English>Running: %1&lt;br/&gt;%2 effect slots, %3</English>
+                <German>Läuft: %1&lt;br/&gt;%2 Effekt-Slots, %3</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_status_transition">
+                <English>transition: %1 s left</English>
+                <German>Übergang: noch %1 s</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_stop">
+                <English>Stop</English>
+                <German>Stop</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_stop_desc">
+                <English>Ends the storm within the transition of the dialog.</English>
+                <German>Beendet den Sturm innerhalb des Übergangs aus dem Dialog.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_teleport">
+                <English>Go</English>
+                <German>Hin</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_teleport_desc">
+                <English>Moves you to the chosen spot.</English>
+                <German>Bringt dich zum gewählten Ort.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_terrain">
+                <English>Terrain</English>
+                <German>Karte</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_terrain_ask">
+                <English>Load %1? The storm ends, the settings and the library stay.</English>
+                <German>%1 laden? Der Sturm endet, Einstellungen und Bibliothek bleiben.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_terrain_desc">
+                <English>Loads the editor on another terrain. The settings and the library stay, the storm ends.</English>
+                <German>Lädt den Editor auf einer anderen Karte. Einstellungen und Bibliothek bleiben, der Sturm endet.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_terrain_load">
+                <English>Load</English>
+                <German>Laden</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_terrain_load_desc">
+                <English>Loads the chosen terrain.</English>
+                <German>Lädt die gewählte Karte.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_time">
+                <English>Time</English>
+                <German>Uhrzeit</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_time_Dawn">
+                <English>Dawn</English>
+                <German>Morgengrauen</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_time_Evening">
+                <English>Evening</English>
+                <German>Abend</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_time_Night">
+                <English>Night</English>
+                <German>Nacht</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_time_Noon">
+                <English>Noon</English>
+                <German>Mittag</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_time_desc">
+                <English>Time of day. Set with setDate: the weather and the storm stay as they are.</English>
+                <German>Tageszeit. Gesetzt mit setDate: Wetter und Sturm bleiben, wie sie sind.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_times">
+                <English>Quick pick</English>
+                <German>Schnellwahl</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_times_choose">
+                <English>Choose a time</English>
+                <German>Uhrzeit wählen</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_times_desc">
+                <English>Times of day from CfgStorm_Editor.</English>
+                <German>Tageszeiten aus CfgStorm_Editor.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_title">
+                <English>STORM Editor</English>
+                <German>STORM-Editor</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_values">
+                <English>Values of %1</English>
+                <German>Werte von %1</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_warnings_none">
+                <English>No warnings for this storm.</English>
+                <German>Keine Warnungen für diesen Sturm.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather">
+                <English>Weather before</English>
+                <German>Wetter davor</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather_Clear">
+                <English>Clear</English>
+                <German>Klar</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather_Cloudy">
+                <English>Cloudy</English>
+                <German>Bewölkt</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather_Foggy">
+                <English>Foggy</English>
+                <German>Neblig</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather_Rain">
+                <English>Rain</English>
+                <German>Regen</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather_apply">
+                <English>Set</English>
+                <German>Setzen</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather_apply_desc">
+                <English>Sets the weather of the chosen template at once.</English>
+                <German>Setzt das Wetter der gewählten Vorlage sofort.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather_choose">
+                <English>Choose a template</English>
+                <German>Vorlage wählen</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather_desc">
+                <English>Weather before the storm, from the templates of CfgStorm_Editor.</English>
+                <German>Wetter vor dem Sturm, aus den Vorlagen von CfgStorm_Editor.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather_now">
+                <English>Now: clouds %1 %5, rain %2 %5, fog %3 %5, wind %4 m/s</English>
+                <German>Jetzt: Wolken %1 %5, Regen %2 %5, Nebel %3 %5, Wind %4 m/s</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather_reset">
+                <English>Reset</English>
+                <German>Zurücksetzen</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather_reset_desc">
+                <English>Sets the kept weather again: the one at the start, or the one kept last.</English>
+                <German>Setzt das gemerkte Wetter wieder: das vom Start oder das zuletzt gemerkte.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather_storm">
+                <English>Stop the storm first: while it runs, STORM sets the weather.</English>
+                <German>Erst den Sturm stoppen: Solange er läuft, setzt STORM das Wetter.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather_take">
+                <English>Keep current</English>
+                <German>Aktuelles merken</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather_take_desc">
+                <English>Keeps the current weather for Reset.</English>
+                <German>Merkt sich das aktuelle Wetter für Zurücksetzen.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_weather_taken">
+                <English>Current weather kept.</English>
+                <German>Aktuelles Wetter gemerkt.</German>
+            </Key>
+            <Key ID="STR_storm_dev_editor_wrongValue">
+                <English>%1: %2 doesn't fit and is ignored.</English>
+                <German>%1: %2 passt nicht und wird ignoriert.</German>
+            </Key>
+        </Container>
+        <Container name="Feedback">
+            <Key ID="STR_storm_dev_feedback_action_continue">
+                <English>Continue</English>
+                <German>Weiter</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_action_full">
+                <English>Straight to 100 %</English>
+                <German>Direkt auf 100 %</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_action_hold">
+                <English>Hold this step</English>
+                <German>Diese Stufe halten</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_action_list">
+                <English>&lt;t color='#ffb000'&gt;Storm list&lt;/t&gt;</English>
+                <German>&lt;t color='#ffb000'&gt;Sturmliste&lt;/t&gt;</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_action_next">
+                <English>Next step now</English>
+                <German>Sofort nächste Stufe</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_action_open">
+                <English>&lt;t color='#ffb000'&gt;Back to the rating&lt;/t&gt;</English>
+                <German>&lt;t color='#ffb000'&gt;Zurück zur Bewertung&lt;/t&gt;</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_action_quit">
+                <English>&lt;t color='#ff8080'&gt;Back to the list&lt;/t&gt;</English>
+                <German>&lt;t color='#ff8080'&gt;Zurück zur Liste&lt;/t&gt;</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_action_rate">
+                <English>Rate now</English>
+                <German>Jetzt bewerten</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_action_repeat">
+                <English>Play this storm again</English>
+                <German>Diesen Sturm neu starten</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_action_skip">
+                <English>Skip this storm</English>
+                <German>Diesen Sturm überspringen</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_action_view">
+                <English>&lt;t color='#9fd3ff'&gt;Next place&lt;/t&gt;</English>
+                <German>&lt;t color='#9fd3ff'&gt;Nächster Ort&lt;/t&gt;</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_button_look">
+                <English>Look around</English>
+                <German>Umsehen</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_button_quit">
+                <English>Back to the list</English>
+                <German>Zurück zur Liste</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_button_repeat">
+                <English>Play again</English>
+                <German>Nochmal abspielen</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_button_save">
+                <English>Save</English>
+                <German>Speichern</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_button_skip">
+                <English>Skip</English>
+                <German>Überspringen</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_dialog_effect">
+                <English>Effect</English>
+                <German>Effekt</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_dialog_impression">
+                <English>Impression</English>
+                <German>Eindruck</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_dialog_level">
+                <English>Show the storm at</English>
+                <German>Sturm zeigen bei</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_dialog_note">
+                <English>Note</English>
+                <German>Notiz</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_dialog_notes">
+                <English>Anything else</English>
+                <German>Sonstiges</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_dialog_now">
+                <English>Now: %1 %2</English>
+                <German>Jetzt: %1 %2</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_dialog_overall">
+                <English>Overall (5 is perfect)</English>
+                <German>Gesamt (5 ist perfekt)</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_dialog_place">
+                <English>Place</English>
+                <German>Ort</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_dialog_rating">
+                <English>Rating</English>
+                <German>Note</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_dialog_start">
+                <English>Start, from 0 %</English>
+                <German>Anfang, ab 0 %</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_dialog_title">
+                <English>&lt;t size='1.3' color='#ffb000'&gt;%1&lt;/t&gt;  &lt;t size='0.8' color='#aaaaaa'&gt;%2, reached %3 %, storm %4 of %5&lt;/t&gt;</English>
+                <German>&lt;t size='1.3' color='#ffb000'&gt;%1&lt;/t&gt;  &lt;t size='0.8' color='#aaaaaa'&gt;%2, erreicht %3 %, Sturm %4 von %5&lt;/t&gt;</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_dialog_tooMuch">
+                <English>Too much from step</English>
+                <German>Zu viel ab Stufe</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_done">
+                <English>&lt;t size='1.2'&gt;Round over&lt;/t&gt;&lt;br/&gt;%1 new ratings, saved in your profile.</English>
+                <German>&lt;t size='1.2'&gt;Runde beendet&lt;/t&gt;&lt;br/&gt;%1 neue Bewertungen, in deinem Profil gespeichert.</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_effect_blink">
+                <English>Blinking</English>
+                <German>Blinzeln</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_effect_fog">
+                <English>Fog</English>
+                <German>Nebel</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_effect_interference">
+                <English>Interference (compass)</English>
+                <German>Störungen (Kompass)</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_effect_lightning">
+                <English>Lightning</English>
+                <German>Blitze</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_effect_particle">
+                <English>Particles</English>
+                <German>Partikel</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_effect_post">
+                <English>Colours, grain, blur</English>
+                <German>Farben, Körnung, Unschärfe</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_effect_sound">
+                <English>Sound</English>
+                <German>Sound</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_effect_weather">
+                <English>Weather (wind, clouds, rain)</English>
+                <German>Wetter (Wind, Wolken, Regen)</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_fits">
+                <English>fits</English>
+                <German>passt</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_hud_held">
+                <English>HELD</English>
+                <German>GEHALTEN</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_hud_idle">
+                <English>Scroll menu: storm list</English>
+                <German>Mausradmenü: Sturmliste</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_hud_looking">
+                <English>Scroll menu: back to the rating</English>
+                <German>Mausradmenü: zurück zur Bewertung</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_hud_pause">
+                <English>Next storm in %1 s</English>
+                <German>Nächster Sturm in %1 s</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_hud_rating">
+                <English>Rating: %1</English>
+                <German>Bewertung: %1</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_hud_storm">
+                <English>Storm %1/%2: &lt;t color='#ffb000'&gt;%3&lt;/t&gt;  |  %4 %  |  %5 s left  |  %6%7</English>
+                <German>Sturm %1/%2: &lt;t color='#ffb000'&gt;%3&lt;/t&gt;  |  %4 %  |  noch %5 s  |  %6%7</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_autoAll">
+                <English>Auto: all</English>
+                <German>Auto: alle</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_autoFrom">
+                <English>Auto: from here on</English>
+                <German>Auto: ab hier</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_autoOpen">
+                <English>Auto: without a rating</English>
+                <German>Auto: unbewertete</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_clouds_mission">
+                <English>Clouds: clear sky, change slowly</English>
+                <German>Wolken: klar, ändern sich langsam</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_clouds_storm">
+                <English>Clouds: of the storm, at once</English>
+                <German>Wolken: die des Sturms, sofort</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_edit">
+                <English>Change the rating</English>
+                <German>Bewertung ändern</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_end">
+                <English>End</English>
+                <German>Beenden</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_export">
+                <English>Copy ratings</English>
+                <German>Bewertungen kopieren</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_export_desc">
+                <English>Copies all ratings as text to the clipboard, ready for a GitHub issue or Discord.</English>
+                <German>Kopiert alle Bewertungen als Text in die Zwischenablage, fertig für ein GitHub-Issue oder Discord.</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_exported">
+                <English>%1 ratings copied. Paste them with Ctrl+V into a GitHub issue ("New GitHub issue" in the list).</English>
+                <German>%1 Bewertungen kopiert. Füge sie mit Strg+V in ein GitHub-Issue ein ("Neues GitHub-Issue" in der Liste).</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_github">
+                <English>New GitHub issue</English>
+                <German>Neues GitHub-Issue</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_github_desc">
+                <English>Opens a new issue for STORM in the browser. Copy your ratings first and paste them there. You need a GitHub account.</English>
+                <German>Öffnet im Browser ein neues Issue für STORM. Kopiere vorher deine Bewertungen und füge sie dort ein. Du brauchst ein GitHub-Konto.</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_hour">
+                <English>Time of day</English>
+                <German>Tageszeit</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_noRating">
+                <English>No rating yet.</English>
+                <German>Noch keine Bewertung.</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_noRatings">
+                <English>There are no ratings yet.</English>
+                <German>Es gibt noch keine Bewertungen.</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_play">
+                <English>Play</English>
+                <German>Abspielen</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_rated">
+                <English>Rated on %1, version %2</English>
+                <German>Bewertet am %1, Version %2</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_reset">
+                <English>Reset ratings</English>
+                <German>Bewertungen zurücksetzen</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_resetSure">
+                <English>Delete all? Click again</English>
+                <German>Alle löschen? Nochmal klicken</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_speed">
+                <English>Speed</English>
+                <German>Tempo</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_list_title">
+                <English>&lt;t size='1.3' color='#ffb000'&gt;Storms&lt;/t&gt;  &lt;t size='0.8' color='#aaaaaa'&gt;%1, %2 without a rating&lt;/t&gt;</English>
+                <German>&lt;t size='1.3' color='#ffb000'&gt;Stürme&lt;/t&gt;  &lt;t size='0.8' color='#aaaaaa'&gt;%1, davon %2 ohne Bewertung&lt;/t&gt;</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_never">
+                <English>never</English>
+                <German>nie</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_place_car">
+                <English>Car</English>
+                <German>Auto</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_place_field">
+                <English>Field</English>
+                <German>Feld</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_place_forest">
+                <English>Forest</English>
+                <German>Wald</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_place_heli">
+                <English>Helicopter</English>
+                <German>Hubschrauber</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_place_hill">
+                <English>Hill</English>
+                <German>Hügel</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_place_town">
+                <English>Town</English>
+                <German>Ortschaft</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_scenario">
+                <English>STORM Feedback</English>
+                <German>STORM-Feedback</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_scenario_desc">
+                <English>Watch the storms of the STORM Framework and rate them. Choose one from the list or play all of them, on any terrain and at any time of day. At the end you can copy your ratings for the developers.</English>
+                <German>Sieh dir die Stürme des STORM Framework an und bewerte sie. Wähle einen aus der Liste oder spiele alle ab, auf jedem Terrain und zu jeder Tageszeit. Am Ende kannst du deine Bewertungen für die Entwickler kopieren.</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_speed_direct">
+                <English>To 100 % in 15 s, then 30 s</English>
+                <German>In 15 s auf 100 %, dann 30 s</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_speed_fast">
+                <English>5 steps of 6 s</English>
+                <German>5 Stufen je 6 s</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_speed_normal">
+                <English>5 steps of 10 s</English>
+                <German>5 Stufen je 10 s</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_speed_slow">
+                <English>5 steps of 18 s</English>
+                <German>5 Stufen je 18 s</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_strong">
+                <English>too strong</English>
+                <German>zu stark</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_temperature">
+                <English>Air %1 °C (storm %2)</English>
+                <German>Luft %1 °C (Sturm %2)</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_terrain">
+                <English>Terrain</English>
+                <German>Terrain</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_terrain_ask">
+                <English>Load the terrain %1? Your ratings are kept.</English>
+                <German>Terrain %1 laden? Deine Bewertungen bleiben erhalten.</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_view_car">
+                <English>In the car</English>
+                <German>Im Auto</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_view_field">
+                <English>Field (vehicles at 25, 50, 100, 200, 400 m)</English>
+                <German>Feld (Fahrzeuge in 25, 50, 100, 200, 400 m)</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_view_forest">
+                <English>Forest</English>
+                <German>Wald</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_view_heli">
+                <English>In the helicopter</English>
+                <German>Im Hubschrauber</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_view_hill">
+                <English>Hill</English>
+                <German>Hügel</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_view_town">
+                <English>Town</English>
+                <German>Ort</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_weak">
+                <English>too weak</English>
+                <German>zu schwach</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>
