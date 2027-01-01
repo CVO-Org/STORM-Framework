@@ -74,22 +74,6 @@
                 <English>Points per second at intensity 1 while the player is outside without eye protection, on a scale to 100. From 70 on the player blinks until it is below 40.</English>
                 <German>Punkte pro Sekunde bei Intensität 1, solange der Spieler ohne Augenschutz im Freien ist, auf einer Skala bis 100. Ab 70 blinzelt der Spieler, bis der Wert unter 40 fällt.</German>
             </Key>
-            <Key ID="STR_storm_sfx_blink_entry_windMax">
-                <English>Wind for full irritation</English>
-                <German>Wind für volle Reizung</German>
-            </Key>
-            <Key ID="STR_storm_sfx_blink_entry_windMax_desc">
-                <English>Only for the background setting without a storm: wind speed at which the eyes get irritated as fast as the preset says.</English>
-                <German>Nur für die Hintergrund-Einstellung ohne Sturm: Windgeschwindigkeit, bei der die Augen so schnell gereizt werden, wie das Preset angibt.</German>
-            </Key>
-            <Key ID="STR_storm_sfx_blink_entry_windMin">
-                <English>Wind for no irritation</English>
-                <German>Wind ohne Reizung</German>
-            </Key>
-            <Key ID="STR_storm_sfx_blink_entry_windMin_desc">
-                <English>Only for the background setting without a storm: up to this wind speed the eyes don't get irritated.</English>
-                <German>Nur für die Hintergrund-Einstellung ohne Sturm: bis zu dieser Windgeschwindigkeit werden die Augen nicht gereizt.</German>
-            </Key>
         </Container>
     </Package>
 </Project>
