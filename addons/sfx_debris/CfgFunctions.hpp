@@ -20,15 +20,12 @@ class CfgFunctions {
             class getAxis {};
             class getInterval {};
             class getPoint {};
-            class getTargets {};
             class getValues {};
-            class groupTargets {};
             class handleDrop {};
             class handleMeteor {};
             class handleSpaceDebris {};
             class hit {};
             class impact {};
-            class isTarget {};
             class launch {};
             class launchBreakUp {};
             class meteor {};

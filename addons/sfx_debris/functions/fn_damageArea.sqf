@@ -75,7 +75,7 @@ private _objects = if ( _types isEqualTo [] ) then { [] } else { (ASLToAGL [_pos
     if ( isObjectHidden _x ) then { continue };
 
     private _isUnit = _x isKindOf "CAManBase";
-    if ( _isUnit && { !([_x] call FUNC(isTarget)) } ) then { continue };
+    if ( _isUnit && { !([_x] call EFUNC(core_placement,isTarget)) } ) then { continue };
 
     private _position = getPosASL _x;
     private _nearest = [_posX, _posY, ((_position select 2) max _bottom) min _top];

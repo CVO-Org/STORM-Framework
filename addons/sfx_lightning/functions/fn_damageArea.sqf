@@ -41,7 +41,7 @@ private _objects = (ASLToAGL [_posX, _posY, _ground + _halfHeight]) nearEntities
     if ( isObjectHidden _x ) then { continue };
 
     private _isUnit = _x isKindOf "CAManBase";
-    if ( _isUnit && { !([_x] call FUNC(isTarget)) } ) then { continue };
+    if ( _isUnit && { !([_x] call EFUNC(core_placement,isTarget)) } ) then { continue };
 
     private _objectPosition = getPosASL _x;
     private _nearest = [_posX, _posY, ((_objectPosition select 2) max _ground) min _top];

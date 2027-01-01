@@ -18,11 +18,8 @@ class CfgFunctions {
             class getInterval {};
             class getPosition {};
             class getStrikePoint {};
-            class getTargets {};
             class getValues {};
-            class groupTargets {};
             class handleStrike {};
-            class isTarget {};
             class moduleStrike {};
             class moduleVanilla {};
             class playThunder {};

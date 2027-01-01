@@ -34,13 +34,15 @@ if ( _intensity <= 0 ) exitWith {};
 
 private _chance = (CBA_missionTime - _lastUpdate) / ([_values, _intensity] call FUNC(getInterval));
 private _number = round linearConversion [0, 1, _intensity, 1, (_values get "number") max 1, true];
-private _targets = call FUNC(getTargets);
+private _targets = [] call EFUNC(core_placement,getTargets);
 
 {
     if ( random 1 >= _chance ) then { continue };
 
+    // any member, so the showers aren't always around the same player
+    private _center = selectRandom (_x select 1);
     for "_i" from 1 to _number do {
-        private _flight = [_values, _x, _targets] call FUNC(findFlight);
+        private _flight = [_values, _center, _targets] call FUNC(findFlight);
         if ( count _flight > 0 ) then { [_flight, _values, _slot] call FUNC(launch) };
     };
-} forEach ([_targets, _values get "distancemax"] call FUNC(groupTargets));
+} forEach ([_targets, _values get "distancemax"] call EFUNC(core_placement,groupTargets));
