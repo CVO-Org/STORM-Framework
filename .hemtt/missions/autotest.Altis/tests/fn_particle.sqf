@@ -102,11 +102,11 @@ autotest_helper_fnc_sourceError = {
             "storm_fx_particle_Embers", "storm_fx_particle_FrostMist",
             "storm_fx_particle_Hail", "storm_fx_particle_Hail_Large", "storm_fx_particle_HeatShimmer", "storm_fx_particle_IceCrystals",
             "storm_fx_particle_Leaves", "storm_fx_particle_Leaves_Dry", "storm_fx_particle_RainSplash",
-            "storm_fx_particle_SandGrains", "storm_fx_particle_SandHaze", "storm_fx_particle_SandLow", "storm_fx_particle_SandPuffs", "storm_fx_particle_SandPuffs_Dark", "storm_fx_particle_SandPuffs_High",
+            "storm_fx_particle_SandGrains", "storm_fx_particle_SandHaze", "storm_fx_particle_SandLow",
             "storm_fx_particle_Smoke_100", "storm_fx_particle_Smoke_50", "storm_fx_particle_Smoke_High",
             "storm_fx_particle_Snow", "storm_fx_particle_Snow_25",
             "storm_fx_particle_SnowBurst_35", "storm_fx_particle_SnowBurst_50", "storm_fx_particle_SnowBurst_75",
-            "storm_fx_particle_SnowHaze", "storm_fx_particle_SnowHaze_High", "storm_fx_particle_SnowPuffs",
+            "storm_fx_particle_SnowHaze", "storm_fx_particle_SnowHaze_High",
             "storm_fx_particle_Sparks", "storm_fx_particle_Sparks_Soft",
             "storm_fx_particle_Twigs"
         ]] call autotest_fnc_checkEqual;
@@ -168,6 +168,23 @@ autotest_helper_fnc_sourceError = {
         ["setting 50 % at half intensity", [0.01, 0.5] call _fnc, 0.04] call _check;
         ["setting can't go to 0", ["storm_fx_particle_set_amount", 0, 0, "client"] call CBA_settings_fnc_set, false] call autotest_fnc_checkEqual;
         ["storm_fx_particle_set_amount", 1, 0, "client"] call CBA_settings_fnc_set;
+
+        // For a fair PvP. Here the mission forces them, in mptest.VR the server
+        {
+            _x params ["_setting", "_own", "_forced", "_default"];
+            [_setting, _own, 0, "client"] call CBA_settings_fnc_set;
+            [_setting + ": the own value", missionNamespace getVariable _setting, _own] call autotest_fnc_checkEqual;
+            [_setting, _forced, 1, "mission"] call CBA_settings_fnc_set;
+            [_setting + ": the mission can force it", missionNamespace getVariable _setting, _forced] call autotest_fnc_checkEqual;
+            [_setting, _default, 0, "mission"] call CBA_settings_fnc_set;
+            [_setting + ": the own value is back", missionNamespace getVariable _setting, _own] call autotest_fnc_checkEqual;
+        } forEach [
+            ["storm_fx_particle_set_amount", 0.5, 1, 1],
+            ["storm_fx_particle_set_adaptive", true, false, true]
+        ];
+        // as before: this suite runs without the adaption
+        ["storm_fx_particle_set_amount", 1, 0, "client"] call CBA_settings_fnc_set;
+        ["storm_fx_particle_set_adaptive", false, 0, "client"] call CBA_settings_fnc_set;
     }],
 
     ["Share of a preset: start, rain and altitude", {
@@ -235,7 +252,7 @@ autotest_helper_fnc_sourceError = {
             ["storm_fx_particle_Dust_100",  2,     [15, 0.15]],
             ["storm_fx_particle_Dust_35",   70,    [35, 1]],
             // places
-            ["storm_fx_particle_SandPuffs_High", 15, [15, 0.43]],
+            ["storm_fx_particle_SandLow", 18, [18, 0.75]],
             // doesn't spread them
             ["storm_fx_particle_Branches",  5,     [0, 1]]
         ];
@@ -529,7 +546,7 @@ autotest_helper_fnc_sourceError = {
         setDate [2035, 6, 21, 12, 0];
         ["it is day", [{ sunOrMoon > 0.5 }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
 
-        [_slot, "storm_fx_particle_SandPuffs_High", 1, 1, 0] call storm_fx_particle_fnc_apply;
+        [_slot, "storm_fx_particle_SandLow", 1, 1, 0] call storm_fx_particle_fnc_apply;
         private _entry = storm_fx_particle_sources get _slot;
         private _sources = (_entry select 2) apply { _x select 0 };
         ["2 sources", { !isNull _x } count _sources, 2] call autotest_fnc_checkEqual;
@@ -544,7 +561,7 @@ autotest_helper_fnc_sourceError = {
 
         setDate [2035, 6, 21, 0, 0];
         ["it is night", [{ sunOrMoon < 0.5 }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
-        [_slot, "storm_fx_particle_SandPuffs_High", 1] call storm_fx_particle_fnc_update;
+        [_slot, "storm_fx_particle_SandLow", 1] call storm_fx_particle_fnc_update;
         ["particles of the night", _entry param [3, false], true] call autotest_fnc_checkEqual;
 
         setDate _date;
