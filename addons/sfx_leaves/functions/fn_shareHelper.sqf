@@ -24,6 +24,6 @@ params ["_helpers"];
 {
     _x addEventHandler ["Deleted", {
         // it still exists in this frame. The tick finds out which tree has lost its helper
-        [{ if ( !isNil QGVAR(loopHandle) ) then { [] call FUNC(serverTick) } }] call CBA_fnc_execNextFrame;
+        [{ [PLACES] call EFUNC(core_placement,serverTick) }] call CBA_fnc_execNextFrame;
     }];
 } forEach _helpers;

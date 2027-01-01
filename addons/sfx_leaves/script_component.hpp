@@ -9,12 +9,16 @@
 #include "\zrn\storm\addons\main\script_macros.hpp"
 
 
+// Type of the trees in core_placement
+#define PLACES "leaves"
 // Seconds between two runs of the tree selection on the server
 #define SERVER_TICK 2
 // Seconds between two runs of the particle sources on a client
 #define CLIENT_TICK 1
 // Metres from the camera within which a client shows the leaves of a tree
 #define VIEW_DISTANCE 400
+// A lone player gets this share of maxTrees, a group of 4 or more all of them
+#define LONE_SHARE 0.5
 // In fog, only trees that can be seen drop leaves, but never less than this many metres around a player
 #define FOG_RADIUS_MIN 15
 // And those upwind behind them: they can't be seen, but the wind carries their leaves past the player. The centre of that place in parts

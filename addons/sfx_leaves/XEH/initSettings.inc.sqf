@@ -10,7 +10,7 @@
         0
     ],
     1,
-    { if ( isServer ) then { [] call FUNC(startLoop) } }
+    { if ( isServer ) then { [PLACES] call EFUNC(core_placement,startLoop) } }
 ] call CBA_fnc_addSetting;
 
 // 0: every player decides for themselves, but server and mission can force it, like any other CBA setting

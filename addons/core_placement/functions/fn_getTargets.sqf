@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Server: returns the units that trees are chosen around: every player's unit, and every unit a Zeus remote-controls.
+* Server: returns the units that places are picked around: every player's unit, and every unit a Zeus remote-controls.
 * A Zeus who is only a camera counts as nobody, a Zeus with a visible unit counts like everyone else.
 *
 * Arguments:
@@ -12,7 +12,7 @@
 * Units <ARRAY>
 *
 * Example:
-* call storm_sfx_leaves_fnc_getTargets
+* [] call storm_core_placement_fnc_getTargets
 *
 * Public: No
 */

@@ -72,7 +72,7 @@ _source setParticleRandom [
     getNumber (_config >> "bounceOnSurfaceVar")
 ];
 
-// storm_sfx_leaves_fnc_clientTick sets the real interval: it may stretch all of them to stay below MAX_DROPS.
+// storm_sfx_leaves_fnc_limitDrops sets the real interval: it may stretch all of them to stay below MAX_DROPS.
 // A particle source has no variables of its own, so the interval goes into the list
 private _interval = (linearConversion [0, 1, _intensity, _values get "intervalmax", _values get "intervalmin", true] / _crownFactor) max INTERVAL_MIN;
 _source setDropInterval _interval;

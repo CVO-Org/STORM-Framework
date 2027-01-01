@@ -30,4 +30,4 @@ if ( count _values isEqualTo 0 ) exitWith {};
 if ( isNil QGVAR(slots) ) then { GVAR(slots) = createHashMap };
 GVAR(slots) set [_slot, [_name, _values, _intensity]];
 
-[] call FUNC(startLoop);
+[PLACES] call EFUNC(core_placement,startLoop);
