@@ -152,7 +152,6 @@ autotest_presets_fnc_createUnit = {
 // everything of every effect is gone, and weather, fog and AI are as before
 autotest_presets_fnc_checkClean = {
     params ["_before", "_unit", ["_hasWeather", true]];
-    player allowDamage true;
     // what a strike has set on fire goes on for up to 3 minutes after the storm, and the marks on the ground stay for up to 10. The lightning suite lets a fire end by itself
     call storm_core_fnc_clearMarks;
     { [_x select 0, true] call storm_sfx_lightning_fnc_extinguish } forEach +(missionNamespace getVariable ["storm_sfx_lightning_fires", []]);
@@ -208,6 +207,9 @@ autotest_presets_fnc_checkClean = {
     ["no JIP event left from any effect", _jip, []] call autotest_fnc_checkEqual;
 
     ["skill of the AI as before", abs ((_unit skill "spotDistance") - 0.8) < 0.001, _unit skill "spotDistance"] call autotest_fnc_check;
+
+    // only now: until the storm has faded out, a late strike or rock can still hit the player
+    player allowDamage true;
 };
 
 // all effects of a storm are at their values for an intensity
