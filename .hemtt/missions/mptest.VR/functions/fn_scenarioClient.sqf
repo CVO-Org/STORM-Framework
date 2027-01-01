@@ -7,7 +7,7 @@
 * Arguments:
 * 0: Name of the answer variable <STRING>
 * 1: Action: "ready", "tasks", "storm", "weather", "fog", "particles", "skills", "module", "presets", "lightning", "debris", "placement",
-*    "request", "stop", "windsteps" <STRING>
+*    "protect", "request", "stop", "windsteps" <STRING>
 * 2: Arguments of the action <ARRAY>
 *
 * Return Value:
@@ -120,6 +120,7 @@ private _result = switch ( _action ) do {
 
     // the places of the test type on this client
     case "placement": { call mptest_fnc_placementClient };
+    case "protect":   { _arguments call mptest_fnc_protectPlayer; [true] };
 
     // the public functions, called on this client
     case "request": { _arguments call storm_core_fnc_request; [true] };

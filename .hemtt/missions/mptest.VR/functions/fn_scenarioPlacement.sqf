@@ -3,6 +3,7 @@
 * The placement part of the scenario (dedicated server, scheduled): every client has the same list of places, one that joins late
 * gets it too, and one that joins after the end gets nothing. With a type of its own (mptest_fnc_placementType), without a storm.
 * On a terrain with trees (-World Stratis) also with leaves on three of its trees: do the references to them arrive, also late?
+* No player may die: mptest_fnc_protectPlayer runs on every client from the moment it joins.
 * Only with the word "placement" in the options of tools\mptest-local.ps1. Meant for a short round of its own, together with "only":
 * it starts client 2 and client 3.
 * Called by mptest_fnc_scenario and uses its helpers (_fnc_ask, _fnc_check, _fnc_waitFor, _fnc_runner, _fnc_players, _fnc_clientUp)
@@ -23,8 +24,9 @@
 #define JOIN_TIMEOUT 180
 #define TYPE "mptest_places"
 #define TREES 3
-// metres between a player and the trees, below the 400 m in which a client shows leaves
-#define TREE_RADIUS 250
+// metres around the site for the trees and for the players. Together below the 400 m in which a client shows leaves
+#define TREE_RADIUS 150
+#define SPOT_RADIUS 100
 // how far away a place with trees may be
 #define SEARCH_RADIUS 2000
 
@@ -39,6 +41,14 @@ private _fnc_join = {
     [_unit] call _fnc_clientUp;
     uiSleep 5;
     _unit
+};
+
+// the player can't be hurt, stands on land and hasn't died
+private _fnc_checkSafe = {
+    params ["_unit", "_name"];
+    (([_unit, "placement"] call _fnc_ask) param [6, []]) params [["_canBeHurt", true], ["_isOverWater", true], ["_deaths", -1]];
+    ["N05", alive _unit && { !_canBeHurt } && { !_isOverWater } && { _deaths isEqualTo 0 },
+        format ["%1 is safe | can be hurt %2, over water %3, deaths %4, at %5", _name, _canBeHurt, _isOverWater, _deaths, (getPosATL _unit) apply { round _x }]] call _fnc_check;
 };
 
 private _fnc_sent = { (storm_core_placement_server getOrDefault [TYPE, createHashMap]) getOrDefault ["sent", []] };
@@ -70,8 +80,10 @@ private _fnc_checkNothing = {
 // brings a player to the trees, if the start is too far away
 private _fnc_toTrees = {
     params ["_unit"];
-    if ( _unit distance2D _site <= TREE_RADIUS ) exitWith {};
-    _unit setPosATL (_site vectorAdd [8, 0, 0]);
+    if ( _unit distance2D _site <= SPOT_RADIUS ) exitWith {};
+    private _spot = [_site, SPOT_RADIUS] call mptest_fnc_findSpot;
+    if ( _spot isEqualTo [] ) exitWith { ["N04", false, "no safe place near the trees |"] call _fnc_check };
+    _unit setPosATL _spot;
     // the client loop runs every second
     uiSleep 4;
 };
@@ -97,23 +109,26 @@ private _fnc_checkNoLeaves = {
 };
 
 // ---------------------------------------------------------------- leaves on trees of the terrain, before client 2 joins
+[_player1, "client 1"] call _fnc_checkSafe;
 private _start = getPosATL _player1;
-private _trees = ([_start, TREE_RADIUS, TREES] call storm_sfx_leaves_fnc_findTrees) apply { _x select 0 };
+private _site = _start;
+private _trees = ([_site, TREE_RADIUS, TREES] call storm_sfx_leaves_fnc_findTrees) apply { _x select 0 };
 if ( count _trees < TREES ) then {
-    // none near the start: around a tree further away
-    private _center = ([_start, SEARCH_RADIUS, 10] call storm_sfx_leaves_fnc_findTrees) param [0, []] param [0, objNull];
-    _trees = [];
-    if ( !isNull _center ) then { _trees = ([getPosATL _center, TREE_RADIUS, TREES] call storm_sfx_leaves_fnc_findTrees) apply { _x select 0 } };
+    // not enough near the start: around a tree further away, with a safe place for the players
+    {
+        private _place = getPosATL (_x select 0);
+        _trees = ([_place, TREE_RADIUS, TREES] call storm_sfx_leaves_fnc_findTrees) apply { _x select 0 };
+        if ( count _trees isEqualTo TREES && { ([_place, SPOT_RADIUS] call mptest_fnc_findSpot) isNotEqualTo [] } ) exitWith { _site = _place };
+        _trees = [];
+    } forEach ([_start, SEARCH_RADIUS, 10] call storm_sfx_leaves_fnc_findTrees);
 };
 private _hasTrees = count _trees isEqualTo TREES;
-// written down now: a reference to a tree of the terrain can become null
-private _site = [_start, getPosATL (_trees param [0, objNull])] select _hasTrees;
 if ( _hasTrees ) then {
     ["N04", "INFO", format ["2P trees | on %1, %2 m from the start", worldName, round (_start distance2D _site)]] call mptest_fnc_log;
     [_player1] call _fnc_toTrees;
     { [_x, "storm_sfx_leaves_Storm", 1] call storm_sfx_leaves_fnc_addTree } forEach _trees;
 } else {
-    ["N04", "INFO", format ["2P skipped | %1 has no place with %2 trees within %3 m", worldName, TREES, SEARCH_RADIUS]] call mptest_fnc_log;
+    ["N04", "INFO", format ["2P skipped | %1 has no safe place with %2 trees within %3 m", worldName, TREES, SEARCH_RADIUS]] call mptest_fnc_log;
 };
 
 // ---------------------------------------------------------------- client 1 is there from the start
@@ -130,6 +145,7 @@ if ( isNull _player2 ) exitWith {
     mptest_placementCount = 0;
     { [_x] call storm_sfx_leaves_fnc_removeTree } forEach _trees;
 };
+[_player2, "client 2"] call _fnc_checkSafe;
 [_player2, "N02", "client 2, a late joiner"] call _fnc_compare;
 if ( _hasTrees ) then {
     [_player2] call _fnc_toTrees;
@@ -162,10 +178,13 @@ if ( _hasTrees ) then {
 };
 
 // ---------------------------------------------------------------- client 3 joins after the end, client 2 makes room for it
+[_player2, "client 2 at the end"] call _fnc_checkSafe;
 private _count = count (call _fnc_players);
 "STOP client2" call _fnc_runner;
 [{ count (call _fnc_players) < _count }, 60] call _fnc_waitFor;
 private _player3 = [3, "N03"] call _fnc_join;
+[_player1, "client 1 at the end"] call _fnc_checkSafe;
 if ( isNull _player3 ) exitWith {};
 [_player3, "N03", "client 3, joined after the end", true] call _fnc_checkNothing;
 if ( _hasTrees ) then { [_player3, "client 3, joined after the end"] call _fnc_checkNoLeaves };
+[_player3, "client 3"] call _fnc_checkSafe;

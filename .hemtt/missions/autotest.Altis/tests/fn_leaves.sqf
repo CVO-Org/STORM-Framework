@@ -428,7 +428,14 @@ autotest_helper_fnc_checkNoLeaves = {
         // a storm, with the plants of the terrain
         private _position = getPosATL player;
         private _plants = [autotest_base, 250] call storm_sfx_leaves_fnc_findTrees;
-        player setPosATL ((getPosATL (_plants select 0 select 0)) vectorAdd [8, 0, 0]);
+        // nothing may hurt the player: a place near a plant on land, without objects and not steep. Without one they stay here
+        private _canBeHurt = isDamageAllowed player;
+        player allowDamage false;
+        {
+            private _plant = _x select 0;
+            private _spot = [getPosATL _plant, 3, 50, 3, 0, 0.3, 0, [], [_position, _position]] call BIS_fnc_findSafePos;
+            if ( _spot distance2D _plant <= 50 && { !surfaceIsWater _spot } ) exitWith { player setPosATL [_spot select 0, _spot select 1, 0] };
+        } forEach _plants;
         ["leaves", "storm_sfx_leaves_Storm", 1] call storm_sfx_leaves_fnc_apply;
         private _active = +((call autotest_helper_fnc_leavesServer) getOrDefault ["active", []]);
         ["condition: the storm has trees", count _active > 0, count _active] call autotest_fnc_check;
@@ -456,6 +463,7 @@ autotest_helper_fnc_checkNoLeaves = {
             (entities "storm_sfx_leaves_Helper") apply { [_x, typeOf _x, getPosATL _x, alive _x, simulationEnabled _x, local _x] }] call autotest_fnc_check;
 
         player setPosATL _position;
+        player allowDamage _canBeHurt;
         autotest_leavesKey = nil;
         call autotest_helper_fnc_leavesDelete;
         call autotest_helper_fnc_checkNoLeaves;

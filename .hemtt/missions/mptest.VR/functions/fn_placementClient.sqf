@@ -14,6 +14,7 @@
 * 4: Something is stored for late joiners <BOOL>
 * 5: The same for the leaves: [client loop runs, [tree is null, getPosWorld, particle sources] for each entry of the list,
 *    particle sources in the world, something is stored for late joiners] <ARRAY>
+* 6: The player: [can be hurt, is over water, deaths] <ARRAY>
 *
 * Example:
 * call mptest_fnc_placementClient;
@@ -42,5 +43,6 @@ private _trees = (_leaves getOrDefault ["list", []]) apply {
         _trees,
         count allMissionObjects "#particlesource",
         !isNil { cba_events_eventNamespaceJIP getVariable "storm_core_placement_list_leaves" }
-    ]
+    ],
+    [isDamageAllowed player, surfaceIsWater getPosATL player, missionNamespace getVariable ["mptest_deaths", 0]]
 ]
