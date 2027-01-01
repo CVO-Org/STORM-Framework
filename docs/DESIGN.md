@@ -39,10 +39,11 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `main` | Macros, version, shared strings |
 | `core` | Config loading, public functions, state, events, loop, cleanup |
 | `core_placement` | Places around the players for effects: groups, choice, list for every client, showing what is near. Used by leaves, fires, streamers, plumes, lightning and debris, and by the fog for who counts as a player, see [Shared placement](#shared-placement) |
-| `fx_weather` | Overcast, rain, wind, gusts, waves, lightning, temperature, wet ground |
+| `fx_weather` | Overcast, rain, waves, lightning, temperature, wet ground |
+| `fx_wind` | Wind and gusts, the sound of the wind that is always there, and the wind sounds for storms, see [Wind](#wind) |
 | `fx_fog` | Fog, set by how far one can see in metres, see [Fog](#fog) |
 | `fx_particle` | Particle sources around the player |
-| `fx_sound` | Steady wind in 2D, gusts in 3D around the player and at buildings |
+| `fx_sound` | Sounds of a storm: steady layers in 2D, single sounds in 3D around the player and at buildings. Has the hail, the wind sounds are in `fx_wind` |
 | `fx_post` | Post-processing |
 | `sfx_skill` | AI sub-skills |
 | `sfx_lightning` | Lightning strikes near the players |
@@ -56,7 +57,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `modules` | Storm module for Zeus and Eden |
 | `dev` | Tools around the framework: the preset editor for mission makers (see [Preset editor](#preset-editor-141)) and the scenario to watch and rate the storms (see [Feedback scenario](#feedback-scenario)). It is part of the stable version, and it runs no code by itself: nothing happens until someone starts a scenario or calls a function (#246) |
 
-Effect addons depend on `core`, and on `core_placement` if they use it, never on each other. `core` and `core_placement` do not know any effect by name. Only `presets` depends on all of them.
+Effect addons depend on `core`, and on `core_placement` if they use it, never on each other. One exception until #250: `fx_wind` needs `fx_sound`, which plays its sounds and becomes the engine `core_sound` then. `core` and `core_placement` do not know any effect by name. Only `presets` depends on all of them.
 
 ## Request flow
 
@@ -145,6 +146,7 @@ The state therefore has one entry per active effect preset, called a slot. Its I
 | `sound` | `sound_<preset>` | Any number | Same |
 | `post` | `post_<type>_<layer>` | One per type and layer, e.g. colour correction + film grain + blur | The engine blends from the old look to the new one |
 | `weather` | `weather` | One | Values move from the current ones to the new targets |
+| `wind` | `wind` | One | Same |
 | `fog` | `fog` | One | Same |
 | `ai_skill` | `ai_skill` | One | Same |
 | `lightning` | `lightning_<preset>` | Any number | Strikes of the old one get rarer, those of the new one more frequent |
@@ -158,7 +160,7 @@ The state therefore has one entry per active effect preset, called a slot. Its I
 | `plumes` | `plumes_<preset>` | Any number | The same. `SandPlumes` has twice as many spots as `SnowPlumes`, so they change after two thirds of the way |
 
 - **Stackable:** particles, sounds, lightning strikes, debris, streamers and plumes. Any number of presets can be active together.
-- **Exclusive:** weather, fog, AI skill, exposure, blinking, interference, leaves and fires. They change values that exist only once, so two presets would overwrite each other's wind, for example. Post-processing is exclusive per type and layer.
+- **Exclusive:** weather, wind, fog, AI skill, exposure, blinking, interference, leaves and fires. They change values that exist only once, so two presets would overwrite each other's wind, for example. Post-processing is exclusive per type and layer.
 
 If two effect presets of a storm have the same exclusive slot, for example the same layer of post-processing, the first one is used and the other is skipped with a log line.
 
@@ -202,7 +204,8 @@ Stopping a storm is the same operation with an empty new storm. This fixes the k
 | `storm_core_update` | `CBA_fnc_globalEventJIP`, fixed JIP ID | New state for every machine |
 | `storm_core_askOvercast`, `storm_core_answerOvercast` | `CBA_fnc_globalEvent`, then `CBA_fnc_serverEvent` | Overcast of the clients for the warning in the log, see [below](#warnings-before-a-transition) |
 | `storm_fx_weather_rainParams` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Switch between rain and snow, see [Rain parameters](#rain-parameters) |
-| `storm_fx_weather_localValues` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Targets of gusts, waves, lightning and humidity for the clients, which the engine doesn't synchronise |
+| `storm_fx_weather_localValues` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Targets of waves, lightning and humidity for the clients, which the engine doesn't synchronise |
+| `storm_fx_wind_engineGusts` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Target of the engine's gusts for every machine, which the engine doesn't synchronise either, see [Gusts](#gusts) |
 | `storm_core_placement_changes` | `CBA_fnc_globalEvent` | What is new, changed or gone in a list of places, see [Shared placement](#shared-placement) |
 | `storm_core_placement_request`, `storm_core_placement_lists` | `CBA_fnc_serverEvent`, then `CBA_fnc_ownerEvent` | A client that has joined or missed a change asks for the whole lists |
 | `storm_sfx_lightning_strike` | `CBA_fnc_serverEvent` | A single strike, requested on any machine |
@@ -313,7 +316,8 @@ class CfgStorms {
         description = "$STR_storm_presets_Sandstorm_desc";
 
         weather = "storm_fx_weather_Sandstorm";             // one effect preset
-        fog_viewDistance = 30;                              // a single value of it: <property>_<entry>
+        wind_speed = 15;                                    // a single value: <property>_<entry>
+        fog_viewDistance = 30;
         particles[] = {"storm_fx_particle_Dust_35", "storm_fx_particle_SandGrains"};    // a list
         class postProcessing {                              // one per type
             colorCorrections = "storm_fx_post_CC_Mars_Storm";
@@ -337,12 +341,12 @@ class CfgStorms {
 
 | Kind | Properties |
 |---|---|
-| One effect preset | `weather`, `fog`, `exposure`, `ai_skill`, `blink`, `leaves`, `fires`, `interference` |
+| One effect preset | `weather`, `wind`, `fog`, `exposure`, `ai_skill`, `blink`, `leaves`, `fires`, `interference` |
 | A list | `particles[]`, `sounds[]`, `lightning[]`, `debris[]` |
 | A class with one effect preset per type | `postProcessing` with `colorCorrections`, `filmGrain`, `blur` |
 
 - **Coefficient:** `<property>_coef`, 0 to 1.5, 1 without an entry. In `postProcessing` also per type, for example `blur_coef`. The target intensity of a slot is `request intensity * coefficient`, limited to 0..1.
-- **A single value:** `<property>_<entry>` changes one entry of the effect preset, checked like every other value ([Types and limits of the values](#types-and-limits-of-the-values)). Not for lists, they have more than one effect preset. An effect can name a `defaultPreset`, so `fog_viewDistance` alone is enough. `core` makes an effect preset from it with a name like `storm_fx_fog_Default(viewdistance=30)`. The state carries its values, and it is in no list.
+- **A single value:** `<property>_<entry>` changes one entry of the effect preset, checked like every other value ([Types and limits of the values](#types-and-limits-of-the-values)). Not for lists, they have more than one effect preset. An effect can name a `defaultPreset`, so `fog_viewDistance` or `wind_speed` alone is enough. `core` makes an effect preset from it with a name like `storm_fx_fog_Default(viewdistance=30)`. The state carries its values, and it is in no list.
 - **Take an effect out:** `""` or `{}`.
 - **A new effect preset** replaces the whole effect: changed values of the old one go away with it, only the coefficient stays. This also holds for a class that inherits from the storm.
 - `description` says in one or two sentences what the storm is like. Zeus, Eden and the editor show it as the tooltip in the list of storms. Optional.
@@ -403,6 +407,7 @@ Since 2027-01-01 there are 21 storms. 13 of the 35 before were another storm wit
 - A number after a name is the coefficient.
 - Leaves, blinking and the AI are part of the storm and not of a modifier, so they stay the same with less fog.
 - Nearly all use the sound `WindBursts` on top of the wind that is always there.
+- The wind is set in the storm with `wind_speed`, `wind_gusts` and `wind_gustPause`, without an effect preset of its own. See [Wind](#wind) for the values.
 - A sandstorm has about 4,600 live particles, a snowstorm 7,800, the calm one 6,000 (see [Particle limit](#particle-limit)).
 - The autotest suite `stormPresets` starts every one of them with all effects, also with each modifier.
 - "AI" is the coefficient of `ai_skill`. It follows the view distance, because the AI should be as helpless as the sight is bad: 1 up to 55 m, 0.8 at 130 m, 0.5 at 350 m, 0.2 with clear sight. Measured, see [How well the AI sees and hits](#how-well-the-ai-sees-and-hits).
@@ -439,8 +444,8 @@ A mission can define its own storms **and** its own effect presets in `descripti
 class CfgStorm_EffectPresets {
     import storm_fx_weather_SnowStorm from CfgStorm_EffectPresets;
 
-    class myMission_calmWind: storm_fx_weather_SnowStorm {
-        wind = 4;                                   // m/s. Everything else comes from the mod's preset
+    class myMission_lessClouds: storm_fx_weather_SnowStorm {
+        overcast = 0.7;                             // everything else comes from the mod's preset
     };
 };
 
@@ -450,7 +455,8 @@ class CfgStorms {
     // an own storm
     class myMission_lightSnow: Snowstorm {
         displayName = "Light snow";
-        weather = "myMission_calmWind";
+        weather = "myMission_lessClouds";
+        wind_speed = 4;                             // m/s
         fog_viewDistance = 500;                     // metres
     };
 
@@ -506,19 +512,19 @@ With intensity 0 this gives exactly the baseline. A light storm is also a small 
 
 | Value | Baseline | Note |
 |---|---|---|
-| Overcast, rain, gusts, waves, lightning, humidity | Engine value | Humidity doesn't follow the formula, see [Wet ground](#wet-ground) |
+| Overcast, rain, waves, lightning, humidity | Engine value | Humidity doesn't follow the formula, see [Wet ground](#wet-ground) |
 | Fog | `fogParams` | Density with the formula above. Decay and base altitude: see [Fog](#fog) |
-| Wind | `wind` | Vector, so the direction is restored too |
+| Wind, gusts | `wind`, `gusts` | The wind is a vector, so the direction is restored too |
 | Temperature | Always 0 | STORM has its own shift in ACE. See [below](#temperature) |
 | Rain parameters (rain or snow) | See below | Not a number, can't be interpolated |
 
 - **Each effect takes its own baseline** in its first `onApply`, one frame after the request. Nothing has changed the weather by then, so `core` doesn't need to know about it. If the weather effect only joins in with a later preset, its values are still untouched at that moment.
 - The baseline is taken once per storm. Intensity and preset changes keep it.
 - Clouds change slowly (see below). If a new storm starts before overcast is back at the old baseline, the whole old baseline is kept. Otherwise every storm would shift the "normal" weather a bit further. This ends after an hour, or if overcast has left the way back, because then somebody else has changed the weather.
-- For one minute after a storm the old baseline is always kept, because wind needs some seconds to settle.
+- For one minute after a storm the old baseline is always kept, because wind and rain need some seconds to settle. The wind has nothing else that takes long: after that minute, the next storm takes the wind of that moment. Until 0.6.4 it was part of the weather and waited for the clouds as well, for up to an hour.
 - If the weather was already changing when the storm started, the values at that moment count.
 
-**Transitions.** The formula gives the target. A transition moves from the value the storm has set last to that target, in a straight line over the duration. With the same preset that is the same as following the intensity. With another preset in the same slot it avoids a jump. The server calculates the values itself and sets them every second, also while the storm holds. Only overcast is handed to the engine with the whole duration. Gusts, waves, lightning and humidity are local to each machine, so the server also sends their targets to the clients, and each client sets them every second as well.
+**Transitions.** The formula gives the target. A transition moves from the value the storm has set last to that target, in a straight line over the duration. With the same preset that is the same as following the intensity. With another preset in the same slot it avoids a jump. The server calculates the values itself and sets them every second, also while the storm holds. Only overcast is handed to the engine with the whole duration. Waves, lightning and humidity are local to each machine, so the server also sends their targets to the clients, and each client sets them every second as well. The engine's gusts are local too, the wind effect sends them with an event of its own.
 
 **Values a preset doesn't set** are left alone, until a storm has changed them. Then they go back to the baseline.
 
@@ -608,28 +614,55 @@ dedicated server:  wait = 60 * part + (1 - part) * duration / 2
 
 ### Wind
 
-`setWind` has no transition time, so `fx_weather` interpolates the vector every frame. ACE's wind simulation writes the wind as well and stays paused **for the whole storm**. The setting from before the storm comes back at the end, when the wind is at the baseline again.
+The wind is an effect of its own, `wind` in `fx_wind` (#262). Until 0.6.4 it was part of `weather`. All values are in the storm:
+
+| Entry | Meaning | Not set |
+|---|---|---|
+| `wind_speed` | m/s, 0 to 60. 0 is a storm without wind | The wind stays as it is |
+| `wind_gusts` | 0 to 1, how strong the gusts are | No own gusts |
+| `wind_gustPause` | Average seconds between two gusts | 12 |
+
+There is one effect preset, `storm_fx_wind_Default`, in which nothing is set. Storms only change its entries. A module or a mission can add presets of its own, then `wind = "<preset>"` takes one.
+
+| Storm | Speed in m/s | Gusts | Pause in s |
+|---|---|---|---|
+| `Hurricane` | 30 | 1 | 6 |
+| `Gale` | 18 | 1 | 8 |
+| `Sandstorm`, `IonStorm` | 15 | 1 | 12 |
+| `GroundBlizzard` | 12 | 1 | 12 |
+| `Firestorm` | 10 | 0.8 | 12 |
+| `Thunderstorm`, `Hailstorm` | 8 | 0.8 | 12 |
+| `Snowstorm`, `Whiteout` | 7.5 | 1 | 12 |
+| `Armageddon`, `WildfireSmoke` | 6 | 0.5 | 12 |
+| `CalmSnowfall` | 5 | 0.3 | 25 |
+| `AshRain` | 3 | 0.2 | 12 |
+| `Monsoon`, `NuclearFallout` | 2 | 0.1 | 12 |
+| `Heatwave` | 1.5 | 0 | |
+| `IceFog`, `MeteorShower` | 0 | 0 | |
+| `DustHaze`, `DenseFog` | Unchanged | Unchanged | |
+
+`setWind` has no transition time, so `fx_wind` interpolates the vector every frame. ACE's wind simulation writes the wind as well and stays paused **for the whole storm**. The setting from before the storm comes back at the end, when the wind is at the baseline again.
 
 - A preset only has a speed. The direction stays that of the baseline.
 - After the storm the wind is unlocked. There is no way to read whether the mission had locked it. With ACE's wind simulation this makes no difference, because ACE locks it again within a second.
 
 ### Gusts
 
-The engine adds its own gust on top of `setWind`. It draws one every 30 to 60 seconds or later, and while the engine's gusts are above 0 a strong wind can draw a big one: after a hurricane of 30 m/s it was 6 to 12 m/s. Once drawn, it is a fixed amount on top of the wind and stays for minutes, also after `setGusts 0`, with and without "Manual Override". A script can't end it or make the engine draw a new one (facts: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#wind-and-gusts)). So **a storm that sets the wind makes its own gusts** (decided by Zorn on 2026-12-22). The CBA setting "Gusts during a storm" (`storm_fx_weather_set_gusts`, server, global) chooses:
+The engine adds its own gust on top of `setWind`. It draws one every 30 to 60 seconds or later, and while the engine's gusts are above 0 a strong wind can draw a big one: after a hurricane of 30 m/s it was 6 to 12 m/s. Once drawn, it is a fixed amount on top of the wind and stays for minutes, also after `setGusts 0`, with and without "Manual Override". A script can't end it or make the engine draw a new one (facts: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#wind-and-gusts)). So **a storm that sets the wind makes its own gusts** (decided by Zorn on 2026-12-22). The CBA setting "Gusts during a storm" (`storm_fx_wind_set_gusts`, server, global) chooses:
 
 | Value | What |
 |---|---|
 | Advanced (`"advanced"`, default) | Our own gusts, as described below |
-| Normal (`"normal"`) | The engine's gusts, `gusts` of the preset goes to `setGusts` like the other values. The leftover gust after a strong storm can happen |
+| Normal (`"normal"`) | The engine's gusts, `gusts` of the preset goes to `setGusts` over the duration. The leftover gust after a strong storm can happen |
 
 The server reads the setting whenever a storm starts or changes, so a change counts from the next request. Advanced:
 
-- **The engine's gusts are 0** on every machine for the whole storm, from the first frame. The baseline keeps the value from before, and it comes back when the storm ends. A gust that the engine drew before the storm stays, but it is as small as the wind was then.
+- **The engine's gusts are 0** on every machine for the whole storm, from the first frame. Until 0.6.4 only the server did that at once, the clients took the whole transition. The baseline keeps the value from before, and it comes back when the storm ends. A gust that the engine drew before the storm stays, but it is as small as the wind was then.
 - **Our gusts** are added to the wind in the wind loop, every frame, on the server only. `setWind` is global, so clients and late joiners get the same wind. The loop runs for the whole storm, not only during the transition.
 - A gust rises and falls smoothly (sine squared) over 5 to 12 seconds, comes up to 15 degrees from the side, and has a random strength of 40 to 100 %. Between two gusts there is a pause of 0.5 to 1.5 times `gustPause`.
 - **Strength:** the strongest gust is `gusts x 0.4 x wind speed` on top of the wind. A sandstorm with 15 m/s and gusts 1 has gusts of up to 6 m/s, a hurricane with 30 m/s up to 12 m/s.
-- **In presets:** `gusts` (0..1) is the strength. It moves with the intensity like the other values, from what was set last to `gusts x intensity`, so at the end of a storm the gusts fade out with the transition and nothing is left. `gustPause` (seconds, optional, default 12) is how often: 6 for `Hurricane`, 8 for `Gale`, 25 for `SnowStorm_Calm`. A preset without `gusts`, or with 0 like `IceFog` and `ClearSky`, has no gusts.
-- A preset with `gusts` but without `wind` doesn't control the wind. There the engine's gusts are set as before, like with Normal.
+- **In presets:** `gusts` (0..1) is the strength. It moves with the intensity like the other values, from what was set last to `gusts x intensity`, so at the end of a storm the gusts fade out with the transition and nothing is left. `gustPause` (seconds, optional, default 12) is how often: 6 for `Hurricane`, 8 for `Gale`, 25 for `CalmSnowfall`. A storm without `wind_gusts`, or with 0 like `IceFog` and `MeteorShower`, has no gusts.
+- A storm with `wind_gusts` but without `wind_speed` doesn't control the wind. There the engine's gusts are set as before, like with Normal.
 - `setGusts` works with and without "Manual Override" for the wind (measured on 2026-12-22), so Advanced works in every mission.
 - Tested: a hurricane of 30 m/s with our gusts reached 41 m/s, and the engine's gusts stayed 0. After the end, with the wind locked at the baseline, it stayed exactly there for 60 s, so no gust was left (autotest on VR, weather suite).
 
@@ -693,10 +726,10 @@ How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
 ## Client effects
 
 - **Particles:** one local source per slot, placed ahead of the player based on movement and wind. Intensity controls the drop interval. Client settings scale the amount for weaker PCs. Details: [Particles](#particles).
-- **Wind sound (Zorn, 2026-12-28):** it belongs to no storm. Each client plays the wind of the game all the time (`storm_fx_sound_fnc_windTick`), so one hears as much wind as one sees, also in a mission without a storm.
-  - It starts at 2 m/s, has its full volume at 20, and from 16 m/s a deeper roar joins in. Both follow the [signal](#signals) `wind`, with the limits and volumes of the presets `AmbienceWind` and `AmbienceHurricane`. Sections of 20 seconds overlap, because a playing sound can't change its volume.
+- **Wind sound (Zorn, 2026-12-28):** it belongs to no storm. Each client plays the wind of the game all the time (`storm_fx_wind_fnc_soundTick`), so one hears as much wind as one sees, also in a mission without a storm.
+  - It starts at 2 m/s, has its full volume at 20, and from 16 m/s a deeper roar joins in. Both follow the [signal](#signals) `wind`, with the limits and volumes of the presets `storm_fx_wind_AmbienceWind` and `storm_fx_wind_AmbienceHurricane`. Sections of 20 seconds overlap, because a playing sound can't change its volume.
   - When the wind rises clearly above its average of the last 15 seconds, a gust is played on top, at most one every 8 seconds. So one hears the gusts of the storm when they come.
-  - Every player has a setting for its volume, 0 turns it off.
+  - Every player has a setting for its volume (`storm_fx_wind_set_volume`), 0 turns it off.
   - The storms only add special sounds: `WindBursts`, hail. Before, they also had `WindLong` and `Gusts`, which played at random times and were too loud for the wind one could see. Both presets still exist for own storms.
   - All sounds of the wind follow the signal in a storm too: `AmbienceWind` from 2 to 20 m/s, `AmbienceHurricane` from 16 to 32, `Corners`, `WindLong` and `WindBursts` from 3 to 12, `Gusts` from 8 to 20. So a storm without wind has no gusts. `AmbienceHail` only follows the storm.
 - **Sound of a storm:** steady layers in 2D, and single gusts in 3D around the player or at the corners of buildings. The entry `type` of the preset decides which:
@@ -1375,13 +1408,13 @@ One module for Eden (#105) and Zeus (#103) in the addon `modules`: start or chan
 - The tooltip of a storm in the list says what it is like (its `description`), and its class name.
 - The dialog remembers the last input of this Zeus until the mission ends. Duration is up to an hour in both, scripts can use more.
 - **Modifiers:** a list with a check mark per modifier of the chosen storm, in the order of the config. It scrolls, and it is filled again when the storm changes. Eden saves the names as one text, separated by commas. There is no coefficient, that needs a script.
-- Weather, fog, AI skill and lightning each have a list to use another effect preset than the storm does. "As in the storm" is the default. Presets from the modules below come first in the list.
+- Weather, wind, fog, AI skill and lightning each have a list to use another effect preset than the storm does. "As in the storm" is the default. Presets from the modules below come first in the list.
 - **View distance** in metres. Empty: the value of the storm with its modifiers. An input that can't be used is ignored: Eden shows a message, Zeus asks before the start, the mission writes a log line.
-- The four lists and the view distance are one unnamed modifier after the chosen ones, so they win.
+- The five lists and the view distance are one unnamed modifier after the chosen ones, so they win.
 
 ## Modules for effect presets
 
-Eden modules that make an own effect preset without editing `description.ext` (#107), in the addon `modules`. There is one module type per effect, because the values differ: `storm_modules_Preset_Weather`, `_Fog`, `_AiSkill` and `_Lightning`. Each has a name, a preset to start from and the values to change.
+Eden modules that make an own effect preset without editing `description.ext` (#107), in the addon `modules`. There is one module type per effect, because the values differ: `storm_modules_Preset_Weather`, `_Wind`, `_Fog`, `_AiSkill` and `_Lightning`. Each has a name, a preset to start from and the values to change.
 
 - **Empty fields** keep the value of the preset it starts from. That is why the values are text fields and not sliders: a slider always has a value.
 - **Use:** choose the preset in a storm module, as Zeus, or in an unnamed [modifier](#modifiers) of `storm_core_fnc_request`.
@@ -1451,7 +1484,7 @@ class CfgStorm_Effects {
         // runOn, onApply, ... as above
         class entries {
             ENTRY_NUMBER_EMPTY(overcast,0,1,0.01,"");   // "" leaves the weather as it is
-            ENTRY_NUMBER_EMPTY(wind,0,60,0.5,"m/s");
+            ENTRY_NUMBER_EMPTY(temperature,-40,40,0.5,"°C");
             ENTRY_FIXED(RainParticles,"class");
         };
     };
@@ -1709,7 +1742,7 @@ Minimum scenarios for 0.6:
 
 ## Proposal: effects by reach, signals and shared placement
 
-Status: proposal from 2026-12-30. Built so far: storms as one class with modifiers (#239), [Shared placement](#shared-placement) (#248, #261), and the [signals](#signals) with the wind (#249). It replaces the split into `fx_` (simple) and `sfx_` (special), which no longer says anything about an effect.
+Status: proposal from 2026-12-30. Built so far: storms as one class with modifiers (#239), [Shared placement](#shared-placement) (#248, #261), the [signals](#signals) with the wind (#249), and [wind](#wind) and [fog](#fog) as addons of their own (#262). It replaces the split into `fx_` (simple) and `sfx_` (special), which no longer says anything about an effect.
 
 ### Three properties of an effect
 
@@ -1719,7 +1752,7 @@ Every effect declares three things. They are independent of each other.
 
 | Reach | Effects | What defines it |
 |---|---|---|
-| World | `weather`, `fog`, new: `wind` | One value for everyone. The server sets it, the game sends it to all machines |
+| World | `weather`, `wind`, `fog` | One value for everyone. The server sets it, the game sends it to all machines |
 | Place | `leaves`, `lightning`, `fires`, `debris`, `blowing`, `plumes` | A placed event: the server picks time and place, every client shows it near its camera |
 | Player | `particle`, `post`, `exposure`, `sound` | Follows the camera. Every client on its own, nothing is sent |
 | Unit | `blink`, `interference`, `ai_skill` | Changes what a unit can do, on the machine where the unit is local |
@@ -1766,7 +1799,6 @@ So a storm never makes an effect stronger than the wind allows, and a storm with
 
 Still a plan:
 
-- Wind becomes an effect of its own, `wind`, taken out of `weather` (wind and gusts). A mission maker finds everything about the wind in one place.
 - The view distance is a result, not an effect: `fog` stays, and dense dust or snow lowers the view distance too. In the settings it is called "View distance".
 - Open: whether the AI skill follows the view distance alone or keeps fixed factors per storm.
 

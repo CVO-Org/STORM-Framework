@@ -168,7 +168,7 @@ sequenceDiagram
 - After the storm has ended, the list is empty and a new client gets nothing.
 - Single events are not repeated: a late joiner does not see a lightning strike or a piece of debris that is already in the air, only the next one.
 - The places of `core_placement`, the trees with leaves, the fires and the spots of the streamers and plumes, are not in the list of CBA. The server only sends their changes, and a late joiner asks it for the whole lists: `storm_core_placement_request`, answered with `storm_core_placement_lists`.
-- Two more events of `fx_weather` are kept for late joiners with their own fixed ID: `storm_fx_weather_rainParams` (rain or snow) and `storm_fx_weather_localValues` (gusts, waves, lightning and humidity, which the game does not send to clients).
+- Three more events are kept for late joiners with their own fixed ID: `storm_fx_weather_rainParams` (rain or snow), `storm_fx_weather_localValues` (waves, lightning and humidity) and `storm_fx_wind_engineGusts` (the gusts of the game). The game does not send waves, lightning, humidity and gusts to clients.
 
 ## 6. The life of one slot
 
@@ -210,6 +210,7 @@ flowchart LR
 
     subgraph server["Effects on the server"]
         fx_weather["fx_weather<br/>weather"]
+        fx_wind["fx_wind<br/>wind. Also plays the sound of<br/>the wind on every client"]
         fx_fog["fx_fog<br/>fog"]
         sfx_lightning["sfx_lightning<br/>lightning"]
         sfx_debris["sfx_debris<br/>debris"]
@@ -243,13 +244,15 @@ flowchart LR
     sfx_lightning -->|"around whom,<br/>groups"| placement
     sfx_debris -->|"around whom,<br/>groups"| placement
     fx_fog -->|"who counts as a player"| placement
+    fx_wind -->|"its sounds for storms"| fx_sound
     server -.->|"own events: what every player sees"| client
 ```
 
 - `core` knows no effect by name. An effect add-on puts a class into `CfgStorm_Effects` with `runOn` and the names of its functions, and its presets into `CfgStorm_EffectPresets`. `core` only calls these functions (`fn_callEffect.sqf`).
 - A storm skips the effects that are not loaded, with a line in the log. `presets` needs the add-ons of the effects its storms use, and the effects with a Zeus module need `modules`.
 - `core_placement` knows no effect by name either. An effect registers a type with its rule for a place and what to show there. The server then picks the places and sends the changes of the list, and every client shows those near its camera. The leaves, the fires, the streamers and the plumes use all of this. Lightning and debris are single events, so they only ask it around whom they come down, and who can be harmed. The fog only asks who counts as a player.
-- The effects on the server that players have to see send their own events: `storm_sfx_lightning_show`, `storm_sfx_debris_show`, and the two events of `fx_weather` named in part 5.
+- The effects on the server that players have to see send their own events: `storm_sfx_lightning_show`, `storm_sfx_debris_show`, and the events of `fx_weather` and `fx_wind` named in part 5.
+- `fx_wind` is the only effect that needs another one: `fx_sound` plays its sounds. That ends when `fx_sound` becomes an engine (#250).
 - `dev` holds the preset editor and the feedback scenario (#246). Before that, they were the add-ons `editor` and `feedback`.
 - The plan to rename the add-ons by what they are (`core_` for engines, `fx_` for effects) is in [DESIGN.md](DESIGN.md). This picture shows the names of today.
 
@@ -266,7 +269,7 @@ flowchart TD
     subgraph srv["Server"]
         ADD["storm_core_addedPresets, storm_core_addedStorms<br/>presets and storms made by a script,<br/>an Eden module or a changed value"]
         EARLY["storm_core_early<br/>requests from before the mission runs"]
-        BASE["storm_fx_weather_baseline, storm_fx_fog_baseline<br/>weather and fog of the mission, for the end of the storm"]
+        BASE["storm_fx_weather_baseline, storm_fx_wind_baseline,<br/>storm_fx_fog_baseline<br/>weather, wind and fog of the mission, for the end of the storm"]
     end
 
     subgraph net["Network"]
@@ -301,7 +304,7 @@ flowchart TD
 | What is applied on this machine | `storm_core_activeSlots`: slot -> effect, effect preset, revision of the last `onApply` | `fn_loop` | Until the last slot is gone |
 | The current intensity | Nowhere. Calculated from the state and the time of the server | `fn_getIntensity` | - |
 | Requests from `init.sqf` or `initServer.sqf` | `storm_core_early`, on the server | The event handlers in `XEH_preInit.sqf` | Until one frame after the mission starts |
-| The weather before the storm | `storm_fx_weather_baseline` and `storm_fx_fog_baseline`, on the server | `fx_weather`, `fn_takeBaseline`, and `fx_fog`, `fn_apply` | Stored when a storm starts. Kept for a while after its end, in case the next storm starts before the weather is back |
+| The weather before the storm | `storm_fx_weather_baseline`, `storm_fx_wind_baseline` and `storm_fx_fog_baseline`, on the server | `fx_weather`, `fn_takeBaseline`, and `fn_apply` of `fx_wind` and `fx_fog` | Stored when a storm starts. Kept for a while after its end, in case the next storm starts before the weather is back: the wind for a minute, the clouds for up to an hour |
 | What an effect needs while it runs | Variables of its own add-on, on the machine that runs it | The effect | Until its `onRemove` |
 | Places around the players: the trees with leaves, the fires and the spots of the streamers and plumes | `storm_core_placement_server` on the server, `storm_core_placement_client` on the clients: type -> list and what is active or shown. The definitions are in `storm_core_placement_types` | `core_placement` | Until the list is empty and the effect isn't needed any more. The definitions stay for the mission |
 | Settings | CBA settings of each add-on (`XEH/initSettings.inc.sqf`) | Server admin, mission maker, player | Profile or mission |
