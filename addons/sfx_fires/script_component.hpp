@@ -9,6 +9,9 @@
 #include "\zrn\storm\addons\main\script_macros.hpp"
 
 
+// Type of the fires in core_placement
+#define PLACES "fires"
+
 // Kinds of fires: flat in the grass, a large one with high flames, in the crown of a tree, and in a bush
 #define FIRE_LOW 0
 #define FIRE_HIGH 1
@@ -19,8 +22,13 @@
 #define PLANT_RADIUS 40
 #define TREE_HEIGHT 4
 
-// Seconds between two runs of the server, which lights and puts out the fires
+// Seconds between two runs of the server, which lights and puts out the fires. A group gets one new fire in each of them
 #define SERVER_TICK 2
+// Players share their fires within this part of the radius in which fires start. With the whole radius, two players with a few hundred
+// metres between them would get only half as many
+#define GROUP_SHARE 0.5
+// A fire that burns may be this many times further away than a new one, so it doesn't go out when a player takes a few steps
+#define MARGIN 1.5
 // Seconds between two changes of the light on a client
 #define CLIENT_TICK 0.1
 // Metres from the camera within which a client shows a fire
