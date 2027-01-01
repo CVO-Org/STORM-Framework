@@ -40,6 +40,6 @@
 #define CLIENT_TICK 0.2
 // Metres from the camera within which a client shows the bursts of a spot. The spots of a player start up to 2 s upwind of the radius
 #define VIEW_DISTANCE 100
-// Particles per second that all plumes on a client drop together at most, about 7,000 live ones. A group has 500 to 600. With more of
+// Particles per second that all plumes on a client drop together at most, about 7,000 live ones. A group has 540 to 600. With more of
 // them near the camera, every plume gets thinner by the same factor, so the smoke of the players isn't pushed out of the limit of the game
 #define PLUMES_RATE_MAX 1500

@@ -711,7 +711,12 @@ autotest_helper_fnc_checkNoStreamers = {
         private _place = getPosASL player;
         private _fnc_source = {
             params ["_name", "_kind"];
-            private _data = [[_place, _name, _kind]] call storm_sfx_blowing_fnc_startPlume;
+            private _data = [];
+            isNil {
+                // the frame rate of the test run must not change the numbers
+                storm_fx_particle_fpsFactor = 1;
+                _data = [[_place, _name, _kind]] call storm_sfx_blowing_fnc_startPlume;
+            };
             deleteVehicle (_data select 0);
             [_data select 1, round ((_data select 2) * 1e5)]
         };

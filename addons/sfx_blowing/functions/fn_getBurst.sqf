@@ -2,8 +2,8 @@
 
 /*
 * Author: Zorn
-* Tells if a burst blows at a spot of one of the two effects right now, and which one. It comes from the time of the mission and the position of the spot, so it
-* is the same on every machine without a message, and not all spots blow at once.
+* Tells if a burst blows at a spot of one of the two effects right now, and which one. It comes from the time of the mission and the position
+* of the spot, so it is the same on every machine without a message, and not all spots blow at once.
 *
 * Arguments:
 * 0: Spot from the list, see storm_sfx_blowing_fnc_findPlaces <ARRAY>
