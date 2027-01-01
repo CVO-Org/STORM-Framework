@@ -38,7 +38,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 |---|---|
 | `main` | Macros, version, shared strings |
 | `core` | Config loading, public functions, state, events, loop, cleanup |
-| `core_placement` | Places around the players for effects: groups, choice, list for every client, showing what is near. Used by leaves, fires, lightning and debris, see [Shared placement](#shared-placement) |
+| `core_placement` | Places around the players for effects: groups, choice, list for every client, showing what is near. Used by leaves, fires, lightning and debris, and by the fog for who counts as a player, see [Shared placement](#shared-placement) |
 | `fx_weather` | Effects `weather` (overcast, rain, wind, gusts, waves, lightning, temperature, wet ground) and `fog` |
 | `fx_particle` | Particle sources around the player |
 | `fx_sound` | Steady wind in 2D, gusts in 3D around the player and at buildings |
@@ -669,7 +669,7 @@ How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
 - **Intensity and transitions:** the sight gets shorter by the same share in every moment, counted from 500 m. A storm with 13 m has about 45 m at intensity 0.75, 90 m at 0.5 and 400 m at 0.2. With the old values it was 22, 42 and 135 m, so weak storms were already thick. The old entry `curve`, which made up for this in the old light sandstorm, is gone. The decay follows the fog that is denser at that moment.
 - **Less than 16 m** needs a fog that gets thinner with altitude, because the density of the game ends at 1. Then the base goes above the players. A `halfHeight` of 0 becomes 88 m for this. Of the storms this is only so in the snowstorms.
 - **Decay:** `halfHeight` is rounded to a decay that clients in multiplayer can get, a multiple of 1/127. That is 44 m for 0.0157 and 18 m for 0.0393.
-- **Altitude of the players:** the median of the ground below them, so a few players on a mountain don't move the fog of all others. Zeus and headless clients don't count, unless there is nobody else. It is never below sea level (#81), and moves by about 5 m per second at most.
+- **Altitude of the players:** the median of the ground below them, so a few players on a mountain don't move the fog of all others. Who counts is the [rule for all placed effects](#around-whom), so a Zeus, or a unit that a Zeus remote-controls, only counts without any normal player. It is never below sea level (#81), and moves by about 5 m per second at most. While nobody counts, for example when everyone is dead, a running storm keeps its altitude, and one that starts then begins at sea level.
 - **Holding:** the server sets the fog again every few seconds, always for a bit longer than that. So a change never ends, and the engine never picks its own forecast.
 - **End of a transition:** the fog slows down and lands softly, up to 9 seconds after the end. The shortest `setFog` lasts 4 seconds and is set again every second, so at the end about a second of the change is still missing. Setting it at once would be a small jump.
 - **After the storm** the server sets the fog from before the storm once more with a duration of an hour. Otherwise the engine picks a new forecast for the clouds too, and they would never get back to their baseline.
@@ -1666,6 +1666,7 @@ The rule of `storm_core_placement_fnc_getTargets` (Zorn, 2027-01-01):
 - If no normal player is connected, both count: a Zeus alone on the server, or in singleplayer, is testing.
 - A normal player who is dead or a spectator is still there, so the Zeus doesn't take over until the respawn. A headless client is not a player.
 - Never counted: the dead, hidden units, spectators (also of ACE), and logics without a body. So a Zeus who is only a camera gets nothing, but the unit it controls does when no normal player is there.
+- The altitude of the [fog](#fog) uses the same rule, although the fog isn't placed around anyone.
 
 #### Who is harmed
 

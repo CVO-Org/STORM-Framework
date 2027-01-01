@@ -239,12 +239,13 @@ flowchart LR
     sfx_fires -->|"its rule for a place,<br/>what to show"| placement
     sfx_lightning -->|"around whom,<br/>groups"| placement
     sfx_debris -->|"around whom,<br/>groups"| placement
+    fx_weather -->|"who counts as a player,<br/>for the fog"| placement
     server -.->|"own events: what every player sees"| client
 ```
 
 - `core` knows no effect by name. An effect add-on puts a class into `CfgStorm_Effects` with `runOn` and the names of its functions, and its presets into `CfgStorm_EffectPresets`. `core` only calls these functions (`fn_callEffect.sqf`).
 - A storm skips the effects that are not loaded, with a line in the log. `presets` needs the add-ons of the effects its storms use, and the effects with a Zeus module need `modules`.
-- `core_placement` knows no effect by name either. An effect registers a type with its rule for a place and what to show there. The server then picks the places and sends the list, and every client shows those near its camera. The leaves and the fires use all of this. Lightning and debris are single events, so they only ask it around whom they come down, and who can be harmed.
+- `core_placement` knows no effect by name either. An effect registers a type with its rule for a place and what to show there. The server then picks the places and sends the list, and every client shows those near its camera. The leaves and the fires use all of this. Lightning and debris are single events, so they only ask it around whom they come down, and who can be harmed. The fog only asks who counts as a player.
 - The effects on the server that players have to see send their own events: `storm_sfx_lightning_show`, `storm_sfx_debris_show`, and the two events of `fx_weather` named in part 5.
 - `dev` holds the preset editor and the feedback scenario (#246). Before that, they were the add-ons `editor` and `feedback`.
 - The plan to rename the add-ons by what they are (`core_` for engines, `fx_` for effects) is in [DESIGN.md](DESIGN.md). This picture shows the names of today.

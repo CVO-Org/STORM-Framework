@@ -122,6 +122,16 @@ autotest_fog_sample = {
         } forEach [["storm_fx_weather_fog", 1000, 0], ["fogtest_fx_55", 55, 0], ["fogtest_fx_13", 13, 44]];
         private _altitude = [] call storm_fx_weather_fnc_getPlayerAltitude;
         ["altitude of the player", abs (_altitude - getTerrainHeightASL getPosASL player) < 0.1, _altitude] call autotest_fnc_check;
+
+        // who counts is tested in the suite "placement". In one go, so nothing can stop the test while the player is hidden
+        private _hidden = 0;
+        isNil {
+            player hideObjectGlobal true;
+            _hidden = [] call storm_fx_weather_fnc_getPlayerAltitude;
+            player hideObjectGlobal false;
+        };
+        ["the shared rule: a hidden player doesn't count", _hidden, -1] call autotest_fnc_checkEqual;
+        ["and counts again afterwards", [] call storm_fx_weather_fnc_getPlayerAltitude, _altitude] call autotest_fnc_checkEqual;
     }],
 
     ["Dynamic fog starts and holds (5 minutes)", {
