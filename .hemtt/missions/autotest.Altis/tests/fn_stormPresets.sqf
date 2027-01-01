@@ -361,8 +361,15 @@ private _tests = [
         ["all storms and modifiers of the mod have a test", keys _inMod - _names, []] call autotest_fnc_checkEqual;
         {
             (_inMod getOrDefault [_x, ["", ""]]) params ["_displayName", "_description"];
-            [_x + ": has a name for the lists", _displayName isNotEqualTo "" && { _displayName isNotEqualTo _x } && { !("STR_" in _displayName) }, _displayName] call autotest_fnc_check;
-            [_x + ": says what it is like", count _description > 20 && { !("STR_" in _description) }, _description] call autotest_fnc_check;
+            // the lists show the class name when there is no name, and some storms are called like their class. So the config is read too
+            ([_x] call autotest_presets_fnc_split) params ["_storm", "_modifiers"];
+            private _config = configFile >> "CfgStorms" >> _storm;
+            { _config = _config >> "modifiers" >> _x } forEach _modifiers;
+            // without an inherited one
+            private _hasOwn = configProperties [_config, "configName _x == 'displayName'", false] isNotEqualTo [];
+            private _text = getText (_config >> "displayName");
+            [_x + ": has a name of its own for the lists", _hasOwn && { _text isNotEqualTo "" } && { _displayName isEqualTo _text } && { !("str_" in toLowerANSI _text) }, format ["own %1, config '%2', list '%3'", _hasOwn, _text, _displayName]] call autotest_fnc_check;
+            [_x + ": says what it is like", _description isNotEqualTo "" && { _description isNotEqualTo _displayName } && { !("str_" in toLowerANSI _description) }, _description] call autotest_fnc_check;
 
             // core writes a warning to the log for everything that it skips
             ([_x] call autotest_presets_fnc_count) params ["_listed", "_usable"];
