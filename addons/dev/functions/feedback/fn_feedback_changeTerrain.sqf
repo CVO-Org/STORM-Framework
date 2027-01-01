@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Loads the scenario on another terrain, the same way as storm_dev_fnc_editor_changeTerrain. See "Terrain change" in extras\design\DESIGN.md.
+* Loads the scenario on another terrain, the same way as storm_dev_fnc_editor_changeTerrain. See "Terrain change" in docs\DESIGN.md.
 * The ratings are in the profile, time of day and clouds in uiNamespace, so all of them stay.
 *
 * Arguments:

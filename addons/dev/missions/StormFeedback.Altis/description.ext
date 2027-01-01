@@ -1,5 +1,5 @@
 // Scenario to rate the storms, in the game under Scenarios, for development also:  hemtt launch feedback
-// All logic is in the addon, see storm_dev_fnc_feedback_run and "Feedback scenario" in extras\design\DESIGN.md
+// All logic is in the addon, see storm_dev_fnc_feedback_run and "Feedback scenario" in docs\DESIGN.md
 author = "Zorn";
 onLoadName = "$STR_storm_dev_feedback_scenario";
 onLoadMission = "$STR_storm_dev_feedback_scenario_desc";

@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * Turns the storm of the dialog into a storm preset that can be requested. Presets in the running storm can't change, so every call
-* adds new ones (see "Changed values in the running storm" in extras\design\DESIGN.md):
+* adds new ones (see "Changed values in the running storm" in docs\DESIGN.md):
 * - an effect preset per preset with changed values: storm_dev_editor_<n>_<effect>_<i>, from storm_core_fnc_addEffectPreset
 * - a storm preset if anything differs from the base storm: storm_dev_editor_<n>, from storm_core_fnc_addStormPreset
 *

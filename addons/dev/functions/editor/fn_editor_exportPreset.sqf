@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * Copies a storm of a mission as editor text to the clipboard, so the preset editor can import it. Run it in the mission, for
-* example in the debug console. See "Extending the editor" in extras\design\DESIGN.md.
+* example in the debug console. See "Extending the editor" in docs\DESIGN.md.
 *
 * Notes:
 * - The editor only knows the presets of the mods. So the storm starts from the nearest storm of a mod, and each effect preset of

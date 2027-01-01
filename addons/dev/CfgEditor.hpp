@@ -1,5 +1,5 @@
 // Spots, weather templates and quick picks for the time of the editor. Other mods can add theirs. See "Dialog" and
-// "Extending the editor" of the preset editor in extras\design\DESIGN.md
+// "Extending the editor" of the preset editor in docs\DESIGN.md
 class CfgStorm_Editor {
     class Spots {
         // worldName

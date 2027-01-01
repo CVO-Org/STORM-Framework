@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * Actions of the library. The entries are in profileNamespace, which is saved after every change. See "Library" in
-* extras\design\DESIGN.md.
+* docs\DESIGN.md.
 *
 * Notes:
 * - new: the base storm of the dialog without changes, under a name that is free.

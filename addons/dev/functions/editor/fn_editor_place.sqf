@@ -6,7 +6,7 @@
 *
 * Notes:
 * - Date and time use setDate, never skipTime: skipTime lets the engine simulate the weather of the skipped hours and jumps the
-*   clouds, setDate changes neither weather nor storm. See "Dialog" in extras\design\DESIGN.md.
+*   clouds, setDate changes neither weather nor storm. See "Dialog" in docs\DESIGN.md.
 * - The weather before the storm can only change while no storm runs: during one STORM sets the weather itself.
 * - Called with a display, it only shows date, time and weather. Lists and choices stay as they are.
 *

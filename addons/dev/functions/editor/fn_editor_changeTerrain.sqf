@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Loads the editor on another terrain, with playScriptedMission. See "Terrain change" in extras\design\DESIGN.md.
+* Loads the editor on another terrain, with playScriptedMission. See "Terrain change" in docs\DESIGN.md.
 *
 * Notes:
 * - Asks first: the storm and the position are lost. The settings of the dialog (uiNamespace) and the library (profile) stay.

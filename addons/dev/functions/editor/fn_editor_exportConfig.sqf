@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Config text for description.ext, from entries of the library. See "Config export" in extras\design\DESIGN.md.
+* Config text for description.ext, from entries of the library. See "Config export" in docs\DESIGN.md.
 *
 * Notes:
 * - Only changed values are written, everything else is inherited from the presets of the mod.
