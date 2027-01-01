@@ -1,7 +1,7 @@
 // Fog: how far you can see.
-class storm_fx_weather_fog;
+class storm_fx_fog_Default;
 
-class mytag_fog_RedDust: storm_fx_weather_fog {
+class mytag_fog_RedDust: storm_fx_fog_Default {
     scope = 2;
 
     viewDistance = 75;      // metres that one can see at intensity 1. STORM makes it the same on every terrain

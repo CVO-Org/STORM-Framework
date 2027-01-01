@@ -12,7 +12,7 @@
 * Values, as from storm_core_fnc_loadClass <HASHMAP>
 *
 * Example:
-* ["storm_fx_weather_fog"] call storm_dev_fnc_editor_presetValues
+* ["storm_fx_fog_Default"] call storm_dev_fnc_editor_presetValues
 *
 * Public: No
 */

@@ -291,12 +291,12 @@ autotest_presets_fnc_checkValues = {
     };
 
     if ( _fog isNotEqualTo "" ) then {
-        private _altitude = storm_fx_weather_fog get "altitude";
-        private _fogBefore = [_altitude, storm_fx_weather_fogBaseline] call storm_core_fnc_getVisibility;
-        private _fogSight = [_fogBefore, _fog, _intensity] call storm_fx_weather_fnc_mixVisibility;
+        private _altitude = storm_fx_fog_transition get "altitude";
+        private _fogBefore = [_altitude, storm_fx_fog_baseline] call storm_core_fnc_getVisibility;
+        private _fogSight = [_fogBefore, _fog, _intensity] call storm_fx_fog_fnc_mixVisibility;
         private _fogReached = [{ params ["_altitude", "_sight"]; abs (([_altitude] call storm_core_fnc_getVisibility) - _sight) < 0.05 * _sight }, 15, [_altitude, _fogSight]] call autotest_fnc_waitFor;
         ["fog in the game", _fogReached, format ["%1, one sees %2 m, expected %3 m", fogParams, [_altitude] call storm_core_fnc_getVisibility, _fogSight]] call autotest_fnc_check;
-        ["the fog has no layers", storm_fx_weather_fog get "decay", 0] call autotest_fnc_checkEqual;
+        ["the fog has no layers", storm_fx_fog_transition get "decay", 0] call autotest_fnc_checkEqual;
     } else {
         ["fog isn't touched", "fog" in _slots, false] call autotest_fnc_checkEqual;
     };
@@ -505,7 +505,7 @@ _tests append [
         private _unit = call autotest_presets_fnc_createUnit;
         ["myMission_WhiteOut", 4, 1] call storm_core_fnc_request;
         uiSleep 5;
-        ["fog of the storm of the mission", [{ abs (([storm_fx_weather_fog get "altitude"] call storm_core_fnc_getVisibility) - 8) < 0.4 }, 15] call autotest_fnc_waitFor, fogParams] call autotest_fnc_check;
+        ["fog of the storm of the mission", [{ abs (([storm_fx_fog_transition get "altitude"] call storm_core_fnc_getVisibility) - 8) < 0.4 }, 15] call autotest_fnc_waitFor, fogParams] call autotest_fnc_check;
 
         ["myMission_DustOnly", 4, 1] call storm_core_fnc_request;
         uiSleep 6;

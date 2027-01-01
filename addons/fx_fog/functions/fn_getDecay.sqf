@@ -12,7 +12,7 @@
 * Decay <NUMBER>
 *
 * Example:
-* [ln 2 / 44] call storm_fx_weather_fnc_getDecay
+* [ln 2 / 44] call storm_fx_fog_fnc_getDecay
 *
 * Public: No
 */

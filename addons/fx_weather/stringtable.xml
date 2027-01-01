@@ -26,14 +26,6 @@
             </Key>
         </Container>
         <Container name="Entries">
-            <Key ID="STR_storm_fx_weather_entry_altitude">
-                <English>Fixed altitude</English>
-                <German>Feste Höhe</German>
-            </Key>
-            <Key ID="STR_storm_fx_weather_entry_altitude_desc">
-                <English>Above sea level: the view distance counts there, for fog in a valley. Empty: where most players are, and it follows them.</English>
-                <German>Über dem Meeresspiegel: Dort gilt die Sichtweite, für Nebel in einem Tal. Leer: wo die meisten Spieler sind, und er folgt ihnen.</German>
-            </Key>
             <Key ID="STR_storm_fx_weather_entry_gustPause">
                 <English>Pause between gusts</English>
                 <German>Pause zwischen Böen</German>
@@ -49,14 +41,6 @@
             <Key ID="STR_storm_fx_weather_entry_gusts_desc">
                 <English>With wind, the storm makes its own gusts: at 1 up to 40 % more wind.</English>
                 <German>Mit Wind macht der Sturm eigene Böen: bei 1 bis zu 40 % mehr Wind.</German>
-            </Key>
-            <Key ID="STR_storm_fx_weather_entry_halfHeight">
-                <English>Half as dense every</English>
-                <German>Halb so dicht alle</German>
-            </Key>
-            <Key ID="STR_storm_fx_weather_entry_halfHeight_desc">
-                <English>0: the same at every altitude. 44: mountains and aircraft are above it. 18: it lies on the ground.</English>
-                <German>0: in jeder Höhe gleich. 44: Berge und Luftfahrzeuge sind darüber. 18: er liegt am Boden.</German>
             </Key>
             <Key ID="STR_storm_fx_weather_entry_humidity">
                 <English>Wet ground</English>
@@ -113,14 +97,6 @@
             <Key ID="STR_storm_fx_weather_entry_temperature_desc">
                 <English>On top of the temperature of ACE. -15 is 15 degrees colder.</English>
                 <German>Zusätzlich zur Temperatur von ACE. -15 ist 15 Grad kälter.</German>
-            </Key>
-            <Key ID="STR_storm_fx_weather_entry_viewDistance">
-                <English>View distance</English>
-                <German>Sichtweite</German>
-            </Key>
-            <Key ID="STR_storm_fx_weather_entry_viewDistance_desc">
-                <English>Metres. At this distance an outline can just be guessed.</English>
-                <German>Meter. In dieser Entfernung ist ein Umriss gerade noch zu erahnen.</German>
             </Key>
             <Key ID="STR_storm_fx_weather_entry_waves">
                 <English>Waves</English>

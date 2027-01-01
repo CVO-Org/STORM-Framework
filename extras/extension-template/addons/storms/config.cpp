@@ -9,7 +9,8 @@ class CfgPatches {
         // Your addon is loaded after these. Add the addon of an effect here before you use the effect
         requiredAddons[] = {
             "storm_core",
-            "storm_fx_weather",         // weather and fog
+            "storm_fx_weather",
+            "storm_fx_fog",
             "storm_fx_particle",
             "storm_fx_sound",
             "storm_fx_post",

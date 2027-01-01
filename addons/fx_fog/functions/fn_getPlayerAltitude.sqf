@@ -12,7 +12,7 @@
 * Altitude in m above sea level, never below 0. -1 if nobody counts <NUMBER>
 *
 * Example:
-* [] call storm_fx_weather_fnc_getPlayerAltitude
+* [] call storm_fx_fog_fnc_getPlayerAltitude
 *
 * Public: No
 */

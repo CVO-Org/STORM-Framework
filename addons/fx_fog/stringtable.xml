@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="fx_fog">
+        <Container name="Entries">
+            <Key ID="STR_storm_fx_fog_entry_altitude">
+                <English>Fixed altitude</English>
+                <German>Feste Höhe</German>
+            </Key>
+            <Key ID="STR_storm_fx_fog_entry_altitude_desc">
+                <English>Above sea level: the view distance counts there, for fog in a valley. Empty: where most players are, and it follows them.</English>
+                <German>Über dem Meeresspiegel: Dort gilt die Sichtweite, für Nebel in einem Tal. Leer: wo die meisten Spieler sind, und er folgt ihnen.</German>
+            </Key>
+            <Key ID="STR_storm_fx_fog_entry_halfHeight">
+                <English>Half as dense every</English>
+                <German>Halb so dicht alle</German>
+            </Key>
+            <Key ID="STR_storm_fx_fog_entry_halfHeight_desc">
+                <English>0: the same at every altitude. 44: mountains and aircraft are above it. 18: it lies on the ground.</English>
+                <German>0: in jeder Höhe gleich. 44: Berge und Luftfahrzeuge sind darüber. 18: er liegt am Boden.</German>
+            </Key>
+            <Key ID="STR_storm_fx_fog_entry_viewDistance">
+                <English>View distance</English>
+                <German>Sichtweite</German>
+            </Key>
+            <Key ID="STR_storm_fx_fog_entry_viewDistance_desc">
+                <English>Metres. At this distance an outline can just be guessed.</English>
+                <German>Meter. In dieser Entfernung ist ein Umriss gerade noch zu erahnen.</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>

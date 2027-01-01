@@ -23,7 +23,7 @@
 * Metres, 20000 without fog <NUMBER>
 *
 * Example:
-* [20000, 13, 0.5] call storm_fx_weather_fnc_mixVisibility
+* [20000, 13, 0.5] call storm_fx_fog_fnc_mixVisibility
 *
 * Public: No
 */

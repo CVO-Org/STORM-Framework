@@ -2,7 +2,7 @@
 
 // seconds
 #define QUIET_TIME 3600
-// seconds that the baseline is kept for a storm that starts right after this one, see storm_fx_weather_fnc_fogApply
+// seconds that the baseline is kept for a storm that starts right after this one, see storm_fx_fog_fnc_apply
 #define KEEP_TIME 5
 
 /*
@@ -22,22 +22,22 @@
 * None
 *
 * Example:
-* ["fog", "storm_fx_weather_fog"] call storm_fx_weather_fnc_fogRemove
+* ["fog", "storm_fx_fog_Default"] call storm_fx_fog_fnc_remove
 *
 * Public: No
 */
 
-if ( isNil QGVAR(fog) ) exitWith {};
+if ( isNil QGVAR(transition) ) exitWith {};
 
-0 setFog GVAR(fogBaseline);
-QUIET_TIME setFog GVAR(fogBaseline);
+0 setFog GVAR(baseline);
+QUIET_TIME setFog GVAR(baseline);
 
-GVAR(fog) = nil;
+GVAR(transition) = nil;
 
 // another storm may start and end before that, then its own end counts
-GVAR(fogEnds) = (missionNamespace getVariable [QGVAR(fogEnds), 0]) + 1;
+GVAR(ends) = (missionNamespace getVariable [QGVAR(ends), 0]) + 1;
 [{
-    if ( !isNil QGVAR(fog) || { GVAR(fogEnds) isNotEqualTo (_this select 0) } ) exitWith {};
-    GVAR(fogBaseline) = nil;
-    GVAR(fogEnds) = nil;
-}, [GVAR(fogEnds)], KEEP_TIME] call CBA_fnc_waitAndExecute;
+    if ( !isNil QGVAR(transition) || { GVAR(ends) isNotEqualTo (_this select 0) } ) exitWith {};
+    GVAR(baseline) = nil;
+    GVAR(ends) = nil;
+}, [GVAR(ends)], KEEP_TIME] call CBA_fnc_waitAndExecute;

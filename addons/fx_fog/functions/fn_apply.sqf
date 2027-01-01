@@ -5,8 +5,8 @@
 * Server: onApply of the effect "fog". Starts a transition from the fog right now to the values of the preset.
 *
 * Notes:
-* - storm_fx_weather_fog holds the running transition. The fog itself is set in storm_fx_weather_fnc_fogUpdate.
-* - storm_fx_weather_fogBaseline is the fog from before the storm. It stays the same for the whole storm, and for some seconds
+* - storm_fx_fog_transition holds the running transition. The fog itself is set in storm_fx_fog_fnc_update.
+* - storm_fx_fog_baseline is the fog from before the storm. It stays the same for the whole storm, and for some seconds
 *   after it: the engine needs up to 2 seconds for a new fog, so until then fogParams is still the fog of the old storm.
 *
 * Arguments:
@@ -20,7 +20,7 @@
 * None
 *
 * Example:
-* ["fog", "storm_fx_weather_fog", 0, 0.8, 600] call storm_fx_weather_fnc_fogApply
+* ["fog", "storm_fx_fog_Default", 0, 0.8, 600] call storm_fx_fog_fnc_apply
 *
 * Public: No
 */
@@ -28,18 +28,18 @@
 params ["", "_name", "", "_to", "_remaining"];
 
 private _preset = ["CfgStorm_EffectPresets", _name] call EFUNC(core,getPreset);
-private _running = !isNil QGVAR(fog);
+private _running = !isNil QGVAR(transition);
 
-if ( !_running && { isNil QGVAR(fogBaseline) } ) then { GVAR(fogBaseline) = fogParams };
+if ( !_running && { isNil QGVAR(baseline) } ) then { GVAR(baseline) = fogParams };
 
 // during a storm from the value that was set last
-private _start = if ( _running ) then { [] call FUNC(getFog) } else { GVAR(fogBaseline) };
-private _altitude = if ( _running ) then { GVAR(fog) get "altitude" } else { ([] call FUNC(getPlayerAltitude)) max 0 };
+private _start = if ( _running ) then { [] call FUNC(getFog) } else { GVAR(baseline) };
+private _altitude = if ( _running ) then { GVAR(transition) get "altitude" } else { ([] call FUNC(getPlayerAltitude)) max 0 };
 
 private _halfHeight = _preset getOrDefault ["halfheight", 0];
 private _decay = if ( _halfHeight > 0 ) then { ln 2 / _halfHeight } else { 0 };
 
-GVAR(fog) = createHashMapFromArray [
+GVAR(transition) = createHashMapFromArray [
     ["start",     _start],
     ["visibility", _preset getOrDefault ["viewdistance", 1000]],
     ["decay",      [_decay] call FUNC(getDecay)],
