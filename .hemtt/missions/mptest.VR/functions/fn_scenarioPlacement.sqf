@@ -2,6 +2,7 @@
 * Author: Zorn
 * The placement part of the scenario (dedicated server, scheduled): every client has the same list of places, one that joins late
 * gets it too, and one that joins after the end gets nothing. With a type of its own (mptest_fnc_placementType), without a storm.
+* On a terrain with trees (-World Stratis) also with leaves on three of its trees: do the references to them arrive, also late?
 * Only with the word "placement" in the options of tools\mptest-local.ps1. Meant for a short round of its own, together with "only":
 * it starts client 2 and client 3.
 * Called by mptest_fnc_scenario and uses its helpers (_fnc_ask, _fnc_check, _fnc_waitFor, _fnc_runner, _fnc_players, _fnc_clientUp)
@@ -21,6 +22,11 @@
 
 #define JOIN_TIMEOUT 180
 #define TYPE "mptest_places"
+#define TREES 3
+// metres between a player and the trees, below the 400 m in which a client shows leaves
+#define TREE_RADIUS 250
+// how far away a place with trees may be
+#define SEARCH_RADIUS 2000
 
 private _fnc_join = {
     params ["_number", "_test"];
@@ -61,17 +67,74 @@ private _fnc_checkNothing = {
     };
 };
 
+// brings a player to the trees, if the start is too far away
+private _fnc_toTrees = {
+    params ["_unit"];
+    if ( _unit distance2D _site <= TREE_RADIUS ) exitWith {};
+    _unit setPosATL (_site vectorAdd [8, 0, 0]);
+    // the client loop runs every second
+    uiSleep 4;
+};
+
+// the trees of a client against those that the server sent
+private _fnc_compareTrees = {
+    params ["_unit", "_name"];
+    private _sent = ((storm_core_placement_server getOrDefault ["leaves", createHashMap]) getOrDefault ["sent", []]) apply { getPosWorld (_x select 0) };
+    private _distance = round (_unit distance2D _site);
+    (([_unit, "placement"] call _fnc_ask) param [5, []]) params [["_runs", false], ["_got", []]];
+    private _nulls = { _x select 0 } count _got;
+    private _isSame = count _got isEqualTo count _sent && { _sent findIf { _x vectorDistance (_got select (_sent find _x) select 1) > 0.1 } isEqualTo -1 };
+    ["N04", count _got isEqualTo TREES && { _nulls isEqualTo 0 }, format ["%1 knows the trees | %2 of %3, null: %4, %5 m away", _name, count _got, TREES, _nulls, _distance]] call _fnc_check;
+    ["N04", _isSame, format ["%1 the same trees as on the server | %2, server %3", _name, _got apply { _x select 1 }, _sent]] call _fnc_check;
+    ["N04", _runs && { (_got apply { _x select 2 }) isEqualTo [1, 1, 1] }, format ["%1 one particle source for each tree | %2", _name, _got apply { _x select 2 }]] call _fnc_check;
+};
+
+private _fnc_checkNoLeaves = {
+    params ["_unit", "_name"];
+    (([_unit, "placement"] call _fnc_ask) param [5, []]) params [["_runs", true], ["_got", [0]], ["_sources", -1], ["_isStored", true]];
+    ["N04", !_runs && { _got isEqualTo [] } && { _sources isEqualTo 0 } && { !_isStored },
+        format ["%1 has no leaves | loop %2, list %3, particle sources %4, stored %5", _name, _runs, _got, _sources, _isStored]] call _fnc_check;
+};
+
+// ---------------------------------------------------------------- leaves on trees of the terrain, before client 2 joins
+private _start = getPosATL _player1;
+private _trees = ([_start, TREE_RADIUS, TREES] call storm_sfx_leaves_fnc_findTrees) apply { _x select 0 };
+if ( count _trees < TREES ) then {
+    // none near the start: around a tree further away
+    private _center = ([_start, SEARCH_RADIUS, 10] call storm_sfx_leaves_fnc_findTrees) param [0, []] param [0, objNull];
+    _trees = [];
+    if ( !isNull _center ) then { _trees = ([getPosATL _center, TREE_RADIUS, TREES] call storm_sfx_leaves_fnc_findTrees) apply { _x select 0 } };
+};
+private _hasTrees = count _trees isEqualTo TREES;
+// written down now: a reference to a tree of the terrain can become null
+private _site = [_start, getPosATL (_trees param [0, objNull])] select _hasTrees;
+if ( _hasTrees ) then {
+    ["N04", "INFO", format ["2P trees | on %1, %2 m from the start", worldName, round (_start distance2D _site)]] call mptest_fnc_log;
+    [_player1] call _fnc_toTrees;
+    { [_x, "storm_sfx_leaves_Storm", 1] call storm_sfx_leaves_fnc_addTree } forEach _trees;
+} else {
+    ["N04", "INFO", format ["2P skipped | %1 has no place with %2 trees within %3 m", worldName, TREES, SEARCH_RADIUS]] call mptest_fnc_log;
+};
+
 // ---------------------------------------------------------------- client 1 is there from the start
 mptest_placementCount = 6;
 [TYPE] call storm_core_placement_fnc_startLoop;
 uiSleep 4;
 ["N01", count (call _fnc_sent) isEqualTo 6, format ["the server finds places around the player | %1 of 6", count (call _fnc_sent)]] call _fnc_check;
 [_player1, "N01", "client 1"] call _fnc_compare;
+if ( _hasTrees ) then { [_player1, "client 1"] call _fnc_compareTrees };
 
 // ---------------------------------------------------------------- client 2 joins late
 private _player2 = [2, "N02"] call _fnc_join;
-if ( isNull _player2 ) exitWith { mptest_placementCount = 0 };
+if ( isNull _player2 ) exitWith {
+    mptest_placementCount = 0;
+    { [_x] call storm_sfx_leaves_fnc_removeTree } forEach _trees;
+};
 [_player2, "N02", "client 2, a late joiner"] call _fnc_compare;
+if ( _hasTrees ) then {
+    [_player2] call _fnc_toTrees;
+    [_player2, "client 2, a late joiner"] call _fnc_compareTrees;
+};
 
 // ---------------------------------------------------------------- the list changes while both are there
 private _before = +(call _fnc_sent);
@@ -84,14 +147,19 @@ uiSleep 3;
 
 // ---------------------------------------------------------------- the end
 mptest_placementCount = 0;
-private _ended = [{ !(TYPE in storm_core_placement_server) }, 10] call _fnc_waitFor;
-["N03", _ended, format ["the loop of the server ends | %1", _ended]] call _fnc_check;
+{ [_x] call storm_sfx_leaves_fnc_removeTree } forEach _trees;
+private _ended = [{ !(TYPE in storm_core_placement_server) && { !("leaves" in storm_core_placement_server) } }, 10] call _fnc_waitFor;
+["N03", _ended, format ["the loops of the server end | %1, left: %2", _ended, keys storm_core_placement_server]] call _fnc_check;
 uiSleep 3;
 (call mptest_fnc_placementClient) params ["_runs", "", "", "_shows", "_isStored"];
 ["N03", !_runs && { _shows isEqualTo 0 }, format ["a dedicated server never shows places | loop %1, shown so far %2", _runs, _shows]] call _fnc_check;
 ["N03", !_isStored, format ["nothing stored for late joiners | %1", _isStored]] call _fnc_check;
 [_player1, "N03", "client 1"] call _fnc_checkNothing;
 [_player2, "N03", "client 2"] call _fnc_checkNothing;
+if ( _hasTrees ) then {
+    [_player1, "client 1"] call _fnc_checkNoLeaves;
+    [_player2, "client 2"] call _fnc_checkNoLeaves;
+};
 
 // ---------------------------------------------------------------- client 3 joins after the end, client 2 makes room for it
 private _count = count (call _fnc_players);
@@ -100,3 +168,4 @@ private _count = count (call _fnc_players);
 private _player3 = [3, "N03"] call _fnc_join;
 if ( isNull _player3 ) exitWith {};
 [_player3, "N03", "client 3, joined after the end", true] call _fnc_checkNothing;
+if ( _hasTrees ) then { [_player3, "client 3, joined after the end"] call _fnc_checkNoLeaves };

@@ -267,6 +267,10 @@
             <English>Places: nothing is left after the end</English>
             <German>Plätze: nach dem Ende bleibt nichts übrig</German>
         </Key>
+        <Key ID="STR_mptest_N04_title">
+            <English>Leaves: trees of the terrain for everyone</English>
+            <German>Blätter: Bäume des Geländes für alle</German>
+        </Key>
         <Key ID="STR_mptest_D01_title">
             <English>Debris: the same impacts for everyone</English>
             <German>Trümmer: dieselben Einschläge für alle</German>

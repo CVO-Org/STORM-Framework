@@ -1,6 +1,6 @@
 /*
 * Author: Zorn
-* What this machine knows about the places of the placement scenario.
+* What this machine knows about the places of the placement scenario, and about the trees with leaves.
 * Used on the clients (action "placement" of mptest_fnc_scenarioClient) and on the server.
 *
 * Arguments:
@@ -12,6 +12,8 @@
 * 2: Places that are shown right now <NUMBER>
 * 3: Places that were ever shown <NUMBER>
 * 4: Something is stored for late joiners <BOOL>
+* 5: The same for the leaves: [client loop runs, [tree is null, getPosWorld, particle sources] for each entry of the list,
+*    particle sources in the world, something is stored for late joiners] <ARRAY>
 *
 * Example:
 * call mptest_fnc_placementClient;
@@ -20,10 +22,25 @@
 */
 
 private _state = storm_core_placement_client getOrDefault ["mptest_places", createHashMap];
+
+private _leaves = storm_core_placement_client getOrDefault ["leaves", createHashMap];
+private _sources = _leaves getOrDefault ["shown", createHashMap];
+private _trees = (_leaves getOrDefault ["list", []]) apply {
+    private _tree = _x select 0;
+    private _shown = (_sources getOrDefault [[_tree] call storm_core_placement_fnc_getKey, []]) param [1, []];
+    [isNull _tree, getPosWorld _tree, { !isNull (_x select 0) } count _shown]
+};
+
 [
     "mptest_places" in storm_core_placement_client,
     _state getOrDefault ["list", []],
     count (_state getOrDefault ["shown", createHashMap]),
     mptest_placementShows,
-    !isNil { cba_events_eventNamespaceJIP getVariable "storm_core_placement_list_mptest_places" }
+    !isNil { cba_events_eventNamespaceJIP getVariable "storm_core_placement_list_mptest_places" },
+    [
+        "leaves" in storm_core_placement_client,
+        _trees,
+        count allMissionObjects "#particlesource",
+        !isNil { cba_events_eventNamespaceJIP getVariable "storm_core_placement_list_leaves" }
+    ]
 ]
