@@ -1,6 +1,6 @@
 /*
 * Author: Zorn
-* What this machine knows about the places of the placement scenario, and about the trees with leaves.
+* What this machine knows about the places of the placement scenario, about the trees with leaves and about the fires.
 * Used on the clients (action "placement" of mptest_fnc_scenarioClient) and on the server.
 *
 * Arguments:
@@ -15,6 +15,7 @@
 * 5: The same for the leaves: [client loop runs, [tree is null, getPosWorld, particle sources] for each entry of the list,
 *    particle sources in the world, something is stored for late joiners] <ARRAY>
 * 6: The player: [can be hurt, is over water, deaths] <ARRAY>
+* 7: The fires: [client loop runs, list from the server, fires that are shown right now, lights, something is stored for late joiners] <ARRAY>
 *
 * Example:
 * call mptest_fnc_placementClient;
@@ -24,6 +25,7 @@
 
 private _state = storm_core_placement_client getOrDefault ["mptest_places", createHashMap];
 
+private _fires = storm_core_placement_client getOrDefault ["fires", createHashMap];
 private _leaves = storm_core_placement_client getOrDefault ["leaves", createHashMap];
 private _sources = _leaves getOrDefault ["shown", createHashMap];
 private _trees = (_leaves getOrDefault ["list", []]) apply {
@@ -44,5 +46,12 @@ private _trees = (_leaves getOrDefault ["list", []]) apply {
         count allMissionObjects "#particlesource",
         !isNil { cba_events_eventNamespaceJIP getVariable "storm_core_placement_list_leaves" }
     ],
-    [isDamageAllowed player, surfaceIsWater getPosATL player, missionNamespace getVariable ["mptest_deaths", 0]]
+    [isDamageAllowed player, surfaceIsWater getPosATL player, missionNamespace getVariable ["mptest_deaths", 0]],
+    [
+        "fires" in storm_core_placement_client,
+        _fires getOrDefault ["list", []],
+        count (_fires getOrDefault ["shown", createHashMap]),
+        count (missionNamespace getVariable ["storm_sfx_fires_lights", createHashMap]),
+        !isNil { cba_events_eventNamespaceJIP getVariable "storm_core_placement_list_fires" }
+    ]
 ]

@@ -205,11 +205,6 @@ autotest_helper_fnc_checkNoLightning = {
         private _closest = selectMin (_positions apply { private _position = _x; selectMin (_units apply { _x distance2D _position }) });
         ["never closer than distanceMin to any player", _closest >= 49.9, _closest] call autotest_fnc_check;
 
-        private _groups = [_units, 600] call storm_sfx_lightning_fnc_groupTargets;
-        ["two players close to each other and one far away are two groups", count _groups, 2] call autotest_fnc_checkEqual;
-        ["the one far away is its own group", (_units select 2) in _groups] call autotest_fnc_check;
-        ["no players, no groups", [[], 600] call storm_sfx_lightning_fnc_groupTargets, []] call autotest_fnc_checkEqual;
-
         call autotest_helper_fnc_lightningDelete;
     }],
 
@@ -280,35 +275,37 @@ autotest_helper_fnc_checkNoLightning = {
         ];
     }],
 
-    ["Who can be a target", {
-        ["the player", [player] call storm_sfx_lightning_fnc_isTarget] call autotest_fnc_check;
-        ["the player is in the list", call storm_sfx_lightning_fnc_getTargets, [player]] call autotest_fnc_checkEqual;
+    ["A Zeus isn't spared", {
+        // AI units, never the player. Who can be a target is tested in the suite "placement"
+        private _zeus     = [[0, 8, 0]]  call autotest_helper_fnc_lightningUnit;
+        private _immortal = [[0, -8, 0]] call autotest_helper_fnc_lightningUnit;
+        _immortal allowDamage false;
+        _zeus setVariable ["bis_fnc_moduleRemoteControl_owner", player];
+        private _curator = (createGroup [sideLogic, true]) createUnit ["ModuleCurator_F", [0, 0, 0], [], 0, "NONE"];
+        _zeus assignCurator _curator;
+        // the wiki only speaks of players: the log says if the unit has the rights, or is only controlled by a Zeus
+        private _hasRights = [{ !isNull getAssignedCuratorLogic _this }, 5, _zeus] call autotest_fnc_waitFor;
+        [format ["the unit has Zeus rights of its own: %1", _hasRights]] call autotest_fnc_log;
+        uiSleep 2;
+        private _before = [_immortal] call autotest_helper_fnc_lightningState;
 
-        private _unit = [[0, 0, 0]] call autotest_helper_fnc_lightningUnit;
-        _unit setVariable ["ace_spectator_isSet", true];
-        ["not a spectator", [_unit] call storm_sfx_lightning_fnc_isTarget, false] call autotest_fnc_checkEqual;
-        _unit setVariable ["ace_spectator_isSet", nil];
-        ["a normal unit", [_unit] call storm_sfx_lightning_fnc_isTarget] call autotest_fnc_check;
-        _unit hideObjectGlobal true;
-        ["not a hidden unit", [_unit] call storm_sfx_lightning_fnc_isTarget, false] call autotest_fnc_checkEqual;
-        _unit hideObjectGlobal false;
-        _unit setDamage 1;
-        ["not a dead one", [_unit] call storm_sfx_lightning_fnc_isTarget, false] call autotest_fnc_checkEqual;
+        call autotest_helper_fnc_lightningRecord;
+        [AGLToASL SITE, ["storm_sfx_lightning_Lethal"] call storm_sfx_lightning_fnc_getValues] call storm_sfx_lightning_fnc_damageArea;
+        uiSleep 2;
 
-        {
-            [_x + " is left out by its class", _x isKindOf ["VirtualMan_F", configFile >> "CfgVehicles"]] call autotest_fnc_check;
-        } forEach ["HeadlessClient_F", "VirtualCurator_F", "VirtualSpectator_F"];
+        private _medical = !isNil "ace_medical_fnc_addDamageToUnit";
+        private _state = [_zeus] call autotest_helper_fnc_lightningState;
+        private _wounds = [_state select 1, _state select 3] select _medical;
+        // 8 m away: damage 2 * 0.2, with ACE also its factor and 10 % by chance
+        ["the unit of the Zeus is injured", _wounds > 0.3 && { _wounds < 0.65 }, _state] call autotest_fnc_check;
+        ["by one damage event", [_zeus] call autotest_helper_fnc_lightningHits, 1] call autotest_fnc_checkEqual;
+        ["allowDamage false protects", [_immortal] call autotest_helper_fnc_lightningState, _before] call autotest_fnc_checkEqual;
 
-        private _curator = createGroup sideLogic createUnit ["ModuleCurator_F", [0, 0, 0], [], 0, "NONE"];
-        player assignCurator _curator;
-        private _assigned = [{ !isNull getAssignedCuratorLogic player }, 5] call autotest_fnc_waitFor;
-        ["the player is Zeus", _assigned] call autotest_fnc_check;
-        ["not a Zeus player", [player] call storm_sfx_lightning_fnc_isTarget, false] call autotest_fnc_checkEqual;
+        // the other suites need a game without a Zeus
         unassignCurator _curator;
         deleteVehicle _curator;
-        ["the player is no Zeus any more", [{ [player] call storm_sfx_lightning_fnc_isTarget }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
-
         call autotest_helper_fnc_lightningDelete;
+        ["the Zeus is gone", [{ allCurators isEqualTo [] }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
     }],
 
     ["Tall objects draw the strike", {

@@ -296,7 +296,7 @@ autotest_presets_fnc_checkValues = {
         { _others append (_x get "sources"); _others append (_x get "bursts") } forEach (missionNamespace getVariable ["storm_sfx_debris_objects", []]);
         { _others append ((_y select 1) apply { _x select 0 }) } forEach ((storm_core_placement_client getOrDefault ["leaves", createHashMap]) getOrDefault ["shown", createHashMap]);
         { _others append (_x select 1) } forEach (missionNamespace getVariable ["storm_sfx_lightning_fires", []]);
-        { _others append (_y select 1) } forEach (missionNamespace getVariable ["storm_sfx_fires_shown", createHashMap]);
+        { _others append (_y select 1) } forEach ((storm_core_placement_client getOrDefault ["fires", createHashMap]) getOrDefault ["shown", createHashMap]);
         _sources = allMissionObjects "#particlesource" - _others;
     };
     ["all sources of the presets in the game, and no others", count _sources, _expectedSources] call autotest_fnc_checkEqual;
