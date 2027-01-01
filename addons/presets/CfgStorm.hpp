@@ -1,7 +1,7 @@
 // The storms that come with the mod. How to add own ones in a mission: extras\examples\description.ext
 class CfgStorm_Presets {
     // One class per effect. A value is reached at intensity 1, coef makes an effect weaker than the rest of the storm.
-    // All particle presets of a storm together: at most about 15,000 live particles, see "Particle limit" in extras\design\DESIGN.md
+    // All particle presets of a storm together: at most about 15,000 live particles, see "Particle limit" in docs\DESIGN.md
     class GVAR(base) {
         scope = 0;                                  // 0: base class, 2: usable
         displayName = "";                           // name in the lists of the modules

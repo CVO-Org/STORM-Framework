@@ -2,7 +2,7 @@
 
 Status: draft, 2026-12-16. Target: milestone `0.6 Closed Beta`.
 
-This document describes how the rebuilt framework works. `data-structure.drawio` is the original sketch; where the two differ, this document applies (see [Changes against the diagram](#changes-against-the-diagram)).
+This document describes how the rebuilt framework works. The flow on the server and the clients, the add-ons and the data are shown as pictures in [DIAGRAMS.md](DIAGRAMS.md).
 
 ## Goal
 
@@ -1660,17 +1660,6 @@ One small release per step:
 | 0.6.5 | `fx_wind` leaves `fx_weather` and takes the wind sounds along | #262 |
 | 0.6.6 | Rename the addons, once and last, and move the presets of the engines to `presets` | #250 |
 | 0.7 | Signals for view distance, rain and temperature | #263 |
-
-## Changes against the diagram
-
-| Diagram | Now | Why |
-|---|---|---|
-| `storm_state` and `storm_data` as public CBA namespaces | One HashMap as event payload | State and event can't arrive separately |
-| Server updates `intensity_current` every 10 s | Every machine calculates it | No network traffic, smoother transitions |
-| Server loop and client loop, started one frame apart | One loop, filtered by `runOn` | Same code everywhere, no start order |
-| One intensity for the whole storm | One per slot | Needed for cross-fading |
-| Presets inside each effect class | Flat list `CfgStorm_EffectPresets` | Missions can import them |
-| `CleanupServer` event | Loop removes slots at target 0 | Works the same for a stop and a preset change |
 
 ## Open points
 

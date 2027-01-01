@@ -103,8 +103,9 @@ There are 35 storms. Zeus, the Eden editor and the STORM Editor show these texts
 
 <!-- workshop-skip -->
 ## Documentation
-- [Design](extras/design/DESIGN.md) - how the rebuild works and why
-- [Weather engine](extras/design/WEATHER-ENGINE.md) - what we know about the weather in Arma 3: measurements, quirks and rules for overcast, rain, snow, fog, wind and temperature
+- [Design](docs/DESIGN.md) - how the rebuild works and why
+- [Diagrams](docs/DIAGRAMS.md) - how a storm starts, changes and ends on the server and the clients, which add-on does what, and where the data is kept
+- [Weather engine](docs/WEATHER-ENGINE.md) - what we know about the weather in Arma 3: measurements, quirks and rules for overcast, rain, snow, fog, wind and temperature
 - [Own storms in a mission](extras/examples/description.ext) - example for `description.ext`
 - [Own storms in a mod](extras/extension-template/README.md) - template for an extension mod, with a guide for beginners
 <!-- /workshop-skip -->

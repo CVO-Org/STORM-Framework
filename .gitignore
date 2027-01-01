@@ -8,7 +8,6 @@ hemtt.exe
 
 .hemttprivatekey
 meta.cpp
-*.drawio.bkp
 
 # 3DEN temporary mission copies
 /.hemtt/missions/**/~*

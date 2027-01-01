@@ -119,4 +119,4 @@ Think about a license too: a file `LICENSE` in the main folder says what others 
 | The game gets slow | Raise `interval` in `effects\particle.hpp` |
 | Rain or snow comes late | The clouds of the game change slowly. Start the test mission with more clouds, or give the storm more time |
 
-More help: how STORM works is in the [design document](https://github.com/CVO-Org/STORM-Framework/blob/main/extras/design/DESIGN.md), and you can ask on the [Discord of CVO](https://discord.gg/ag4v6kxYAa).
+More help: how STORM works is in the [design document](https://github.com/CVO-Org/STORM-Framework/blob/main/docs/DESIGN.md), and you can ask on the [Discord of CVO](https://discord.gg/ag4v6kxYAa).
