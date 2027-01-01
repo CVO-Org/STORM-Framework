@@ -1,40 +1,34 @@
 #include "..\script_component.hpp"
 
-// how strongly the air drags a particle, m/s² = DRAG * rubbing / weight * (speed against the air)². Measured in the game, 2026-12-30
-#define DRAG 0.6
-// a particle with this weight and a volume of 1 floats, a lighter one rises
-#define AIR 1.275
-// the weight can't change by more, or a rising streak would have none left
-#define MAX_WEIGHT_CHANGE 1
-// metres per metre, below that the ground is flat
-#define FLAT 0.005
+// a streak is at most this part faster or slower than the wind. Much more, and the band would tear apart
+#define SPEED_SPREAD 0.07
 
 /*
 * Author: Zorn
-* Client: turns the next streaks of a source along the wind. The game can only do that for particles of the type "SpaceObject", and only by
-* script. Each call also tilts them a bit to one side and takes another model from "storm_sfx_blowing_shapes" of the class than the call
-* before, and the wind takes some along faster than others. The game can't animate the picture of such a particle, but see-through streaks
-* that slide through each other change their look all the time. Everything else stays as in the class.
-* On a slope the streak lies parallel to the ground and flies along it. It starts with the speed of the wind, and its weight keeps it at the
-* height: a lighter one rises, a heavier one sinks, and the drag of the air keeps that speed even.
+* Client: the next streaks of a source lie along the axis of the burst and fly along it. The game can only turn particles of the type
+* "SpaceObject", and only by script. Each call also tilts them a bit to one side, takes another model from "storm_sfx_blowing_shapes" of the
+* class than the call before, and makes them a bit faster or slower. The game can't animate the picture of such a particle, but see-through
+* streaks that slide through each other change their look all the time. Everything else stays as in the class.
+* The wind doesn't move a streak in flight (rubbing = 0 in the class). Otherwise it would lie across its way as soon as the wind turns.
 *
 * Arguments:
 * 0: Particle source <OBJECT>
 * 1: Class in CfgCloudlets that the source already has <STRING>
 * 2: Number of the model from the call before, -1 for none <NUMBER>
-* 3: The way: [metres it rises per metre, upright vector of the ground, seconds until something is in it] <ARRAY>
+* 3: The way: [direction with a length of 1, velocity in m/s, upright vector of the ground, seconds until something is in it at this
+*    velocity], see storm_sfx_blowing_fnc_startBurst <ARRAY>
 *
 * Return Value:
 * Number of the model <NUMBER>
 *
 * Example:
-* [_source, "storm_sfx_blowing_SnowStreamers", -1, [0, [0, 0, 1], 5]] call storm_sfx_blowing_fnc_alignSource
+* [_source, "storm_sfx_blowing_SnowStreamers", -1, [[0, 1, 0], [0, 10, 0], [0, 0, 1], 5]] call storm_sfx_blowing_fnc_alignSource
 *
 * Public: No
 */
 
 params ["_source", "_cloudlet", "_last", "_way"];
-_way params ["_rise", "_normal", "_seconds"];
+_way params ["_direction", "_velocity", "_normal", "_seconds"];
 
 private _config = configFile >> "CfgCloudlets" >> _cloudlet;
 
@@ -42,39 +36,29 @@ private _config = configFile >> "CfgCloudlets" >> _cloudlet;
 private _fnc_vector = { getArray (_config >> _this) params ["_x1", "_up", "_y1"]; [_x1, _y1, _up] };
 private _fnc_number = { getNumber (_config >> _this) };
 
-// not all in exactly the same direction, and not all level: this runs again and again during a burst
-private _angle = windDir - 4 + random 8;
-private _direction = vectorNormalized [sin _angle, cos _angle, _rise];
-// more, and the edge of a streak just above the ground would be in it: the widest are 1 m to each side
+// Not all level: this runs again and again during a burst. More, and the edge of a streak just above the ground would be in it: the widest
+// are 1 m to each side
 private _roll = -4 + random 8;
-private _aside = - ((_normal select 0) * cos _angle - (_normal select 1) * sin _angle) / ((_normal select 2) max 0.1);
-private _up = vectorNormalized ([cos _angle, - sin _angle, _aside + tan _roll] vectorCrossProduct _direction);
+// to the right, level, and how much the ground rises on the way there
+private _right = vectorNormalized [_direction select 1, - (_direction select 0), 0];
+private _aside = - (_normal vectorDotProduct _right) / ((_normal select 2) max 0.1);
+private _up = vectorNormalized ((_right vectorAdd [0, 0, _aside + tan _roll]) vectorCrossProduct _direction);
 
 // never the same model twice in a row
 private _shapes = getArray (_config >> QGVAR(shapes));
 private _shape = floor random count _shapes;
 if ( _shape isEqualTo _last ) then { _shape = (_shape + 1) mod count _shapes };
 
-// from a third of the drag in the class up to all of it
-private _rubbing = ("rubbing" call _fnc_number) * (0.33 + random 0.67);
-private _weight = "weight" call _fnc_number;
-private _velocity = "moveVelocity" call _fnc_vector;
-private _lifeTime = "lifeTime" call _fnc_number;
-// some live longer than others
-_lifeTime = _lifeTime min ((_seconds - ("lifeTimeVar" call _fnc_number)) max 1);
-
-if ( abs _rise > FLAT ) then {
-    private _climb = _rise * vectorMagnitude wind;
-    _rubbing = _rubbing min (MAX_WEIGHT_CHANGE * GRAVITY / (DRAG * _climb ^ 2));
-    _weight = AIR - DRAG * _rubbing * _climb * abs _climb / GRAVITY;
-    _velocity = wind vectorAdd [0, 0, _climb];
-};
+// the whole velocity, so a streak stays on the axis and at its height above a slope
+private _factor = 1 - SPEED_SPREAD + random (2 * SPEED_SPREAD);
+// a faster one is at the obstacle earlier. And some live longer than others
+private _lifeTime = ("lifeTime" call _fnc_number) min ((_seconds / _factor - ("lifeTimeVar" call _fnc_number)) max 1);
 
 // "" for the object: with objNull the game ignores the whole array and says nothing
 _source setParticleParams [
     [_shapes select _shape, 1, 0, 1, 0], "", "SpaceObject",
-    "timerPeriod" call _fnc_number, _lifeTime, "position" call _fnc_vector, _velocity,
-    0, _weight, "volume" call _fnc_number, _rubbing,
+    "timerPeriod" call _fnc_number, _lifeTime, "position" call _fnc_vector, _velocity vectorMultiply _factor,
+    0, "weight" call _fnc_number, "volume" call _fnc_number, "rubbing" call _fnc_number,
     getArray (_config >> "size"), getArray (_config >> "color"), getArray (_config >> "animationSpeed"),
     "randomDirectionPeriod" call _fnc_number, "randomDirectionIntensity" call _fnc_number,
     "", "", "", 0, false, -1, getArray (_config >> "emissiveColor"),

@@ -27,7 +27,7 @@
 // Metres above the ground up to which a player gets spots
 #define ALTITUDE_MAX 100
 
-// Seconds between two runs of a client: a burst starts and ends with it, and the next streaks get another direction and model. Less than
+// Seconds between two runs of a client: a burst starts and ends with it, and the next streaks get another speed and model. Less than
 // the time between two streaks of one spot
 #define CLIENT_TICK 0.2
 // Metres from the camera within which a client shows the bursts of a spot. The spots of a player start up to 2 s upwind of the radius
