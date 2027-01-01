@@ -55,4 +55,4 @@ if ( !isNull _helper ) then { [[_helper]] call FUNC(shareHelper) };
 GETMGVAR(blocked,createHashMap) deleteAt str getPosWorld _tree;
 
 INFO_3("Leaves on %1: preset '%2' for %3 s",_tree,_name,_duration);
-[] call FUNC(startLoop);
+[PLACES] call EFUNC(core_placement,startLoop);

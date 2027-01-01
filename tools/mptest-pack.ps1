@@ -13,6 +13,7 @@
 .EXAMPLE
     .\tools\mptest-pack.ps1
     .\tools\mptest-pack.ps1 -Destination D:\A3Server\MPMissions
+    .\tools\mptest-pack.ps1 -World Stratis           # the same mission on another terrain
 #>
 param(
     # Folder for the PBO. Default: .hemttout in the repository.
@@ -20,7 +21,10 @@ param(
     # Adds a scenario.txt: the mission then runs the unattended two-player scenario (tools\mptest-local.ps1).
     [switch] $Scenario,
     # With -Scenario: words written into scenario.txt, one per line. The mission reads them (mptest_options).
-    [string[]] $Options = @()
+    [string[]] $Options = @(),
+    # Terrain the mission runs on. It only changes the name of the PBO. Default: the one of the mission folder.
+    [ValidatePattern('^\w*$')]
+    [string] $World = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -31,7 +35,8 @@ $mission = $found[0].FullName
 if (-not (Test-Path -LiteralPath (Join-Path $mission 'mission.sqm'))) { throw "No mission.sqm in $mission" }
 if ($Destination -eq '') { $Destination = Join-Path $root '.hemttout' }
 New-Item -ItemType Directory -Force -Path $Destination | Out-Null
-$pbo = Join-Path $Destination "$($found[0].Name).pbo"
+if ($World -eq '') { $World = $found[0].Name.Split('.')[-1] }
+$pbo = Join-Path $Destination "mptest.$World.pbo"
 
 # test.Altis has the same framework: a mission can't use files of another one
 $other = Join-Path $root '.hemtt\missions\test.Altis\framework'

@@ -63,10 +63,14 @@ class CfgFunctions {
         class core {
             file = "functions";
             class fakeEffects { preInit = 1; };
+            class findSpot {};
             class debrisClient {};
             class moduleClient {};
+            class placementClient {};
+            class placementType { preInit = 1; };
             class lightningClient {};
             class preInit { preInit = 1; };
+            class protectPlayer {};
             class runChecks {};
             class scenario {};
             class scenarioClient {};
@@ -75,6 +79,7 @@ class CfgFunctions {
             class scenarioModules {};
             class scenarioLightning {};
             class scenarioParticle {};
+            class scenarioPlacement {};
             class scenarioSkill {};
             class scenarioStorm {};
             class scenarioWeather {};

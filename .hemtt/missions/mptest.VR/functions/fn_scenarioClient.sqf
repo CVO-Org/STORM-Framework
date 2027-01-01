@@ -6,8 +6,8 @@
 *
 * Arguments:
 * 0: Name of the answer variable <STRING>
-* 1: Action: "ready", "tasks", "storm", "weather", "fog", "particles", "skills", "module", "presets", "lightning", "debris", "request", "stop",
-*    "windsteps" <STRING>
+* 1: Action: "ready", "tasks", "storm", "weather", "fog", "particles", "skills", "module", "presets", "lightning", "debris", "placement",
+*    "protect", "request", "stop", "windsteps" <STRING>
 * 2: Arguments of the action <ARRAY>
 *
 * Return Value:
@@ -117,6 +117,10 @@ private _result = switch ( _action ) do {
 
     // falling objects and their damage on this client
     case "debris": { _arguments call mptest_fnc_debrisClient };
+
+    // the places of the test type on this client
+    case "placement": { call mptest_fnc_placementClient };
+    case "protect":   { _arguments call mptest_fnc_protectPlayer; [true] };
 
     // the public functions, called on this client
     case "request": { _arguments call storm_core_fnc_request; [true] };

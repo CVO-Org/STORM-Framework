@@ -23,6 +23,7 @@
     .\tools\mptest-local.ps1
     .\tools\mptest-local.ps1 -NoBuild
     .\tools\mptest-local.ps1 -StopAt 'EMPTY checked'    # short round: ends at this line of the scenario
+    .\tools\mptest-local.ps1 -World Stratis -Options only,placement    # one part, on a terrain with trees
     .\tools\mptest-local.ps1 -KeepOpen                  # look around afterwards; Enter closes everything
 #>
 param(
@@ -32,6 +33,9 @@ param(
     [string] $StopAt = '',
     # Words for the mission (scenario.txt, mptest_options): switches for extra or single parts of the scenario.
     [string[]] $Options = @(),
+    # Terrain the mission runs on. Default: the one of the mission folder. Most parts are made for the flat VR.
+    [ValidatePattern('^\w*$')]
+    [string] $World = '',
     # Leave server and clients running after the scenario until Enter is pressed.
     [switch] $KeepOpen,
     # Give up after this many minutes (from the start of the server).
@@ -85,7 +89,7 @@ $run = Join-Path $root ('.hemttout\mptest-local\' + (Get-Date -Format 'yyyy-MM-d
 New-Item -ItemType Directory -Force -Path $run | Out-Null
 $ascii = New-Object Text.ASCIIEncoding
 
-& (Join-Path $PSScriptRoot 'mptest-pack.ps1') -Destination $run -Scenario -Options $Options
+& (Join-Path $PSScriptRoot 'mptest-pack.ps1') -Destination $run -Scenario -Options $Options -World $World
 if (-not $?) { throw 'Packing the mission failed' }
 $packed = @(Get-ChildItem -LiteralPath $run -Filter 'mptest.*.pbo')[0]
 $world = $packed.BaseName.Split('.')[-1]

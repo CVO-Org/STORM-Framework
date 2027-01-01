@@ -6,7 +6,7 @@
 * a trigger can start them again.
 *
 * Arguments:
-* 0: Entry of storm_sfx_leaves_fixed, see storm_sfx_leaves_fnc_serverTick <ARRAY>
+* 0: Entry of storm_sfx_leaves_fixed, see storm_sfx_leaves_fnc_getList <ARRAY>
 *
 * Return Value:
 * None

@@ -92,6 +92,13 @@ private _fnc_test = {
     ["L01", STORMS, "wait", [], [["task", false]]] call _fnc_test,
     ["L02", STORMS, "wait", [], [["task", false]]] call _fnc_test,
 
+    // places: only with the option "placement" (fn_scenarioPlacement.sqf)
+    ["N01", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["N02", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["N03", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["N04", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["N05", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+
     // debris: only with the option "debris" (fn_scenarioDebris.sqf)
     ["D01", STORMS, "wait", [], [["task", false]]] call _fnc_test,
     ["D02", STORMS, "wait", [], [["task", false]]] call _fnc_test

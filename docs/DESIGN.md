@@ -38,6 +38,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 |---|---|
 | `main` | Macros, version, shared strings |
 | `core` | Config loading, public functions, state, events, loop, cleanup |
+| `core_placement` | Places around the players for effects: groups, choice, list for every client, showing what is near. Used by the leaves, see [Shared placement](#shared-placement) |
 | `fx_weather` | Effects `weather` (overcast, rain, wind, gusts, waves, lightning, temperature, wet ground) and `fog` |
 | `fx_particle` | Particle sources around the player |
 | `fx_sound` | Steady wind in 2D, gusts in 3D around the player and at buildings |
@@ -53,7 +54,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `modules` | Storm module for Zeus and Eden |
 | `dev` | Tools around the framework: the preset editor for mission makers (see [Preset editor](#preset-editor-141)) and the scenario to watch and rate the storms (see [Feedback scenario](#feedback-scenario)). It is part of the stable version, and it runs no code by itself: nothing happens until someone starts a scenario or calls a function (#246) |
 
-Effect addons depend on `core`, never on each other. `core` does not know any effect by name. Only `presets` depends on all of them.
+Effect addons depend on `core`, and on `core_placement` if they use it, never on each other. `core` and `core_placement` do not know any effect by name. Only `presets` depends on all of them.
 
 ## Request flow
 
@@ -1050,8 +1051,9 @@ Leaves fall from trees near the players and sail away with the wind (#40). Effec
 | `intervalMin`, `intervalMax` | Seconds between two leaves of a tree at intensity 1 and near 0. A large crown drops more | 1.6, 12 | 0.4, 6 |
 | `leaves`, `needles`, `bush` | Cloudlet for each kind of plant, `""` for nothing | own leaves | own leaves |
 
+- **Shared code:** groups, choice of the trees, the list and the loops are in `core_placement`, see [Shared placement](#shared-placement). `sfx_leaves` only brings what belongs to leaves: which plants, how many, the fog, and the particles.
 - **The server picks the trees,** every 2 seconds, so all players see the leaves on the same tree. The particles are local and not identical, which is fine. The list goes to every client as a JIP event and is only sent when it changes; the intensity in it moves in steps of 0.1.
-- **Around whom:** every player's unit and every unit a Zeus remote-controls. A Zeus who is only a camera counts as nobody. Not dead, hidden, headless clients, Zeus and spectator logics, ACE spectators.
+- **Around whom:** the normal players, see [Around whom](#around-whom). A Zeus and a remote-controlled unit only get leaves of their own when no normal player is connected.
 - **Groups:** players within `radius` of each other share their trees. A tree stays for a random time between `lifeMin` and `lifeMax`, then another one takes over, which reads like single gusts. A tree is also dropped when it is destroyed, when no player is within `radius`, or when the intensity goes down.
 - **In fog** (Zorn, 2026-12-28) only trees that can be seen drop leaves: `radius` ends where the sight ends (`storm_core_fnc_getVisibility`), but at least 15 m. In a full sandstorm the sight is about 13 m. Plus trees in a second place upwind of it, up to about twice as far away. Nobody sees those, but the wind carries their leaves past the player. The view distance of the video settings doesn't matter, it is always further than `radius`.
 - **Plants:** trees and bushes of the terrain (`nearestTerrainObjects`), not destroyed or hidden. Only a few random ones are looked at closely, so a forest costs no more than a field. Placed trees only through a module.
@@ -1082,7 +1084,7 @@ Fires burn around the players for a while, then others start elsewhere (Zorn, 20
 | `lifeMin`, `lifeMax` | Seconds a fire burns | 60, 300 | 60, 300 |
 
 - **The server picks the places,** every 2 seconds, so all players see the same fires. The list goes to every client as a JIP event and is only sent when it changes. Flames, smoke, embers and lights are local.
-- **Around whom:** the same units as for the [leaves](#falling-leaves). At most one new fire per player every 2 seconds. Players close to each other share their fires. A fire goes out when its time is over or when no player is within 1.5 times `radius`.
+- **Around whom:** every player's unit and every unit a Zeus remote-controls. A Zeus who is only a camera counts as nobody. Not dead, hidden, headless clients, Zeus and spectator logics, ACE spectators. This is still the rule of the fires alone; they get the one of the [leaves](#around-whom) with #261. At most one new fire per player every 2 seconds. Players close to each other share their fires. A fire goes out when its time is over or when no player is within 1.5 times `radius`.
 - **Where:** a plant of the terrain within 40 m of a random place, or the ground. Flat fires need a ground where grass grows and no road. A plant from 4 m height on burns in its crown.
 - **Embers** fly up from every fire, live for about 25 seconds and go far with the wind.
 - **Lights:** the game handles only a few at once, so at most 4 fires have one: the closest ones, and a large fire counts as three times closer. Fires within 40 m of each other share a light, which gets brighter for it. More can exist for the 6 seconds in which old ones fade.
@@ -1590,7 +1592,7 @@ Minimum scenarios for 0.6:
 
 ## Proposal: effects by reach, signals and shared placement
 
-Status: proposal from 2026-12-30, nothing of it is built. It replaces the split into `fx_` (simple) and `sfx_` (special), which no longer says anything about an effect.
+Status: proposal from 2026-12-30. Built so far: storms as one class with modifiers (#239), and [Shared placement](#shared-placement) with the leaves (#248). It replaces the split into `fx_` (simple) and `sfx_` (special), which no longer says anything about an effect.
 
 ### Three properties of an effect
 
@@ -1636,14 +1638,33 @@ If a storm and a signal both want an effect, the stronger one counts and nothing
 
 ### Shared placement
 
-Five effects pick places around the players, each in its own way. There are four copies of `getTargets` and two each of `groupTargets`, `isTarget`, `serverTick`, `clientTick`, `receive...` and `startLoop`. One addon `core_placement` does this once:
+Five effects pick places around the players, each in its own way. The addon `core_placement` does this once. The leaves use it (#248). Lightning, fires, debris and streaks follow with #261; until then they keep their own copies of these functions and their own rules.
 
 1. Server: forms groups of players, the same way every time.
 2. Server: picks places for each group by the rule of the effect, not closer than its `distanceMin`, and up to the number its intensity allows.
 3. Server: sends the list when it has changed, also to players who join later.
-4. Client: shows what is near the camera, removes what left the list, and keeps to the limit.
+4. Client: shows what is near the camera, removes what left the list, and lets the effect keep to its limit.
 
 An effect only brings its rule for a place ("the crown of a tree", "open ground with a free way downwind", "the tallest object nearby") and what to show there.
+
+#### How an effect uses it
+
+- In preInit, on every machine, it registers a type with `storm_core_placement_fnc_register`: a HashMap with code and a few numbers. The header of that function describes every key.
+- **Server:** `getRequest` says what is wanted in this tick (number, radius, distance, lifetime, more areas, see `storm_core_placement_fnc_selectPlaces`), `findPlaces` is the rule for a place, `isNeeded` keeps the loop alive. Optional: `isValid` drops a place early, `getList` changes what is sent, `onStop` cleans up.
+- **Client:** `show` and `hide`. Optional: `getState` decides whether a place is shown and when it is shown anew, `afterTick` is where an effect keeps to its limit.
+- `storm_core_placement_fnc_startLoop` starts the loop when the effect is needed. The loops of the server and the client end by themselves.
+- A place is an object or a position ASL. The list of each type is one JIP event with its own ID, `storm_core_placement_list_<type>`. An empty list takes it away, so a client that joins later gets nothing.
+
+#### Around whom
+
+The rule of `storm_core_placement_fnc_getTargets` (Zorn, 2027-01-01):
+
+- Only normal players count. A player with Zeus rights doesn't, and neither does a unit that a Zeus remote-controls.
+- If no normal player is connected, both count: a Zeus alone on the server, or in singleplayer, is testing.
+- A normal player who is dead or a spectator is still there, so the Zeus doesn't take over until the respawn. A headless client is not a player.
+- Never counted: the dead, hidden units, spectators (also of ACE), and logics without a body. So a Zeus who is only a camera gets nothing, but the unit it controls does when no normal player is there.
+
+#### What moves later
 
 - Streaks of sand and snow move from `particle` to a placed event, so every player sees the same gust. One message every few seconds costs little.
 - Stays on the client: particles that follow the camera all the time (dust, snow, ash, embers, sparks, hail), and the change to other particles inside a building.
@@ -1695,7 +1716,7 @@ One small release per step:
 | Milestone | Step | Issue |
 |---|---|---|
 | 0.6.1 | A storm is one class with parameters and modifiers. First, because the wind and view distance steps build on it | #239 |
-| 0.6.2 | `core_placement`, with the leaves as its first user. Nothing looks different afterwards | #248 |
+| 0.6.2 | `core_placement`, with the leaves as its first user. They look the same afterwards, only a Zeus gets none of their own next to normal players | #248 |
 | 0.6.3 | Lightning, fires and debris use it. Streaks become a placed event | #261 |
 | 0.6.4 | Signals in `core`, with the wind first | #249 |
 | 0.6.5 | `fx_wind` leaves `fx_weather` and takes the wind sounds along | #262 |

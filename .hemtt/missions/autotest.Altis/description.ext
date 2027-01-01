@@ -85,6 +85,7 @@ class CfgFunctions {
             class modifiers {};
             class addedStorms {};
             class editor {};
+            class placement {};
         };
     };
 };

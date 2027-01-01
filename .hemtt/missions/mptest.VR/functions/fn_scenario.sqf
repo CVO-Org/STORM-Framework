@@ -86,6 +86,16 @@ uiSleep 3;
 "EMPTY checked" call _fnc_runner;
 
 // ---------------------------------------------------------------- client 1
+// no player may die in this part, so they are protected from the moment they join (initPlayerLocal.sqf)
+if ( "placement" in mptest_options ) then {
+    private _start = getMarkerPos "respawn_west";
+    // on another terrain than VR the start can be in the sea
+    mptest_safeStart = if ( surfaceIsWater _start ) then { [_start, 1500] call mptest_fnc_findSpot } else { _start };
+    mptest_protectPlayers = true;
+    publicVariable "mptest_safeStart";
+    publicVariable "mptest_protectPlayers";
+    ["N05", mptest_safeStart isNotEqualTo [], format ["a start on land | %1, over water at first %2", mptest_safeStart, surfaceIsWater _start]] call _fnc_check;
+};
 "START client1" call _fnc_runner;
 if !( [{ count (call _fnc_players) >= 1 }, JOIN_TIMEOUT] call _fnc_waitFor ) exitWith {
     ["E01", false, format ["first client joined | not within %1 s", JOIN_TIMEOUT]] call _fnc_check;
@@ -114,6 +124,12 @@ if ( "skill" in mptest_options ) then { call mptest_fnc_scenarioSkill };
 if ( "modules" in mptest_options ) then { call mptest_fnc_scenarioModules };
 // measures only, see the file
 if ( "windnet" in mptest_options ) then { call mptest_fnc_scenarioWindNet };
+if ( "placement" in mptest_options ) then {
+    call mptest_fnc_scenarioPlacement;
+    mptest_protectPlayers = false;
+    publicVariable "mptest_protectPlayers";
+    { [_x, "protect", [false]] call _fnc_ask } forEach (call _fnc_players);
+};
 // the last ones, they injure the players
 if ( "lightning" in mptest_options ) then { call mptest_fnc_scenarioLightning };
 if ( "debris" in mptest_options ) then { call mptest_fnc_scenarioDebris };

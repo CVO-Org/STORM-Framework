@@ -1,6 +1,9 @@
 // MP test, every player: tasks, checks, and the ready signal for the server.
 params ["_player"];
 
+// first of all: in some parts nothing may hurt the players (fn_scenario.sqf)
+if ( missionNamespace getVariable ["mptest_protectPlayers", false] ) then { [] spawn mptest_fnc_protectPlayer };
+
 [] spawn mptest_fnc_taskClient;
 if ( !isServer ) then { [] spawn mptest_fnc_runChecks };
 
