@@ -70,6 +70,28 @@
         ENTRY_TEXTS(NAME); \
     }
 
+// for an effect that can follow a value of the world, with or without a storm: signal, signalMin and signalMax. The wind is the only signal
+// so far, so the limits are in m/s. The texts are in the stringtable of core, also for effects of other mods
+#define ENTRY_SIGNAL_NUMBER(NAME) \
+    class NAME { \
+        type = "number"; \
+        min = 0; \
+        max = 60; \
+        step = 0.5; \
+        unit = "m/s"; \
+        displayName = QUOTE(DOUBLES($STR_storm_core_entry,NAME)); \
+        tooltip = QUOTE(TRIPLES($STR_storm_core_entry,NAME,desc)); \
+    }
+#define ENTRY_SIGNAL \
+    class signal { \
+        type = "enum"; \
+        values[] = {"", "wind"}; \
+        displayName = "$STR_storm_core_entry_signal"; \
+        tooltip = "$STR_storm_core_entry_signal_desc"; \
+    }; \
+    ENTRY_SIGNAL_NUMBER(signalMin); \
+    ENTRY_SIGNAL_NUMBER(signalMax)
+
 // an entry that can't be changed: in modules, the editor and storm_core_fnc_addEffectPreset. The type is still checked in the autotest
 #define ENTRY_FIXED(NAME,TYPE) \
     class NAME { \

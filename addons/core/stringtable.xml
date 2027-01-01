@@ -17,5 +17,31 @@
                 <German>storm - Core</German>
             </Key>
         </Container>
+        <Container name="Entries">
+            <Key ID="STR_storm_core_entry_signal">
+                <English>Follows</English>
+                <German>Folgt</German>
+            </Key>
+            <Key ID="STR_storm_core_entry_signalMax">
+                <English>Full strength at</English>
+                <German>Volle Stärke bei</German>
+            </Key>
+            <Key ID="STR_storm_core_entry_signalMax_desc">
+                <English>Wind speed from which on the effect has its full strength.</English>
+                <German>Windgeschwindigkeit, ab der der Effekt seine volle Stärke hat.</German>
+            </Key>
+            <Key ID="STR_storm_core_entry_signalMin">
+                <English>Starts at</English>
+                <German>Beginnt bei</German>
+            </Key>
+            <Key ID="STR_storm_core_entry_signalMin_desc">
+                <English>Up to this wind speed there is no effect.</English>
+                <German>Bis zu dieser Windgeschwindigkeit gibt es keinen Effekt.</German>
+            </Key>
+            <Key ID="STR_storm_core_entry_signal_desc">
+                <English>Value of the world that sets how strong the effect is. In a storm it is never stronger than the storm. Empty: only the storm counts.</English>
+                <German>Wert der Welt, der bestimmt, wie stark der Effekt ist. In einem Sturm ist er nie stärker als der Sturm. Leer: nur der Sturm zählt.</German>
+            </Key>
+        </Container>
     </Package>
 </Project>

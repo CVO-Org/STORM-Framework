@@ -22,6 +22,9 @@ class CfgStorm_Effects {};
 //     scope = 0;               // 0: base class, 2: usable
 //     effect = "particle";     // class in CfgStorm_Effects
 //     slot = "";               // optional, overrides the default of the effect
+//     signal = "wind";         // optional, if the effect has ENTRY_SIGNAL: the effect follows a value of the world, see storm_core_fnc_getSignal
+//     signalMin = 4;           // values of the signal at which the intensity is 0 and 1
+//     signalMax = 15;
 // };
 class CfgStorm_EffectPresets {};
 
