@@ -2,7 +2,8 @@
 * Author: Zorn
 * The debris part of the scenario (dedicated server, scheduled): two clients see the same objects at the same places, and a
 * dangerous one harms every unit once, wherever it is local. Only with the word "debris" in the options of tools\mptest-local.ps1.
-* Runs at the end, because it injures the players.
+* The players are protected (mptest_fnc_protectPlayer): a rock reaches them, but only the AI units are wounded.
+* Runs at the end, because it moves client 2 away.
 * Called by mptest_fnc_scenario and uses its helpers (_fnc_ask, _fnc_check, _fnc_waitFor, _fnc_runner, _fnc_players, _fnc_clientUp)
 * and _player1.
 *
@@ -145,11 +146,11 @@ private _hits = call _fnc_hits;
 } forEach _units;
 { deleteVehicle _x } forEach _units;
 
-// ---------------------------------------------------------------- damage once for a player, client 2 alone
+// ---------------------------------------------------------------- one damage event for a player, client 2 alone. It is sent to a protected player too
 [_player2, "debris", ["move", AGLToASL (SITE vectorAdd [100, 0, 0])]] call _fnc_ask;
 uiSleep 3;
 call _fnc_start;
 [_player1, "debris", ["drop", (getPosASL _player2) vectorAdd [2, 0, 0]]] call _fnc_ask;
 uiSleep 9;
 _hits = call _fnc_hits;
-["D02", _hits isEqualTo [["client 2", _player2]], format ["a rock near client 2 harms only this player and once | %1", _hits]] call _fnc_check;
+["D02", _hits isEqualTo [["client 2", _player2]], format ["a rock near client 2 reaches only this player and once | %1", _hits]] call _fnc_check;

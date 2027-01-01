@@ -2,7 +2,8 @@
 * Author: Zorn
 * The lightning part of the scenario (dedicated server, scheduled): two clients get the same strikes, and a lethal strike harms
 * every unit once, wherever it is local. Only with the word "lightning" in the options of tools\mptest-local.ps1.
-* Runs last, because it injures the players.
+* The players are protected (mptest_fnc_protectPlayer): a strike reaches them, but only the AI units are wounded.
+* Runs at the end, because it moves client 2 away.
 * Called by mptest_fnc_scenario and uses its helpers (_fnc_ask, _fnc_check, _fnc_waitFor, _fnc_runner, _fnc_players, _fnc_clientUp)
 * and _player1.
 *
@@ -144,11 +145,11 @@ private _hits = call _fnc_hits;
 } forEach _units;
 { deleteVehicle _x } forEach _units;
 
-// ---------------------------------------------------------------- damage once for a player, client 2 alone
+// ---------------------------------------------------------------- one damage event for a player, client 2 alone. It is sent to a protected player too
 [_player2, "lightning", ["move", AGLToASL (SITE vectorAdd [100, 0, 0])]] call _fnc_ask;
 uiSleep 3;
 call _fnc_start;
 [_player1, "lightning", ["strike", (getPosASL _player2) vectorAdd [8, 0, 0]]] call _fnc_ask;
 uiSleep 4;
 _hits = call _fnc_hits;
-["L02", _hits isEqualTo [["client 2", _player2]], format ["a strike near client 2 harms only this player and once | %1", _hits]] call _fnc_check;
+["L02", _hits isEqualTo [["client 2", _player2]], format ["a strike near client 2 reaches only this player and once | %1", _hits]] call _fnc_check;

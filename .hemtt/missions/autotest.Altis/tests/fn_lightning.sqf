@@ -659,6 +659,8 @@ autotest_helper_fnc_checkNoLightning = {
     }, 240],
 
     ["Two presets and another storm", {
+        // lethal strikes come down around the player, and nothing keeps them away
+        player allowDamage false;
         ["lightning_Both", 0, 0.5] call storm_core_fnc_request;
         uiSleep 1.5;
         private _slots = keys (missionNamespace getVariable ["storm_sfx_lightning_slots", createHashMap]);
@@ -671,6 +673,7 @@ autotest_helper_fnc_checkNoLightning = {
 
         [0] call storm_core_fnc_stop;
         [] call autotest_helper_fnc_checkClean;
+        player allowDamage true;
         call autotest_helper_fnc_checkNoLightning;
 
         ["storm_sfx_lightning_show",   autotest_lightningHandlers select 0] call CBA_fnc_removeEventHandler;

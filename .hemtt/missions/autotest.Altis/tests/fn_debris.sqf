@@ -597,11 +597,14 @@ autotest_helper_fnc_checkNoDebris = {
         [""] call storm_sfx_debris_fnc_clear;
 
         autotest_flights = [];
+        // the parts come down up to 1200 m away from SITE, and the player is closer than that
+        player allowDamage false;
         ["storm_sfx_debris_Module_SpaceDebris_Dangerous"] call _fnc_module;
         ["lethal: the unit dies", [{ !alive _this }, 45, _unit] call autotest_fnc_waitFor, damage _unit] call autotest_fnc_check;
         ["and the car is destroyed", [{ !alive _this }, 10, _car] call autotest_fnc_waitFor, damage _car] call autotest_fnc_check;
         uiSleep 12;
         [""] call storm_sfx_debris_fnc_clear;
+        player allowDamage true;
 
         // near the player, so all of it is created
         autotest_flights = [];
