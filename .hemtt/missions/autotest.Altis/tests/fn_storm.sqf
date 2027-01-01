@@ -25,14 +25,19 @@
     ["Start of a storm", {
         call autotest_helper_fnc_fakeEffects;
 
-        ["FAKE_SAND", 4, 0.8] call storm_core_fnc_request;
+        // in one go: the game can interrupt this script after any line, and then the loop has already run
+        private _calls = [];
+        isNil {
+            ["FAKE_SAND", 4, 0.8] call storm_core_fnc_request;
+            _calls = +autotest_calls;
+        };
         private _state = storm_core_state;
         private _slots = _state get "slots";
 
         ["preset as written in the config", _state get "preset", "fake_Sand"] call autotest_fnc_checkEqual;
         ["slot",                _slots get SLOT_A,    ["autotest_client", "client_A", 0, 0.8]    ] call autotest_fnc_checkEqual;
         ["slot with coef",      _slots get SLOT_EXCL, ["autotest_server", "server_Excl1", 0, 0.4]] call autotest_fnc_checkEqual;
-        ["no effect runs before the next frame", autotest_calls, []] call autotest_fnc_checkEqual;
+        ["no effect runs before the next frame", _calls, []] call autotest_fnc_checkEqual;
 
         ["applied within a second", [{ ["onapply", SLOT_A] call autotest_helper_fnc_calls isNotEqualTo [] }, 1] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["JIP event is stored", !isNil { cba_events_eventNamespaceJIP getVariable "storm_core_update" }] call autotest_fnc_check;
