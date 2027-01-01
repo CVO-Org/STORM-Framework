@@ -292,7 +292,7 @@ autotest_presets_fnc_checkValues = {
     isNil {
         private _others = [];
         { _others append (_x get "sources"); _others append (_x get "bursts") } forEach (missionNamespace getVariable ["storm_sfx_debris_objects", []]);
-        { _others append ((_y select 3) apply { _x select 0 }) } forEach (missionNamespace getVariable ["storm_sfx_leaves_sources", createHashMap]);
+        { _others append ((_y select 1) apply { _x select 0 }) } forEach ((storm_core_placement_client getOrDefault ["leaves", createHashMap]) getOrDefault ["shown", createHashMap]);
         { _others append (_x select 1) } forEach (missionNamespace getVariable ["storm_sfx_lightning_fires", []]);
         { _others append (_y select 1) } forEach (missionNamespace getVariable ["storm_sfx_fires_shown", createHashMap]);
         _sources = allMissionObjects "#particlesource" - _others;
