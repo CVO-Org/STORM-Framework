@@ -79,7 +79,7 @@ class CfgStorm_EffectPresets {
         // metres above the player. With a holdTime: above the ground
         height = 2;
 
-        // Sand or snow in bands and groups: a source stays at one place, then it jumps to the next one.
+        // Sand or snow in groups: a source stays at one place, then it jumps to the next one.
         // Seconds at one place, 0: always at the player
         holdTime = 0;
         // how many places at the same time. They share the interval, so the number of particles stays the same

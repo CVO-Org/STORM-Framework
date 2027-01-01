@@ -342,9 +342,9 @@ Own work has no licence problem. Pictures from the internet need a licence that 
 
 **Done (#175, 2026-12-22):** two own sheets, made by script in `extras\textures` (texture, model and preview), classes in `addons\fx_particle\CfgCloudlets_Own.hpp`:
 - `Dust_Cloud_Own` 1 to 4: soft clouds without painted light, one row of the sheet per class. The modifier `Drift` of `Sandstorm` uses them instead of `SandHaze` and `SandLow`. At night, lit by the lamps, they look like soft dust, which the `smoke` picture of `SandLow` couldn't do. `SandHaze` and `SandLow` stay in the mod for missions.
-- `SandBands` and `SnowBands` (2026-12-29): long, thin, torn streaks as flat 3D particles 10 to 16 cm above the ground, in short gusts. They replaced the bands made from pictures of the game. As billboards they turned with the camera. The game ignores the picture settings (`particleFSNtieth` and so on) of `SpaceObject` particles, so they can't be animated.
+- The [streamers](DESIGN.md#streamers) `SandStreamers` and `SnowStreamers` (2026-12-29), since 0.6.3 in `addons\sfx_blowing`: long, thin, torn streaks as flat 3D particles 10 to 16 cm above the ground, in short gusts. They replaced the bands made from pictures of the game. As billboards they turned with the camera. The game ignores the picture settings (`particleFSNtieth` and so on) of `SpaceObject` particles, so they can't be animated.
 - Pictures of 2026-12-25 (**M**):
-  - A source that stands still for about a second only makes a lump, also with a long life. `SandBands` therefore stays for 2.5 s at a place, 25 m of a band in a wind of 10 m/s.
+  - A source that stands still for about a second only makes a lump, also with a long life. A burst of the streamers therefore lasts 2.5 s, 25 m of a band in a wind of 10 m/s.
   - Snow patches that lie on the ground (`UniversalOnSurface`, `keepOnSurface`) weren't visible at all. Removed again.
   - Ice crystals of 14 mm can't be seen, neither by day nor at night.
   - One source makes at most 1,000 particles per second. For splashes that live 0.2 s, that is only enough for an area of about 8 m around the player.
