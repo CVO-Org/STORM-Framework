@@ -74,7 +74,7 @@ class CfgStorm_EffectPresets {
         // value of the world that the sound follows, and where the intensity is 0 and 1. "": only the storm counts
         signal = "";
         signalMin = 3;
-        signalMax = 18;
+        signalMax = 12;
 
         // "ambience"
         // volume at intensity 1, 0 to 5
