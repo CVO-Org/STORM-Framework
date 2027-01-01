@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Client: takes the list of a type from the server, starts the loop that shows its places, and shows them at once.
+* Client: takes the new list of a type, starts the loop that shows its places, and shows them at once.
 *
 * Arguments:
 * 0: Type, see storm_core_placement_fnc_register <STRING>

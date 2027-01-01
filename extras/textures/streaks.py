@@ -1,4 +1,4 @@
-"""Builds the models of the sand and snow streaks: addons/fx_particle/data/streak_sand_1.p3d to streak_sand_4.p3d and
+"""Builds the models of the sand and snow streaks: addons/sfx_blowing/data/streak_sand_1.p3d to streak_sand_4.p3d and
 streak_snow_1.p3d to streak_snow_4.p3d. The same with _night. They only differ in their
 material.
 
@@ -13,9 +13,9 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mlod
 
-DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "addons", "fx_particle", "data")
-TEXTURE = r"zrn\storm\addons\fx_particle\data\sand_bands_ca.paa"
-MATERIAL = r"zrn\storm\addons\fx_particle\data\streak_%s.rvmat"
+DATA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "addons", "sfx_blowing", "data")
+TEXTURE = r"zrn\storm\addons\sfx_blowing\data\sand_bands_ca.paa"
+MATERIAL = r"zrn\storm\addons\sfx_blowing\data\streak_%s.rvmat"
 # the part of a cell that has something in it, from top to bottom
 TOP, BOTTOM = 0.38, 0.62
 # column and row of each model: the ones that differ most

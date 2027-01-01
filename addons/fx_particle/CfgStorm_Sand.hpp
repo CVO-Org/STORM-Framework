@@ -75,7 +75,7 @@
         height = 1.5;
     };
 
-    // --- Snow of GroundBlizzard: about 800 live particles by day, 1,300 at night, with the streaks of CfgStorm_Own.hpp
+    // --- Snow of GroundBlizzard: about 700 live particles by day, 1,200 at night. The streamers of sfx_blowing come on top
     class GVAR(SnowHaze): GVAR(SandHaze) {
         cloudlet = QGVAR(SnowHaze);
         cloudletNight = QGVAR(SnowHaze_Night);

@@ -9,8 +9,10 @@
 * - A place is an object or a position ASL.
 * - storm_core_placement_types holds the definitions. They stay until the mission ends.
 * - storm_core_placement_server and storm_core_placement_client hold one HashMap for each type whose loop runs on this machine:
-*   server: "active" ([place, data, time when it ends] for each), "sent" (the last list) and "handle";
+*   server: "active" ([place, data, time when it ends] for each), "sent" (the last list, in the order of the clients) and "handle";
 *   client: "list", "shown" (key of the place -> [state, data of what is shown]) and "handle".
+* - storm_core_placement_revisions (server) and storm_core_placement_received (client) hold the number of the last change of each list, also
+*   when its loop has ended: the next storm goes on counting.
 *
 * Keys of the definition for the server:
 * - isNeeded: [] -> <BOOL>. False ends the loop once the list is empty, and keeps it from starting.
@@ -62,5 +64,8 @@ if ( isNil QGVAR(types) ) then {
     GVAR(types)  = createHashMap;
     GVAR(server) = createHashMap;
     GVAR(client) = createHashMap;
+    GVAR(revisions) = createHashMap;
+    GVAR(received)  = createHashMap;
+    GVAR(missed)    = createHashMap;
 };
 GVAR(types) set [_type, _full];

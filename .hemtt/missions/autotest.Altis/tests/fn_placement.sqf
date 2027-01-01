@@ -1,7 +1,7 @@
 /*
 * Author: Zorn
 * The addon core_placement: how players are grouped, how places are picked and dropped, when the list is sent, and what a client
-* shows. With a type of its own, whose places and effects are stand-ins. Late joiners are tested in the mission mptest.VR.
+* shows. With a type of its own, whose places and effects are stand-ins. Real late joiners are tested in the mission mptest.VR.
 *
 * Arguments:
 * None
@@ -16,7 +16,6 @@
 */
 
 #define TYPE "autotest_places"
-#define JIP_ID "storm_core_placement_list_autotest_places"
 
 // a place, offset from the player
 autotest_helper_fnc_placementPlace = { (getPosASL player) vectorAdd _this };
@@ -275,6 +274,80 @@ autotest_helper_fnc_placementUnregister = {
         autotest_placementInvalid = nil;
     }],
 
+    ["Places ahead of someone who moves", {
+        autotest_placementFound = [];
+        autotest_placementAsked = [];
+        private _definition = createHashMapFromArray [
+            ["findPlaces", { autotest_placementAsked pushBack (_this select 0); autotest_placementFound apply { [_x, "data"] } }],
+            ["isValid",    { true }]
+        ];
+        private _fnc_pick = {
+            params ["_targets", "_active", ["_more", []]];
+            autotest_placementAsked = [];
+            private _request = createHashMapFromArray ([["count", 3], ["radius", 20], ["groupRadius", 5], ["distanceMin", 0], ["lifeMin", 1000], ["lifeMax", 1000]] + _more);
+            [_targets, _request, _active, _definition, 0] call storm_core_placement_fnc_selectPlaces
+        };
+        private _lead = [["leadTime", 2.5]];
+
+        // an AI in a car, which drives away from the player
+        private _driver = [45, 0, 0] call autotest_helper_fnc_placementUnit;
+        private _car = createVehicle ["C_Offroad_01_F", (getPosATL player) vectorAdd [40, 0, 0], [], 0, "CAN_COLLIDE"];
+        _car setDir 90;
+        _driver moveInDriver _car;
+        private _other = [40, -60, 0] call autotest_helper_fnc_placementUnit;
+        [{ _this setVelocity [10, 0, 0]; (velocity _this select 0) > 7 }, 5, _car] call autotest_fnc_waitFor;
+
+        // in one go: the car moves on
+        private _speed = 0;
+        private _results = createHashMap;
+        isNil {
+            private _velocity = velocity _car;
+            _speed = _velocity select 0;
+            private _now = getPosASL _driver;
+            private _later = _now vectorAdd [2.5 * _speed, 2.5 * (_velocity select 1), 0];
+            private _behind = [_now vectorAdd [-15, 0, 0], "behind", 1000];
+            private _front = [_later vectorAdd [15, 0, 0], "front", 1000];
+
+            _results set ["kept", ([[_driver], [_behind, _front], _lead] call _fnc_pick) apply { _x select 1 }];
+            _results set ["asked", (autotest_placementAsked param [0, [0, 0, 0]]) distance2D _later];
+            _results set ["keptWithout", ([[_driver], [_behind, _front]] call _fnc_pick) apply { _x select 1 }];
+            _results set ["askedWithout", (autotest_placementAsked param [0, [0, 0, 0]]) distance2D _now];
+
+            // new ones: only those around the later place
+            autotest_placementFound = [_now vectorAdd [-15, 0, 0], _later vectorAdd [15, 0, 0]];
+            _results set ["new", ([[_driver], [], _lead] call _fnc_pick) apply { _x select 0 }];
+            _results set ["newWithout", ([[_driver], []] call _fnc_pick) apply { _x select 0 }];
+            _results set ["places", +autotest_placementFound];
+
+            // three places of someone who stands near the later place: they count for the car too
+            _other setPosASL (_later vectorAdd [0, 14, 0]);
+            private _theirs = [-1, 0, 1] apply { [_later vectorAdd [_x, 16, 0], "other", 1000] };
+            autotest_placementFound = [-3, 0, 3] apply { _now vectorAdd [_x, -3, 0] };
+            _results set ["shared", ([[_driver, _other], _theirs, _lead] call _fnc_pick) apply { _x select 1 }];
+            _results set ["sharedWithout", count ([[_driver, _other], _theirs] call _fnc_pick)];
+
+            autotest_placementFound = [];
+            [[_other], [], _lead] call _fnc_pick;
+            _results set ["askedStanding", (autotest_placementAsked param [0, [0, 0, 0]]) distance2D _other];
+        };
+        ["condition: the car drives", _speed > 5, _speed] call autotest_fnc_check;
+        ["leadTime: what is ahead stays, what is behind goes", _results get "kept", ["front"]] call autotest_fnc_checkEqual;
+        ["leadTime: the finder is asked for the place after this time", _results get "asked" < 0.2, _results get "asked"] call autotest_fnc_check;
+        ["without it, the place of now counts", _results get "keptWithout", ["behind"]] call autotest_fnc_checkEqual;
+        ["without it, the finder is asked for the place of now", _results get "askedWithout" < 0.2, _results get "askedWithout"] call autotest_fnc_check;
+        ["leadTime: a new one is ahead", _results get "new", [_results get "places" select 1]] call autotest_fnc_checkEqual;
+        ["without it, a new one is near the place of now", _results get "newWithout", [_results get "places" select 0]] call autotest_fnc_checkEqual;
+        ["leadTime: places of others count around the later place", _results get "shared", ["other", "other", "other"]] call autotest_fnc_checkEqual;
+        ["without it, they are too far away to count", _results get "sharedWithout", 6] call autotest_fnc_checkEqual;
+        ["leadTime: nothing changes for someone who stands", _results get "askedStanding" < 0.2, _results get "askedStanding"] call autotest_fnc_check;
+
+        _car deleteVehicleCrew _driver;
+        deleteVehicle _car;
+        call autotest_helper_fnc_placementDelete;
+        autotest_placementFound = nil;
+        autotest_placementAsked = nil;
+    }],
+
     ["Groups of another size, and one place after the other", {
         autotest_placementFound = [];
         autotest_placementAsked = [];
@@ -417,14 +490,17 @@ autotest_helper_fnc_placementUnregister = {
     ["Sending the list", {
         [] call autotest_helper_fnc_placementRegister;
         autotest_placementEvents = [];
-        private _handler = ["storm_core_placement_list", {
-            params ["_type", "_list"];
-            if ( _type isEqualTo TYPE ) then { autotest_placementEvents pushBack _list };
+        private _handler = ["storm_core_placement_changes", {
+            params ["_type", "", "_changes", "_gone"];
+            if ( _type isEqualTo TYPE ) then { autotest_placementEvents pushBack [_changes, _gone] };
         }] call CBA_fnc_addEventHandler;
         private _fnc_tick = { [TYPE] call storm_core_placement_fnc_serverTick };
-        private _fnc_isStored = { !isNil { cba_events_eventNamespaceJIP getVariable JIP_ID } };
+        private _fnc_answer = { ([TYPE] call autotest_helper_fnc_placementAnswer) select 1 };
         private _first  = [[[10, 0, 0] call autotest_helper_fnc_placementPlace, 1]];
         private _second = _first + [[[20, 0, 0] call autotest_helper_fnc_placementPlace, 2]];
+        // what is sent: [[number in the list, entry] for each changed or new one, numbers of those that are gone]
+        private _add1 = [[[0, _first select 0]], []];
+        private _add2 = [[[1, _second select 1]], []];
 
         autotest_placementNeeded = false;
         autotest_placementList = _first;
@@ -436,8 +512,8 @@ autotest_helper_fnc_placementUnregister = {
         autotest_placementNeeded = true;
         [TYPE] call storm_core_placement_fnc_startLoop;
         ["needed: the loop runs", TYPE in storm_core_placement_server] call autotest_fnc_check;
-        ["the first tick is at once", autotest_placementEvents, [_first]] call autotest_fnc_checkEqual;
-        ["late joiners get it", call _fnc_isStored] call autotest_fnc_check;
+        ["the first tick is at once", autotest_placementEvents, [_add1]] call autotest_fnc_checkEqual;
+        ["late joiners get it", call _fnc_answer, _first] call autotest_fnc_checkEqual;
         ["nothing can interrupt a tick", autotest_placementSuspend, false] call autotest_fnc_checkEqual;
         private _handle = (storm_core_placement_server get TYPE) get "handle";
         [TYPE] call storm_core_placement_fnc_startLoop;
@@ -447,14 +523,15 @@ autotest_helper_fnc_placementUnregister = {
         ["the same list isn't sent again", count autotest_placementEvents, 1] call autotest_fnc_checkEqual;
 
         autotest_placementList = _second;
-        ["a changed list is sent by the loop", [{ count autotest_placementEvents isEqualTo 2 }, 4] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["a change is sent by the loop", [{ count autotest_placementEvents isEqualTo 2 }, 4] call autotest_fnc_waitFor] call autotest_fnc_check;
         uiSleep 2.5;
-        ["and only once", autotest_placementEvents, [_first, _second]] call autotest_fnc_checkEqual;
+        ["only what is new, and only once", autotest_placementEvents, [_add1, _add2]] call autotest_fnc_checkEqual;
+        ["late joiners get all of it", call _fnc_answer, _second] call autotest_fnc_checkEqual;
 
         autotest_placementList = [];
         call _fnc_tick;
-        ["an empty list is sent too", autotest_placementEvents, [_first, _second, []]] call autotest_fnc_checkEqual;
-        ["late joiners get nothing any more", call _fnc_isStored, false] call autotest_fnc_checkEqual;
+        ["what is gone is sent too, the last one first", autotest_placementEvents, [_add1, _add2, [[], [1, 0]]]] call autotest_fnc_checkEqual;
+        ["late joiners get nothing any more", call _fnc_answer, []] call autotest_fnc_checkEqual;
         ["the loop stays while the type is needed", TYPE in storm_core_placement_server] call autotest_fnc_check;
         call _fnc_tick;
         ["nothing to send", count autotest_placementEvents, 3] call autotest_fnc_checkEqual;
@@ -465,10 +542,111 @@ autotest_helper_fnc_placementUnregister = {
         uiSleep 2.5;
         ["the effect cleans up once", { _x isEqualTo "stop" } count autotest_placementCalls, 1] call autotest_fnc_checkEqual;
 
-        ["storm_core_placement_list", _handler] call CBA_fnc_removeEventHandler;
+        ["storm_core_placement_changes", _handler] call CBA_fnc_removeEventHandler;
         autotest_placementEvents = nil;
         call autotest_helper_fnc_placementUnregister;
     }],
+
+    ["Changes from the server to a client", {
+        [] call autotest_helper_fnc_placementRegister;
+        private _fnc_server = { (storm_core_placement_server get TYPE) get "sent" };
+        private _fnc_client = { (storm_core_placement_client getOrDefault [TYPE, createHashMap]) getOrDefault ["list", []] };
+        private _fnc_send = {
+            autotest_placementList = _this;
+            [TYPE] call storm_core_placement_fnc_serverTick;
+        };
+        private _fnc_texts = { private _texts = _this apply { str _x }; _texts sort true; _texts };
+
+        // positions and objects
+        autotest_placementObjects = [];
+        for "_i" from 1 to 4 do {
+            autotest_placementObjects pushBack createVehicle ["Land_HelipadEmpty_F", (getPosATL player) vectorAdd [_i * 3, 20, 0], [], 0, "CAN_COLLIDE"];
+        };
+        private _pool = +autotest_placementObjects;
+        for "_i" from 1 to 8 do { _pool pushBack ([_i * 5, 10, 0] call autotest_helper_fnc_placementPlace) };
+        [TYPE] call storm_core_placement_fnc_startLoop;
+
+        // new ones, lost ones and other values at the same place, in any order
+        private _unlike = 0;
+        private _wrong = 0;
+        for "_i" from 1 to 200 do {
+            private _list = (_pool select { random 1 < 0.6 }) apply { [_x, floor random 3] };
+            _list = _list call BIS_fnc_arrayShuffle;
+            isNil {
+                _list call _fnc_send;
+                if ( (call _fnc_client) isNotEqualTo (call _fnc_server) ) then { _unlike = _unlike + 1 };
+                if ( ((call _fnc_client) call _fnc_texts) isNotEqualTo (_list call _fnc_texts) ) then { _wrong = _wrong + 1 };
+            };
+        };
+        ["after each of 200 changes the client has the list of the server", _unlike, 0] call autotest_fnc_checkEqual;
+        ["and it is the list that the effect wants", _wrong, 0] call autotest_fnc_checkEqual;
+        private _shown = keys ((storm_core_placement_client getOrDefault [TYPE, createHashMap]) getOrDefault ["shown", createHashMap]);
+        private _keys = (call _fnc_client) apply { [_x select 0] call storm_core_placement_fnc_getKey };
+        _shown sort true;
+        _keys sort true;
+        ["every place is shown once", _shown, _keys] call autotest_fnc_checkEqual;
+
+        // this machine as a client that has just joined: no list, and it knows no change
+        private _fnc_forget = {
+            storm_core_placement_received deleteAt TYPE;
+            [TYPE, []] call storm_core_placement_fnc_receiveList;
+        };
+        private _fnc_entry = { [[_this * 5, 10, 0] call autotest_helper_fnc_placementPlace, _this] };
+        private _first  = [1, 2, 3] apply { _x call _fnc_entry };
+        private _second = [2, 3, 4] apply { _x call _fnc_entry };
+        private _third  = [3, 4, 5] apply { _x call _fnc_entry };
+
+        isNil {
+            _first call _fnc_send;
+            call _fnc_forget;
+            [] call storm_core_placement_fnc_requestAll;
+            ["a late joiner asks and gets the whole list", call _fnc_client, call _fnc_server] call autotest_fnc_checkEqual;
+            _second call _fnc_send;
+            ["then it gets the changes", [call _fnc_client, count call _fnc_client], [call _fnc_server, 3]] call autotest_fnc_checkEqual;
+
+            call _fnc_forget;
+            _first call _fnc_send;
+            ["a change before the whole list: it asks, and nothing is missing", [call _fnc_client, count call _fnc_client], [call _fnc_server, 3]] call autotest_fnc_checkEqual;
+
+            private _revision = storm_core_placement_received get TYPE;
+            [TYPE, _revision, [[3, 9 call _fnc_entry]], [0]] call storm_core_placement_fnc_receiveChanges;
+            ["a change that is already in the list does nothing", call _fnc_client, call _fnc_server] call autotest_fnc_checkEqual;
+
+            // the answer is on its way, and a change that isn't in it overtakes it
+            private _answer = [[TYPE, _revision, +(call _fnc_server)]];
+            call _fnc_forget;
+            storm_core_placement_isWaiting = true;
+            _second call _fnc_send;
+            ["a change that overtakes the whole list waits", call _fnc_client, []] call autotest_fnc_checkEqual;
+            [_answer] call storm_core_placement_fnc_receiveAll;
+            ["after the answer nothing is missing", [call _fnc_client, count call _fnc_client], [call _fnc_server, 3]] call autotest_fnc_checkEqual;
+
+            [_answer] call storm_core_placement_fnc_receiveAll;
+            ["an old answer does nothing", call _fnc_client, call _fnc_server] call autotest_fnc_checkEqual;
+            _third call _fnc_send;
+            ["and the next change fits", [call _fnc_client, count call _fnc_client], [call _fnc_server, 3]] call autotest_fnc_checkEqual;
+        };
+        ["it waits for no answer", storm_core_placement_isWaiting, false] call autotest_fnc_checkEqual;
+
+        // the end, and the next storm
+        autotest_placementNeeded = false;
+        isNil {
+            [] call _fnc_send;
+            call _fnc_forget;
+            [] call storm_core_placement_fnc_requestAll;
+        };
+        ["after the end a late joiner has nothing", [call _fnc_client, TYPE in storm_core_placement_client], [[], false]] call autotest_fnc_checkEqual;
+        autotest_placementNeeded = true;
+        autotest_placementList = _first;
+        isNil { [TYPE] call storm_core_placement_fnc_startLoop };
+        ["it gets the list of the next loop", [call _fnc_client, count call _fnc_client], [call _fnc_server, 3]] call autotest_fnc_checkEqual;
+        autotest_placementNeeded = false;
+        isNil { [] call _fnc_send };
+
+        call autotest_helper_fnc_placementDelete;
+        call autotest_helper_fnc_placementUnregister;
+        autotest_placementObjects = nil;
+    }, 60],
 
     ["Showing places on the client", {
         // -1: the effect doesn't want to show it

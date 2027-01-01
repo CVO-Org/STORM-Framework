@@ -91,7 +91,7 @@ A modifier changes one thing about a storm. You can switch on several, the last 
 | Brown (`Brown`) | Sandstorm | Dark brown dust that takes away much of the light. |
 | Green (`Green`) | Sandstorm | Green light, for foreign worlds or chemicals in the air. |
 | Pale (`Pale`) | Sandstorm | Paler colours. |
-| Drifting sand (`Drift`) | Sandstorm | Sand that drifts past in bands and clouds. You see farther than in the plain storm. |
+| Drifting sand (`Drift`) | Sandstorm | Sand that drifts past in streamers and clouds. You see farther than in the plain storm. |
 | Lightning (`Thunder`) | Sandstorm, Snowstorm | Lightning that comes closer and disturbs compass and radios. The strikes are harmless. |
 | Bleak (`Bleak`) | Snowstorm, Calm snowfall | Dull, dark colours. |
 | Dangerous (`Severe`) | Hailstorm | Large stones above 80 % strength. They injure everyone without a roof. |

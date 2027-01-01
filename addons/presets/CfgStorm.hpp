@@ -18,7 +18,8 @@ class CfgStorms {
 
         weather = QEGVAR(fx_weather,Sandstorm);
         fog_viewDistance = 30;
-        particles[] = {QEGVAR(fx_particle,Dust_35), QEGVAR(fx_particle,Dust_High), QEGVAR(fx_particle,SandBands), QEGVAR(fx_particle,SandGrains)};
+        particles[] = {QEGVAR(fx_particle,Dust_35), QEGVAR(fx_particle,Dust_High), QEGVAR(fx_particle,SandGrains)};
+        blowing[] = {QEGVAR(sfx_blowing,SandStreamers)};
         sounds[] = {QEGVAR(fx_sound,WindBursts)};
         class postProcessing {
             colorCorrections = QEGVAR(fx_post,CC_Mars_Storm);
@@ -68,7 +69,7 @@ class CfgStorms {
                 displayName = CSTRING(modifier_Drift);
                 description = CSTRING(modifier_Drift_desc);
                 fog_viewDistance = 55;
-                particles[] = {QEGVAR(fx_particle,SandBands), QEGVAR(fx_particle,SandGrains), QEGVAR(fx_particle,Dust_Cloud_Own), QEGVAR(fx_particle,Dust_Cloud_Own_2), QEGVAR(fx_particle,Dust_Cloud_Own_3), QEGVAR(fx_particle,Dust_Cloud_Own_4), QEGVAR(fx_particle,Dust_Cloud_Own_High), QEGVAR(fx_particle,SandPuffs), QEGVAR(fx_particle,SandPuffs_Dark), QEGVAR(fx_particle,SandPuffs_High)};
+                particles[] = {QEGVAR(fx_particle,SandGrains), QEGVAR(fx_particle,Dust_Cloud_Own), QEGVAR(fx_particle,Dust_Cloud_Own_2), QEGVAR(fx_particle,Dust_Cloud_Own_3), QEGVAR(fx_particle,Dust_Cloud_Own_4), QEGVAR(fx_particle,Dust_Cloud_Own_High), QEGVAR(fx_particle,SandPuffs), QEGVAR(fx_particle,SandPuffs_Dark), QEGVAR(fx_particle,SandPuffs_High)};
             };
             class Thunder {
                 displayName = CSTRING(modifier_Thunder);
@@ -112,7 +113,8 @@ class CfgStorms {
         displayName = CSTRING(Snowstorm);
         description = CSTRING(Snowstorm_desc);
 
-        particles[] = {QEGVAR(fx_particle,Snow), QEGVAR(fx_particle,SnowBands), QEGVAR(fx_particle,SnowHaze), QEGVAR(fx_particle,SnowHaze_High)};
+        particles[] = {QEGVAR(fx_particle,Snow), QEGVAR(fx_particle,SnowHaze), QEGVAR(fx_particle,SnowHaze_High)};
+        blowing[] = {QEGVAR(sfx_blowing,SnowStreamers)};
 
         class modifiers: modifiers {
             class LessFog {
@@ -146,7 +148,8 @@ class CfgStorms {
         displayName = CSTRING(Whiteout);
         description = CSTRING(Whiteout_desc);
 
-        particles[] = {QEGVAR(fx_particle,Snow), QEGVAR(fx_particle,SnowBands), QEGVAR(fx_particle,SnowHaze), QEGVAR(fx_particle,SnowHaze_High), QEGVAR(fx_particle,SnowBurst_35)};
+        particles[] = {QEGVAR(fx_particle,Snow), QEGVAR(fx_particle,SnowHaze), QEGVAR(fx_particle,SnowHaze_High), QEGVAR(fx_particle,SnowBurst_35)};
+        blowing[] = {QEGVAR(sfx_blowing,SnowStreamers)};
         class postProcessing: postProcessing {
             blur = QEGVAR(fx_post,DB_20);
         };

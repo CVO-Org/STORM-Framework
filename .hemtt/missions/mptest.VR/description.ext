@@ -32,6 +32,8 @@ respawn = 3;
 respawnDelay = 5;
 respawnOnStart = -1;
 respawnDialog = 0;
+// someone who types elsewhere could press it while a round runs, and that kills the player
+respawnButton = 0;
 respawnTemplates[] = {};
 
 // empty slots stay empty

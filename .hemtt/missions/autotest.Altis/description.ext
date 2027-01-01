@@ -53,6 +53,7 @@ class CfgFunctions {
             class fakeEffects {};
             class loops {};
             class openDialog {};
+            class placementAnswer {};
         };
     };
 
@@ -77,6 +78,7 @@ class CfgFunctions {
             class debris {};
             class leaves {};
             class fires {};
+            class blowing {};
             class blink {};
             class interference {};
             class stormPresets {};

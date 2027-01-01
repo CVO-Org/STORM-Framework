@@ -21,6 +21,14 @@
 
 #define JOIN_TIMEOUT 180
 #define SITE [2300, 5200, 0]
+// the same as in storm_core_fnc_addDamage: what ACE gets for damage 1
+#define ACE_FACTOR 1.2
+// ACE makes a wound up to this share larger or smaller by chance
+#define ACE_CHANCE 0.1
+// metres that a unit may be somewhere else for the machine where it is local
+#define DISTANCE_OFF 0.1
+// a smaller wound says nothing: the unit is nearly out of reach
+#define WOUND_MIN 0.1
 
 if ( isNull _player1 ) exitWith { ["L01", false, "client 1 is there | no"] call _fnc_check };
 [{ isNil "storm_core_state" }, 15] call _fnc_waitFor;
@@ -127,6 +135,11 @@ private _fnc_hits = {
 };
 
 call _fnc_start;
+private _lethal = ["storm_sfx_lightning_Lethal"] call storm_sfx_lightning_fnc_getValues;
+private _woundMost = (_lethal get "damage") * ACE_FACTOR;
+private _reach = _lethal get "damageradius";
+// measured, because on a slope the units are further away than 8 m. The strike is on the ground, so nothing of it is closer to them
+private _distances = _units apply { (getPosASL _x) vectorDistance (AGLToASL SITE) };
 [_player2, "lightning", ["strike", AGLToASL SITE]] call _fnc_ask;
 uiSleep 4;
 private _hits = call _fnc_hits;
@@ -140,8 +153,12 @@ private _hits = call _fnc_hits;
     private _name = "AI of " + _machine;
 
     ["L02", _machines isEqualTo [_machine], format ["%1 one damage event and only there | %2", _name, _machines]] call _fnc_check;
-    // damage 2 at the strike, 0.4 at 8 m, with the factor for ACE and 10 % by chance
-    ["L02", _wounds > 0.3 && { _wounds < 0.65 }, format ["%1 wounds in ACE | %2", _name, _wounds]] call _fnc_check;
+    // the full damage at the strike, going down to 0 at the reach
+    private _distance = _distances select _forEachIndex;
+    private _expected = _woundMost * (0 max (1 - _distance / _reach));
+    private _margin = _expected * ACE_CHANCE + _woundMost * DISTANCE_OFF / _reach;
+    ["L02", _expected >= WOUND_MIN && { abs (_wounds - _expected) <= _margin }, format ["%1 wounds in ACE | %2, expected %3 +- %4 (at least %5) at %6 m from the strike",
+        _name, _wounds, _expected, _margin, WOUND_MIN, _distance]] call _fnc_check;
 } forEach _units;
 { deleteVehicle _x } forEach _units;
 

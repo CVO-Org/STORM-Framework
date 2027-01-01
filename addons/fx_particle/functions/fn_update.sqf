@@ -53,11 +53,7 @@ if ( _inside isNotEqualTo _wasInside ) then {
     [] call FUNC(moveSources);
 } else {
     if ( _night isNotEqualTo _wasNight ) then {
-        {
-            _x params ["_source"];
-            _source setParticleClass _cloudlet;
-            _x set [4, [_source, _cloudlet, -1, _x select 7] call FUNC(alignSource)];
-        } forEach _sources;
+        { (_x select 0) setParticleClass _cloudlet } forEach _sources;
         _circle = -1;
     };
 };
@@ -84,7 +80,4 @@ if ( _night && { _preset get "intervalnight" > 0 } ) then { _interval = _preset 
 
 // all sources together drop as many as a single one would
 _interval = ([_interval, _share * ([_preset, _intensity, _object] call FUNC(getAmount))] call FUNC(getInterval)) * count _sources;
-{ (_x select 0) setDropInterval ([_interval, 0] select (_x select 6)) } forEach _sources;
-// storm_fx_particle_fnc_moveSources starts and stops the gusts with it
-_current set [6, _interval];
-_current set [7, _intensity];
+{ (_x select 0) setDropInterval _interval } forEach _sources;
