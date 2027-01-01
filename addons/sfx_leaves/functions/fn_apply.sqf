@@ -17,7 +17,7 @@
 * None
 *
 * Example:
-* ["leaves", "storm_sfx_leaves_Storm", 0, 1, 600] call storm_sfx_leaves_fnc_apply
+* ["leaves", "storm_sfx_leaves_Wind", 0, 1, 600] call storm_sfx_leaves_fnc_apply
 *
 * Public: No
 */

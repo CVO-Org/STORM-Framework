@@ -3,7 +3,7 @@
 
 // The trees: the server picks them and sends the list, every client shows those near its camera. Before the settings, which can start it
 [PLACES, createHashMapFromArray [
-    ["isNeeded",       { !isNil QGVAR(slots) || { !isNil QGVAR(fixed) } || { GETMGVAR(set_background,"") isNotEqualTo "" } }],
+    ["isNeeded",       { !isNil QGVAR(slots) || { !isNil QGVAR(fixed) } || { GETMGVAR(set_background,false) } }],
     ["getRequest",     { _this call FUNC(getRequest) }],
     ["findPlaces",     { _this call FUNC(findTrees) }],
     ["isValid",        {

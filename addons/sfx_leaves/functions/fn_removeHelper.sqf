@@ -20,7 +20,7 @@
 params ["_entry"];
 
 {
-    if ( getText (configOf _x >> QGVAR(preset)) isNotEqualTo "" ) then {
+    if ( isNumber (configOf _x >> QGVAR(intensity)) ) then {
         // the server deletes it, not a Zeus
         _x removeAllEventHandlers "Deleted";
         deleteVehicle _x;
