@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Tells if a burst blows at a spot right now, and which one. It comes from the time of the mission and the position of the spot, so it
+* Tells if a burst blows at a spot of one of the two effects right now, and which one. It comes from the time of the mission and the position of the spot, so it
 * is the same on every machine without a message, and not all spots blow at once.
 *
 * Arguments:

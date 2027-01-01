@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* onRemove of the effect "blowing", on the server: the storm no longer wants spots. The loop takes away those that are
+* onRemove of the effects "blowing" and "plumes", on the server: the storm no longer wants spots. The loop takes away those that are
 * still there, and stops by itself once no storm wants any more.
 *
 * Arguments:

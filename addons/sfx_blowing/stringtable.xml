@@ -7,8 +7,8 @@
                 <German>Böe</German>
             </Key>
             <Key ID="STR_storm_sfx_blowing_entry_burstTime_desc">
-                <English>How long a burst blows. The longer, the longer the band.</English>
-                <German>Wie lange eine Böe weht. Je länger, desto länger das Band.</German>
+                <English>How long a burst blows. The longer, the longer the band or the cloud.</English>
+                <German>Wie lange eine Böe weht. Je länger, desto länger das Band oder die Wolke.</German>
             </Key>
             <Key ID="STR_storm_sfx_blowing_entry_height">
                 <English>Height</English>
@@ -65,6 +65,22 @@
             <Key ID="STR_storm_sfx_blowing_entry_radius_desc">
                 <English>The sand or snow blows past within this many metres of a player.</English>
                 <German>Der Sand oder Schnee weht im Umkreis von so vielen Metern an einem Spieler vorbei.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blowing_entry_spotInterval">
+                <English>Interval of a spot</English>
+                <German>Intervall einer Stelle</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blowing_entry_spotIntervalNight">
+                <English>Interval of a spot at night</English>
+                <German>Intervall einer Stelle nachts</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blowing_entry_spotIntervalNight_desc">
+                <English>The same at night. 0 uses the interval of the day.</English>
+                <German>Dasselbe bei Nacht. 0 nimmt das Intervall vom Tag.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blowing_entry_spotInterval_desc">
+                <English>Time between two particles of one spot while it blows. Some kinds of cloud have their own.</English>
+                <German>Zeit zwischen zwei Partikeln einer Stelle, solange sie weht. Manche Arten von Wolken haben ihre eigene.</German>
             </Key>
             <Key ID="STR_storm_sfx_blowing_entry_spots">
                 <English>Spots</English>
