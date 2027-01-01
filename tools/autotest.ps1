@@ -5,12 +5,13 @@
 .DESCRIPTION
     Starts `hemtt launch <profiles> autotest`. The autotest mission (.hemtt\missions\autotest.Altis) starts its preview by
     itself, runs every suite, and the game quits by itself afterwards - no input needed.
-    This script waits for the game to quit (or closes it after -TimeoutMinutes), then reads this run's RPT:
+    This script waits for the game to quit (or closes it after -TimeoutMinutes, only the game it started), then reads this run's RPT:
       - the test lines ("[ T1.02    ] ...", "[ AUTOTEST ] ..."; without -Full only the lines of tests that did not pass),
       - script errors ("Error in expression"),
       - warning popups ("Warning Message: ..."), e.g. a "No entry" for a missing config class: the popup holds the game
         until someone clicks it, so the tests after it run against a game that stands still,
       - "Updating base class" lines from this mod's addons (a class declared with a wrong parent).
+    When the game was paused, the mission stops the run, and the verdict says so instead of counting failed tests.
     Exit code 0 when the DONE line reports 0 failed tests and nothing above was found, else 1.
 
     -Suite runs only the named suites (the classes in the mission's description.ext >> CfgFunctions >> autotest_suite):
@@ -49,6 +50,8 @@ param(
     [string[]] $Suite = @(),
     # Close the game after it has run this many minutes (the build before it doesn't count).
     [int] $TimeoutMinutes = 15,
+    # Give up when hemtt has not built and started the game after this many minutes.
+    [int] $StartMinutes = 10,
     # Print every test line, not only the lines of tests that did not pass.
     [switch] $Full,
     # Extra RPT prefixes to print in full (e.g. '[mymod][debug]').
@@ -85,6 +88,24 @@ function Get-BusyReason {
         if ($models) { return "a local Ollama model is loaded ($($models -join ', ')) and holds the GPU" }
     }
     ''
+}
+
+# The game of this run: its command line has the mission of this checkout. Never the game of another session
+function Get-OwnGame([string] $mission) {
+    $mission = $mission.ToLowerInvariant()
+    $found = Get-CimInstance Win32_Process -Filter "Name='arma3_x64.exe'" -OperationTimeoutSec 10 -ErrorAction SilentlyContinue |
+        Where-Object { $_.CommandLine -and $_.CommandLine.Replace('/', '\').ToLowerInvariant().Contains($mission) } | Select-Object -First 1
+    if ($found) { Get-Process -Id $found.ProcessId -ErrorAction SilentlyContinue }
+}
+
+# Closes the game with this id, if it still is the one that started at $startTime: Windows uses old ids again.
+# $true when it is gone
+function Stop-OwnGame([int] $id, [datetime] $startTime) {
+    $game = Get-Process -Id $id -ErrorAction SilentlyContinue
+    if (-not $game -or $game.StartTime -ne $startTime) { return $true }
+    # wait for the end: until then its files, like suites.txt, are locked
+    try { $game.Kill() } catch { Write-Warning "$_" }
+    $game.WaitForExit(30000)
 }
 
 if ($Rpt) {
@@ -153,42 +174,56 @@ if ($Rpt) {
     if ($Suite) { [System.IO.File]::WriteAllText($suiteFile, ($Suite -join ',')); Write-Host "Only the suites: $($Suite -join ', ')" }
     elseif (Test-Path $suiteFile) { Remove-Item $suiteFile }
 
+    $hemtt = $null
+    $arma = $null
     try {
         $start = Get-Date
         $launchArgs = @('launch') + $Profiles + @($Mission)
         if ($Quick) { $launchArgs += '-Q' }
         if ($NoSound) { $launchArgs += '--', '-noSound' }
         Write-Host "hemtt $($launchArgs -join ' ')"
-        Push-Location $root
-        # 'Continue' here: the game writes to stderr through hemtt, and when this script's output is redirected (*> file),
-        # Windows PowerShell turns each stderr line into an error record that 'Stop' would make fatal
-        $ErrorActionPreference = 'Continue'
-        try { & hemtt @launchArgs; if ($LASTEXITCODE -ne 0) { throw "hemtt launch failed ($LASTEXITCODE)" } }
-        finally { Pop-Location; $ErrorActionPreference = 'Stop' }
 
-        # Wait for the game to start, then to quit. The timeout counts from the game's start.
-        # hemtt launch may return before the game is up, or only after it has quit: then a new RPT says it did run.
-        $ranAlready = { Get-ChildItem $rptDir -Filter 'arma3_x64_*.rpt' | Where-Object LastWriteTime -gt $start | Select-Object -First 1 }
-        $findGame = {
-            $games = @(Get-Process arma3_x64 -ErrorAction SilentlyContinue)
-            if ($games.Count -gt 1) { Write-Warning "$($games.Count) Arma games are running - another session started one; the result may be mixed up" }
-            $games | Sort-Object StartTime | Select-Object -Last 1
+        # hemtt runs on the side, with its output in files. The game inherits the output of hemtt: if that is the output of
+        # this script and someone reads it (*> file, a pipe), '& hemtt' only returns when the game has quit, and the time
+        # limit would never start. No input either, so it can't wait for a key.
+        $logDir = Join-Path $root '.hemttout\autotest'
+        $null = New-Item -ItemType Directory -Force $logDir
+        $log = Join-Path $logDir 'hemtt.log'
+        $noInput = Join-Path $logDir 'no_input.txt'
+        [System.IO.File]::WriteAllText($noInput, '')
+        $hemtt = Start-Process hemtt -ArgumentList $launchArgs -WorkingDirectory $root -NoNewWindow -PassThru `
+            -RedirectStandardInput $noInput -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+        $null = $hemtt.Handle # without this, Windows PowerShell doesn't know the exit code later
+
+        # Wait for the game to start: the build takes up to some minutes, the game itself not more than 3 after it
+        $arma = $null
+        $startLimit = $start.AddMinutes($StartMinutes)
+        $returned = $false
+        while (-not $arma) {
+            if ($hemtt.HasExited -and -not $returned) {
+                $returned = $true
+                if ($hemtt.ExitCode -ne 0) { Get-Content $log, "$log.err"; throw "hemtt launch failed ($($hemtt.ExitCode))" }
+                $startLimit = (Get-Date).AddMinutes(3)
+            }
+            if ((Get-Date) -gt $startLimit) { Get-Content $log -Tail 20; throw "Arma 3 did not start, see $log" }
+            Start-Sleep -Seconds 1
+            $arma = Get-OwnGame $missionDir
         }
-        $arma = & $findGame
-        $armaStart = $null
-        if (-not $arma -and (& $ranAlready)) {
-            Write-Host 'The game has already quit'
-        } else {
-            $startWait = Get-Date
-            while (-not $arma -and (Get-Date) -lt $startWait.AddMinutes(3)) { Start-Sleep 2; $arma = & $findGame }
-            if (-not $arma) { throw 'Arma 3 did not start.' }
-            $armaStart = $arma.StartTime
-            Write-Host "Game running (pid $($arma.Id)), waiting for it to quit (timeout $TimeoutMinutes min)"
-            if (-not $arma.WaitForExit($TimeoutMinutes * 60 * 1000)) { Write-Warning 'Timeout - closing the game'; Stop-Process -Id $arma.Id -Force }
+        $null = $arma.Handle
+        $armaStart = $arma.StartTime
+
+        # Wait for it to quit. The timeout counts from the game's start.
+        Write-Host "Game running (pid $($arma.Id)), waiting for it to quit (timeout $TimeoutMinutes min)"
+        $left = $armaStart.AddMinutes($TimeoutMinutes) - (Get-Date)
+        if (-not $arma.WaitForExit([int][Math]::Max(0, $left.TotalMilliseconds))) {
+            Write-Warning 'Timeout - closing the game'
+            if (-not (Stop-OwnGame $arma.Id $armaStart)) { Write-Warning "The game (pid $($arma.Id)) is still running" }
         }
     } finally {
+        # hemtt ends with the game. If it doesn't, or the game never came, it would stay behind
+        if ($hemtt -and -not $hemtt.HasExited -and (-not $arma -or $arma.HasExited) -and -not $hemtt.WaitForExit(5000)) { $hemtt.Kill() }
         # also after Ctrl+C or a failed launch: the next run, or a manual 'hemtt launch ... autotest', runs every suite
-        if (Test-Path $suiteFile) { Remove-Item $suiteFile }
+        if (Test-Path $suiteFile) { Remove-Item $suiteFile -ErrorAction Continue }
     }
 
     # The RPT of this run: the game creates it the moment it starts, so match it to the start time of the game we
@@ -291,6 +326,10 @@ $partial = if ($init -and $init -match $initPattern) { $Matches[1] } else { '' }
 
 Write-Host ''
 $kind = if ($partial) { " (PARTIAL: only $partial)" } else { '' }
+$paused = $test | Where-Object { $_ -match '^\[ AUTOTEST *\] \[ PAUSE *\] (.*)$' } | Select-Object -Last 1
+if ($paused) {
+    Write-Host "Verdict: FAILED$kind - game paused, the run was stopped: $($paused -replace '^.*\[ PAUSE *\] ')" -ForegroundColor Red; exit 1
+}
 if (-not $done) { Write-Host "Verdict: FAILED$kind - the tests did not finish (no DONE line)" -ForegroundColor Red; exit 1 }
 $null = $done -match $donePattern
 if ($Matches[5]) { $kind = " (PARTIAL: only $($Matches[5]))" }
