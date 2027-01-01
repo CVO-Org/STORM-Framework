@@ -5,6 +5,9 @@
 #include "initKeybinds.inc.sqf"
 
 
+// values of the world that effects can follow, see storm_core_fnc_getSignal
+GVAR(signals) = createHashMapFromArray [["wind", { vectorMagnitude wind }]];
+
 // number of the newest state this machine has seen
 GVAR(revision) = 0;
 

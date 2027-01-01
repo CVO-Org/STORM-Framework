@@ -89,7 +89,7 @@ flowchart TD
     OLD -->|yes| EACH
     ONR --> EACH{"For every slot of the state:<br/>does this machine run the effect?<br/>fn_canRunEffect"}
     EACH -->|"no, or no player unit yet"| NEXT["Skip it, the next run tries again"]
-    EACH -->|yes| INT["Current intensity:<br/>between from and to, by the time<br/>fn_getIntensity"]
+    EACH -->|yes| INT["Current intensity:<br/>between from and to, by the time<br/>fn_getIntensity, at most what the<br/>signal of the preset allows"]
     INT --> NEW{"Is the state newer than the<br/>last onApply of this slot?"}
     NEW -->|yes| ONA["onApply: slot, effect preset,<br/>intensity, target, seconds left"]
     NEW -->|no| ONU
@@ -108,7 +108,7 @@ flowchart TD
 | `client` | every machine with a player, as soon as the player unit exists | `particle`, `sound`, `post`, `exposure`, `blink`, `interference` |
 | `all` | every machine | `ai_skill`, for the AI that is local to it |
 
-The current intensity is never sent. Every machine calculates it from `from`, `to`, `timeStart` and `timeEnd` of the state and the time of the server.
+The current intensity is never sent. Every machine calculates it from `from`, `to`, `timeStart` and `timeEnd` of the state and the time of the server. A preset with a [signal](DESIGN.md#signals), like the leaves with the wind, gets less while the signal is weak.
 
 ## 4. How a storm changes and ends
 

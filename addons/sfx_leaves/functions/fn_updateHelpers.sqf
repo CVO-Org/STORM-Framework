@@ -37,24 +37,18 @@ private _treesWithOwn = [];
     _treesWithOwn pushBack str getPosWorld _tree;
 } forEach GETMGVAR(fixed,[]);
 
-// key -> [tree, class of the helper]
+// key -> tree
 private _wanted = createHashMap;
 if ( _curators isNotEqualTo [] ) then {
     {
-        _x params ["_tree", "_name"];
+        _x params ["_tree"];
         private _key = str getPosWorld _tree;
-        if ( _key in _treesWithOwn ) then { continue };
-        private _class = switch ( toLowerANSI _name ) do {
-            case toLowerANSI QGVAR(Breeze): { QGVAR(Helper_Breeze) };
-            case toLowerANSI QGVAR(Storm):  { QGVAR(Helper_Storm) };
-            default { QGVAR(Helper) };
-        };
-        _wanted set [_key, [_tree, _class]];
+        if !( _key in _treesWithOwn ) then { _wanted set [_key, _tree] };
     } forEach _list;
 };
 
 {
-    if ( typeOf _y isEqualTo ((_wanted getOrDefault [_x, []]) param [1, ""]) ) then { continue };
+    if ( !isNull _y && { _x in _wanted } ) then { continue };
     _helpers deleteAt _x;
     // the server deletes it, not a Zeus
     _y removeAllEventHandlers "Deleted";
@@ -71,10 +65,9 @@ if ( _newCurators isNotEqualTo [] ) then {
 private _created = [];
 {
     if ( _x in _helpers ) then { continue };
-    _y params ["_tree", "_class"];
     // a plain logic, not a module: nothing runs when it is created, and players without Zeus don't see it
-    private _helper = (createGroup [sideLogic, true]) createUnit [_class, getPosATL _tree, [], 0, "CAN_COLLIDE"];
-    _helper setPosATL getPosATL _tree;
+    private _helper = (createGroup [sideLogic, true]) createUnit [QGVAR(Helper), getPosATL _y, [], 0, "CAN_COLLIDE"];
+    _helper setPosATL getPosATL _y;
     _helpers set [_x, _helper];
     _created pushBack _helper;
 } forEach _wanted;

@@ -145,7 +145,7 @@ autotest_helper_fnc_logRoof = {
         {
             private _preset = [_x] call storm_sfx_blink_fnc_getValues;
             [_x + ": exclusive slot", ([_x] call storm_core_fnc_resolveEffectPreset) param [1, ""], "blink"] call autotest_fnc_checkEqual;
-            private _missing = ["irritation", "darkness", "blur", "gogglesdust", "windmin", "windmax"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
+            private _missing = ["irritation", "darkness", "blur", "gogglesdust", "signalmin", "signalmax"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
             [_x + ": all values are numbers", _missing, []] call autotest_fnc_checkEqual;
         } forEach _names;
 
@@ -155,6 +155,7 @@ autotest_helper_fnc_logRoof = {
         ["sand irritates more than snow, snow more than wind",
             (_sand get "irritation") > (_snow get "irritation") && { (_snow get "irritation") > (_wind get "irritation") }
         ] call autotest_fnc_check;
+        ["only the preset for wind follows it", [_sand, _snow, _wind] apply { _x get "signal" }, ["", "", "wind"]] call autotest_fnc_checkEqual;
         ["dust on goggles only in sand", [_sand get "gogglesdust" > 0, _snow get "gogglesdust", _wind get "gogglesdust"], [true, 0, 0]] call autotest_fnc_checkEqual;
     }],
 
@@ -191,23 +192,24 @@ autotest_helper_fnc_logRoof = {
 
     ["Storm and wind: the stronger counts", {
         private _sand = ["storm_sfx_blink_Sand"] call storm_sfx_blink_fnc_getValues;
-        storm_sfx_blink_slots = createHashMapFromArray [["blink", createHashMapFromArray [["preset", _sand], ["intensity", 0.5]]]];
-
-        ([15] call storm_sfx_blink_fnc_getSource) params ["_rate", "_preset"];
-        ["the storm alone", [_rate, _preset get "irritation"], [1.5, 3]] call autotest_fnc_checkEqual;
+        storm_sfx_blink_slots = createHashMapFromArray [["blink", ["storm_sfx_blink_Sand", _sand, 0.5]]];
+        private _fnc_source = { ([] call storm_sfx_blink_fnc_getSource) params [["_name", ""], "", ["_intensity", 0]]; [_name, _intensity] };
+        [15] call autotest_helper_fnc_windSignal;
+        ["the storm alone", call _fnc_source, ["storm_sfx_blink_Sand", 0.5]] call autotest_fnc_checkEqual;
 
         storm_sfx_blink_set_background = true;
-        ([15] call storm_sfx_blink_fnc_getSource) params ["_rate", "_preset"];
-        ["the storm irritates more than strong wind", _rate, 1.5] call autotest_fnc_checkEqual;
+        ["the storm irritates more than strong wind", call _fnc_source, ["storm_sfx_blink_Sand", 0.5]] call autotest_fnc_checkEqual;
 
-        (storm_sfx_blink_slots get "blink") set ["intensity", 0.1];
-        ([15] call storm_sfx_blink_fnc_getSource) params ["_rate", "_preset"];
-        ["strong wind irritates more than a weak storm", [_rate, _preset get "irritation"], [0.5, 0.5]] call autotest_fnc_checkEqual;
-        ["below windMin, the wind irritates nothing", ([6] call storm_sfx_blink_fnc_getSource) select 0, 0.3] call autotest_fnc_checkEqual;
+        (storm_sfx_blink_slots get "blink") set [2, 0.1];
+        ["strong wind irritates more than a weak storm", call _fnc_source, ["storm_sfx_blink_Wind", 1]] call autotest_fnc_checkEqual;
+        [6] call autotest_helper_fnc_windSignal;
+        ["up to signalMin, the wind irritates nothing", call _fnc_source, ["storm_sfx_blink_Sand", 0.1]] call autotest_fnc_checkEqual;
 
         storm_sfx_blink_set_background = false;
         storm_sfx_blink_slots = nil;
-        ["nothing irritates the eyes", ([15] call storm_sfx_blink_fnc_getSource) select 0, 0] call autotest_fnc_checkEqual;
+        [15] call autotest_helper_fnc_windSignal;
+        ["nothing irritates the eyes", [] call storm_sfx_blink_fnc_getSource, []] call autotest_fnc_checkEqual;
+        [] call autotest_helper_fnc_windSignal;
     }],
 
     ["What protects the eyes", {
@@ -735,7 +737,7 @@ autotest_helper_fnc_logRoof = {
         } forEach ["RscDisplayInterrupt", "RscDisplayMPInterrupt"];
 
         // squinting is gone at once, too, and frozen meanwhile while something irritates the eyes
-        private _quiet = (storm_sfx_blink_slots get "blink") get "preset";
+        private _quiet = (storm_sfx_blink_slots get "blink") select 1;
         _quiet set ["irritation", 0.01];
         storm_sfx_blink_irritation = 60;
         uiSleep 0.6;
@@ -836,7 +838,7 @@ autotest_helper_fnc_logRoof = {
         ["blink_Bare", 0, 1] call storm_core_fnc_request;
         uiSleep 1.5;
         ["STORM has its own blur", storm_sfx_blink_blurHandle > _other, [storm_sfx_blink_blurHandle, _other]] call autotest_fnc_check;
-        ["missing values come from the base class", ((storm_sfx_blink_slots get "blink") get "preset") get "irritation", 2] call autotest_fnc_checkEqual;
+        ["missing values come from the base class", ((storm_sfx_blink_slots get "blink") select 1) get "irritation", 2] call autotest_fnc_checkEqual;
 
         [2] call storm_core_fnc_stop;
         [5] call autotest_helper_fnc_checkClean;

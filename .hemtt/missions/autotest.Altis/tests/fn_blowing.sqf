@@ -135,7 +135,8 @@ autotest_helper_fnc_checkNoStreamers = {
     private _variables = allVariables missionNamespace select {
         (_x select [0, 18]) == "storm_sfx_blowing_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
-    ["no variable left", _variables, []] call autotest_fnc_checkEqual;
+    _variables = _variables apply { toLowerANSI _x };
+    ["only the setting is left", _variables, ["storm_sfx_blowing_set_background"]] call autotest_fnc_checkEqual;
     ["no particle source left", [{ allMissionObjects "#particlesource" isEqualTo [] }, 2] call autotest_fnc_waitFor, allMissionObjects "#particlesource"] call autotest_fnc_check;
 };
 
@@ -148,8 +149,9 @@ autotest_helper_fnc_checkNoStreamers = {
 
         {
             private _values = [_x] call storm_sfx_blowing_fnc_getValues;
-            private _numbers = ["spots", "interval", "radius", "windtime", "height", "placeheight", "bursttime", "pausetime", "lifemin", "lifemax"];
+            private _numbers = ["spots", "interval", "radius", "windtime", "height", "placeheight", "bursttime", "pausetime", "lifemin", "lifemax", "signalmin", "signalmax"];
             [_x + ": all numbers are numbers", _numbers select { !((_values getOrDefault [_x, ""]) isEqualType 0) }, []] call autotest_fnc_checkEqual;
+            [_x + ": follows the wind", _values get "signal", "wind"] call autotest_fnc_checkEqual;
             [_x + ": 12 spots for 8 to 16 s", ["spots", "lifemin", "lifemax"] apply { _values get _x }, [12, 8, 16]] call autotest_fnc_checkEqual;
 
             private _day = configFile >> "CfgCloudlets" >> _values get "cloudlet";
@@ -184,7 +186,44 @@ autotest_helper_fnc_checkNoStreamers = {
         ["none at intensity 0", [0, 0] call _fnc_request, [-1, -1, -1, -1]] call autotest_fnc_checkEqual;
         storm_sfx_blowing_slots = nil;
         ["none without a storm", count ([[player], "blowing"] call storm_sfx_blowing_fnc_getRequest), 0] call autotest_fnc_checkEqual;
+
+        // the background setting, sand blows from 5 to 14 m/s
+        storm_sfx_blowing_set_background = SAND;
+        private _fnc_background = {
+            params ["_speed", "_effect"];
+            [_speed] call autotest_helper_fnc_windSignal;
+            private _request = [[player], _effect, 20000] call storm_sfx_blowing_fnc_getRequest;
+            ["preset", "count"] apply { _request getOrDefault [_x, -1] }
+        };
+        ["background: none in light wind", [5, "blowing"] call _fnc_background, [-1, -1]] call autotest_fnc_checkEqual;
+        ["background: half of them in more wind", [9.5, "blowing"] call _fnc_background, [SAND, 6]] call autotest_fnc_checkEqual;
+        ["background: all of them in strong wind", [20, "blowing"] call _fnc_background, [SAND, 12]] call autotest_fnc_checkEqual;
+        ["background: no plumes", [20, "plumes"] call _fnc_background, [-1, -1]] call autotest_fnc_checkEqual;
+        [9.5] call autotest_helper_fnc_windSignal;
+        ["a stronger storm counts", [0, 1] call _fnc_request, [SNOW, 12, 20, 10]] call autotest_fnc_checkEqual;
+        ["a weaker one doesn't", [0, 0.2] call _fnc_request, [SAND, 6, 20, 10]] call autotest_fnc_checkEqual;
+        storm_sfx_blowing_slots = nil;
+        storm_sfx_blowing_set_background = "";
+        [] call autotest_helper_fnc_windSignal;
     }],
+
+    ["Streamers without a storm", {
+        // the setting itself starts and ends the loop
+        [20] call autotest_helper_fnc_windSignal;
+        ["storm_sfx_blowing_set_background", SNOW, 0, "server"] call CBA_settings_fnc_set;
+        if ( storm_sfx_blowing_set_background isNotEqualTo SNOW ) exitWith {
+            [] call autotest_helper_fnc_windSignal;
+            ["the setting is forced on this PC"] call autotest_fnc_skip
+        };
+        ["12 spots", [{ count call autotest_helper_fnc_blowingActive isEqualTo 12 }, 20] call autotest_fnc_waitFor, count call autotest_helper_fnc_blowingActive] call autotest_fnc_check;
+        ["some of them blow", [{ count call autotest_helper_fnc_blowingShown > 0 }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+        [0] call autotest_helper_fnc_windSignal;
+        ["the wind drops: none", [{ call autotest_helper_fnc_blowingActive isEqualTo [] }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["but the server goes on looking", "streamers" in storm_core_placement_server] call autotest_fnc_check;
+        ["storm_sfx_blowing_set_background", "", 0, "server"] call CBA_settings_fnc_set;
+        [] call autotest_helper_fnc_windSignal;
+        call autotest_helper_fnc_checkNoStreamers;
+    }, 60],
 
     ["Spots on flat ground, on slopes and next to a house", {
         private _windBefore = wind;
@@ -565,6 +604,7 @@ autotest_helper_fnc_checkNoStreamers = {
             ["classname", "autotest_blowing"], ["scope", 2], ["displayname", ""],
             ["blowing", [SNOW]]
         ]];
+        [20] call autotest_helper_fnc_windSignal;
         ["autotest_blowing", 0, 1] call storm_core_fnc_request;
         ["12 spots", [{ count call autotest_helper_fnc_blowingActive isEqualTo 12 }, 20] call autotest_fnc_waitFor, count call autotest_helper_fnc_blowingActive] call autotest_fnc_check;
         ["late joiners get the list", (["streamers"] call autotest_helper_fnc_placementAnswer) select 1 isNotEqualTo []] call autotest_fnc_check;
@@ -587,6 +627,9 @@ autotest_helper_fnc_checkNoStreamers = {
         };
         ["some blow, but never all", _most > 0 && { _most < 12 }, _most] call autotest_fnc_check;
         ["still 12", count call autotest_helper_fnc_blowingActive in [11, 12], count call autotest_helper_fnc_blowingActive] call autotest_fnc_check;
+        [0] call autotest_helper_fnc_windSignal;
+        ["the wind drops: none, although the storm goes on", [{ call autotest_helper_fnc_blowingActive isEqualTo [] }, 5] call autotest_fnc_waitFor, count call autotest_helper_fnc_blowingActive] call autotest_fnc_check;
+        [] call autotest_helper_fnc_windSignal;
 
         [0] call storm_core_fnc_stop;
         [10] call autotest_helper_fnc_checkClean;
@@ -602,8 +645,9 @@ autotest_helper_fnc_checkNoStreamers = {
         {
             private _name = _x;
             private _values = [_name] call storm_sfx_blowing_fnc_getValues;
-            private _numbers = ["spots", "spotinterval", "spotintervalnight", "radius", "windtime", "height", "placeheight", "bursttime", "pausetime", "lifemin", "lifemax"];
+            private _numbers = ["spots", "spotinterval", "spotintervalnight", "radius", "windtime", "height", "placeheight", "bursttime", "pausetime", "lifemin", "lifemax", "signalmin", "signalmax"];
             [_name + ": all numbers are numbers", _numbers select { !((_values getOrDefault [_x, ""]) isEqualType 0) }, []] call autotest_fnc_checkEqual;
+            [_name + ": follows the wind", _values get "signal", "wind"] call autotest_fnc_checkEqual;
 
             // the preset itself, and every kind laid over it
             {
@@ -750,6 +794,7 @@ autotest_helper_fnc_checkNoStreamers = {
             ["classname", "autotest_plumes"], ["scope", 2], ["displayname", ""],
             ["plumes", [SAND_PLUMES]]
         ]];
+        [20] call autotest_helper_fnc_windSignal;
         ["autotest_plumes", 0, 1] call storm_core_fnc_request;
         ["16 places", [{ count call autotest_helper_fnc_plumesActive isEqualTo 16 }, 20] call autotest_fnc_waitFor, count call autotest_helper_fnc_plumesActive] call autotest_fnc_check;
         ["no streamers", "streamers" in storm_core_placement_server, false] call autotest_fnc_checkEqual;
@@ -778,6 +823,9 @@ autotest_helper_fnc_checkNoStreamers = {
         };
         ["some blow, but never all", _most > 0 && { _most < 16 }, _most] call autotest_fnc_check;
         ["every one that blows has a source", _wrong, 0] call autotest_fnc_checkEqual;
+        [0] call autotest_helper_fnc_windSignal;
+        ["the wind drops: none, although the storm goes on", [{ call autotest_helper_fnc_plumesActive isEqualTo [] }, 5] call autotest_fnc_waitFor, count call autotest_helper_fnc_plumesActive] call autotest_fnc_check;
+        [] call autotest_helper_fnc_windSignal;
 
         [0] call storm_core_fnc_stop;
         [10] call autotest_helper_fnc_checkClean;

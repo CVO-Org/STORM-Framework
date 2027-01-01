@@ -14,7 +14,6 @@ class CfgFunctions {
             class getRequest {};
             class getSource {};
             class getValues {};
-            class getWindIntensity {};
             class limitDrops {};
             class moduleTree {};
             class remove {};

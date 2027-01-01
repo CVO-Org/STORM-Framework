@@ -21,7 +21,7 @@ params [ ["_timeout", 3, [0]] ];
 // the marks on the ground stay for a while on purpose
 call storm_core_fnc_clearMarks;
 
-// the revision stays on purpose, see DESIGN.md. The class cache belongs to the preset loader. Settings always exist
+// the revision and the list of the signals stay on purpose, see DESIGN.md. The class cache belongs to the preset loader. Settings always exist
 // core_placement is an addon of its own: its loops end after the storm, and the suites of the effects check that
 private _variables = allVariables missionNamespace select {
     (_x select [0, 11]) == "storm_core_" && { !("_fnc_" in toLowerANSI _x) } && { (_x select [0, 15]) != "storm_core_set_" } && { (_x select [0, 21]) != "storm_core_placement_" } && { !isNil { missionNamespace getVariable _x } }
@@ -32,7 +32,7 @@ if ( values (missionNamespace getVariable ["storm_core_addedPresets", createHash
     _variables = _variables - ["storm_core_addedpresets"];
 };
 _variables sort true;
-["no variables left", _variables, ["storm_core_classcache", "storm_core_revision"]] call autotest_fnc_checkEqual;
+["no variables left", _variables, ["storm_core_classcache", "storm_core_revision", "storm_core_signals"]] call autotest_fnc_checkEqual;
 
 ["no loop left", call autotest_helper_fnc_loops, 0] call autotest_fnc_checkEqual;
 ["no JIP event left", isNil { cba_events_eventNamespaceJIP getVariable "storm_core_update" }] call autotest_fnc_check;

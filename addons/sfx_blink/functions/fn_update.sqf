@@ -20,5 +20,5 @@
 
 params ["_slot", "", "_intensity"];
 
-private _data = GETMGVAR(slots,createHashMap) getOrDefault [_slot, createHashMap];
-_data set ["intensity", _intensity];
+private _data = GETMGVAR(slots,createHashMap) getOrDefault [_slot, []];
+if ( _data isNotEqualTo [] ) then { _data set [2, _intensity] };

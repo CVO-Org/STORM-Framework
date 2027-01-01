@@ -54,6 +54,7 @@ class CfgFunctions {
             class loops {};
             class openDialog {};
             class placementAnswer {};
+            class windSignal {};
         };
     };
 
@@ -88,6 +89,7 @@ class CfgFunctions {
             class addedStorms {};
             class editor {};
             class placement {};
+            class signals {};
         };
     };
 };

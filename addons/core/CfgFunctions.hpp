@@ -18,6 +18,9 @@ class CfgFunctions {
             class getIntensity {};
             class getPreset {};
             class getProperties {};
+            class getSignal {};
+            class getSignalIntensity {};
+            class getSource {};
             class getStorm {};
             class getStormSlots {};
             class getVisibility {};

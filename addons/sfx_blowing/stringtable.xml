@@ -1,6 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="storm">
     <Package name="sfx_blowing">
+        <Container name="CBA_Settings">
+            <Key ID="STR_storm_sfx_blowing_set_background">
+                <English>Streamers without a storm</English>
+                <German>Triebsand und Triebschnee ohne Sturm</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blowing_set_background_desc">
+                <English>The wind blows bands of sand or snow over the ground near the players whenever it is strong enough, also without a storm. The stronger the wind, the more. For deserts and terrains with snow: STORM doesn't look at what lies on the ground.</English>
+                <German>Der Wind weht in der Nähe der Spieler Bänder aus Sand oder Schnee über den Boden, sobald er stark genug ist, auch ohne Sturm. Je stärker der Wind, desto mehr. Für Wüsten und Karten mit Schnee: STORM achtet nicht darauf, was auf dem Boden liegt.</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blowing_set_background_off">
+                <English>Off</English>
+                <German>Aus</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blowing_set_background_sand">
+                <English>Sand</English>
+                <German>Sand</German>
+            </Key>
+            <Key ID="STR_storm_sfx_blowing_set_background_snow">
+                <English>Snow</English>
+                <German>Schnee</German>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings_Categories">
+            <Key ID="STR_storm_sfx_blowing_set_cat_main">
+                <English>storm - SFX Blowing</English>
+                <German>storm - SFX Blowing</German>
+            </Key>
+        </Container>
         <Container name="Entries">
             <Key ID="STR_storm_sfx_blowing_entry_burstTime">
                 <English>Burst</English>

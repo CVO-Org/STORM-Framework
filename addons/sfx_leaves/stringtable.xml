@@ -7,12 +7,8 @@
                 <German>Fallende Blätter ohne Sturm</German>
             </Key>
             <Key ID="STR_storm_sfx_leaves_set_background_desc">
-                <English>Leaves fall from trees near the players whenever the wind is strong enough, also without a storm. A storm with stronger leaves takes over while it lasts. All players see the same trees.</English>
-                <German>Blätter fallen von Bäumen in der Nähe der Spieler, sobald der Wind stark genug ist, auch ohne Sturm. Ein Sturm mit stärkeren Blättern übernimmt, solange er dauert. Alle Spieler sehen dieselben Bäume.</German>
-            </Key>
-            <Key ID="STR_storm_sfx_leaves_set_background_off">
-                <English>Off</English>
-                <German>Aus</German>
+                <English>Leaves fall from trees near the players whenever the wind is strong enough, also without a storm. The stronger the wind, the more leaves. All players see the same trees.</English>
+                <German>Blätter fallen von Bäumen in der Nähe der Spieler, sobald der Wind stark genug ist, auch ohne Sturm. Je stärker der Wind, desto mehr Blätter. Alle Spieler sehen dieselben Bäume.</German>
             </Key>
             <Key ID="STR_storm_sfx_leaves_set_strength">
                 <English>Falling leaves</English>
@@ -78,29 +74,21 @@
                 <English>Trees with falling leaves around a group of players at intensity 1. A lone player gets half of them, a group of 4 or more all.</English>
                 <German>Bäume mit fallenden Blättern um eine Spielergruppe bei Intensität 1. Ein einzelner Spieler bekommt die Hälfte, eine Gruppe ab 4 alle.</German>
             </Key>
-            <Key ID="STR_storm_sfx_leaves_entry_radius">
-                <English>Radius</English>
-                <German>Umkreis</German>
+            <Key ID="STR_storm_sfx_leaves_entry_radiusMax">
+                <English>Radius at full strength</English>
+                <German>Umkreis bei voller Stärke</German>
             </Key>
-            <Key ID="STR_storm_sfx_leaves_entry_radius_desc">
-                <English>Trees are chosen within this distance of a player.</English>
-                <German>Bäume werden in diesem Abstand um einen Spieler gewählt.</German>
+            <Key ID="STR_storm_sfx_leaves_entry_radiusMax_desc">
+                <English>Trees are chosen within this distance of a player at intensity 1.</English>
+                <German>Bäume werden bei Intensität 1 in diesem Abstand um einen Spieler gewählt.</German>
             </Key>
-            <Key ID="STR_storm_sfx_leaves_entry_windMax">
-                <English>Wind for full strength</English>
-                <German>Wind für volle Stärke</German>
+            <Key ID="STR_storm_sfx_leaves_entry_radiusMin">
+                <English>Radius when weak</English>
+                <German>Umkreis bei geringer Stärke</German>
             </Key>
-            <Key ID="STR_storm_sfx_leaves_entry_windMax_desc">
-                <English>Only for the background setting without a storm: wind speed at which the leaves fall at full strength.</English>
-                <German>Nur für die Hintergrund-Einstellung ohne Sturm: Windgeschwindigkeit, bei der die Blätter mit voller Stärke fallen.</German>
-            </Key>
-            <Key ID="STR_storm_sfx_leaves_entry_windMin">
-                <English>Wind for no leaves</English>
-                <German>Wind ohne Blätter</German>
-            </Key>
-            <Key ID="STR_storm_sfx_leaves_entry_windMin_desc">
-                <English>Only for the background setting without a storm: up to this wind speed no leaves fall.</English>
-                <German>Nur für die Hintergrund-Einstellung ohne Sturm: bis zu dieser Windgeschwindigkeit fallen keine Blätter.</German>
+            <Key ID="STR_storm_sfx_leaves_entry_radiusMin_desc">
+                <English>Trees are chosen within this distance of a player near intensity 0.</English>
+                <German>Bäume werden nahe Intensität 0 in diesem Abstand um einen Spieler gewählt.</German>
             </Key>
         </Container>
         <Container name="Helpers">
@@ -108,27 +96,19 @@
                 <English>STORM: Leaves</English>
                 <German>STORM: Blätter</German>
             </Key>
-            <Key ID="STR_storm_sfx_leaves_helper_Breeze">
-                <English>STORM: Leaves (Breeze)</English>
-                <German>STORM: Blätter (Brise)</German>
-            </Key>
-            <Key ID="STR_storm_sfx_leaves_helper_Storm">
-                <English>STORM: Leaves (Storm)</English>
-                <German>STORM: Blätter (Sturm)</German>
-            </Key>
         </Container>
         <Container name="Modules">
             <Key ID="STR_storm_sfx_leaves_module_Tree">
                 <English>Falling leaves on a tree</English>
                 <German>Fallende Blätter an einem Baum</German>
             </Key>
-            <Key ID="STR_storm_sfx_leaves_module_Tree_Breeze">
-                <English>Falling leaves on a tree: breeze</English>
-                <German>Fallende Blätter an einem Baum: Brise</German>
+            <Key ID="STR_storm_sfx_leaves_module_Tree_Few">
+                <English>Falling leaves on a tree: a few</English>
+                <German>Fallende Blätter an einem Baum: ein paar</German>
             </Key>
-            <Key ID="STR_storm_sfx_leaves_module_Tree_Storm">
-                <English>Falling leaves on a tree: storm</English>
-                <German>Fallende Blätter an einem Baum: Sturm</German>
+            <Key ID="STR_storm_sfx_leaves_module_Tree_Many">
+                <English>Falling leaves on a tree: many</English>
+                <German>Fallende Blätter an einem Baum: viele</German>
             </Key>
             <Key ID="STR_storm_sfx_leaves_module_Tree_desc">
                 <English>Gives one tree falling leaves, with or without a storm and whatever the wind does. Synchronise a tree or bush with the module, or place the module within 15 m of a tree of the terrain. Synchronised triggers start it later.</English>
@@ -153,24 +133,6 @@
             <Key ID="STR_storm_sfx_leaves_module_noTree">
                 <English>There is no tree here. Place the module on a tree.</English>
                 <German>Hier ist kein Baum. Das Modul auf einen Baum setzen.</German>
-            </Key>
-            <Key ID="STR_storm_sfx_leaves_module_preset">
-                <English>Leaves</English>
-                <German>Blätter</German>
-            </Key>
-            <Key ID="STR_storm_sfx_leaves_module_preset_desc">
-                <English>How strong: a few leaves, or many like in a storm.</English>
-                <German>Wie stark: ein paar Blätter, oder viele wie im Sturm.</German>
-            </Key>
-        </Container>
-        <Container name="Presets">
-            <Key ID="STR_storm_sfx_leaves_preset_Breeze">
-                <English>Breeze: a few leaves</English>
-                <German>Brise: ein paar Blätter</German>
-            </Key>
-            <Key ID="STR_storm_sfx_leaves_preset_Storm">
-                <English>Storm: many leaves</English>
-                <German>Sturm: viele Blätter</German>
             </Key>
         </Container>
     </Package>

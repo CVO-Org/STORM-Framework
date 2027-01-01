@@ -3,7 +3,6 @@ class CfgVehicles {
     class Module_F: Logic {
         class AttributesBase {
             class Default;
-            class Combo;
             class ModuleDescription;
         };
         class ModuleDescription {
@@ -28,29 +27,12 @@ class CfgVehicles {
         isDisposable = 0;
 
         class Attributes: AttributesBase {
-            class Preset: Combo {
-                property = QGVAR(Tree_Preset);
-                displayName = CSTRING(module_preset);
-                tooltip = CSTRING(module_preset_desc);
-                typeName = "STRING";
-                defaultValue = "'storm_sfx_leaves_Breeze'";
-                class Values {
-                    class Breeze {
-                        name = CSTRING(preset_Breeze);
-                        value = QGVAR(Breeze);
-                    };
-                    class Storm {
-                        name = CSTRING(preset_Storm);
-                        value = QGVAR(Storm);
-                    };
-                };
-            };
             class Intensity: Default {
                 property = QGVAR(Tree_Intensity);
                 displayName = CSTRING(module_intensity);
                 tooltip = CSTRING(module_intensity_desc);
                 control = "Slider";         // shows percent. The value is 0..1
-                defaultValue = "1";
+                defaultValue = "0.3";
             };
             class Duration: Default {
                 property = QGVAR(Tree_Duration);
@@ -70,11 +52,11 @@ class CfgVehicles {
     };
 
     // Zeus: place it on a tree. Deleting it, or placing another one on the same tree, takes the leaves away
-    class GVAR(Tree_Breeze): Module_F {
+    class GVAR(Tree_Few): Module_F {
         author = ECSTRING(main,author);
         scope = 1;
         scopeCurator = 2;
-        displayName = CSTRING(module_Tree_Breeze);
+        displayName = CSTRING(module_Tree_Few);
         category = QPVAR(modules);
         icon = QPATHTOF(data\icon_storm_ca.paa);
         portrait = "\a3\Modules_F_Curator\Data\portraitWeather_ca.paa";
@@ -84,11 +66,11 @@ class CfgVehicles {
         isGlobal = 1;               // the function itself only acts where the module is local: on the machine of the Zeus
         isTriggerActivated = 0;
         curatorCanAttach = 0;
-        GVAR(preset) = QGVAR(Breeze);
+        GVAR(intensity) = 0.3;
     };
-    class GVAR(Tree_Storm): GVAR(Tree_Breeze) {
-        displayName = CSTRING(module_Tree_Storm);
-        GVAR(preset) = QGVAR(Storm);
+    class GVAR(Tree_Many): GVAR(Tree_Few) {
+        displayName = CSTRING(module_Tree_Many);
+        GVAR(intensity) = 1;
     };
 
     // The server puts one at every other tree that drops leaves, so a Zeus can see and delete it. No module: nothing runs on creation
@@ -98,11 +80,5 @@ class CfgVehicles {
         scopeCurator = 0;
         displayName = CSTRING(helper);
         icon = QPATHTOF(data\icon_storm_ca.paa);
-    };
-    class GVAR(Helper_Breeze): GVAR(Helper) {
-        displayName = CSTRING(helper_Breeze);
-    };
-    class GVAR(Helper_Storm): GVAR(Helper) {
-        displayName = CSTRING(helper_Storm);
     };
 };
