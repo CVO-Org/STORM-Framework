@@ -49,6 +49,8 @@
 #define WIND_TIMEOUT 60
 // degrees that it may be off: a gust of the game can be on top
 #define WIND_OFF 5
+// The server drops a spot when the wind has turned by more degrees than this: TURN_MAX of sfx_blowing
+#define WIND_TURN 15
 // metres around the site for the trees and for the players. Together below the 400 m in which a client shows leaves
 #define TREE_RADIUS 150
 #define SPOT_RADIUS 100
@@ -216,6 +218,33 @@ private _fnc_compareSpots = {
 
 private _fnc_windText = { format ["%1 m/s to %2 degrees", (vectorMagnitude wind) toFixed 1, windDir toFixed 1] };
 
+// Counts why the server drops spots, until the handler is removed. It looks in every frame, because later the wind can be back where it was.
+// The same order as in storm_core_placement_fnc_selectPlaces. Arguments: type, entries of "active" to watch, reasons
+private _fnc_watchSpots = {
+    params ["_arguments"];
+    _arguments params ["_type", "_watched", "_reasons"];
+    private _places = ((storm_core_placement_server getOrDefault [_type, createHashMap]) getOrDefault ["active", []]) apply { _x select 0 };
+    private _gone = _watched select { !((_x select 0) in _places) };
+    if ( _gone isEqualTo [] ) exitWith {};
+    _arguments set [1, _watched select { (_x select 0) in _places }];
+
+    private _targets = [] call storm_core_placement_fnc_getTargets;
+    private _request = [_targets] call (storm_core_placement_types get _type get "getRequest");
+    private _leadTime = _request getOrDefault ["leadTime", 0];
+    private _positions = _targets apply { (getPosATL _x) vectorAdd ((velocity vehicle _x) vectorMultiply _leadTime) };
+    {
+        _x params ["_place", "_data", "_timeEnd"];
+        private _turn = abs (windDir - (_data select 1));
+        private _reason = switch ( true ) do {
+            case ( CBA_missionTime >= _timeEnd ): { "time" };
+            case ( (_turn min (360 - _turn)) > WIND_TURN ): { "wind" };
+            case ( _positions findIf { _x distance2D _place <= (_request getOrDefault ["radius", 0]) } < 0 ): { "players" };
+            default { "other" };
+        };
+        _reasons set [_reason, (_reasons getOrDefault [_reason, 0]) + 1];
+    } forEach _gone;
+};
+
 // Every burst of a client has to start when the function of the mod says for its spot, and the clock has to be that of the server. So two
 // clients blow at the same moment, and nobody has to send it
 private _fnc_checkBursts = {
@@ -224,15 +253,20 @@ private _fnc_checkBursts = {
     private _spots = createHashMap;
     { _spots set [[_x select 0] call storm_core_placement_fnc_getKey, _x] } forEach ([_type] call _fnc_sentSpots);
     private _windText = call _fnc_windText;
+    private _reasons = createHashMap;
+    private _active = +((storm_core_placement_server getOrDefault [_type, createHashMap]) getOrDefault ["active", []]);
+    private _handle = [_fnc_watchSpots, 0, [_type, _active, _reasons]] call CBA_fnc_addPerFrameHandler;
     ([_unit, "bursts", [14, _type], 40] call _fnc_ask) params [["_bursts", []], ["_clock", -1]];
+    [_handle] call CBA_fnc_removePerFrameHandler;
     // how far the clock of the client is behind, including the way of the answer
     private _behind = CBA_missionTime - _clock;
     [_test, abs _behind < CLOCK_OFF, format ["%1 has the time of the server | %2 s behind", _name, _behind]] call _fnc_check;
 
     // why bursts can be at unknown spots: the server has dropped the old ones, for example because the wind has turned
     private _now = ([_type] call _fnc_sentSpots) apply { [_x select 0] call storm_core_placement_fnc_getKey };
-    [_test, "INFO", format ["2P %1: the %2 while watching | wind %3 before, %4 after, %5 of %6 spots are still there, %7 in the list now",
-        _name, _type, _windText, call _fnc_windText, { _x in _spots } count _now, count _spots, count _now]] call mptest_fnc_log;
+    [_test, "INFO", format ["2P %1: the %2 while watching | wind %3 before, %4 after, %5 of %6 spots are still there, %7 in the list now. Gone: %8 wind has turned, %9 time over, %10 no player near, %11 other",
+        _name, _type, _windText, call _fnc_windText, { _x in _spots } count _now, count _spots, count _now,
+        _reasons getOrDefault ["wind", 0], _reasons getOrDefault ["time", 0], _reasons getOrDefault ["players", 0], _reasons getOrDefault ["other", 0]]] call mptest_fnc_log;
 
     private _wrong = [];
     private _known = 0;
