@@ -31,7 +31,7 @@
                 <German>Feste Höhe</German>
             </Key>
             <Key ID="STR_storm_fx_weather_entry_altitude_desc">
-                <English>Above sea level: the visibility counts there, for fog in a valley. Empty: where most players are, and it follows them.</English>
+                <English>Above sea level: the view distance counts there, for fog in a valley. Empty: where most players are, and it follows them.</English>
                 <German>Über dem Meeresspiegel: Dort gilt die Sichtweite, für Nebel in einem Tal. Leer: wo die meisten Spieler sind, und er folgt ihnen.</German>
             </Key>
             <Key ID="STR_storm_fx_weather_entry_gustPause">
@@ -114,11 +114,11 @@
                 <English>On top of the temperature of ACE. -15 is 15 degrees colder.</English>
                 <German>Zusätzlich zur Temperatur von ACE. -15 ist 15 Grad kälter.</German>
             </Key>
-            <Key ID="STR_storm_fx_weather_entry_visibility">
-                <English>Visibility</English>
+            <Key ID="STR_storm_fx_weather_entry_viewDistance">
+                <English>View distance</English>
                 <German>Sichtweite</German>
             </Key>
-            <Key ID="STR_storm_fx_weather_entry_visibility_desc">
+            <Key ID="STR_storm_fx_weather_entry_viewDistance_desc">
                 <English>Metres. At this distance an outline can just be guessed.</English>
                 <German>Meter. In dieser Entfernung ist ein Umriss gerade noch zu erahnen.</German>
             </Key>

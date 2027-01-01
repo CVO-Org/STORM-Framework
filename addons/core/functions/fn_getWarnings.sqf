@@ -10,26 +10,26 @@
 * - In multiplayer, call it on a client: the clouds of the server can be far ahead of what players see.
 *
 * Arguments:
-* 0: Storm preset, not case-sensitive <STRING>
+* 0: Storm, not case-sensitive <STRING>
 * 1: Duration of the transition in seconds <NUMBER>
 * 2: Intensity, 0..1 <NUMBER>
 * 3: Overcast before the transition <NUMBER> (default: overcast of this machine)
-* 4: Effect presets that are used instead of those of the same effect in the storm <ARRAY> (default: [])
-* 5: Slots of the storm, if storm_core_fnc_getStormSlots has already found them: it writes a log line for each preset that can't be
+* 4: Modifiers, see storm_core_fnc_request <ARRAY> (default: [])
+* 5: Slots of the storm, if storm_core_fnc_getStormSlots has already found them: it writes a log line for everything that can't be
 *    used <HASHMAP> (default: found here)
 *
 * Return Value:
 * Texts, empty if everything is fine <ARRAY>
 *
 * Example:
-* ["storm_presets_SnowStorm", 600, 0.75] call storm_core_fnc_getWarnings
+* ["Snowstorm", 600, 0.75] call storm_core_fnc_getWarnings
 *
 * Public: Yes
 */
 
-params [ ["_storm", "", [""]], ["_duration", 0, [0]], ["_intensity", 0, [0]], ["_overcast", overcast, [0]], ["_effectPresets", [], [[]]], "_slots" ];
+params [ ["_storm", "", [""]], ["_duration", 0, [0]], ["_intensity", 0, [0]], ["_overcast", overcast, [0]], ["_modifiers", [], [[]]], "_slots" ];
 
-if ( isNil "_slots" ) then { _slots = [_storm, _effectPresets] call FUNC(getStormSlots) };
+if ( isNil "_slots" ) then { _slots = [_storm, _modifiers] call FUNC(getStormSlots) };
 
 private _warnings = [];
 

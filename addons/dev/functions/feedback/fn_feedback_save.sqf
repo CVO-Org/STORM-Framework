@@ -10,14 +10,14 @@
 *       No answer is null.
 *
 * Arguments:
-* 0: Storm preset <STRING>
+* 0: Storm <STRING>
 * 1: Only the answers are new: level, place, time of day, clouds, terrain and version stay those of the last rating <BOOL> (default: false)
 *
 * Return Value:
 * None
 *
 * Example:
-* ["storm_presets_Sandstorm"] call storm_dev_fnc_feedback_save;
+* ["Sandstorm"] call storm_dev_fnc_feedback_save;
 *
 * Public: No
 */

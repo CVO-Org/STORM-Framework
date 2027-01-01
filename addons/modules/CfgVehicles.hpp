@@ -57,6 +57,14 @@ class CfgVehicles {
                 typeName = "STRING";
                 defaultValue = QUOTE([] call FUNC(getDefaultPreset));
             };
+            class Modifiers: Default {
+                property = QGVAR(Storm_Modifiers);
+                displayName = CSTRING(modifiers);
+                tooltip = CSTRING(modifiers_desc);
+                control = QGVAR(Modifiers);
+                typeName = "STRING";
+                defaultValue = "''";
+            };
             class Duration: Default {
                 property = QGVAR(Storm_Duration);
                 displayName = CSTRING(duration);
@@ -85,6 +93,15 @@ class CfgVehicles {
                 displayName = CSTRING(effect_Fog);
                 tooltip = CSTRING(effect_desc);
                 control = QGVAR(Effect_Fog);
+                typeName = "STRING";
+                defaultValue = "''";
+            };
+            // text, so it can be empty. Counts more than the fog preset and the modifiers
+            class ViewDistance: Default {
+                property = QGVAR(Storm_ViewDistance);
+                displayName = CSTRING(value_ViewDistance);
+                tooltip = CSTRING(viewDistance_desc);
+                control = "Edit";
                 typeName = "STRING";
                 defaultValue = "''";
             };

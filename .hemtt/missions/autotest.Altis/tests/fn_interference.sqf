@@ -72,9 +72,9 @@ autotest_helper_fnc_interferenceClear = {
     ["Set up", {
         storm_core_classCache = createHashMap;
         {
-            storm_core_classCache set ["cfgstorm_presets/interference_" + toLowerANSI _x, createHashMapFromArray [
+            storm_core_classCache set ["cfgstorms/interference_" + toLowerANSI _x, createHashMapFromArray [
                 ["classname", "interference_" + _x], ["scope", 2], ["displayname", ""],
-                ["interference", createHashMapFromArray [ ["presets", ["storm_sfx_interference_" + _x]], ["coef", 1] ]]
+                ["interference", "storm_sfx_interference_" + _x]
             ]];
         } forEach ["Light", "Heavy", "Bare", "Often", "Quiet", "Radio", "Fading"];
         // like a class in a mission that doesn't inherit from the base class

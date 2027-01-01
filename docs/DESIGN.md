@@ -10,7 +10,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 
 ### Scope of 0.6
 - All effects of the old beta: weather, fog, wind, particles, sound, post-processing, AI skill.
-- Cross-fading between storm presets.
+- Cross-fading between storms.
 - Missions can bring their own storms and effect presets.
 - Return to the weather from before the storm.
 - A module to start, change and stop a storm, for Zeus and the Eden editor.
@@ -49,7 +49,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `sfx_fires` | Fires around the players, on the ground and in plants |
 | `sfx_blink` | Blinking of players without eye protection |
 | `sfx_interference` | Disturbed compass, radios and electronic devices |
-| `presets` | The storm presets that ship with the mod |
+| `presets` | The storms that ship with the mod |
 | `modules` | Storm module for Zeus and Eden |
 | `dev` | Tools around the framework: the preset editor for mission makers (see [Preset editor](#preset-editor-141)) and the scenario to watch and rate the storms (see [Feedback scenario](#feedback-scenario)). It is part of the stable version, and it runs no code by itself: nothing happens until someone starts a scenario or calls a function (#246) |
 
@@ -78,14 +78,17 @@ flowchart TD
 ## Public functions
 
 ```sqf
-// start, change or cross-fade: preset, duration in seconds, intensity 0..1
-["storm_presets_Sandstorm", 600, 0.75] call storm_core_fnc_request;
+// start, change or cross-fade: storm, duration in seconds, intensity 0..1
+["Sandstorm", 600, 0.75] call storm_core_fnc_request;
+
+// with modifiers: a name, [name, coefficient], or a HashMap as an unnamed one
+["Sandstorm", 600, 0.75, ["Red", ["Thunder", 0.5], createHashMapFromArray [["fog_viewDistance", 60]]]] call storm_core_fnc_request;
 
 // end the storm within 10 minutes
 [600] call storm_core_fnc_stop;
 
 // texts about what can't work in time, before the request
-["storm_presets_SnowStorm", 600, 0.75] call storm_core_fnc_getWarnings;
+["Snowstorm", 600, 0.75] call storm_core_fnc_getWarnings;
 
 // a single lightning strike at a position ASL, with or without a storm. Harmless without the second argument
 [getPosASL myTower, "storm_sfx_lightning_Lethal"] call storm_sfx_lightning_fnc_strike;
@@ -99,12 +102,13 @@ flowchart TD
 - A request during a running transition is allowed and continues from the current intensity.
 - `storm_core_fnc_stop` without an active storm does nothing except write a log line.
 - **`init.sqf` and `initServer.sqf`** run while the mission time is still 0. That is too early: the storm would keep the wrong weather for its end, and presets from Eden modules don't exist yet. Requests and stops from there wait until the mission runs, then `storm_core_fnc_handleEarly` handles them in their order.
-- A request is rejected with a log line, and changes nothing, if the preset is unknown or a base class, the duration is not a number from 0, or the intensity is not a number from 0 to 1. These three arguments are required.
-- An optional fourth argument is a list of effect presets: they are used instead of those of the same effect in the storm. An effect that isn't in the storm is added. One that can't be used is skipped with a log line, then the storm keeps its own.
+- A request is rejected with a log line, and changes nothing, if the storm is unknown or a base class, the duration is not a number from 0, the intensity is not a number from 0 to 1, or the modifiers are not an array. The first three arguments are required.
+- The optional fourth argument is a list of [modifiers](#modifiers). One that can't be used is skipped with a log line, the storm still starts.
 - A duration of 0 changes everything at once.
 - Intensity 0 ends the storm, like `storm_core_fnc_stop`.
-- A valid preset replaces the running storm even if none of its effects can be used. The running storm then fades out, with a log line.
-- Presets without config, on the server: `storm_core_fnc_addEffectPreset` for effect presets ([Modules for effect presets](#modules-for-effect-presets)), `storm_core_fnc_addStormPreset` for storms ([Changed values in the running storm](#changed-values-in-the-running-storm)). `storm_core_fnc_checkEntry` checks a single value against the definition of its entry.
+- A valid storm replaces the running one even if none of its effects can be used. The running storm then fades out, with a log line.
+- Presets without config, on the server: `storm_core_fnc_addEffectPreset` for effect presets ([Modules for effect presets](#modules-for-effect-presets)), `storm_core_fnc_addStorm` for storms ([Changed values in the running storm](#changed-values-in-the-running-storm)). `storm_core_fnc_checkEntry` checks a single value against the definition of its entry.
+- For own dialogs: `storm_core_fnc_listModifiers` lists the modifiers of a storm, and `storm_core_fnc_getStorm` returns a storm with its modifiers applied.
 
 ## State
 
@@ -113,15 +117,15 @@ The server builds one HashMap per request and sends it as the event payload.
 | Key | Meaning |
 |---|---|
 | `revision` | Number of the state, one higher with every request |
-| `preset` | Storm preset class, `""` after a stop |
+| `storm` | Class of the storm, `""` after a stop |
 | `timeStart`, `timeEnd` | Transition in `CBA_missionTime` |
-| `slots` | HashMap: slot ID -> `[effect, effectPreset, from, to]`. `from` and `to` are 0..1 and already contain the `coef` of the storm preset |
+| `slots` | HashMap: slot ID -> `[effect, effectPreset, from, to]`. `from` and `to` are 0..1 and already contain the coefficients of the storm and its modifiers |
 | `presets` | Only if the storm uses effect presets [that are in no config](#modules-for-effect-presets): name in lower case -> values. Also those that only fade out |
 
 Sending the state inside the event means it cannot arrive later than the event, so no machine has to wait for a second variable.
 
 Details:
-- `to` is `request intensity * coef`, limited to 0..1. The state doesn't hold the request intensity or the `coef`, so no other machine has to know the rule.
+- `to` is `request intensity * coefficient`, limited to 0..1. The state doesn't hold the request intensity, the coefficient or the modifiers, so no other machine has to know the rule.
 - `CBA_fnc_globalEvent` hands the **same HashMap reference** to local handlers. Every machine keeps its own copy and never changes it. What is active on a machine is kept separately.
 - The current intensity of a slot is `linearConversion [timeStart, timeEnd, CBA_missionTime, from, to, true]`, and `to` from `timeEnd` on. It is never stored or broadcast.
 - A machine ignores a state whose `revision` is not higher than the last one it has seen. A joining machine can get the same state twice, and an update that arrives late can't bring back a storm that has ended. This number is the only thing that stays after a storm.
@@ -151,9 +155,9 @@ The state therefore has one entry per active effect preset, called a slot. Its I
 - **Stackable:** particles, sounds, lightning strikes and debris. Any number of presets can be active together.
 - **Exclusive:** weather, fog, AI skill, exposure, blinking, interference, leaves and fires. They change values that exist only once, so two presets would overwrite each other's wind, for example. Post-processing is exclusive per type and layer.
 
-If a storm preset lists two presets for the same exclusive slot, the first one is used and the other is skipped with a log line.
+If two effect presets of a storm have the same exclusive slot, for example the same layer of post-processing, the first one is used and the other is skipped with a log line.
 
-An effect preset that is listed under another effect than its own, for example a fog preset in `class particle`, is also skipped with a log line.
+An effect preset that is listed under another effect than its own, for example a fog preset in `particles[]`, is also skipped with a log line.
 
 The slot ID comes from the `slot` entry of the effect preset, so `core` doesn't need to know the effects. The effect class can set a default for all its presets. Presets with the same `slot` are exclusive. Without any entry it is `<effect>_<preset>`, which makes the preset stackable.
 
@@ -167,7 +171,7 @@ The server compares the slots of the running storm with those of the new preset:
 | New only | `from` = 0, `to` = new target |
 | Old only | `from` = current intensity, `to` = 0, removed when it gets there |
 
-- A slot whose target would be 0 (`coef = 0`) counts as not in the new preset.
+- A slot whose target would be 0 (a coefficient of 0) counts as not in the new storm.
 - An old slot that is already at 0 is not part of the new state. Every machine removes an active slot that is missing in the state.
 - If another **effect** takes over the slot ID, the old effect is removed at once and the new one starts at 0. This only happens if two effects share a `slot`.
 
@@ -182,14 +186,14 @@ Example for particles, sandstorm at 80 % to snowstorm at 60 %:
 
 After the transition only the list of the new storm is active. A preset that both storms use keeps running without a restart and only changes its intensity, like the wind sounds here.
 
-Stopping a storm is the same operation with an empty new preset. This fixes the known issue of the old beta where effects stayed active after switching presets.
+Stopping a storm is the same operation with an empty new storm. This fixes the known issue of the old beta where effects stayed active after switching storms.
 
 ## Events
 
 | Event | Sent with | Purpose |
 |---|---|---|
 | `storm_core_request` | `CBA_fnc_serverEvent` | A request from any machine |
-| `storm_core_stop` | `CBA_fnc_serverEvent` | A stop from any machine. Separate from the request, so an empty preset name is always an error |
+| `storm_core_stop` | `CBA_fnc_serverEvent` | A stop from any machine. Separate from the request, so an empty storm name is always an error |
 | `storm_core_update` | `CBA_fnc_globalEventJIP`, fixed JIP ID | New state for every machine |
 | `storm_core_askOvercast`, `storm_core_answerOvercast` | `CBA_fnc_globalEvent`, then `CBA_fnc_serverEvent` | Overcast of the clients for the warning in the log, see [below](#warnings-before-a-transition) |
 | `storm_fx_weather_rainParams` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Switch between rain and snow, see [Rain parameters](#rain-parameters) |
@@ -223,6 +227,10 @@ class CfgStorm_Effects {
         onUpdate = "storm_fx_particle_fnc_update";  // optional, every loop run with the current intensity
         onRemove = "storm_fx_particle_fnc_remove";  // target 0 reached: delete everything
         slot = "";                                  // optional default for all presets, e.g. "fog" for an exclusive effect
+        property = "particles";                     // its name in a storm, see "Storms"
+        stackable = 1;                              // optional, a storm has a list of its presets
+        types[] = {};                               // optional, a storm has a class with one preset per type, like postProcessing
+        defaultPreset = "";                         // optional, used if a storm only changes single entries, like fog_viewDistance
         getWarnings = "";                           // optional, see "Warnings before a transition"
         class entries {};                           // type and limits of every entry of its presets, see "Types and limits of the values"
     };
@@ -266,7 +274,7 @@ The loop in `core` runs once per second, and only while there are slots. A new s
 
 Some requests can't work as expected, for example a snowstorm in 10 minutes with a clear sky. Whoever starts the storm should know **before** it starts.
 
-- An effect can provide `getWarnings`. It gets `[effect preset, target intensity, duration, start overcast]` and returns a list of texts, empty if everything is fine. `storm_core_fnc_getWarnings` collects them for the whole storm preset, so the modules only have to show them, and `core` still doesn't need to know the effects.
+- An effect can provide `getWarnings`. It gets `[effect preset, target intensity, duration, start overcast]` and returns a list of texts, empty if everything is fine. `storm_core_fnc_getWarnings` collects them for the whole storm with its modifiers, so the modules only have to show them, and `core` still doesn't need to know the effects.
 - The `weather` effect warns if the preset needs rain or snow and overcast can't reach 0.5 within the duration. The text names the problem and the expected delay. The rule is in [When the warning appears](#when-the-warning-appears).
 - No warning, no dialog.
 - **Start overcast:** in multiplayer the clouds of the clients count, and they are behind the server. `getWarnings` uses the overcast of the machine it is called on by default. Zeus is a client, so the Zeus module needs nothing else.
@@ -280,107 +288,132 @@ Some requests can't work as expected, for example a snowstorm in 10 minutes with
 
 The dialog has no choice for forcing the clouds, because STORM doesn't force them in normal play (see [Overcast](#overcast)).
 
-## Storm presets
+## Storms
+
+A storm is one class in `CfgStorms`, with everything it does at intensity 1 (#239).
 
 ```cpp
-class CfgStorm_Presets {
-    class storm_presets_base {
+class CfgStorms {
+    class StormBase {
         scope = 0;
         displayName = "";
         description = "";
-        class weather  { presets[] = {}; coef = 1; };
-        class fog      { presets[] = {}; coef = 1; };
-        class particle { presets[] = {}; coef = 1; };
-        class sound    { presets[] = {}; coef = 1; };
-        class post     { presets[] = {}; coef = 1; };
-        class ai_skill { presets[] = {}; coef = 1; };
-        class lightning { presets[] = {}; coef = 1; };
     };
 
-    class storm_presets_SnowStorm: storm_presets_base {
+    class Sandstorm: StormBase {
         scope = 2;
-        displayName = "$STR_storm_presets_SnowStorm";
-        description = "$STR_storm_presets_SnowStorm_desc";
-        class weather: weather   { presets[] = {"storm_fx_weather_SnowStorm"}; };
-        class particle: particle { presets[] = {"storm_fx_particle_Snow"}; };
-        class ai_skill: ai_skill { presets[] = {"storm_sfx_skill_reducedVisibility"}; coef = 1; };
+        displayName = "$STR_storm_presets_Sandstorm";
+        description = "$STR_storm_presets_Sandstorm_desc";
+
+        weather = "storm_fx_weather_Sandstorm";             // one effect preset
+        fog_viewDistance = 30;                              // a single value of it: <property>_<entry>
+        particles[] = {"storm_fx_particle_Dust_35", "storm_fx_particle_SandBands"};     // a list
+        class postProcessing {                              // one per type
+            colorCorrections = "storm_fx_post_CC_Mars_Storm";
+            blur = "storm_fx_post_DB_20";
+        };
+        leaves = "storm_sfx_leaves_Storm";
+        leaves_coef = 0.5;                                  // weaker than the rest of the storm
+
+        class modifiers {
+            class Red {
+                displayName = "$STR_storm_presets_modifier_Red";
+                description = "$STR_storm_presets_modifier_Red_desc";
+                class postProcessing { colorCorrections = "storm_fx_post_CC_Sand_Red"; };
+            };
+        };
     };
 };
 ```
 
-- The target intensity of a slot is `request intensity * coef`, limited to 0..1.
-- Effects that are not loaded are skipped with a log line. The rest of the storm still works.
+- **Properties:** each effect names its own in `CfgStorm_Effects >> <effect> >> property`, so the effects of other mods work the same way. One that no loaded effect knows is skipped with a log line, the rest of the storm still works.
+
+| Kind | Properties |
+|---|---|
+| One effect preset | `weather`, `fog`, `exposure`, `ai_skill`, `blink`, `leaves`, `fires`, `interference` |
+| A list | `particles[]`, `sounds[]`, `lightning[]`, `debris[]` |
+| A class with one effect preset per type | `postProcessing` with `colorCorrections`, `filmGrain`, `blur` |
+
+- **Coefficient:** `<property>_coef`, 0 to 1.5, 1 without an entry. In `postProcessing` also per type, for example `blur_coef`. The target intensity of a slot is `request intensity * coefficient`, limited to 0..1.
+- **A single value:** `<property>_<entry>` changes one entry of the effect preset, checked like every other value ([Types and limits of the values](#types-and-limits-of-the-values)). Not for lists, they have more than one effect preset. An effect can name a `defaultPreset`, so `fog_viewDistance` alone is enough. `core` makes an effect preset from it with a name like `storm_fx_weather_fog(viewdistance=30)`. The state carries its values, and it is in no list.
+- **Take an effect out:** `""` or `{}`.
+- **A new effect preset** replaces the whole effect: changed values of the old one go away with it, only the coefficient stays. This also holds for a class that inherits from the storm.
 - `description` says in one or two sentences what the storm is like. Zeus, Eden and the editor show it as the tooltip in the list of storms. Optional.
+
+### Modifiers
+
+A modifier changes one thing about its storm. It has the same properties as a storm, and they are laid over the storm.
+
+- Texts and numbers are replaced, a list is replaced as a whole, and `postProcessing` is merged per type. So a new colour leaves film grain and blur alone.
+- Several are laid over the storm in the order of the request, the last one wins. The modules use the order of the config.
+- **Coefficient of a modifier:** `["Thunder", 0.5]` in the request, 0 to 1.5. It is multiplied with the coefficient of the effects whose effect presets the modifier names, in `postProcessing` only with that type. The product is at most 1.5. Values like `fog_viewDistance` don't change with it.
+- **Unnamed modifier:** a HashMap with the same properties in the request, for example `createHashMapFromArray [["fog_viewDistance", 60]]`. The modules use one for their lists of effect presets and the view distance.
+- An unknown modifier, or a value that can't be used, is skipped with a log line.
 
 ### Storms of the mod
 
-All in the addon `presets`, taken over from the old beta. Zorn played and rated all storms of the mod on 2026-12-25, the values here are the ones after that.
+All in the addon `presets`. Some come from the old beta, the others were added from 2026-12-17 on, and their own effect presets are in the files `CfgStorm_More.hpp` and `CfgCloudlets_More.hpp` of the effect addons. Zorn played and rated all storms of the mod on 2026-12-25, the values here are the ones after that.
 
-| `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur (`storm_fx_post_`) | Differences |
-|---|---|---|---|---|---|
-| `Sandstorm` | `Sandstorm` | `Layer_13` | `Dust_35`, `Dust_High`, `SandBands`, `SandGrains` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | |
-| `Sandstorm_Red`, `_Yellow`, `_Brown` | Same | Same | Same | `CC_Sand_Red`, `_Yellow` or `_Brown`, `FG_Storm`, `DB_20` | |
-| `Sandstorm_Light` | Same | `Layer_25` | Same | `CC_01`, `FG_Storm`, `DB_20` | Less fog, most of all at low intensity |
-| `Duststorm_Green` | Same | `Layer_13` | Same | `CC_Alias`, `FG_Storm`, `DB_20` | |
-| `SnowStorm` | `SnowStorm` | `Layer_13` | `Snow`, `SnowBands`, `SnowHaze`, `SnowHaze_High` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | |
-| `SnowStorm_lessFog` | Same | `Layer_45` | Same | Same | |
-| `SnowStorm_Bleak` | Same | `Layer_13` | Same | `CC_ColdSnow_Bleak`, `FG_Storm_10`, `DB_20` | |
-| `SnowStorm_Calm` | `SnowStorm_Calm` | `Layer_13` | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `coef` of `sound` 0.3 |
-| `SnowStorm_Calm_Bleak` | `SnowStorm_Calm` | `Layer_13` | Same | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `coef` of `sound` 0.3 |
+Since 2027-01-01 there are 21 storms. 13 of the 35 before were another storm with one thing changed, they are modifiers now, and `SnowStorm_Calm_Bleak` is `CalmSnowfall` with `Bleak` (#239).
 
-- The fog is the dynamic one, with nearly the values of the old beta, see [Fog](#fog).
-- Players without eye protection blink: `Sand` in the sandstorms (0.6 in the light one), `Snow` in the snowstorms (0.3 in the calm ones).
-- All use the sound `WindBursts` on top of the wind that is always there, and `reducedVisibility` for the AI with `coef` 1, because their fog is the densest one.
-- A sandstorm has about 3,300 live particles, a snowstorm 7,800, the calm ones 6,000 (see [Particle limit](#particle-limit)).
-- The autotest suite `stormPresets` starts every one of them with all effects.
-
-#### More storms
-
-Added on 2026-12-17, in `addons/presets/CfgStorm_More.hpp`. Their own effect presets are in the files `CfgStorm_More.hpp` and `CfgCloudlets_More.hpp` of the effect addons.
-
-| `storm_presets_` | Weather | Fog | Particles | Colours, grain, blur | Blinking | Lightning | AI |
+| Storm | Weather | View distance | Particles | Colours, grain, blur, darkening (`storm_fx_post_`) | Blinking | Lightning | AI |
 |---|---|---|---|---|---|---|---|
-| `Sandstorm_Thunder` | `Sandstorm` | `Even_55` | As `Sandstorm` | As `Sandstorm` | `Sand` | `Approaching` | 1 |
-| `Sandstorm_Drift` | `Sandstorm` | `Even_55` | `Dust_Cloud_Own` 1 to 4 and `_High`, `SandBands`, `SandPuffs`, `SandPuffs_Dark`, `SandPuffs_High`, `SandGrains` | `CC_Mars_Storm_50`, `FG_Storm`, `DB_20` | `Sand` | | 1 |
-| `DustHaze` | Unchanged | `Even_350` | `Dust_50`, `Dust_High`, `HeatShimmer` | `CC_01`, `FG_Basic`, all at 0.5 | `Sand`, 0.3 | | 0.5 |
+| `Sandstorm` | `Sandstorm` | 30 m | `Dust_35`, `Dust_High`, `SandBands`, `SandGrains` | `CC_Mars_Storm`, `FG_Storm`, `DB_20` | `Sand` | | 1 |
+| `Snowstorm` | `SnowStorm` | 13 m | `Snow`, `SnowBands`, `SnowHaze`, `SnowHaze_High` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `Snow` | | 1 |
+| `CalmSnowfall` | `SnowStorm_Calm` | 13 m | `Snow` | `CC_ColdSnow`, `FG_Storm_10`, `DB_15` | `Snow`, 0.3 | | 1 |
+| `Whiteout` | `SnowStorm` | 13 m | `Snow`, `SnowBands`, `SnowHaze`, `SnowHaze_High`, `SnowBurst_35` | `CC_ColdSnow`, `FG_Storm_10`, `DB_20` | `Snow` | | 1 |
+| `DustHaze` | Unchanged | 350 m | `Dust_50`, `Dust_High`, `HeatShimmer` | `CC_01`, `FG_Basic`, 0.5 | `Sand`, 0.3 | | 0.5 |
 | `Heatwave` | `Heatwave` | Unchanged | `HeatShimmer` | `CC_Heat` | | | Unchanged |
-| `SnowStorm_WhiteOut` | `SnowStorm` | `Layer_13` | `Snow`, `SnowBands`, `SnowHaze`, `SnowHaze_High`, `SnowBurst_35` | `CC_ColdSnow`, `FG_Storm_10`, `DB_20` | `Snow` | | 1 |
-| `SnowStorm_Thunder` | `SnowStorm` | `Layer_13` | As `SnowStorm` | As `SnowStorm` | `Snow` | `Approaching`, `NonLethal_Frequent` | 1 |
-| `GroundBlizzard` | `GroundBlizzard` | `Ground_130` | `SnowHaze`, `SnowBands`, `SnowPuffs` | `CC_ColdSnow`, `FG_Storm_10` | `Snow` | | 1 |
-| `IceFog` | `IceFog` | `Ground_55` | `FrostMist`, `IceCrystals` | `CC_IceFog`, `FG_Basic` | | | 1 |
-| `Thunderstorm` | `Thunderstorm` | `Even_350` | `Leaves`, `Twigs`, `RainSplash` | `CC_ColdSnow_Bleak` | | `Approaching`, `Lethal_Rare` | 0.5 |
+| `GroundBlizzard` | `GroundBlizzard` | 130 m | `SnowHaze`, `SnowBands`, `SnowPuffs` | `CC_ColdSnow`, `FG_Storm_10` | `Snow` | | 1 |
+| `IceFog` | `IceFog` | 55 m | `FrostMist`, `IceCrystals` | `CC_IceFog`, `FG_Basic` | | | 1 |
+| `Thunderstorm` | `Thunderstorm` | 350 m | `Leaves`, `Twigs`, `RainSplash` | `CC_ColdSnow_Bleak` | | `Approaching`, `Lethal_Rare` | 0.5 |
 | `Gale` | `Gale` | Unchanged | `Leaves`, `Leaves_Dry`, `Twigs` | | `Wind` | | 0.2 |
-| `DenseFog` | `DenseFog` | `Even_25` | | `CC_Muted_Pale_Blue` | | | 1 |
-| `Hailstorm` | `Hailstorm` | `Even_350` | `Hail`, `Hail_Large` | `CC_ColdSnow_Bleak` | `Wind` | `Approaching`, 0.3 | 0.5 |
-| `Hailstorm_Severe` | As `Hailstorm`, with stones that injure, see [Debris](#debris) | | | | | | |
-| `Monsoon` | `Monsoon` | `Even_130` | `RainSplash` | `CC_Monsoon`, `DB_05` | | `Distant`, 0.5 | 0.8 |
-| `Hurricane` | `Hurricane` | `Even_55` | `Branches`, `Leaves`, `RainSplash` | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `Wind` | `Approaching`, `NonLethal_Frequent` | 1 |
-| `AshRain` (#118) | `AshRain` | `Even_55` | `Ash` | `CC_Ash`, `FG_Storm` | `Sand` | `Distant`, 0.5 | 1 |
-| `Armageddon` | `Armageddon` | `Ground_350` | `Ash`, `Embers` | `CC_Armageddon`, `FG_Storm`, darker by [`Exposure_Dark`](#exposure) | `Sand`, 0.25 | `Distant`, `NonLethal_Frequent` | 0.5 |
-| `Armageddon_Severe` | As `Armageddon`, with impacts that kill, see [Armageddon](#armageddon) | | | | | | |
+| `DenseFog` | `DenseFog` | 25 m | | `CC_Muted_Pale_Blue` | | | 1 |
+| `Hailstorm` | `Hailstorm` | 350 m | `Hail`, `Hail_Large` | `CC_ColdSnow_Bleak` | `Wind` | `Approaching`, 0.3 | 0.5 |
+| `Monsoon` | `Monsoon` | 130 m | `RainSplash` | `CC_Monsoon`, `DB_05` | | `Distant`, 0.5 | 0.8 |
+| `Hurricane` | `Hurricane` | 55 m | `Branches`, `Leaves`, `RainSplash` | `CC_ColdSnow_Bleak`, `FG_Storm`, `DB_20` | `Wind` | `Approaching`, `NonLethal_Frequent` | 1 |
+| `AshRain` | `AshRain` | 55 m | `Ash` | `CC_Ash`, `FG_Storm` | `Sand` | `Distant`, 0.5 | 1 |
 | `MeteorShower` | `ClearSky` | Unchanged | | | | | Unchanged |
-| `MeteorShower_Severe` | As `MeteorShower`, with impacts that kill, see [Meteors](#meteors) | | | | | | |
-| `NuclearFallout` (#51) | `NuclearFallout` | `Even_130` | `Ash_Light` | `CC_Fallout`, `FG_Storm` | `Sand`, 0.5 | | 0.8 |
-| `IonStorm` | `Sandstorm` | `Even_130` | | `CC_Frosted_Blue_Purple`, `FG_Storm_02` | | `NonLethal_Frequent`, `Lethal`, `Distant` | 0.8 |
-| `WildfireSmoke` | `WildfireSmoke` | `Even_55` | `Smoke_50`, `Smoke_100`, `Smoke_High`, `Ash_Glowing`, `Sparks`, `Sparks_Soft` | `CC_Wildfire`, `FG_Basic`, darker by [`Exposure_Smoke`](#exposure) | `Sand` | | 1 |
-| `Firestorm` | `Firestorm` | `Even_350` | `Smoke_100`, `Ash_Glowing`, `Sparks`, `Sparks_Soft` | `CC_Firestorm`, `FG_Basic`, darker by [`Exposure_Dark`](#exposure) | `Sand`, 0.5 | `Distant`, `Dry` | 0.7 |
+| `Armageddon` | `Armageddon` | 350 m | `Ash`, `Embers` | `CC_Armageddon`, `FG_Storm`; `Exposure_Dark` | `Sand`, 0.25 | `Distant`, `NonLethal_Frequent` | 0.5 |
+| `NuclearFallout` | `NuclearFallout` | 130 m | `Ash_Light` | `CC_Fallout`, `FG_Storm` | `Sand`, 0.5 | | 0.8 |
+| `IonStorm` | `Sandstorm` | 130 m | | `CC_Frosted_Blue_Purple`, `FG_Storm_02` | | `NonLethal_Frequent`, `Lethal`, `Distant` | 0.8 |
+| `WildfireSmoke` | `WildfireSmoke` | 55 m | `Smoke_50`, `Smoke_100`, `Smoke_High`, `Ash_Glowing`, `Sparks`, `Sparks_Soft` | `CC_Wildfire`, `FG_Basic`; `Exposure_Smoke` | `Sand` | | 1 |
+| `Firestorm` | `Firestorm` | 350 m | `Smoke_100`, `Ash_Glowing`, `Sparks`, `Sparks_Soft` | `CC_Firestorm`, `FG_Basic`; `Exposure_Dark` | `Sand`, 0.5 | `Distant`, `Dry` | 0.7 |
 
-- "AI" is the `coef` of `ai_skill`. It follows the fog, because the AI should be as helpless as the sight is bad: 1 with a dynamic fog and from 0.7 on, 0.8 at 0.5, 0.5 at 0.3, 0.2 with clear sight. Measured, see [How well the AI sees and hits](#how-well-the-ai-sees-and-hits).
-- More effects, with their `coef`. Those of `Sandstorm` also belong to its variants:
+| Modifier | Storm | What it changes | Before |
+|---|---|---|---|
+| `LessFog` | `Sandstorm` | View distance 100 m | `Sandstorm_Light` |
+| `Pale` | `Sandstorm` | `CC_01` | `Sandstorm_Light` |
+| `Red`, `Yellow`, `Brown` | `Sandstorm` | `CC_Sand_Red`, `CC_Sand_Yellow`, `CC_Sand_Brown` | `Sandstorm_Red`, `_Yellow`, `_Brown` |
+| `Green` | `Sandstorm` | `CC_Alias` | `Duststorm_Green` |
+| `Drift` | `Sandstorm` | View distance 55 m. Particles `SandBands`, `SandGrains`, `Dust_Cloud_Own` 1 to 4 and `_High`, `SandPuffs`, `SandPuffs_Dark`, `SandPuffs_High` | `Sandstorm_Drift` |
+| `Thunder` | `Sandstorm` | Lightning `Approaching`, interference `Light` 0.5 | `Sandstorm_Thunder` |
+| `LessFog` | `Snowstorm` | View distance 45 m | `SnowStorm_lessFog` |
+| `Thunder` | `Snowstorm` | Lightning `Approaching` and `NonLethal_Frequent`, interference `Light` 0.3 | `SnowStorm_Thunder` |
+| `Bleak` | `Snowstorm`, `CalmSnowfall` | `CC_ColdSnow_Bleak` | `SnowStorm_Bleak`, `SnowStorm_Calm_Bleak` |
+| `Severe` | `Hailstorm`, `MeteorShower`, `Armageddon` | Debris that injures or kills, see [Debris](#debris), [Meteors](#meteors) and [Armageddon](#armageddon) | `Hailstorm_Severe`, `MeteorShower_Severe`, `Armageddon_Severe` |
+
+- A number after a name is the coefficient.
+- Leaves, blinking and the AI are part of the storm and not of a modifier, so they stay the same with less fog.
+- Nearly all use the sound `WindBursts` on top of the wind that is always there.
+- A sandstorm has about 3,300 live particles, a snowstorm 7,800, the calm one 6,000 (see [Particle limit](#particle-limit)).
+- The autotest suite `stormPresets` starts every one of them with all effects, also with each modifier.
+- "AI" is the coefficient of `ai_skill`. It follows the view distance, because the AI should be as helpless as the sight is bad: 1 up to 55 m, 0.8 at 130 m, 0.5 at 350 m, 0.2 with clear sight. Measured, see [How well the AI sees and hits](#how-well-the-ai-sees-and-hits).
+- More effects, with their coefficient:
 
 | Effect | Storms |
 |---|---|
-| Loose debris (`storm_sfx_debris_Debris`), [harmless](#debris) | `Hurricane` 1, `Gale` 0.5, `Sandstorm` 0.3, `Thunderstorm` 0.2, `Sandstorm_Light` 0.15 |
+| Loose debris (`storm_sfx_debris_Debris`), [harmless](#debris) | `Hurricane` 1, `Gale` 0.5, `Sandstorm` 0.3, `Thunderstorm` 0.2 |
 | Glowing rocks (`storm_sfx_debris_Rocks`), harmless | `AshRain` 1 |
-| Burning meteors out of the clouds (`storm_sfx_debris_Armageddon`, `..._Large`), harmless | `Armageddon` and `Armageddon_Severe` 1 |
-| The same, and they kill (`..._Dangerous`, `..._Large_Dangerous`) | `Armageddon_Severe` 1 |
-| Meteors (`storm_sfx_debris_Meteors`), harmless | `MeteorShower` and `MeteorShower_Severe` 1 |
-| Meteors that kill (`storm_sfx_debris_Meteors_Dangerous`) | `MeteorShower_Severe` 1 |
-| Large hailstones (`storm_sfx_debris_Hailstones`), they injure from 80 % on | `Hailstorm_Severe` 1 |
-| Leaves from the trees (`storm_sfx_leaves_Storm`) | `Hurricane`, `Gale` and `Thunderstorm` 1, `Monsoon` and `Hailstorm` 0.6, `Sandstorm` and `IonStorm` 0.5, `Sandstorm_Light` 0.3 |
+| Burning meteors out of the clouds (`storm_sfx_debris_Armageddon`, `..._Large`), harmless | `Armageddon` 1 |
+| The same, and they kill (`..._Dangerous`, `..._Large_Dangerous`) | `Armageddon` with `Severe` 1 |
+| Meteors (`storm_sfx_debris_Meteors`), harmless | `MeteorShower` 1 |
+| Meteors that kill (`storm_sfx_debris_Meteors_Dangerous`) | `MeteorShower` with `Severe` 1 |
+| Large hailstones (`storm_sfx_debris_Hailstones`), they injure from 80 % on | `Hailstorm` with `Severe` 1 |
+| Leaves from the trees (`storm_sfx_leaves_Storm`) | `Hurricane`, `Gale` and `Thunderstorm` 1, `Monsoon` and `Hailstorm` 0.6, `Sandstorm` and `IonStorm` 0.5 |
 | A few leaves (`storm_sfx_leaves_Breeze`) | `WildfireSmoke` and `Firestorm` 1 |
 | Fires around the players (`storm_sfx_fires_`), [harmless](#fires) | `Firestorm` `Firestorm` 1, `WildfireSmoke` `Wildfire` 1 |
-| Compass, radios and devices (`storm_sfx_interference_`), only in storms with lightning or ash | `IonStorm` `Heavy` 1; `Light`: `Sandstorm_Thunder` and `NuclearFallout` 0.5, `Thunderstorm`, `SnowStorm_Thunder`, `Hurricane` and `AshRain` 0.3 |
+| Compass, radios and devices (`storm_sfx_interference_`), only in storms with lightning or ash | `IonStorm` `Heavy` 1; `Light`: `Armageddon`, `NuclearFallout` and `Sandstorm` with `Thunder` 0.5, `Thunderstorm`, `Hurricane`, `AshRain` and `Snowstorm` with `Thunder` 0.3 |
 
 - Rain looks like the rain of the terrain. On a winter terrain the rain storms bring snow, and nothing splashes.
 - Storms with "Unchanged" weather keep the wind and the clouds of the mission, so they start at once.
@@ -394,19 +427,31 @@ A mission can define its own storms **and** its own effect presets in `descripti
 ```cpp
 // description.ext
 class CfgStorm_EffectPresets {
-    import storm_fx_weather_fog_Even_55 from CfgStorm_EffectPresets;
+    import storm_fx_weather_SnowStorm from CfgStorm_EffectPresets;
 
-    class myMission_thinFog: storm_fx_weather_fog_Even_55 {
-        visibility = 500;                           // metres. Everything else comes from the mod's preset
+    class myMission_calmWind: storm_fx_weather_SnowStorm {
+        wind = 4;                                   // m/s. Everything else comes from the mod's preset
     };
 };
 
-class CfgStorm_Presets {
-    import storm_presets_SnowStorm from CfgStorm_Presets;
+class CfgStorms {
+    import Snowstorm from CfgStorms;
 
-    class myMission_lightSnow: storm_presets_SnowStorm {
+    // an own storm
+    class myMission_lightSnow: Snowstorm {
         displayName = "Light snow";
-        class fog: fog { presets[] = {"myMission_thinFog"}; };
+        weather = "myMission_calmWind";
+        fog_viewDistance = 500;                     // metres
+    };
+
+    // a new modifier for a storm of the mod: the same name, and only what is new
+    class Sandstorm {
+        class modifiers {
+            class myMission_Night {
+                displayName = "Night";
+                exposure = "storm_fx_post_Exposure_Dark";
+            };
+        };
     };
 };
 ```
@@ -415,9 +460,9 @@ class CfgStorm_Presets {
 ["myMission_lightSnow", 600, 0.5] call storm_core_fnc_request;
 ```
 
-- **Lookup:** `missionConfigFile` first, then `configFile`. A mission class with the same name as a mod class replaces it.
+- **Lookup:** `missionConfigFile` first, then `configFile`. An effect preset of the mission with the name of one of the mod replaces it. A **storm** with the name of one of the mod is laid over it, like a modifier: the mission only writes what is new. To replace a whole storm, use an own name.
 - **Inheritance:** `import <class> from <root class>;` copies a class from the mod into the mission config, where it can be inherited from as usual. Values the class itself inherits are copied too, also in nested classes, so its base class doesn't have to be imported. MUM uses the same for arsenal kits.
-- **Where it ends up:** the imported class is placed in the root of the mission config, wherever the `import` line stands. It is not part of `CfgStorm_Presets` or `CfgStorm_EffectPresets` there. It therefore never replaces or duplicates the mod's preset.
+- **Where it ends up:** the imported class is placed in the root of the mission config, wherever the `import` line stands. It is not part of `CfgStorms` or `CfgStorm_EffectPresets` there. It therefore never replaces or duplicates the mod's preset.
 - **Import each class only once per mission.** A second import of the same class gives the warning "Cannot import '...', entry already exists".
 - Lists for Zeus and Eden show every name once and skip `scope = 0`.
 - **Slots:** mission presets follow the same rules. An exclusive effect stays exclusive, because `slot` comes from the effect's default if the preset doesn't set it.
@@ -612,24 +657,16 @@ How ACE calculates it: [WEATHER-ENGINE.md](WEATHER-ENGINE.md#temperature-ace).
 
 | Entry of a fog preset | Meaning |
 |---|---|
-| `visibility` | How far one can see at intensity 1, in metres, on the ground where most players are. At this distance 10 % of the contrast is left, so an outline can just be guessed |
-| `halfHeight` | Metres further up where the fog is only half as dense. 0: the same at every altitude |
-| `altitude` | Optional, metres above sea level: the visibility counts there and not where the players are, for fog in a valley |
+| `viewDistance` | How far one can see at intensity 1, in metres, on the ground where most players are. At this distance 10 % of the contrast is left, so an outline can just be guessed |
+| `halfHeight` | Metres further up where the fog is only half as dense. 0: the same at every altitude. Only for a fog made by hand for one terrain, no storm of the mod uses it |
+| `altitude` | Optional, metres above sea level: the view distance counts there and not where the players are, for fog in a valley |
 
 **Metres instead of the values of the game (Zorn, 2026-12-28).** A density of 0.4 could mean a sight of 200 or of 13 m, depending on decay, base and terrain. `storm_core_fnc_getFogParams` calculates these from the metres, with the formula from [WEATHER-ENGINE.md](WEATHER-ENGINE.md#fog). `storm_core_fnc_getVisibility` is the other way round.
 
-| Presets `storm_fx_weather_fog_...` | Old name | Kind |
-|---|---|---|
-| `Even_350`, `_130`, `_55`, `_25` | `Static_30`, `_50`, `_70`, `_90` | The same at every altitude, so aircraft are in it too |
-| `Layer_45`, `_25`, `_13` | `Dynamic_20`, `_30`, `_40` | A deep layer that follows the players, half as dense every 44 m: mountains and aircraft can be above it |
-| `Ground_350`, `_130`, `_55` | `Ground_30`, `_50`, `_70` | On the ground, half as dense every 18 m: the sky, hills and aircraft stay clear. Below the players it gets denser by as much, so it isn't for a mission with players in the valley and on the mountain |
+**One preset (#239, #266):** `storm_fx_weather_fog` is static, the same at every altitude. A storm only names its view distance (`fog_viewDistance`). How that becomes fog is the business of the fog addon alone. The presets `Even`, `Layer` and `Ground` are gone: a fog shaped to the altitude only works when it is made by hand for one terrain and mission. Before, the sandstorms and snowstorms had a deep layer (half as dense every 44 m), and `Armageddon`, `GroundBlizzard` and `IceFog` a fog on the ground (every 18 m).
 
-The number is the visibility in metres. At intensity 1 the storms look the same as with the old values.
-
-**Which fog a storm uses (decided by Zorn, 2026-12-22):** the sandstorms and snowstorms from the old beta, and the snowstorms made from them, use the layers, so at intensity 1 players see only a few metres. The price: aircraft and high mountains are above the fog. The other storms use the even fog. `GroundBlizzard` and `IceFog` have ground fog since 2026-12-25.
-
-- **Intensity and transitions:** the sight gets shorter by the same share in every moment, counted from 500 m. A storm with 13 m has about 45 m at intensity 0.75, 90 m at 0.5 and 400 m at 0.2. With the old values it was 22, 42 and 135 m, so weak storms were already thick. The old entry `curve`, which made up for this in `Sandstorm_Light`, is gone. The decay follows the fog that is denser at that moment.
-- **Less than 16 m** needs a fog that gets thinner with altitude, because the density of the game ends at 1. Then the base goes above the players. A preset with a `halfHeight` of 0 gets one of 88 m for this.
+- **Intensity and transitions:** the sight gets shorter by the same share in every moment, counted from 500 m. A storm with 13 m has about 45 m at intensity 0.75, 90 m at 0.5 and 400 m at 0.2. With the old values it was 22, 42 and 135 m, so weak storms were already thick. The old entry `curve`, which made up for this in the old light sandstorm, is gone. The decay follows the fog that is denser at that moment.
+- **Less than 16 m** needs a fog that gets thinner with altitude, because the density of the game ends at 1. Then the base goes above the players. A `halfHeight` of 0 becomes 88 m for this. Of the storms this is only so in the snowstorms.
 - **Decay:** `halfHeight` is rounded to a decay that clients in multiplayer can get, a multiple of 1/127. That is 44 m for 0.0157 and 18 m for 0.0393.
 - **Altitude of the players:** the median of the ground below them, so a few players on a mountain don't move the fog of all others. Zeus and headless clients don't count, unless there is nobody else. It is never below sea level (#81), and moves by about 5 m per second at most.
 - **Holding:** the server sets the fog again every few seconds, always for a bit longer than that. So a change never ends, and the engine never picks its own forecast.
@@ -714,7 +751,7 @@ Values of a particle preset. Only `cloudlet` is necessary, missing values come f
 | `followWind` | 0: the source stands still and the wind draws a band, 1: it flies with the wind and makes a dense group |
 | `placeRadius`, `placeHeight` | Metres around the player for the places, and how much higher than `height` they can be |
 
-- **Moving sand:** in a fog, particles that are spread over 100 m can't be seen. `Sandstorm_Drift` has bands and groups close to the player instead: `SandBands` and `SnowBands` are short gusts with a pause (`pauseTime`) that blow flat streaks over the ground. The streaks are 3D models, because a billboard turns with the camera. The game can't animate their picture, so many see-through ones slide through each other. They lie parallel to the ground, downhill up to 25 %. Uphill they get rarer from 5 % on, and from 12 % on there are none, because that looked wrong (Zorn, 2026-12-30). On a slope they start with the speed of the wind, and a lower or higher weight lets them rise or sink as fast as the ground does (`storm_fx_particle_fnc_findWay`, `storm_fx_particle_fnc_alignSource`). A streak ends before a bump or a wall. Heavy streaks that bounce on the ground were tried too: uphill they weren't visible, downhill they took off (video, 2026-12-30). A new place has to be free: no roof above it, no wall and no steep ground on the way downwind. So no sand starts in a house.
+- **Moving sand:** in a fog, particles that are spread over 100 m can't be seen. The modifier `Drift` of `Sandstorm` has bands and groups close to the player instead: `SandBands` and `SnowBands` are short gusts with a pause (`pauseTime`) that blow flat streaks over the ground. The streaks are 3D models, because a billboard turns with the camera. The game can't animate their picture, so many see-through ones slide through each other. They lie parallel to the ground, downhill up to 25 %. Uphill they get rarer from 5 % on, and from 12 % on there are none, because that looked wrong (Zorn, 2026-12-30). On a slope they start with the speed of the wind, and a lower or higher weight lets them rise or sink as fast as the ground does (`storm_fx_particle_fnc_findWay`, `storm_fx_particle_fnc_alignSource`). A streak ends before a bump or a wall. Heavy streaks that bounce on the ground were tried too: uphill they weren't visible, downhill they took off (video, 2026-12-30). A new place has to be free: no roof above it, no wall and no steep ground on the way downwind. So no sand starts in a house.
 - **Two layers of clouds:** dust, smoke and haze start near the ground, and a preset with `_High` adds larger clouds from 4 to 15 m, also right above the player. It is a preset of its own, because more variation in height would thin out the dust at the ground. The dust and smoke at the ground have 70 % of their old number for it, so the total stays below the old one. The upper classes have no `circleRadius`: with it, nothing was visible above the player. Dust and soft clouds are darker than the fog there, in its colour nobody saw them. In the dense fog of `Sandstorm` they can still hardly be seen when looking up (video, 2026-12-29). `GroundBlizzard` has no upper layer, because the air above it is clear.
 - **Night:** lamps and headlights light up particles, but not the fog. Bright sand would glow in front of black, so it has darker and smaller classes at night. The change comes when `sunOrMoon` falls below 0.5. The class for the night must use the same `particleShape` and `particleFSNtieth` as the one for the day: `setParticleClass` on a running source doesn't change `particleFSNtieth`, and a change from a single picture to a picture of the `Universal` sheet shows the whole sheet.
 - **In a building:** particles go through roofs and walls, so snow and leaves would fall in the room. While the player is in a building or under the roof of one, a preset with a `cloudletInside` uses 8 sources. Each one stands at a random place outside for about half a second, 3 to 24 m away, and only where no building is above it or on the way of its particles. So the storm can be seen through windows and doors, and the room stays empty.
@@ -767,7 +804,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `SnowHaze`, `SnowBands`, `SnowPuffs` of `GroundBlizzard` | About 800 by day, 1,300 at night |
 | `SnowHaze_High`, in the snowstorms | 150 by day, 300 at night |
 | `Dust_Cloud_Own` 1 to 4 and `_High` together, STORM's own soft clouds | 500, 100 of them in the upper layer |
-| All of `Sandstorm_Drift` together | About 1,900 by day and at night |
+| All of `Sandstorm` with `Drift` together | About 1,900 by day and at night |
 
 **In dense fog there are fewer** (Zorn, 2026-12-28): the particles start only as far away as one can see (`storm_core_fnc_getVisibility`, at least 15 m), and their number goes down as much as the radius. So it stays as dense where one can see. This counts for presets with a `circleRadius` or with places. The numbers above are those without fog: at 15 m of sight or less, `Dust_100` has 160 instead of 1,050.
 
@@ -805,25 +842,25 @@ The vectors of a class in `CfgCloudlets` are `{x, up, y}`, not `{x, y, up}`. In 
 
 Measured on 2026-12-23 on Altis with `tools\pictures.ps1 ai` (#139). 8 soldiers with skill 0.7 per distance, looking at a player who stands still in the open for 40 s. They don't know about the player before. "Hits" is the share of their shots.
 
-| Fog | `coef` | Noticed up to | Hits at 10 m | 25 m | 50 m | 100 m |
+| Fog | Coefficient | Noticed up to | Hits at 10 m | 25 m | 50 m | 100 m |
 |---|---|---|---|---|---|---|
 | None | No effect | 100 m | 64 to 66 % | 44 to 50 % | 34 to 36 % | 27 % |
-| `Even_350` | No effect | 100 m | 61 % | 47 % | 34 % | 25 % |
-| `Even_350` | 0.5 | 100 m | 21 % | 13 % | 24 % | 14 % |
-| `Even_130` | No effect | 100 m | 66 % | 47 % | 33 % | 24 % |
-| `Even_130` | 0.8 | 50 m | 17 % | 8 % | 18 % | |
-| `Even_55` | No effect | 50 m | 65 % | 45 % | 34 % | |
-| `Even_55` | 1 | 50 m | 18 % | 8 % | 9 % | |
-| `Layer_45` | No effect | 50 m | 61 % | 47 % | 36 % | |
-| `Layer_45` | 1 | 50 m | 17 % | 8 % | 13 % | |
-| `Layer_13` | No effect | 25 m | 57 % | 50 % | | |
-| `Layer_13` | 0.8 | 25 m | 18 % | 7 % | | |
-| `Layer_13` | 1 | 25 m | 19 % | 12 % | | |
+| 350 m | No effect | 100 m | 61 % | 47 % | 34 % | 25 % |
+| 350 m | 0.5 | 100 m | 21 % | 13 % | 24 % | 14 % |
+| 130 m | No effect | 100 m | 66 % | 47 % | 33 % | 24 % |
+| 130 m | 0.8 | 50 m | 17 % | 8 % | 18 % | |
+| 55 m | No effect | 50 m | 65 % | 45 % | 34 % | |
+| 55 m | 1 | 50 m | 18 % | 8 % | 9 % | |
+| 45 m (layer) | No effect | 50 m | 61 % | 47 % | 36 % | |
+| 45 m (layer) | 1 | 50 m | 17 % | 8 % | 13 % | |
+| 13 m (layer) | No effect | 25 m | 57 % | 50 % | | |
+| 13 m (layer) | 0.8 | 25 m | 18 % | 7 % | | |
+| 13 m (layer) | 1 | 25 m | 19 % | 12 % | | |
 
-- **How far the AI sees comes mostly from the fog.** The engine takes it into account by itself. The skills only changed it with `Even_130`, from 100 m to 50 m.
+- **How far the AI sees comes mostly from the fog.** The engine takes it into account by itself. The skills only changed it with a view distance of 130 m, from 100 m to 50 m.
 - **How often it hits comes from the skills.** Fog alone changes nothing.
 - The skills delay noticing by about a second.
-- Soldiers who already know where the player is also shoot at distances where they wouldn't notice them: at 50 m in `Layer_13`, at 100 m in `Even_55`.
+- Soldiers who already know where the player is also shoot at distances where they wouldn't notice them: at 50 m with a view distance of 13 m, at 100 m with 55 m.
 - Nobody noticed the player at 200 m, also in clear weather. So this distance says nothing about fog.
 
 ## Lightning strikes
@@ -849,12 +886,12 @@ The names are `storm_sfx_lightning_` and the name in the table. Missing values c
 
 ### An approaching storm
 
-- **Progress:** distances and spread move from their start values to those at the highest intensity, with the intensity compared with the target of the last rise. A storm with `coef` 0.3 comes just as close when it grows to its peak of 0.3. A fall keeps the scale, so the strikes move away.
+- **Progress:** distances and spread move from their start values to those at the highest intensity, with the intensity compared with the target of the last rise. A storm with a coefficient of 0.3 comes just as close when it grows to its peak of 0.3. A fall keeps the scale, so the strikes move away.
 - **Direction:** with `directionMode` 1 the strikes are on the side the wind comes from (`windDir + 180`, read at every strike, so the front turns with the wind). Below 1 m/s the strikes keep the last direction of the wind, or a random one if there was none. All slots share it, so `Approaching` and `Lethal_Rare` come from the same side. With 2 they come from `direction`. The area is `spread` degrees wide around it.
 - **Passing over:** a slot is on the side the storm comes from while it grows. If it falls after the target of its last rise (within 0.05), it has passed over the players and the strikes go to the other side, moving away as it fades. If it falls before, for example when a storm is stopped early, the front moves back on its side instead of jumping over. If it grows again, it comes from its side again. A change to a weaker storm is such a fall: the stronger storm moves on and the strikes of the weaker one stay further away. A transition that keeps the intensity makes it the new target.
 - `onApply` decides scale, side and target from `from` and `to` and stores them in the slot, with the direction for calm weather. `storm_sfx_lightning_fnc_getHeading` turns them into the direction of the moment.
 
-- **The storm preset decides** which ones it uses, see the table of the storm presets. A storm can use both presets, for example many harmless strikes and a few lethal ones.
+- **The storm decides** which ones it uses, see [Storms of the mod](#storms-of-the-mod). A storm can use both presets, for example many harmless strikes and a few lethal ones.
 - **Time:** the server decides once per second, by chance. The interval is an average, so two strikes can follow each other closely. The number of strikes is proportional to the intensity: at 0.5 the presets have one every 36 seconds.
 - **Groups:** players within the `distanceMax` of this moment of each other share their strikes. A hundred players in one place cause as many strikes as one.
 - **Place:** at a random distance between the two limits, in a random direction within the area. `distanceMin` counts for every player. `attraction` can move a strike a bit beyond `distanceMax`.
@@ -921,7 +958,7 @@ Objects that fall from the sky or fly with the wind and hit the ground near the 
 
 The names start with `storm_sfx_debris_`. `Rocks_Dangerous` and `Debris_Dangerous` do damage (1.5 and 0.7 for units, 0.4 and 0.15 for vehicles, within 3 m) and have no `distanceMin`. No storm of the mod uses them.
 
-`Hailstones` are for `Hailstorm_Severe`, on top of its small hail. By calculation, someone in the open is hit about every 7 seconds at full intensity: bruises first, and after about two minutes it gets deadly. A roof or a vehicle protects.
+`Hailstones` are for `Hailstorm` with the modifier `Severe`, on top of its small hail. By calculation, someone in the open is hit about every 7 seconds at full intensity: bruises first, and after about two minutes it gets deadly. A roof or a vehicle protects.
 
 ### Meteors
 
@@ -959,8 +996,8 @@ Meteors that break through dark clouds, for the storm `Armageddon`: larger and f
 
 - **Out of the clouds:** the game draws the trails in front of its clouds, so they would begin in the middle of the sky. A glow and a torn cloud at the start hide that (`begin`).
 - **Fire by day:** an emissive colour has a limit in the game and looks dull in daylight. So there is a second class with `_Day` at the end for the flames, with colours far above 1. `storm_sfx_debris_fnc_createSources` takes it when the aperture of the game is above 30.
-- **Haze** only on the ground (`fog_Ground_350`): the same everywhere, it hides the meteors.
-- **`Armageddon_Severe`** adds impacts within 150 m of the players every 10 seconds, and a large one within 400 m every minute that lets buildings collapse.
+- **Haze:** a view distance of 350 m. It was a fog only on the ground until #239, because one that is the same everywhere hides the meteors. How this looks now is judged with the looks at the end of 0.7.
+- **The modifier `Severe`** adds impacts within 150 m of the players every 10 seconds, and a large one within 400 m every minute that lets buildings collapse.
 - **Cost:** 2.4 ms per frame by day, 1.9 at dusk and 2.8 at night, at full intensity (2026-12-27, game in front, no vsync, airfield of Altis). There, 148 / 142 / 130 FPS became 109 / 111 / 95. Measure this only with the game in front: without the focus Arma limits itself to about 58 FPS.
 
 ### How it works
@@ -1024,7 +1061,7 @@ Leaves fall from trees near the players and sail away with the wind (#40). Effec
 
 ### Three ways to start it
 
-1. **Storm:** the storm preset forces it for its duration (slot `leaves`). Which storms do it is in the table under [More storms](#more-storms).
+1. **Storm:** the storm forces it for its duration (slot `leaves`). Which storms do it is in the table under [Storms of the mod](#storms-of-the-mod).
 2. **Background:** the server setting `storm_sfx_leaves_set_background` (off, Breeze or Storm). Leaves fall whenever the wind is above `windMin`, also without a storm.
 3. **One tree:** `storm_sfx_leaves_fnc_addTree` (public, any machine) gives one tree leaves with a preset, intensity and duration, -1 until the mission ends. `storm_sfx_leaves_fnc_removeTree` takes them away. The Eden module `storm_sfx_leaves_Tree` uses a synchronised object or the nearest plant within 15 m; the Zeus modules `..._Tree_Breeze` and `..._Tree_Storm` take the nearest plant until the mission ends. The module stays at the tree as a helper: when a Zeus deletes it, the leaves stop at once. Placing another one on the same tree takes the leaves away too. Scripts can pass a helper object of their own. A tree of a module drops leaves even if it is a palm.
 
@@ -1135,7 +1172,7 @@ Effects can ask `[unit] call storm_core_fnc_isExposed`: the unit is outside and 
 
 ## Interference
 
-Some storms disturb the compass, radios and electronic devices (#137). Effect `interference`, presets `storm_sfx_interference_Light` and `storm_sfx_interference_Heavy`. Which storms use them is in the table under [More storms](#more-storms).
+Some storms disturb the compass, radios and electronic devices (#137). Effect `interference`, presets `storm_sfx_interference_Light` and `storm_sfx_interference_Heavy`. Which storms use them is in the table under [More storms](#storms-of-the-mod).
 
 | Entry of a preset | Meaning | `Light` | `Heavy` |
 |---|---|---|---|
@@ -1199,7 +1236,7 @@ Not used on purpose:
 
 ## Storm module
 
-One module for Eden (#105) and Zeus (#103) in the addon `modules`: start or change a storm with preset, duration and intensity, or end it. It only calls the public functions.
+One module for Eden (#105) and Zeus (#103) in the addon `modules`: start or change a storm with modifiers, duration and intensity, or end it. It only calls the public functions.
 
 **Decided (Zorn, 2026-12-16):** a vanilla module, because Eden and Zeus can share it. There is no dependency on ZEN, not even an optional one.
 
@@ -1218,16 +1255,19 @@ One module for Eden (#105) and Zeus (#103) in the addon `modules`: start or chan
 - Two modules without triggers both run at mission start, in no fixed order. Use triggers instead.
 - The game calls the same event for a moved module as for changed attributes. The message only comes back if the attributes or the start weather have changed.
 - A storm that can't be found, for example because its mod isn't loaded, stays in the attributes and is marked in the list.
-- The tooltip of a storm in the list says what it is like (`description` of the preset), and its class name.
+- The tooltip of a storm in the list says what it is like (its `description`), and its class name.
 - The dialog remembers the last input of this Zeus until the mission ends. Duration is up to an hour in both, scripts can use more.
+- **Modifiers:** a list with a check mark per modifier of the chosen storm, in the order of the config. It scrolls, and it is filled again when the storm changes. Eden saves the names as one text, separated by commas. There is no coefficient, that needs a script.
 - Weather, fog, AI skill and lightning each have a list to use another effect preset than the storm does. "As in the storm" is the default. Presets from the modules below come first in the list.
+- **View distance** in metres. Empty: the value of the storm with its modifiers. An input that can't be used is ignored: Eden shows a message, Zeus asks before the start, the mission writes a log line.
+- The four lists and the view distance are one unnamed modifier after the chosen ones, so they win.
 
 ## Modules for effect presets
 
 Eden modules that make an own effect preset without editing `description.ext` (#107), in the addon `modules`. There is one module type per effect, because the values differ: `storm_modules_Preset_Weather`, `_Fog`, `_AiSkill` and `_Lightning`. Each has a name, a preset to start from and the values to change.
 
 - **Empty fields** keep the value of the preset it starts from. That is why the values are text fields and not sliders: a slider always has a value.
-- **Use:** choose the preset in a storm module, as Zeus, or in the fourth argument of `storm_core_fnc_request`.
+- **Use:** choose the preset in a storm module, as Zeus, or in an unnamed [modifier](#modifiers) of `storm_core_fnc_request`.
 - **Third source:** `storm_core_fnc_addEffectPreset` adds the preset on the server, `storm_core_fnc_loadClass` finds it after mission and mod config. Scripts can use the function too.
 - **Names** follow the rules of class names. A name that a preset in the config or another module already has is rejected, so a module never replaces anything. A preset can't change afterwards.
 - **Checks:** each attribute of a module class names the entry of the preset (`storm_modules_entry`). Type and limits come from the effect ([Types and limits of the values](#types-and-limits-of-the-values)). A value that isn't a number or doesn't fit is ignored with a log line, and the preset it starts from counts. In the editor a message shows the same. A comma works as decimal point.
@@ -1262,7 +1302,7 @@ A scenario that ships with the mod. A mission maker starts it, builds a storm in
 ```mermaid
 flowchart LR
     A[Start the editor scenario] --> B[Choose a base storm]
-    B --> C[Change presets, coef and values]
+    B --> C[Change effect presets, coefficients and values]
     C -->|Live, after about 3 s| D[Storm in the game]
     D --> C
     C --> E[Save in the profile]
@@ -1300,7 +1340,7 @@ class CfgStorm_Effects {
     };
     class fog {
         class entries {
-            ENTRY_NUMBER_LOG(visibility,0.5,5000,0.5,"m"); // fine steps for small values in the editor
+            ENTRY_NUMBER_LOG(viewDistance,0.5,5000,0.5,"m"); // fine steps for small values in the editor
         };
     };
     class sound {
@@ -1375,21 +1415,20 @@ The editor builds on the [third source](#modules-for-effect-presets):
 
 - **Effect presets:** a preset added with `storm_core_fnc_addEffectPreset` can't change afterwards, and its name can't be used again. So every change in the editor adds a new preset under a new name, starting from the preset the editor started from, and the next request uses it:
 
-  | Fog density in the editor | Preset added | Used by the request |
+  | Interval of a particle preset in the editor | Preset added | Used by the request |
   |---|---|---|
-  | 0.4 | `storm_dev_editor_1_fog` | `storm_dev_editor_1_fog` |
-  | 0.5 | `storm_dev_editor_2_fog` | `storm_dev_editor_2_fog` |
+  | 0.4 | `storm_dev_editor_1_particle_0` | `storm_dev_editor_1_particle_0` |
+  | 0.5 | `storm_dev_editor_2_particle_0` | `storm_dev_editor_2_particle_0` |
 
   The player never sees these names; the export uses the name they gave the storm. The old presets stay until the mission ends, which doesn't matter in singleplayer. `core` needs no change for this.
-- **Presets of a storm:** the fourth argument of `storm_core_fnc_request` replaces the effect presets of the base storm and adds effects that aren't in it.
-- **Storm presets without config:** `storm_core_fnc_addStormPreset` is the counterpart of `addEffectPreset` for storms: name, storm to start from, per effect the presets and/or `coef`, and a display name. Effects that aren't in the storm are added, an empty list takes one out. `coef` goes from 0 to 2. The same rules as for effect presets apply: only the server adds them, a name is used once, the preset can't change afterwards. `storm_core_fnc_loadClass` finds them after mission and mod config, `storm_core_fnc_listPresets` lists them, and the list (`storm_core_addedStorms`) is public for Zeus. Only the server reads storm presets, so the state doesn't carry them. The editor adds a storm preset per change, like the effect presets, and sends only `[name, duration, intensity]`.
+- **Storms without config:** `storm_core_fnc_addStorm` is the counterpart of `addEffectPreset` for storms: name, storm to start from, changes, and a display name. The changes are the same as in an unnamed [modifier](#modifiers). The same rules as for effect presets apply: only the server adds them, a name is used once, the storm can't change afterwards. `storm_core_fnc_loadClass` finds them after mission and mod config, `storm_core_fnc_listPresets` lists them, and the list (`storm_core_addedStorms`) is public for Zeus. Only the server reads storms, so the state doesn't carry them. The editor adds a storm per change and sends only `[name, duration, intensity]`. It only needs an effect preset of its own for changed values in a list, like `particles[]`.
 
 ### Dialog
 
 | Area | Content |
 |---|---|
 | Storm | Base storm, name, intensity, duration. Start, Apply, Stop, a "Live" checkbox, status, warnings from `storm_core_fnc_getWarnings`. Weather before the storm: choose a template from the config, take the current weather, reset |
-| Effects | Effect types with `coef` and the number of changed values. Per type: choose presets (exclusive: one, stackable: a list), `coef`, and the values of the selected preset with slider and reset. The tooltip has the limits and the value of the preset |
+| Effects | Effects with their coefficient and the number of changed values. Per effect: choose presets (exclusive: one, stackable: a list, post-processing: one per type), the coefficient, and the values of the selected preset with slider and reset. The tooltip has the limits and the value in the base storm |
 | Time and place | Date, time of day, quick picks from the config (dawn, noon, evening, night). Teleport to points from the config or to a map click. Change the terrain |
 | Library | Presets saved in the profile, import and export |
 
@@ -1453,18 +1492,18 @@ The editor knows no effect, preset or place by name. Everything comes from confi
 |---|---|---|
 | Effect | `CfgStorm_Effects`, with `class entries`, optionally `displayName` | An effect of its own, its controls built from `entries`. Without `displayName` its name is the class name |
 | Effect preset | `CfgStorm_EffectPresets`, `scope = 2` | In the preset choice of its effect |
-| Storm | `CfgStorm_Presets`, `scope = 2` | In the list of base storms |
+| Storm | `CfgStorms`, `scope = 2` | In the list of base storms. Without its modifiers |
 | Teleport point | `CfgStorm_Editor >> Spots >> <worldName>` | In the list of its terrain |
 | Weather template, time quick pick | `CfgStorm_Editor >> Weather`, `>> Times` | In their lists |
 | Terrain | Its `worldName` | In the terrain list, with or without spots |
 
 Not config:
 - **A new kind of value** beyond the types above needs code in the dialog.
-- **Presets of a mission:** the editor runs as its own scenario and only reads the mod's config. A mission maker gets them in through the import instead: in their mission they run `[preset] call storm_dev_fnc_editor_exportPreset` in the debug console. It copies the storm as editor text to the clipboard, with each effect preset resolved to the nearest preset of a mod and the values that differ from it. The editor imports that text into the library.
+- **Presets of a mission:** the editor runs as its own scenario and only reads the mod's config. A mission maker gets them in through the import instead: in their mission they run `[storm] call storm_dev_fnc_editor_exportPreset` in the debug console. It copies the storm as editor text to the clipboard, with each effect preset resolved to the nearest preset of a mod and the values that differ from it. The editor imports that text into the library.
 
 ### Library
 
-- Stored in `profileNamespace` under `storm_dev_editor_presets`. Each entry has the name, the base storm, the presets and `coef` per effect, the changed values, the save date and a format version. `saveProfileNamespace` runs after every change.
+- Stored in `profileNamespace` under `storm_dev_editor_presets`. Each entry has the name, the base storm, the presets and the coefficient per effect, the changed values, the save date and a format version. `saveProfileNamespace` runs after every change.
 - No migration while STORM is in alpha and beta: an entry or editor text of another format version is not loaded, with a message that names it. Entries that no longer fit the definitions, for example after a renamed entry, are loaded without the values that don't fit, with a message that names them.
 - Actions: new, save, load, rename, duplicate, delete, import, export one, export all. Delete asks first, and so does a save that would replace another entry of the same name. To keep the old entry, change the name in the storm area before saving.
 - Two export formats:
@@ -1476,26 +1515,28 @@ Not config:
 
 ```cpp
 class CfgStorm_EffectPresets {
-    import storm_fx_weather_Sandstorm from CfgStorm_EffectPresets;
+    import storm_fx_particle_Dust_35 from CfgStorm_EffectPresets;
 
-    class custom_MySandstorm_Sandstorm: storm_fx_weather_Sandstorm {
-        overcast = 0.75;
+    class custom_MySandstorm_fx_particle_Dust_35: storm_fx_particle_Dust_35 {
+        interval = 0.02;
     };
 };
 
-class CfgStorm_Presets {
-    import storm_presets_Sandstorm from CfgStorm_Presets;
+class CfgStorms {
+    import Sandstorm from CfgStorms;
 
-    class custom_MySandstorm: storm_presets_Sandstorm {
+    class custom_MySandstorm: Sandstorm {
         displayName = "My sandstorm";
-        class weather: weather { presets[] = {"custom_MySandstorm_Sandstorm"}; };
-        class ai_skill: ai_skill { coef = 0.6; };
+        ai_skill_coef = 0.6;
+        fog_viewDistance = 60;
+        particles[] = {"custom_MySandstorm_fx_particle_Dust_35", "storm_fx_particle_SandBands"};
+        weather_overcast = 0.75;
     };
 };
 ```
 
 - Only changed values are written. Everything else is inherited, so later fixes in the mod's presets still reach the mission.
-- The storm inherits from its base storm. An effect is only listed if its presets or `coef` differ from the base.
+- The storm inherits from its base storm, and only what differs from it is written. A changed value is an entry of the storm. Only in a list does it need an effect preset of its own.
 - Class names: a prefix the mission maker can change (default `custom_`), the storm's name reduced to letters and digits, and for effect presets the name of the preset appended.
 - "Export all" imports each class only once, because a second `import` of the same class gives a warning (see [Presets in missions](#presets-in-missions)).
 - The same function can give the preset modules their missing export to config text.
@@ -1503,7 +1544,7 @@ class CfgStorm_Presets {
 ### Order of work
 
 1. Types and limits in `CfgStorm_Effects` for all effects, in one change. `storm_core_fnc_addEffectPreset` checks them instead of comparing with the mod's presets, the preset modules read them instead of `storm_modules_range`, `autotest` checks the mod's presets against them. Done.
-2. Storm presets without config in `core` (`coef` per effect). Done.
+2. Storms without config in `core`. Done.
 3. Addon, Altis scenario, action, dialog with the storm area. Done, without the weather before the storm: its templates are config of `CfgStorm_Editor`, so they come with step 6.
 4. Effects area. Done. Warnings still use the values of the presets, not the changed ones.
 5. Library, config export, import of editor text. Done. Not yet: the export for the preset modules (#107).
@@ -1518,11 +1559,11 @@ class CfgStorm_Presets {
 
 ## Feedback scenario
 
-A scenario that ships with the mod, for players and developers. A list shows every storm preset of the loaded mods with its last rating. The scenario plays one of them or all of them, and after each storm a dialog asks for a rating.
+A scenario that ships with the mod, for players and developers. A list shows every storm of the loaded mods with its last rating. The scenario plays one of them or all of them, and after each storm a dialog asks for a rating.
 
 - In the addon `dev`, functions `storm_dev_fnc_feedback_*`, built like the editor: the mission holds only the player unit, calls `storm_dev_fnc_feedback_run` and turns on ACE Weather (`cba_settings.sqf`). All logic is in the addon. It uses the list of terrains of the editor.
 - **One mission for both:** `hemtt launch feedback` opens the folder `addons/dev/missions/StormFeedback.Altis` in the Eden editor and starts the preview by itself (`init3DEN.sqf`). The scenario from the list runs the same folder out of the PBO.
-- The storms come from `CfgStorm_Presets`, so new ones take part by themselves.
+- The storms come from `CfgStorms`, so new ones take part by themselves. They are played without modifiers.
 - **Time of day and clouds** are in the list. The game has no screen for mission parameters in singleplayer. They are kept in `uiNamespace`, so they stay when another terrain is loaded.
 - **Terrain:** changes like in the editor (`playScriptedMission`). The places (field, town, forest and so on) are searched at the start, so no terrain needs config. The new mission has no `cba_settings.sqf`: with ACE Weather turned off in the settings of the player there is no temperature.
 - **Ratings** are saved in the profile (`storm_dev_feedback_ratings`) and written to the RPT, where `tools\feedback-report.ps1` reads them.

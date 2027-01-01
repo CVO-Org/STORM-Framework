@@ -8,6 +8,7 @@ class CfgStorm_Effects {
         onApply = QFUNC(applyExposure);
         onUpdate = QFUNC(applyExposure);
         onRemove = QFUNC(removeExposure);
+        property = "exposure";
         slot = "exposure";
 
         class entries {
@@ -19,6 +20,8 @@ class CfgStorm_Effects {
         runOn = "client";
         onApply = QFUNC(apply);
         onRemove = QFUNC(remove);
+        property = "postProcessing";
+        types[] = {"colorCorrections", "filmGrain", "blur"};
 
         // one list for all types: each preset only has the entries of its type
         class entries {

@@ -22,17 +22,23 @@ params ["_button"];
 private _display = ctrlParent _button;
 private _preset = _display displayCtrl IDC_STORM_PRESET;
 
+(["fog", "viewDistance", LLSTRING(value_ViewDistance), ctrlText (_display displayCtrl IDC_STORM_VIEW_DISTANCE)] call FUNC(readNumber)) params ["_viewDistance", "_problem"];
+
 private _input = [
     lbCurSel (_display displayCtrl IDC_STORM_ACTION) isEqualTo 1,
     _preset lbData lbCurSel _preset,
     round (sliderPosition (_display displayCtrl IDC_STORM_DURATION) * 60),
     sliderPosition (_display displayCtrl IDC_STORM_INTENSITY) / 100,
-    (STORM_EFFECTS apply {
-        private _combo = _display displayCtrl (_x select 2);
-        _combo lbData lbCurSel _combo
-    }) - [""]
+    [
+        [_display displayCtrl IDC_STORM_MODIFIERS] call FUNC(readModifiers),
+        STORM_EFFECTS apply {
+            private _combo = _display displayCtrl (_x select 2);
+            _combo lbData lbCurSel _combo
+        },
+        _viewDistance
+    ] call FUNC(joinModifiers)
 ];
-_input params ["_stop", "_name", "_duration", "_intensity", "_effectPresets"];
+_input params ["_stop", "_name", "_duration", "_intensity", "_modifiers"];
 
 private _fnc_finish = {
     params ["_display", "_input"];
@@ -41,7 +47,8 @@ private _fnc_finish = {
     _display closeDisplay 1;
 };
 
-private _warnings = if ( _stop ) then { [] } else { [_name, _duration, _intensity, overcast, _effectPresets] call EFUNC(core,getWarnings) };
+private _warnings = if ( _stop ) then { [] } else { [_name, _duration, _intensity, overcast, _modifiers] call EFUNC(core,getWarnings) };
+if ( !_stop && { _problem isNotEqualTo "" } ) then { _warnings = [_problem] + _warnings };
 
 if ( _warnings isEqualTo [] ) exitWith {
     [_display, _input] call _fnc_finish;

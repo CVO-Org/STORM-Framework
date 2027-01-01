@@ -39,7 +39,7 @@ private _fnc_score = {
     [str _score, "-"] select (_score < 0)
 };
 
-private _names = createHashMapFromArray ((["CfgStorm_Presets"] call EFUNC(core,listPresets)) apply { [toLowerANSI (_x select 0), _x select 1] });
+private _names = createHashMapFromArray ((["CfgStorms"] call EFUNC(core,listPresets)) apply { [toLowerANSI (_x select 0), _x select 1] });
 private _presets = keys GVAR(feedback_ratings);
 _presets sort true;
 

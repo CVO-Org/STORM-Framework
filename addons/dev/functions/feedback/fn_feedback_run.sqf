@@ -60,8 +60,8 @@ call FUNC(feedback_spots);
 call FUNC(feedback_actions);
 call FUNC(feedback_hud);
 
-// every storm preset of the loaded mods
-GVAR(feedback_presets) = ["CfgStorm_Presets"] call EFUNC(core,listPresets);
+// every storm of the loaded mods
+GVAR(feedback_presets) = ["CfgStorms"] call EFUNC(core,listPresets);
 if ( GVAR(feedback_selftest) ) then { GVAR(feedback_presets) resize (2 min count GVAR(feedback_presets)) };
 
 private _profile = str (profileNamespace getVariable ["storm_dev_feedback_ratings", ""]);

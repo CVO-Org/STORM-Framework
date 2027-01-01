@@ -114,7 +114,7 @@ visibility_fnc_place = {
 
     [_prefix + "clear"] call pictures_fnc_shot;
 
-    // the presets of the mod, with its correction for the terrain
+    // the fog of the mod, with its correction for the terrain
     {
         _x params ["_storm", "_intensity"];
         ["shots_" + _storm, 0, _intensity] call storm_core_fnc_request;
@@ -151,7 +151,8 @@ visibility_fnc_place = {
     // whole storms, as players see them
     {
         _x params ["_storm", "_intensity"];
-        ["storm_presets_" + _storm, 0, _intensity] call storm_core_fnc_request;
+        private _parts = _storm splitString "+";
+        [_parts select 0, 0, _intensity, _parts select [1, count _parts]] call storm_core_fnc_request;
         // until the particles are there
         uiSleep 20;
         for "_i" from 1 to STORM_SHOTS do {
@@ -162,7 +163,7 @@ visibility_fnc_place = {
         0 setFog 0;
         uiSleep 12;
     } forEach ([[
-        ["Sandstorm", 1], ["Sandstorm_Light", 1], ["SnowStorm", 1], ["SnowStorm_lessFog", 1], ["SnowStorm_Bleak", 1]
+        ["Sandstorm", 1], ["Sandstorm+LessFog", 1], ["Snowstorm", 1], ["Snowstorm+LessFog", 1], ["Snowstorm+Bleak", 1]
     ], { format ["%1_%2", _x select 0, 100 * (_x select 1)] }] call pictures_fnc_only);
 
     { deleteVehicle _x } forEach _objects;

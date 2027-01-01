@@ -12,7 +12,7 @@
 * "-" everywhere means: no answer. Escape doesn't close it, one of the buttons does.
 *
 * Arguments:
-* 0: Storm preset <STRING>
+* 0: Storm <STRING>
 * 1: Its display name <STRING>
 * 2: Only change the last rating, without the storm <BOOL> (default: false)
 *
@@ -20,7 +20,7 @@
 * "save", "repeat", "skip" or "quit" <STRING>
 *
 * Example:
-* ["storm_presets_Sandstorm", "Sandstorm"] call storm_dev_fnc_feedback_dialog;
+* ["Sandstorm", "Sandstorm"] call storm_dev_fnc_feedback_dialog;
 *
 * Public: No
 */

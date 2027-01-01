@@ -19,3 +19,10 @@
 #define FOG_RANGE (exp 4 - 1)
 // metres, the same as no fog
 #define FOG_CLEAR 20000
+
+
+// Storms
+// the highest coefficient of an effect or a modifier
+#define COEF_MAX 1.5
+// what a storm has besides the properties of its effects
+#define STORM_META ["classname", "scope", "displayname", "description", "modifiers", "addedfrom", "index"]

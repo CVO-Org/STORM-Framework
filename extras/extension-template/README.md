@@ -7,7 +7,7 @@ This folder is a small, complete Arma 3 mod. It brings one storm of its own, the
 ## What you need
 - Arma 3, and these mods from the Steam Workshop: [CBA_A3](https://steamcommunity.com/sharedfiles/filedetails/?id=450814997), [ACE3](https://steamcommunity.com/sharedfiles/filedetails/?id=463939057) and [STORM Framework (DEV)](https://steamcommunity.com/sharedfiles/filedetails/?id=3820802190).
 
-  **STORM has to be newer than v0.6.0-beta.1.** That version still has the old names of some effects, so the template doesn't work with it. Look at the [releases of STORM](https://github.com/CVO-Org/STORM-Framework/releases) to see if there is a newer one.
+  **STORM has to be newer than v0.6.0-beta.1.** That version still writes storms in another way, so the template doesn't work with it. Look at the [releases of STORM](https://github.com/CVO-Org/STORM-Framework/releases) to see if there is a newer one.
 - [HEMTT](https://hemtt.dev), the program that builds the mod. Press the Windows key, type `powershell`, press Enter, and run:
 
   ```powershell
@@ -49,7 +49,7 @@ Your storms are also in the lists of the STORM modules, for Zeus and in the Eden
 After a change in a config file, close the game and start `launch.bat` again.
 
 ## Step 5: Make it your storm
-Open `addons\storms\CfgStorm_Presets.hpp`. A storm is a list of parts, called effect presets. Every part is one file in the folder `effects`, with an explanation next to each value:
+Open `addons\storms\CfgStorms.hpp`. A storm is made of parts, called effect presets, with one line for each effect. Every part is one file in the folder `effects`, with an explanation next to each value:
 
 | File in `addons\storms` | What it changes |
 |---|---|
@@ -71,9 +71,16 @@ Good to know:
 - **Intensity:** all values are those of the full storm. At half intensity, the storm is half way between the normal weather and your values.
 
 ### Add a second storm
-1. In `CfgStorm_Presets.hpp`, copy `mytag_storm_RedDust` with everything between its `{` and `};`, and give the copy a new class name, a new `displayName` and a new `description`. That is the name in the lists of the modules, and the text that appears when you hold the mouse over it.
-2. Do the same with the presets in `effects` that should be different, and put their new names into the lists of your new storm.
+1. In `CfgStorms.hpp`, copy `mytag_storm_RedDust` with everything between its `{` and `};`, and give the copy a new class name, a new `displayName` and a new `description`. That is the name in the lists of the modules, and the text that appears when you hold the mouse over it.
+2. Do the same with the presets in `effects` that should be different, and put their new names into your new storm.
 3. Add a line for the storm in `.hemtt\missions\test.Altis\initPlayerLocal.sqf`, so that you can start it in the test mission.
+
+### Add a modifier
+A modifier changes a few things of a storm, for example its colour or how far you see. You can switch it on in the lists of the modules, also several together.
+1. In `CfgStorms.hpp`, look at the class `Light` in `class modifiers`. Copy it and give the copy a new class name, a new `displayName` and a new `description`.
+2. Write only the lines that should be different from the storm.
+
+You can also add a modifier to a storm of STORM: write `class Sandstorm { class modifiers { ... }; };` next to your storm, and add `"storm_presets"` to `requiredAddons[]` in `config.cpp`.
 
 ### Add your own sound
 1. Save it as `.ogg` with one channel (mono), for example with [Audacity](https://www.audacityteam.org/), in `addons\storms\data`.
@@ -87,13 +94,14 @@ STORM gets new effects from time to time. All work the same way:
 1. Look for the addon of the effect in the [addons of STORM](https://github.com/CVO-Org/STORM-Framework/tree/main/addons). Its file `CfgStorm.hpp` shows the name of the effect, the base class and all values. `GVAR(base)` in the addon `sfx_interference` is `storm_sfx_interference_base`.
 2. In `config.cpp`, add the addon to `requiredAddons[]`, for example `"storm_sfx_interference"`.
 3. Make a new file in `effects`, like the others, and add an `#include` line for it in `config.cpp`.
-4. Add a class with the name of the effect to your storm in `CfgStorm_Presets.hpp`.
+4. Add a line for the effect to your storm in `CfgStorms.hpp`. Its name there is the entry `property` of the effect, in the same `CfgStorm.hpp`. With `stackable = 1` it takes a list, for example `debris[] = {"..."};`.
 
 ## Step 6: Start the storm in a mission
 With the modules of STORM in Zeus or in the Eden editor, or with a script:
 
 ```sqf
 ["mytag_storm_RedDust", 600, 0.8] call storm_core_fnc_request;  // storm, seconds until it is there, intensity 0 to 1
+["mytag_storm_RedDust", 600, 1, ["Light"]] call storm_core_fnc_request;    // the same with a modifier
 [600] call storm_core_fnc_stop;                                 // end it within 10 minutes
 ```
 

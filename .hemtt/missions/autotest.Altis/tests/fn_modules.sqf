@@ -26,6 +26,8 @@
 #define IDC_DURATION_EDIT 58104
 #define IDC_INTENSITY 58105
 #define IDC_INTENSITY_EDIT 58106
+#define IDC_MODIFIERS 58111
+#define IDC_VIEW_DISTANCE 58112
 
 // the message of BIS_fnc_guiMessage
 #define MESSAGE (uiNamespace getVariable ["RscDisplayCommonMessage_display", displayNull])
@@ -46,10 +48,10 @@
         {
             private _control = getText (_config >> "Attributes" >> _x >> "control");
             ["control of " + _x, isClass (configFile >> "Cfg3DEN" >> "Attributes" >> _control)] call autotest_fnc_check;
-        } forEach ["Action", "Preset", "Duration", "Intensity"];
+        } forEach ["Action", "Preset", "Modifiers", "Duration", "Intensity", "ViewDistance"];
 
         private _default = call compile getText (_config >> "Attributes" >> "Preset" >> "defaultValue");
-        ["the default is the first storm of the list", _default, (["CfgStorm_Presets"] call storm_core_fnc_listPresets) select 0 select 0] call autotest_fnc_checkEqual;
+        ["the default is the first storm of the list", _default, (["CfgStorms"] call storm_core_fnc_listPresets) select 0 select 0] call autotest_fnc_checkEqual;
     }],
 
     ["Module from Eden without a trigger", {
@@ -57,7 +59,7 @@
 
         private _logic = [["START", "fake_Sand", 5, 0.8]] call autotest_helper_fnc_createModule;
         ["storm starts", [{ !isNil "storm_core_state" }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
-        ["preset", storm_core_state get "preset", "fake_Sand"] call autotest_fnc_checkEqual;
+        ["preset", storm_core_state get "storm", "fake_Sand"] call autotest_fnc_checkEqual;
         ["intensity", ((storm_core_state get "slots") get SLOT_A) select 3, 0.8] call autotest_fnc_checkEqual;
         private _duration = (storm_core_state get "timeEnd") - (storm_core_state get "timeStart");
         ["duration in seconds", abs (_duration - 5) < 0.01, _duration] call autotest_fnc_check;
@@ -68,11 +70,56 @@
         deleteVehicle _logic;
     }],
 
+    ["Module from Eden with modifiers", {
+        private _revision = storm_core_revision;
+        private _logic = [["START", "fake_Sand", 0, 1, "full, NoAll"]] call autotest_helper_fnc_createModule;
+        ["request arrives", [{ storm_core_revision > (_this select 0) }, 10, [_revision]] call autotest_fnc_waitFor] call autotest_fnc_check;
+        private _slots = storm_core_state get "slots";
+        ["coefficient of the modifier", (_slots get "autotest_excl") select 3, 1] call autotest_fnc_checkEqual;
+        ["the other one takes an effect out", (_slots getOrDefault ["autotest_all_all_A", [0, 0, 0, 0]]) select 3, 0] call autotest_fnc_checkEqual;
+        deleteVehicle _logic;
+    }],
+
     ["A second module ends the storm", {
         private _logic = [["STOP", "fake_Sand", 1, 1]] call autotest_helper_fnc_createModule;
-        ["stop arrives", [{ isNil "storm_core_state" || { (storm_core_state get "preset") isEqualTo "" } }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["stop arrives", [{ isNil "storm_core_state" || { (storm_core_state get "storm") isEqualTo "" } }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
         [5] call autotest_helper_fnc_checkClean;
         deleteVehicle _logic;
+    }],
+
+    ["View distance of a module", {
+        private _fnc_read = { ["fog", "viewDistance", "View distance", _this] call storm_modules_fnc_readNumber };
+        ["numbers and an empty field", ["60", " 60,5 ", ""] apply { _x call _fnc_read }, [[60, ""], [60.5, ""], ["", ""]]] call autotest_fnc_checkEqual;
+        {
+            (_x call _fnc_read) params ["_number", "_problem"];
+            [format ["'%1' is ignored with a text", _x], [_number, _x in _problem], ["", true]] call autotest_fnc_checkEqual;
+        } forEach ["abc", "0", "-5", "6000"];
+
+        // what the storm makes of it: the field wins over the modifier and over the list of fog presets
+        {
+            _x params ["_text", "_effectPresets", "_viewDistance", "_expected"];
+            private _modifiers = [["LessFog"], _effectPresets, _viewDistance] call storm_modules_fnc_joinModifiers;
+            private _fog = ((["Sandstorm", _modifiers] call storm_core_fnc_getStormSlots) getOrDefault ["fog", ["", ""]]) select 1;
+            [_text, (["CfgStorm_EffectPresets", _fog] call storm_core_fnc_loadClass) getOrDefault ["viewdistance", -1], _expected] call autotest_fnc_checkEqual;
+        } forEach [
+            ["empty: the value of LessFog", ["", "", "", ""], "", 100],
+            ["filled in: it wins over LessFog", ["", "", "", ""], 60, 60],
+            ["also over a fog preset", ["", "fogtest_fx_13", "", ""], 60, 60]
+        ];
+
+        // an unknown storm: the request is only read here, core rejects it
+        private _handler = ["storm_core_request", { autotest_modules_request = _this }] call CBA_fnc_addEventHandler;
+        {
+            _x params ["_text", "_expected"];
+            autotest_modules_request = nil;
+            private _logic = [["START", "autotest_noStorm", 0, 1, "Red", _text]] call autotest_helper_fnc_createModule;
+            ["request arrives", [{ !isNil "autotest_modules_request" }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+            private _modifiers = (missionNamespace getVariable ["autotest_modules_request", [0, 0, 0, []]]) select 3;
+            [format ["modifiers with '%1'", _text], _modifiers apply { if ( _x isEqualType "" ) then { _x } else { _x get "fog_viewDistance" } }, _expected] call autotest_fnc_checkEqual;
+            deleteVehicle _logic;
+        } forEach [["77", ["Red", 77]], ["abc", ["Red"]], ["", ["Red"]]];
+        ["storm_core_request", _handler] call CBA_fnc_removeEventHandler;
+        autotest_modules_request = nil;
     }],
 
     ["Module without attributes does nothing", {
@@ -106,7 +153,7 @@
 
         autotest_triggerStart = true;
         ["the first trigger starts the storm", [{ !isNil "storm_core_state" }, 15] call autotest_fnc_waitFor] call autotest_fnc_check;
-        ["preset", (missionNamespace getVariable ["storm_core_state", createHashMap]) get "preset", "fake_Sand"] call autotest_fnc_checkEqual;
+        ["preset", (missionNamespace getVariable ["storm_core_state", createHashMap]) get "storm", "fake_Sand"] call autotest_fnc_checkEqual;
 
         autotest_triggerStart = false;
         uiSleep 5;
@@ -143,7 +190,7 @@
         private _combo = _display displayCtrl IDC_PRESET;
         private _entries = [];
         for "_i" from 0 to (lbSize _combo - 1) do { _entries pushBack [_combo lbData _i, _combo lbText _i] };
-        ["same list as core", _entries, ["CfgStorm_Presets"] call storm_core_fnc_listPresets] call autotest_fnc_checkEqual;
+        ["same list as core", _entries, ["CfgStorms"] call storm_core_fnc_listPresets] call autotest_fnc_checkEqual;
         ["storm of the mission with its display name", ["autotest_storm_A", "Storm A"] in _entries] call autotest_fnc_check;
         ["no base class", _entries findIf { (_x select 0) == "autotest_storm_base" }, -1] call autotest_fnc_checkEqual;
         private _wrong = [];
@@ -151,7 +198,7 @@
             private _name = _combo lbData _i;
             private _lines = (_combo lbTooltip _i) splitString toString [10];
             // the storms of the mod also say what they are like
-            private _isOurs = (_name select [0, 14]) == "storm_presets_";
+            private _isOurs = "storm_presets" in configSourceAddonList (configFile >> "CfgStorms" >> _name);
             if ( (_lines param [count _lines - 1, ""]) isNotEqualTo _name || { _isOurs && { count _lines < 2 } } ) then { _wrong pushBack [_name, _lines] };
         };
         ["tooltip: description and class name", _wrong, []] call autotest_fnc_checkEqual;
@@ -188,16 +235,36 @@
         ["last storm is selected", _combo lbData lbCurSel _combo, "fake_Sand"] call autotest_fnc_checkEqual;
         ["unknown storm is marked", (_combo lbText lbCurSel _combo) isNotEqualTo "fake_Sand"] call autotest_fnc_check;
 
+        // the check marks follow the storm
+        private _list = _display displayCtrl IDC_MODIFIERS;
+        private _modifiers = [];
+        for "_i" from 0 to (lbSize _list - 1) do { _modifiers pushBack [_list lbData _i, _list lbText _i] };
+        ["modifiers of the storm", _modifiers, [["Full", "Fake Full"], ["NoAll", "Fake NoAll"]]] call autotest_fnc_checkEqual;
+        ["none is chosen", [_list] call storm_modules_fnc_readModifiers, []] call autotest_fnc_checkEqual;
+        [_list, 0] call storm_modules_fnc_checkModifier;
+        [_list, 1] call storm_modules_fnc_checkModifier;
+        ["both are chosen", [_list] call storm_modules_fnc_readModifiers, ["Full", "NoAll"]] call autotest_fnc_checkEqual;
+        [_list, 1] call storm_modules_fnc_checkModifier;
+        ["the second one is off again", [_list] call storm_modules_fnc_readModifiers, ["Full"]] call autotest_fnc_checkEqual;
+        private _storm = lbCurSel _combo;
+        _combo lbSetCurSel 0;
+        ["another storm has other modifiers", [_list] call storm_modules_fnc_readModifiers, []] call autotest_fnc_checkEqual;
+        _combo lbSetCurSel _storm;
+        ["and they are off when it comes back", [_list] call storm_modules_fnc_readModifiers, []] call autotest_fnc_checkEqual;
+        [_list, 0] call storm_modules_fnc_checkModifier;
+
         (_display displayCtrl IDC_DURATION) sliderSetPosition 2;
         (_display displayCtrl IDC_INTENSITY) sliderSetPosition 60;
         (_display displayCtrl IDC_OK) ctrlActivate true;
 
         ["storm starts", [{ !isNil "storm_core_state" }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
-        ["preset", storm_core_state get "preset", "fake_Sand"] call autotest_fnc_checkEqual;
+        ["preset", storm_core_state get "storm", "fake_Sand"] call autotest_fnc_checkEqual;
         private _duration = (storm_core_state get "timeEnd") - (storm_core_state get "timeStart");
         ["2 minutes", abs (_duration - 120) < 0.1, _duration] call autotest_fnc_check;
         private _to = ((storm_core_state get "slots") get SLOT_A) select 3;
         ["60 percent", abs (_to - 0.6) < 0.001, _to] call autotest_fnc_check;
+        _to = ((storm_core_state get "slots") get "autotest_excl") select 3;
+        ["modifier: no coefficient of 0.5 any more", abs (_to - 0.6) < 0.001, _to] call autotest_fnc_check;
         ["dialog is closed", [{ isNull _display }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["the module is gone", [{ isNull _logic }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
     }],
@@ -207,10 +274,11 @@
         private _logic = [] call autotest_helper_fnc_createModule;
         private _display = [_logic] call autotest_helper_fnc_openDialog;
         ["remembers the duration", sliderPosition (_display displayCtrl IDC_DURATION), 2] call autotest_fnc_checkEqual;
+        ["remembers the modifiers", [_display displayCtrl IDC_MODIFIERS] call storm_modules_fnc_readModifiers, ["Full"]] call autotest_fnc_checkEqual;
 
         (_display displayCtrl IDC_ACTION) lbSetCurSel 1;
         [_display] call storm_modules_fnc_zeusUpdate;
-        ["storm and intensity are off", [IDC_PRESET, IDC_INTENSITY, IDC_INTENSITY_EDIT] apply { ctrlEnabled (_display displayCtrl _x) }, [false, false, false]] call autotest_fnc_checkEqual;
+        ["storm, modifiers, view distance and intensity are off", [IDC_PRESET, IDC_MODIFIERS, IDC_VIEW_DISTANCE, IDC_INTENSITY, IDC_INTENSITY_EDIT] apply { ctrlEnabled (_display displayCtrl _x) }, [false, false, false, false, false]] call autotest_fnc_checkEqual;
         ["duration is on", ctrlEnabled (_display displayCtrl IDC_DURATION)] call autotest_fnc_check;
 
         (_display displayCtrl IDC_DURATION) sliderSetPosition 0;
@@ -224,6 +292,7 @@
         call autotest_helper_fnc_fakeEffects;
         autotest_fnc_fakeWarnings = { params ["", "_target", "_duration"]; [[], [format ["Warning %1 %2", _target, _duration]]] select (_duration < 600) };
         (storm_core_classCache get "cfgstorm_effects/autotest_server") set ["getwarnings", "autotest_fnc_fakeWarnings"];
+        ["a modifier changes the warning", ["fake_Sand", 60, 0.5, overcast, ["Full"]] call storm_core_fnc_getWarnings, ["Warning 0.5 60"]] call autotest_fnc_checkEqual;
         storm_modules_lastInput = [false, "fake_Sand", 60, 0.5];
 
         private _logic = [] call autotest_helper_fnc_createModule;
@@ -259,13 +328,27 @@
         storm_modules_lastInput = [false, "fake_Sand", 600, 0.5];
         private _revision = storm_core_revision;
         private _display = [[] call autotest_helper_fnc_createModule] call autotest_helper_fnc_openDialog;
+        // a view distance that can't be used asks first
+        (_display displayCtrl IDC_VIEW_DISTANCE) ctrlSetText "abc";
+        (_display displayCtrl IDC_OK) ctrlActivate true;
+        ["question about the view distance", [{ !isNull MESSAGE }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+        uiSleep 0.5;
+        private _text = ctrlText (MESSAGE displayCtrl IDC_MESSAGE_TEXT);
+        ["it names the input", "abc" in _text, _text] call autotest_fnc_check;
+        (MESSAGE displayCtrl IDC_MESSAGE_CANCEL) ctrlActivate true;
+        ["cancel closes it", [{ isNull MESSAGE }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+        uiSleep 0.5;
+        ["no request", storm_core_revision, _revision] call autotest_fnc_checkEqual;
+
+        (_display displayCtrl IDC_VIEW_DISTANCE) ctrlSetText "";
         (_display displayCtrl IDC_OK) ctrlActivate true;
         ["request without a question", [{ storm_core_revision isEqualTo (_revision + 1) }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["no message", isNull MESSAGE] call autotest_fnc_check;
 
         // also when the storm that ends would have a warning
-        storm_modules_lastInput = [false, "fake_Sand", 0, 0.5];
+        storm_modules_lastInput = [false, "fake_Sand", 0, 0.5, [createHashMapFromArray [["fog_viewDistance", 60]]]];
         _display = [[] call autotest_helper_fnc_createModule] call autotest_helper_fnc_openDialog;
+        ["remembers the view distance", ctrlText (_display displayCtrl IDC_VIEW_DISTANCE), "60"] call autotest_fnc_checkEqual;
         (_display displayCtrl IDC_ACTION) lbSetCurSel 1;
         (_display displayCtrl IDC_OK) ctrlActivate true;
         [5] call autotest_helper_fnc_checkClean;

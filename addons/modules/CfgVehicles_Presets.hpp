@@ -47,7 +47,7 @@
         is3DEN = 1;                 // for the messages in the editor. Changes the arguments of the function
 
         GVAR(effect) = "";          // class in CfgStorm_Effects
-        GVAR(base) = "";            // base class of the effect presets, for a preset that starts with nothing
+        GVAR(base) = "";            // effect preset for one that starts with nothing
     };
 
     class GVAR(Preset_Weather): GVAR(PresetBase) {
@@ -79,11 +79,11 @@
         scope = 2;
         displayName = CSTRING(Preset_Fog);
         GVAR(effect) = "fog";
-        GVAR(base) = QEGVAR(fx_weather,fog_base);
+        GVAR(base) = QEGVAR(fx_weather,fog);
 
         class Attributes: AttributesBase {
             PRESET_START(Preset_Fog,StartFrom_Fog);
-            PRESET_VALUE(Preset_Fog,Visibility,visibility);
+            PRESET_VALUE(Preset_Fog,ViewDistance,viewDistance);
             PRESET_VALUE(Preset_Fog,HalfHeight,halfHeight);
             PRESET_VALUE(Preset_Fog,Altitude,altitude);
             class ModuleDescription: ModuleDescription {};

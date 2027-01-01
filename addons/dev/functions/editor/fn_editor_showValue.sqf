@@ -31,7 +31,7 @@ if ( isNil "_presetName" ) exitWith {};
 private _settings = uiNamespace getVariable [EDITOR_SETTINGS, createHashMap];
 private _changes = (_settings getOrDefault ["values", createHashMap]) getOrDefault [toLowerANSI _presetName, createHashMap];
 private _changed = _entry in _changes;
-private _value = _changes getOrDefault [_entry, (["CfgStorm_EffectPresets", _presetName] call EFUNC(core,loadClass)) get _entry];
+private _value = _changes getOrDefault [_entry, ([_presetName] call FUNC(editor_presetValues)) get _entry];
 
 // a step of 0.01 shows two decimals
 private _decimals = if ( (_definition getOrDefault ["type", ""]) isEqualTo "number" ) then {

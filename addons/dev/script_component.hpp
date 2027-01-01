@@ -103,7 +103,8 @@
 
 // rows of the values, inside IDC_EDITOR_VALUES
 #define ROW_H 1.1
-#define COEF_MAX 2
+// as in the core
+#define COEF_MAX 1.5
 
 // seconds after the last change before Live sends it, and the transition it uses. Apply uses the same transition
 #define LIVE_DELAY 3

@@ -6,6 +6,7 @@ class CfgStorm_Effects {
         onApply = QFUNC(apply);
         onUpdate = QFUNC(update);
         onRemove = QFUNC(remove);
+        property = "ai_skill";
         slot = "ai_skill";
 
         // factors for the skill of a unit, 1 changes nothing

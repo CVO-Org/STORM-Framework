@@ -37,36 +37,32 @@ class CfgStorm_EffectPresets {
     };
 };
 
-class CfgStorm_Presets {
+class CfgStorms {
     #include "cfg_weather_storms.hpp"
 
-    class mptest_storm_base {
-        scope = 0;
-        class mptest_client { presets[] = {}; coef = 1; };
-        class mptest_all    { presets[] = {}; coef = 1; };
-        class mptest_server { presets[] = {}; coef = 1; };
-    };
-    class mptest_storm_A: mptest_storm_base {
+    // mptest_client, mptest_all and mptest_server are the properties of the fake effects
+    class mptest_storm_A {
         scope = 2;
-        class mptest_client: mptest_client { presets[] = {"mptest_fx_OnlyA", "mptest_fx_Both"}; };
-        class mptest_all: mptest_all       { presets[] = {"mptest_fx_All"}; };
-        class mptest_server: mptest_server { presets[] = {"mptest_fx_Server"}; coef = 0.5; };
+        mptest_client[] = {"mptest_fx_OnlyA", "mptest_fx_Both"};
+        mptest_all[] = {"mptest_fx_All"};
+        mptest_server[] = {"mptest_fx_Server"};
+        mptest_server_coef = 0.5;
     };
     class mptest_storm_B: mptest_storm_A {
-        class mptest_client: mptest_client { presets[] = {"mptest_fx_Both", "mptest_fx_OnlyB"}; };
+        mptest_client[] = {"mptest_fx_Both", "mptest_fx_OnlyB"};
     };
 
     // the real effect, see fn_scenarioSkill.sqf
     class mptest_storm_Skill {
         scope = 2;
-        class ai_skill { presets[] = {"storm_sfx_skill_reducedVisibility"}; coef = 1; };
+        ai_skill = "storm_sfx_skill_reducedVisibility";
     };
     class mptest_storm_Lightning {
         scope = 2;
-        class lightning { presets[] = {"mptest_fx_Lightning"}; coef = 1; };
+        lightning[] = {"mptest_fx_Lightning"};
     };
     class mptest_storm_Debris {
         scope = 2;
-        class debris { presets[] = {"mptest_fx_Debris"}; coef = 1; };
+        debris[] = {"mptest_fx_Debris"};
     };
 };

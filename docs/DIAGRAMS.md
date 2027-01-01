@@ -50,18 +50,18 @@ flowchart TD
     R["Server event storm_core_request"] --> E{"Does the mission run?<br/>CBA_missionTime > 0"}
     E -->|no| Q["Keep it in storm_core_early.<br/>One frame after the mission starts,<br/>fn_handleEarly handles all of them in order"]
     Q --> V
-    E -->|yes| V{"fn_handleRequest:<br/>storm is a string, duration from 0,<br/>intensity 0 to 1, effect presets are strings"}
+    E -->|yes| V{"fn_handleRequest:<br/>storm is a string, duration from 0,<br/>intensity 0 to 1, modifiers is an array"}
     V -->|no| X["Log the reason, change nothing"]
     V -->|yes| P{"fn_getPreset:<br/>is the storm known?"}
     P -->|no| X
-    P -->|yes| SL["fn_getStormSlots:<br/>slot -> effect, effect preset, coef.<br/>What can't be used is skipped with a log line"]
+    P -->|yes| SL["fn_getStormSlots:<br/>storm with its modifiers,<br/>slot -> effect, effect preset, coef.<br/>What can't be used is skipped with a log line"]
     SL --> RUN{"Is a storm running?"}
     RUN -->|yes| CUR["Take the current intensity of every<br/>running slot as its start value"]
     RUN -->|no| M
     CUR --> M["fn_mergeSlots:<br/>slot -> effect, effect preset, from, to.<br/>to = intensity x coef, limited to 0 to 1"]
     M --> N{"No storm and no slot?"}
     N -->|yes| Z["Nothing to do, log it"]
-    N -->|no| ST["State: revision, preset, timeStart, timeEnd, slots,<br/>and the values of presets that are in no config"]
+    N -->|no| ST["State: revision, storm, timeStart, timeEnd, slots,<br/>and the values of presets that are in no config"]
     ST --> EV["CBA_fnc_globalEventJIP storm_core_update"]
     EV --> W["fn_logWarnings: warn in the log when the<br/>transition can't look right, the storm starts anyway"]
 ```
@@ -131,7 +131,7 @@ sequenceDiagram
 
     Note over A,J: End: storm_core_fnc_stop, or a request with intensity 0
     A->>S: storm_core_fnc_stop [duration]<br/>server event storm_core_stop
-    S->>S: fn_handleStop: a state with preset ""<br/>in which every running slot goes to 0
+    S->>S: fn_handleStop: a state with storm ""<br/>in which every running slot goes to 0
     S->>C: storm_core_update, revision + 1
     S->>J: replaces the older state
     loop until the duration is over
@@ -164,7 +164,7 @@ sequenceDiagram
 ```
 
 - The state holds times of the server (`timeStart`, `timeEnd`), not "seconds from now". So a late joiner calculates the same intensity as the others.
-- Presets that are in no config (made by a script or an Eden module) travel inside the state under `presets`, so a late joiner has their values before the loop starts.
+- Effect presets that are in no config (made by a script, an Eden module, or by a storm that changes a single value like `fog_viewDistance`) travel inside the state under `presets`, so a late joiner has their values before the loop starts.
 - After the storm has ended, the list is empty and a new client gets nothing.
 - Single events are not repeated: a late joiner does not see a lightning strike or a piece of debris that is already in the air, only the next one.
 - Two more events of `fx_weather` are kept for late joiners with their own fixed ID: `storm_fx_weather_rainParams` (rain or snow) and `storm_fx_weather_localValues` (gusts, waves, lightning and humidity, which the game does not send to clients).
@@ -203,7 +203,7 @@ flowchart LR
     end
 
     subgraph data["Config"]
-        presets["presets<br/>the storms of the mod<br/>CfgStorm_Presets"]
+        presets["presets<br/>the storms of the mod<br/>CfgStorms"]
     end
 
     subgraph server["Effects on the server"]
@@ -249,11 +249,11 @@ flowchart TD
     subgraph cfg["Config, the same on every machine"]
         E["CfgStorm_Effects<br/>mods only"]
         EP["CfgStorm_EffectPresets<br/>mods and description.ext"]
-        SP["CfgStorm_Presets<br/>mods and description.ext"]
+        SP["CfgStorms<br/>mods and description.ext"]
     end
 
     subgraph srv["Server"]
-        ADD["storm_core_addedPresets, storm_core_addedStorms<br/>presets made by a script or an Eden module"]
+        ADD["storm_core_addedPresets, storm_core_addedStorms<br/>presets and storms made by a script,<br/>an Eden module or a changed value"]
         EARLY["storm_core_early<br/>requests from before the mission runs"]
         BASE["storm_fx_weather_baseline<br/>the weather of the mission, for the end of the storm"]
     end
@@ -264,7 +264,7 @@ flowchart TD
     end
 
     subgraph each["Every machine, its own copy"]
-        STATE["storm_core_state<br/>revision, preset, timeStart, timeEnd, slots, presets"]
+        STATE["storm_core_state<br/>revision, storm, timeStart, timeEnd, slots, presets"]
         REV["storm_core_revision<br/>number of the newest state, stays after the storm"]
         ACT["storm_core_activeSlots<br/>what is applied on this machine"]
         CACHE["storm_core_classCache<br/>config classes that were read"]
@@ -281,9 +281,9 @@ flowchart TD
 
 | Data | Where | Who writes it | How long |
 |---|---|---|---|
-| Effects, effect presets, storms | Config: `CfgStorm_Effects`, `CfgStorm_EffectPresets`, `CfgStorm_Presets`. Mods in the config of the game, missions in `description.ext`. Effects only from mods | Mod and mission makers | Fixed |
+| Effects, effect presets, storms | Config: `CfgStorm_Effects`, `CfgStorm_EffectPresets`, `CfgStorms`. Mods in the config of the game, missions in `description.ext`. Effects only from mods | Mod and mission makers | Fixed |
 | Config classes that were read | `storm_core_classCache`, on every machine | `fn_loadClass` | The mission. Not kept in the Eden editor, the mission config can change there |
-| Presets made by a script or an Eden module | `storm_core_addedPresets`, `storm_core_addedStorms`: HashMaps, sent with `publicVariable`. The used ones also travel in the state | `fn_addEffectPreset`, `fn_addStormPreset`, on the server | The mission |
+| Presets made by a script or an Eden module | `storm_core_addedPresets`, `storm_core_addedStorms`: HashMaps, sent with `publicVariable`. The used ones also travel in the state | `fn_addEffectPreset`, `fn_derivePreset`, `fn_addStorm`, on the server | The mission |
 | The running storm | `storm_core_state`, on every machine: a copy of the state that the server sent | `fn_handleUpdate` | Until the last slot is gone |
 | The newest state for late joiners | The list of CBA for JIP events, ID `storm_core_update` | `fn_sendState`, removed by `fn_loop` on the server | Until the storm has ended |
 | Number of the newest state | `storm_core_revision`, on every machine | `fn_handleUpdate` | The mission |

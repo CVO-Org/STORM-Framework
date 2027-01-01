@@ -28,10 +28,10 @@ private _status = if ( isNil QEGVAR(core,state) ) then {
     LLSTRING(editor_status_none)
 } else {
     private _state = EGVAR(core,state);
-    private _preset = ["CfgStorm_Presets", _state get "preset"] call EFUNC(core,loadClass);
+    private _preset = ["CfgStorms", _state get "storm"] call EFUNC(core,loadClass);
     private _name = _preset getOrDefault ["displayname", ""];
-    if ( _name isEqualTo "" ) then { _name = _state get "preset" };
-    // after a stop the state has no preset, only the slots that fade out
+    if ( _name isEqualTo "" ) then { _name = _state get "storm" };
+    // after a stop the state has no storm, only the slots that fade out
     if ( _name isEqualTo "" ) then { _name = LLSTRING(editor_status_ends) };
     private _remaining = ceil (((_state get "timeEnd") - CBA_missionTime) max 0);
     private _transition = [LLSTRING(editor_status_holds), format [LLSTRING(editor_status_transition), _remaining]] select (_remaining > 0);

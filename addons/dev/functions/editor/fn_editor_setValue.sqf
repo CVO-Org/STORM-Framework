@@ -28,7 +28,7 @@ if ( isNil "_presetName" ) exitWith { false };
 private _settings = uiNamespace getVariable [EDITOR_SETTINGS, createHashMap];
 private _values = _settings getOrDefault ["values", createHashMap, true];
 private _changes = _values getOrDefault [toLowerANSI _presetName, createHashMap, true];
-private _original = (["CfgStorm_EffectPresets", _presetName] call EFUNC(core,loadClass)) get _entry;
+private _original = ([_presetName] call FUNC(editor_presetValues)) get _entry;
 
 private _kept = true;
 if ( isNil "_value" || { _value isEqualTo _original } ) then {

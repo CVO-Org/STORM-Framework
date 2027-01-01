@@ -19,7 +19,7 @@
     ["Root classes of the mod", {
         {
             [_x + " exists", isClass (configFile >> _x)] call autotest_fnc_check;
-        } forEach ["CfgStorm_Effects", "CfgStorm_EffectPresets", "CfgStorm_Presets"];
+        } forEach ["CfgStorm_Effects", "CfgStorm_EffectPresets", "CfgStorms"];
     }],
 
     ["Effect preset from the mission", {
@@ -36,19 +36,16 @@
         ["name is not case-sensitive", _upper getOrDefault ["classname", ""], "autotest_fx_One"] call autotest_fnc_checkEqual;
     }],
 
-    ["Storm preset from the mission", {
-        private _preset = ["CfgStorm_Presets", "autotest_storm_B"] call storm_core_fnc_getPreset;
-        private _stack = _preset get "autotest_stack";
-        private _missing = _preset get "autotest_missing";
+    ["Storm from the mission", {
+        private _storm = ["CfgStorms", "autotest_storm_B"] call storm_core_fnc_getPreset;
 
-        ["inherited display name",            _preset get "displayname", "Storm A"                                ] call autotest_fnc_checkEqual;
-        ["changed value in a sub class",      _stack get "coef",         0.25                                     ] call autotest_fnc_checkEqual;
-        ["other value of that sub class",     _stack get "presets",      ["autotest_fx_One", "AUTOTEST_FX_TWO"]   ] call autotest_fnc_checkEqual;
-        ["sub class inherited as a whole",    _missing get "presets",    ["autotest_fx_NotLoaded"]                ] call autotest_fnc_checkEqual;
-        ["value from two levels up",          _missing get "coef",       1                                        ] call autotest_fnc_checkEqual;
+        ["inherited display name",            _storm get "displayname",           "Storm A"                             ] call autotest_fnc_checkEqual;
+        ["changed value",                     _storm get "autotest_stack_coef",   0.25                                  ] call autotest_fnc_checkEqual;
+        ["inherited list",                    _storm get "autotest_stack",        ["autotest_fx_One", "AUTOTEST_FX_TWO"]] call autotest_fnc_checkEqual;
+        ["value from two levels up",          _storm get "autotest_missing_coef", 1                                     ] call autotest_fnc_checkEqual;
 
-        private _original = ["CfgStorm_Presets", "autotest_storm_A"] call storm_core_fnc_getPreset;
-        ["the parent keeps its value", (_original get "autotest_stack") get "coef", 0.5] call autotest_fnc_checkEqual;
+        private _original = ["CfgStorms", "autotest_storm_A"] call storm_core_fnc_getPreset;
+        ["the parent keeps its value", _original get "autotest_stack_coef", 0.5] call autotest_fnc_checkEqual;
     }],
 
     ["Unusable presets are rejected", {
@@ -56,10 +53,10 @@
             _x params ["_name", "_root", "_class"];
             [_name, count ([_root, _class] call storm_core_fnc_getPreset), 0] call autotest_fnc_checkEqual;
         } forEach [
-            ["unknown storm preset",    "CfgStorm_Presets",       "autotest_doesNotExist"],
+            ["unknown storm",           "CfgStorms",              "autotest_doesNotExist"],
             ["unknown effect preset",   "CfgStorm_EffectPresets", "autotest_doesNotExist"],
-            ["empty name",              "CfgStorm_Presets",       ""                     ],
-            ["base class of a storm",   "CfgStorm_Presets",       "autotest_storm_base"  ],
+            ["empty name",              "CfgStorms",              ""                     ],
+            ["base class of a storm",   "CfgStorms",              "autotest_storm_base"  ],
             ["base class of an effect", "CfgStorm_EffectPresets", "autotest_fx_base"     ]
         ];
 
@@ -67,14 +64,18 @@
     }],
 
     ["List of usable presets", {
-        private _storms = (["CfgStorm_Presets"] call storm_core_fnc_listPresets) select { "autotest_" in (_x select 0) };
+        private _storms = (["CfgStorms"] call storm_core_fnc_listPresets) select { "autotest_storm_" in (_x select 0) };
         [
             "storms with their display names",
             _storms,
             [
                 ["autotest_storm_A", "Storm A"],
                 ["autotest_storm_B", "Storm A"],
-                ["autotest_storm_Mixed", "autotest_storm_Mixed"]
+                ["autotest_storm_Mixed", "autotest_storm_Mixed"],
+                ["autotest_storm_Modifiers", "autotest_storm_Modifiers"],
+                ["autotest_storm_OtherFog", "autotest_storm_OtherFog"],
+                ["autotest_storm_NoFog", "autotest_storm_NoFog"],
+                ["autotest_storm_SameFog", "autotest_storm_SameFog"]
             ]
         ] call autotest_fnc_checkEqual;
 
@@ -85,8 +86,9 @@
 
     ["Effect and slot of a preset", {
         // effects only come from mods: put two into the cache of the loader
-        storm_core_classCache set ["cfgstorm_effects/autotest_stack",     createHashMapFromArray [["classname", "autotest_stack"],     ["slot", ""]                  ]];
-        storm_core_classCache set ["cfgstorm_effects/autotest_exclusive", createHashMapFromArray [["classname", "autotest_exclusive"], ["slot", "autotest_exclusive"]]];
+        storm_core_classCache set ["cfgstorm_effects/autotest_stack",     createHashMapFromArray [["classname", "autotest_stack"],     ["property", "autotest_stack"],     ["stackable", 1], ["slot", ""]                  ]];
+        storm_core_classCache set ["cfgstorm_effects/autotest_exclusive", createHashMapFromArray [["classname", "autotest_exclusive"], ["property", "autotest_exclusive"], ["stackable", 1], ["slot", "autotest_exclusive"]]];
+        { ([] call storm_core_fnc_getProperties) set [_x, _x] } forEach ["autotest_stack", "autotest_exclusive"];
 
         {
             _x params ["_name", "_preset", "_expected"];

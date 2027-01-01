@@ -34,6 +34,9 @@ switch ( _action ) do {
     case "select": { _active set [_effect, _value] };
     case "add": {
         if ( _value isEqualTo "" || { _value in _presets } ) exitWith {};
+        // one per type of an effect with types, like blur of postProcessing
+        private _type = [_effect, _value] call FUNC(editor_presetType);
+        if ( _type isNotEqualTo "" ) then { _presets = _presets select { ([_effect, _x] call FUNC(editor_presetType)) isNotEqualTo _type } };
         _group set ["presets", _presets + [_value]];
         _active set [_effect, _value];
     };

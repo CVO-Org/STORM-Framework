@@ -106,9 +106,9 @@ autotest_helper_fnc_checkSkillsClean = {
         storm_core_classCache set ["cfgstorm_effectpresets/autotest_skill_other", _other];
         {
             _x params ["_name", "_preset"];
-            storm_core_classCache set ["cfgstorm_presets/" + toLowerANSI _name, createHashMapFromArray [
+            storm_core_classCache set ["cfgstorms/" + toLowerANSI _name, createHashMapFromArray [
                 ["classname", _name], ["scope", 2], ["displayname", ""],
-                ["ai_skill", createHashMapFromArray [ ["presets", [_preset]], ["coef", 1] ]]
+                ["ai_skill", _preset]
             ]];
         } forEach [
             ["skill_Low",   "storm_sfx_skill_reducedVisibility"],

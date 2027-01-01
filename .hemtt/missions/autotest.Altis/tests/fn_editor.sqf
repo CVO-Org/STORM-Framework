@@ -1,6 +1,6 @@
 /*
 * Author: Zorn
-* The preset editor (#141): its action, the dialog with the storm area, Start, Live and Stop, the effects area and the storm presets it
+* The preset editor (#141): its action, the dialog with the storm area, Start, Live and Stop, the effects area and the storms it
 * builds, the library with config export and import. The scenario itself isn't started here. The library uses a test variable in
 * the profile, never the real one.
 *
@@ -28,8 +28,10 @@
 #define IDC_EDITOR_DATE 58260
 #define IDC_EDITOR_TIME_TEXT 58262
 
-#define STORM "fogtest_Static"
-#define FOG "storm_fx_weather_fog_Even_55"
+#define STORM "editortest_Static"
+#define FOG "storm_fx_weather_fog"
+#define SNOW "storm_fx_particle_Snow_25"
+#define BLUR "storm_fx_post_DB_20"
 
 // rows of values in the effects area: [entry, control that holds the value]
 autotest_editor_rows = {
@@ -108,7 +110,7 @@ autotest_editor_rows = {
     ["Start, Live and Stop", {
         ["start is sent", ["start"] call storm_dev_fnc_editor_request] call autotest_fnc_check;
         ["storm runs", [{ !isNil "storm_core_state" }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
-        ["its preset", storm_core_state get "preset", STORM] call autotest_fnc_checkEqual;
+        ["its storm", storm_core_state get "storm", STORM] call autotest_fnc_checkEqual;
         ["status follows the storm", !isNil "storm_dev_editor_statusHandle"] call autotest_fnc_check;
 
         // three quick changes: one request after the last one
@@ -147,34 +149,33 @@ autotest_editor_rows = {
 
         ["effect", "fog"] call storm_dev_fnc_editor_changed;
         private _rows = call autotest_editor_rows;
-        ["a row per value of the fog", _rows apply { _x select 0 }, ["visibility", "halfheight", "altitude"]] call autotest_fnc_checkEqual;
+        ["a row per value of the fog", _rows apply { _x select 0 }, ["viewdistance", "halfheight", "altitude"]] call autotest_fnc_checkEqual;
 
-        private _sight = (_rows select { (_x select 0) isEqualTo "visibility" }) select 0 select 1;
+        private _sight = (_rows select { (_x select 0) isEqualTo "viewdistance" }) select 0 select 1;
         ["a value that fits is kept", [_sight, 200] call storm_dev_fnc_editor_setValue] call autotest_fnc_check;
         ["one outside the limits isn't", [_sight, 6000] call storm_dev_fnc_editor_setValue, false] call autotest_fnc_checkEqual;
-        ["changes of the preset", (_settings get "values") get toLowerANSI FOG, createHashMapFromArray [["visibility", 200]]] call autotest_fnc_checkEqual;
+        ["changes of the preset", (_settings get "values") get toLowerANSI FOG, createHashMapFromArray [["viewdistance", 200]]] call autotest_fnc_checkEqual;
         hintSilent "";
 
         ["coef", 0.5] call storm_dev_fnc_editor_changePresets;
         private _storm = [] call storm_dev_fnc_editor_buildStorm;
-        ["a storm preset of the editor", "storm_dev_editor_" in _storm, _storm] call autotest_fnc_check;
-        private _preset = ["CfgStorm_Presets", _storm] call storm_core_fnc_getPreset;
-        ["named as in the dialog", _preset get "displayname", "myStorm"] call autotest_fnc_checkEqual;
-        private _fog = (_preset get "fog") get "presets";
-        ["fog with the changed value", (["CfgStorm_EffectPresets", _fog select 0] call storm_core_fnc_getPreset) get "visibility", 200] call autotest_fnc_checkEqual;
-        ["coef of the fog", (_preset get "fog") get "coef", 0.5] call autotest_fnc_checkEqual;
+        ["a storm of the editor", "storm_dev_editor_" in _storm, _storm] call autotest_fnc_check;
+        ["named as in the dialog", (["CfgStorms", _storm] call storm_core_fnc_getPreset) get "displayname", "myStorm"] call autotest_fnc_checkEqual;
+        private _fog = ([_storm] call storm_core_fnc_getStormSlots) get "fog";
+        ["fog with the changed value", (["CfgStorm_EffectPresets", _fog select 1] call storm_core_fnc_loadClass) get "viewdistance", 200] call autotest_fnc_checkEqual;
+        ["coef of the fog", _fog select 2, 0.5] call autotest_fnc_checkEqual;
 
         // back to the value of the preset, and the fog off
         // through the code of the button of the row. ctrlActivate doesn't raise its ButtonClick event
         _sight sliderSetPosition 0.4;
         [(_sight getVariable "storm_dev_editor_row") select 5] call storm_dev_fnc_editor_resetRow;
         ["the row still exists", ctrlShown _sight] call autotest_fnc_check;
-        ["the slider is back at the value of the preset", [(_sight getVariable "storm_dev_editor_row") select 2, sliderPosition _sight] call storm_dev_fnc_editor_sliderValue, 55] call autotest_fnc_checkEqual;
+        ["the slider is back at the value of the storm", [(_sight getVariable "storm_dev_editor_row") select 2, sliderPosition _sight] call storm_dev_fnc_editor_sliderValue, 55] call autotest_fnc_checkEqual;
         ["the tooltip has the limits", ctrlTooltip _sight regexMatch "[\s\S]*0\.5 (to|bis) 5000[\s\S]*", ctrlTooltip _sight] call autotest_fnc_check;
         ["no changes left", toLowerANSI FOG in (_settings get "values"), false] call autotest_fnc_checkEqual;
         ["preset", ""] call storm_dev_fnc_editor_changePresets;
         _storm = [] call storm_dev_fnc_editor_buildStorm;
-        ["fog off", ((["CfgStorm_Presets", _storm] call storm_core_fnc_getPreset) get "fog") get "presets", []] call autotest_fnc_checkEqual;
+        ["fog off", "fog" in ([_storm] call storm_core_fnc_getStormSlots), false] call autotest_fnc_checkEqual;
         ["no rows without a preset", count call autotest_editor_rows, 0] call autotest_fnc_checkEqual;
 
         // a stackable effect
@@ -182,8 +183,22 @@ autotest_editor_rows = {
         ["add", "storm_fx_particle_Snow_25"] call storm_dev_fnc_editor_changePresets;
         ["added to the storm", ((_settings get "effects") get "particle") get "presets", ["storm_fx_particle_Snow_25"]] call autotest_fnc_checkEqual;
         ["its values are shown", count call autotest_editor_rows > 5] call autotest_fnc_check;
+        // a list can't have changed values, so the storm gets an effect preset of its own
+        (_settings get "values") set [toLowerANSI SNOW, createHashMapFromArray [["interval", 0.5]]];
+        private _slots = values ([[] call storm_dev_fnc_editor_buildStorm] call storm_core_fnc_getStormSlots);
+        private _snow = (_slots select { (_x select 0) == "particle" }) param [0, ["", ""]] select 1;
+        ["an own effect preset in the list", "storm_dev_editor_" in _snow, _snow] call autotest_fnc_check;
+        ["with the changed value", (["CfgStorm_EffectPresets", _snow] call storm_core_fnc_loadClass) get "interval", 0.5] call autotest_fnc_checkEqual;
         ["remove", ""] call storm_dev_fnc_editor_changePresets;
         ["removed", ((_settings get "effects") get "particle") get "presets", []] call autotest_fnc_checkEqual;
+
+        // an effect with types: one effect preset per type
+        ["effect", "post"] call storm_dev_fnc_editor_changed;
+        { ["add", _x] call storm_dev_fnc_editor_changePresets } forEach ["storm_fx_post_DB_30", BLUR, "storm_fx_post_FG_Storm"];
+        ["the second blur replaces the first", ((_settings get "effects") get "post") get "presets", [BLUR, "storm_fx_post_FG_Storm"]] call autotest_fnc_checkEqual;
+        _slots = values ([[] call storm_dev_fnc_editor_buildStorm] call storm_core_fnc_getStormSlots) select { (_x select 0) == "post" } apply { _x select 1 };
+        _slots sort true;
+        ["both are in the storm", _slots, [BLUR, "storm_fx_post_FG_Storm"]] call autotest_fnc_checkEqual;
 
         ["base", STORM] call storm_dev_fnc_editor_changed;
         ["a new base storm drops the changes", [] call storm_dev_fnc_editor_buildStorm, STORM] call autotest_fnc_checkEqual;
@@ -201,7 +216,7 @@ autotest_editor_rows = {
         // a known change: fog thinner and weaker
         ["base", STORM] call storm_dev_fnc_editor_changed;
         private _settings = uiNamespace getVariable "storm_dev_editor_settings";
-        (_settings get "values") set [toLowerANSI FOG, createHashMapFromArray [["visibility", 200]]];
+        (_settings get "values") set [toLowerANSI FOG, createHashMapFromArray [["viewdistance", 200]]];
         ((_settings get "effects") get "fog") set ["coef", 0.5];
 
         ["the dialog holds no entry", _settings get "entry", ""] call autotest_fnc_checkEqual;
@@ -211,23 +226,36 @@ autotest_editor_rows = {
         private _library = profileNamespace getVariable [LIBRARY, []];
         ["one entry", count _library, 1] call autotest_fnc_checkEqual;
         private _entry = _library select 0;
-        ["entry", _entry select [0, 5], [1, "myStorm", STORM, [["fog", [FOG], 0.5]], [[FOG, [["visibility", 200]]]]]] call autotest_fnc_checkEqual;
+        ["entry", _entry select [0, 5], [1, "myStorm", STORM, [["fog", [FOG], 0.5]], [[FOG, [["viewdistance", 200]]]]]] call autotest_fnc_checkEqual;
         ["save again replaces it", ["save"] call storm_dev_fnc_editor_library && { count (profileNamespace getVariable [LIBRARY, []]) isEqualTo 1 }] call autotest_fnc_check;
 
         private _config = [[_entry], "custom_"] call storm_dev_fnc_editor_exportConfig;
         {
             [format ["config text: %1", _x], _x in _config, _config] call autotest_fnc_check;
         } forEach [
-            "import storm_fx_weather_fog_Even_55 from CfgStorm_EffectPresets;",
-            "class custom_myStorm_fx_weather_fog_Even_55: storm_fx_weather_fog_Even_55 {",
-            "visibility = 200;",
-            "import fogtest_Static from CfgStorm_Presets;",
-            "class custom_myStorm: fogtest_Static {",
+            "import editortest_Static from CfgStorms;",
+            "class custom_myStorm: editortest_Static {",
             "displayName = ""myStorm"";",
-            "presets[] = {""custom_myStorm_fx_weather_fog_Even_55""}; coef = 0.5;"
+            "fog_viewDistance = 200;",
+            "fog_coef = 0.5;"
+        ];
+        ["no effect preset for a single value", "CfgStorm_EffectPresets" in _config, false] call autotest_fnc_checkEqual;
+
+        // a list with changed values, an effect with types, and the fog off
+        private _mixed = [1, "mixed", STORM, [["fog", [], 1], ["particle", [SNOW], 1], ["post", [BLUR], 0.5]], [[SNOW, [["interval", 0.5]]]], ""];
+        _config = [[_mixed], "custom_"] call storm_dev_fnc_editor_exportConfig;
+        {
+            [format ["config text: %1", _x], _x in _config, _config] call autotest_fnc_check;
+        } forEach [
+            "import storm_fx_particle_Snow_25 from CfgStorm_EffectPresets;",
+            "class custom_mixed_fx_particle_Snow_25: storm_fx_particle_Snow_25 {",
+            "particles[] = {""custom_mixed_fx_particle_Snow_25""};",
+            "class postProcessing { blur = ""storm_fx_post_DB_20""; };",
+            "postProcessing_coef = 0.5;",
+            "fog = """";"
         ];
         private _twice = ([[_entry, _entry], "custom_"] call storm_dev_fnc_editor_exportConfig) splitString toString [10];
-        ["two storms import each class once", count (_twice select { "import fogtest_Static" in _x }), 1] call autotest_fnc_checkEqual;
+        ["two storms import each class once", count (_twice select { "import editortest_Static" in _x }), 1] call autotest_fnc_checkEqual;
         private _classes = (_twice select { "class custom_" in _x }) apply { toLowerANSI ((_x splitString " :") select 1) };
         ["every class once", count _classes, count (_classes arrayIntersect _classes)] call autotest_fnc_checkEqual;
 
@@ -270,11 +298,11 @@ autotest_editor_rows = {
         _wrong set [0, 99];
         ["another format version", ([_wrong, true] call storm_dev_fnc_editor_fromEntry) select 0, false] call autotest_fnc_checkEqual;
         _wrong = +_entry;
-        _wrong set [4, [[FOG, [["visibility", 7000], ["halfheight", 50]]], ["autotest_unknown", [["value", 1]]]]];
+        _wrong set [4, [[FOG, [["viewdistance", 7000], ["halfheight", 50]]], ["autotest_unknown", [["value", 1]]]]];
         ([_wrong, true] call storm_dev_fnc_editor_fromEntry) params ["_fits", "_messages"];
         ["values that don't fit are left out", [_fits, count _messages], [true, 2]] call autotest_fnc_checkEqual;
         _wrong = +_entry;
-        _wrong set [3, [["fog", [FOG, "storm_fx_weather_fog_Even_350"], 5]]];
+        _wrong set [3, [["fog", [FOG, "fogtest_fx_13"], 5]]];
         ([_wrong, true] call storm_dev_fnc_editor_fromEntry) params ["", "_exclusiveMessages", "_exclusive"];
         ["one preset for an exclusive effect, and the coef of the base storm", _exclusive select 3, [["fog", [FOG], 1]]] call autotest_fnc_checkEqual;
         ["with a message for both", count _exclusiveMessages, 2] call autotest_fnc_checkEqual;
@@ -282,7 +310,7 @@ autotest_editor_rows = {
         // pasted text is only stored as far as it fits: no config from it, no wrong types in the library
         _wrong = +_entry;
         _wrong set [3, [["fog"" }; class evil { x = 1", [FOG], 0.5], ["fog", [FOG], 0.5]]];
-        _wrong set [4, [[FOG, [["visibility", 7000], ["blurriness", 1], ["halfheight", 50]]]]];
+        _wrong set [4, [[FOG, [["viewdistance", 7000], ["blurriness", 1], ["halfheight", 50]]]]];
         _wrong set [5, [1, 2]];
         (_display displayCtrl IDC_EDITOR_LIB_TEXT) ctrlSetText str _wrong;
         ["import with wrong parts", ["import"] call storm_dev_fnc_editor_library] call autotest_fnc_check;
@@ -304,13 +332,13 @@ autotest_editor_rows = {
         ["the library is unchanged", count (profileNamespace getVariable [LIBRARY, []]), 2] call autotest_fnc_checkEqual;
 
         // load into the dialog
-        ["base", "storm_presets_Sandstorm"] call storm_dev_fnc_editor_changed;
+        ["base", "Sandstorm"] call storm_dev_fnc_editor_changed;
         (_display displayCtrl IDC_EDITOR_LIB_LIST) lbSetCurSel 0;
         ["load", ["load"] call storm_dev_fnc_editor_library] call autotest_fnc_check;
         ["base storm is back", _settings get "base", STORM] call autotest_fnc_checkEqual;
-        ["values are back", (_settings get "values") get toLowerANSI FOG, createHashMapFromArray [["visibility", 200]]] call autotest_fnc_checkEqual;
+        ["values are back", (_settings get "values") get toLowerANSI FOG, createHashMapFromArray [["viewdistance", 200]]] call autotest_fnc_checkEqual;
         ["coef is back", ((_settings get "effects") get "fog") get "coef", 0.5] call autotest_fnc_checkEqual;
-        ["the built storm has them", (((["CfgStorm_Presets", [] call storm_dev_fnc_editor_buildStorm] call storm_core_fnc_getPreset) get "fog") get "coef"), 0.5] call autotest_fnc_checkEqual;
+        ["the built storm has them", (([[] call storm_dev_fnc_editor_buildStorm] call storm_core_fnc_getStormSlots) get "fog") select 2, 0.5] call autotest_fnc_checkEqual;
 
         (_display displayCtrl IDC_EDITOR_LIB_LIST) lbSetCurSel 1;
         ["duplicate"] call storm_dev_fnc_editor_library;
@@ -411,18 +439,18 @@ autotest_editor_rows = {
         private _text = ["fogtest_Static", false] call storm_dev_fnc_editor_exportPreset;
         private _entry = parseSimpleArray _text;
         ["editor text", count _entry, 6] call autotest_fnc_checkEqual;
-        ["starts from a storm of a mod", isClass (configFile >> "CfgStorm_Presets" >> (_entry select 2)), _entry select 2] call autotest_fnc_check;
+        ["starts from a storm of a mod", isClass (configFile >> "CfgStorms" >> (_entry select 2)), _entry select 2] call autotest_fnc_check;
         ([_entry, true] call storm_dev_fnc_editor_fromEntry) params ["_fits", "_messages"];
         ["the editor can load it", [_fits, _messages], [true, []]] call autotest_fnc_checkEqual;
 
         // a storm added by script, with a changed preset
-        private _modStorm = configName (("getNumber (_x >> 'scope') isEqualTo 2" configClasses (configFile >> "CfgStorm_Presets")) select 0);
-        ["autotest_export_fog", FOG, createHashMapFromArray [["visibility", 200]]] call storm_core_fnc_addEffectPreset;
-        ["autotest_export", _modStorm, createHashMapFromArray [["fog", createHashMapFromArray [["presets", ["autotest_export_fog"]], ["coef", 0.5]]]]] call storm_core_fnc_addStormPreset;
+        private _modStorm = configName (("getNumber (_x >> 'scope') isEqualTo 2" configClasses (configFile >> "CfgStorms")) select 0);
+        ["autotest_export_fog", FOG, createHashMapFromArray [["viewdistance", 200]]] call storm_core_fnc_addEffectPreset;
+        ["autotest_export", _modStorm, createHashMapFromArray [["fog", "autotest_export_fog"], ["fog_coef", 0.5]]] call storm_core_fnc_addStorm;
         _entry = parseSimpleArray (["autotest_export", false] call storm_dev_fnc_editor_exportPreset);
         ["base storm it was added from", _entry select 2, _modStorm] call autotest_fnc_checkEqual;
         ["fog with the preset of the mod", (_entry select 3) select { (_x select 0) == "fog" }, [["fog", [FOG], 0.5]]] call autotest_fnc_checkEqual;
-        ["and the changed value", _entry select 4, [[FOG, [["visibility", 200]]]]] call autotest_fnc_checkEqual;
+        ["and the changed value", _entry select 4, [[FOG, [["viewdistance", 200]]]]] call autotest_fnc_checkEqual;
         ["unknown storm", ["autotest_noStorm", false] call storm_dev_fnc_editor_exportPreset, ""] call autotest_fnc_checkEqual;
 
         storm_core_addedPresets deleteAt "autotest_export_fog";

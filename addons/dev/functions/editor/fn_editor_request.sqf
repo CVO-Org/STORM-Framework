@@ -8,7 +8,7 @@
 * - "start" uses the duration of the dialog, to test transitions and cross-fades.
 * - "apply" and "live" use a short transition (LIVE_DURATION), to see a change at once.
 * - "stop" ends the storm within the duration of the dialog.
-* - The storm is the base storm if nothing differs from it, otherwise a storm preset with the changes, see
+* - The storm is the base storm if nothing differs from it, otherwise a storm with the changes, see
 *   storm_dev_fnc_editor_buildStorm.
 *
 * Arguments:
@@ -40,7 +40,7 @@ if ( _mode == "stop" ) exitWith {
 if ( _mode in ["apply", "live"] ) then { _duration = LIVE_DURATION };
 
 // the request itself gives no answer, the server checks it. A storm that is gone would only leave a log line there
-if ( count (["CfgStorm_Presets", _settings getOrDefault ["base", ""]] call EFUNC(core,getPreset)) isEqualTo 0 ) exitWith { false };
+if ( count (["CfgStorms", _settings getOrDefault ["base", ""]] call EFUNC(core,getPreset)) isEqualTo 0 ) exitWith { false };
 // a changed storm is added on the server. The editor is for singleplayer, on a client it can only start the base storm
 if ( !isServer ) exitWith {
     hint LLSTRING(editor_serverOnly);

@@ -26,6 +26,10 @@ private _variables = allVariables missionNamespace select {
     (_x select [0, 11]) == "storm_core_" && { !("_fnc_" in toLowerANSI _x) } && { (_x select [0, 15]) != "storm_core_set_" } && { !isNil { missionNamespace getVariable _x } }
 };
 _variables = _variables apply { toLowerANSI _x };
+// core keeps the presets that it has derived for a storm, like the class cache. One that was added by a script has to be gone
+if ( values (missionNamespace getVariable ["storm_core_addedPresets", createHashMap]) findIf { !(_x getOrDefault ["derived", false]) } isEqualTo -1 ) then {
+    _variables = _variables - ["storm_core_addedpresets"];
+};
 _variables sort true;
 ["no variables left", _variables, ["storm_core_classcache", "storm_core_revision"]] call autotest_fnc_checkEqual;
 

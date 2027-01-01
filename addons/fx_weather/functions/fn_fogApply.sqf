@@ -20,7 +20,7 @@
 * None
 *
 * Example:
-* ["fog", "storm_fx_weather_fog_Layer_13", 0, 0.8, 600] call storm_fx_weather_fnc_fogApply
+* ["fog", "storm_fx_weather_fog", 0, 0.8, 600] call storm_fx_weather_fnc_fogApply
 *
 * Public: No
 */
@@ -41,9 +41,9 @@ private _decay = if ( _halfHeight > 0 ) then { ln 2 / _halfHeight } else { 0 };
 
 GVAR(fog) = createHashMapFromArray [
     ["start",     _start],
-    ["visibility", _preset getOrDefault ["visibility", 1000]],
+    ["visibility", _preset getOrDefault ["viewdistance", 1000]],
     ["decay",      [_decay] call FUNC(getDecay)],
-    // "" if the visibility counts where the players are
+    // "" if the view distance counts where the players are
     ["fixedAltitude", _preset getOrDefault ["altitude", ""]],
     ["altitude",  _altitude],
     ["intensity", _to],

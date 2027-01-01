@@ -34,7 +34,7 @@
         private _state = storm_core_state;
         private _slots = _state get "slots";
 
-        ["preset as written in the config", _state get "preset", "fake_Sand"] call autotest_fnc_checkEqual;
+        ["preset as written in the config", _state get "storm", "fake_Sand"] call autotest_fnc_checkEqual;
         ["slot",                _slots get SLOT_A,    ["autotest_client", "client_A", 0, 0.8]    ] call autotest_fnc_checkEqual;
         ["slot with coef",      _slots get SLOT_EXCL, ["autotest_server", "server_Excl1", 0, 0.4]] call autotest_fnc_checkEqual;
         ["no effect runs before the next frame", _calls, []] call autotest_fnc_checkEqual;
@@ -114,7 +114,7 @@
             ["stop: negative duration", [-1]],
             ["stop: no duration",       []  ]
         ];
-        ["the storm still runs", storm_core_state get "preset", "fake_Sand"] call autotest_fnc_checkEqual;
+        ["the storm still runs", storm_core_state get "storm", "fake_Sand"] call autotest_fnc_checkEqual;
     }],
 
     ["Change to another preset", {
@@ -153,7 +153,7 @@
     ["Stop", {
         autotest_calls = [];
         [3] call storm_core_fnc_stop;
-        ["state without a preset", storm_core_state get "preset", ""] call autotest_fnc_checkEqual;
+        ["state without a preset", storm_core_state get "storm", ""] call autotest_fnc_checkEqual;
 
         [5] call autotest_helper_fnc_checkClean;
         private _removed = (["onremove"] call autotest_helper_fnc_calls) apply { _x select 1 };
@@ -253,7 +253,7 @@
         uiSleep 2.5;
         autotest_client_fnc_onremove = _original;
 
-        ["the new storm runs", !isNil "storm_core_state" && { (storm_core_state get "preset") isEqualTo "fake_Snow" }] call autotest_fnc_check;
+        ["the new storm runs", !isNil "storm_core_state" && { (storm_core_state get "storm") isEqualTo "fake_Snow" }] call autotest_fnc_check;
         ["its effects are applied once", count (["onapply", SLOT_C] call autotest_helper_fnc_calls), 1] call autotest_fnc_checkEqual;
         ["its JIP event is stored", !isNil { cba_events_eventNamespaceJIP getVariable "storm_core_update" }] call autotest_fnc_check;
         ["one loop", call autotest_helper_fnc_loops, 1] call autotest_fnc_checkEqual;
@@ -307,11 +307,11 @@
         ["they wait", count storm_core_early isEqualTo 2 && { isNil "storm_core_state" }, storm_core_early] call autotest_fnc_check;
 
         isNil { [] call storm_core_fnc_handleEarly };
-        ["then the last one counts", (missionNamespace getVariable ["storm_core_state", createHashMap]) getOrDefault ["preset", ""], "fake_Snow"] call autotest_fnc_checkEqual;
+        ["then the last one counts", (missionNamespace getVariable ["storm_core_state", createHashMap]) getOrDefault ["storm", ""], "fake_Snow"] call autotest_fnc_checkEqual;
         ["the list is gone", isNil "storm_core_early"] call autotest_fnc_check;
 
         ["fake_Sand", 0, 1] call storm_core_fnc_request;
-        ["from now on they start at once", storm_core_state get "preset", "fake_Sand"] call autotest_fnc_checkEqual;
+        ["from now on they start at once", storm_core_state get "storm", "fake_Sand"] call autotest_fnc_checkEqual;
 
         // a stop before the mission runs belongs to the storm before it
         storm_core_early = [];
@@ -378,7 +378,7 @@
             autotest_calls = [];
             private _state = createHashMapFromArray [
                 ["revision",  storm_core_revision + 1],
-                ["preset",    "fake_Snow"],
+                ["storm",     "fake_Snow"],
                 ["timeStart", CBA_missionTime + _timeStart],
                 ["timeEnd",   CBA_missionTime + _timeEnd],
                 ["slots",     createHashMapFromArray _slots]

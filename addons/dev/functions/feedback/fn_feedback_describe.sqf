@@ -5,13 +5,13 @@
 * The last rating of a storm as text for the list.
 *
 * Arguments:
-* 0: Storm preset <STRING>
+* 0: Storm <STRING>
 *
 * Return Value:
 * Structured text <STRUCTURED TEXT>
 *
 * Example:
-* ["storm_presets_Sandstorm"] call storm_dev_fnc_feedback_describe;
+* ["Sandstorm"] call storm_dev_fnc_feedback_describe;
 *
 * Public: No
 */

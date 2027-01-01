@@ -7,13 +7,13 @@
 * A storm without weather, or one that leaves the overcast as it is, gets the clouds of the mission start (overcast 0).
 *
 * Arguments:
-* 0: Storm preset <STRING>
+* 0: Storm <STRING>
 *
 * Return Value:
 * None
 *
 * Example:
-* ["storm_presets_Sandstorm"] call storm_dev_fnc_feedback_clouds;
+* ["Sandstorm"] call storm_dev_fnc_feedback_clouds;
 *
 * Public: No
 */
@@ -23,9 +23,9 @@ params ["_name"];
 if ( GET_CLOUDS isEqualTo 0 ) exitWith {};
 
 private _overcast = 0;
-private _weather = ((["CfgStorm_Presets", _name] call EFUNC(core,getPreset)) getOrDefault ["weather", createHashMap]) getOrDefault ["presets", []];
+private _weather = ([_name] call EFUNC(core,getStormSlots)) getOrDefault ["weather", []];
 if ( _weather isNotEqualTo [] ) then {
-    private _value = (["CfgStorm_EffectPresets", _weather select 0] call EFUNC(core,getPreset)) getOrDefault ["overcast", ""];
+    private _value = (["CfgStorm_EffectPresets", _weather select 1] call EFUNC(core,loadClass)) getOrDefault ["overcast", ""];
     if ( _value isEqualType 0 ) then { _overcast = _value };
 };
 

@@ -98,9 +98,9 @@ autotest_helper_fnc_checkNoDebris = {
         storm_core_classCache = createHashMap;
         {
             _x params ["_name", "_presets"];
-            storm_core_classCache set ["cfgstorm_presets/" + toLowerANSI _name, createHashMapFromArray [
+            storm_core_classCache set ["cfgstorms/" + toLowerANSI _name, createHashMapFromArray [
                 ["classname", _name], ["scope", 2], ["displayname", ""],
-                ["debris", createHashMapFromArray [ ["presets", _presets], ["coef", 1] ]]
+                ["debris", _presets]
             ]];
         } forEach [
             ["debris_Both", ["storm_sfx_debris_Rocks", "storm_sfx_debris_Debris"]],

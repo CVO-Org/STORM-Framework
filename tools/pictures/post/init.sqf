@@ -71,7 +71,7 @@ postshots_fnc_end = {
         call pictures_fnc_done;
     };
 
-    // --- the old storms. 25 %: the colour corrections stay at their minimum, grain and blur are weaker
+    // --- the storms. 25 %: the colour corrections stay at their minimum, grain and blur are weaker
     {
         private _storm = _x;
         {
@@ -79,7 +79,7 @@ postshots_fnc_end = {
             [format ["%1_%2", _storm, _x * 100]] call pictures_fnc_shot;
         } forEach [0.25, 0.5, 1];
         call postshots_fnc_end;
-    } forEach ["storm_Sandstorm", "storm_Sandstorm_Light", "storm_Duststorm_Green", "storm_SnowStorm", "storm_SnowStorm_Bleak"];
+    } forEach ["storm_Sandstorm", "storm_Sandstorm_Pale", "storm_Sandstorm_Green", "storm_Snowstorm", "storm_Snowstorm_Bleak"];
 
     // --- other views, all with the same storm
     ["storm_Sandstorm", 1] call postshots_fnc_storm;
@@ -146,7 +146,7 @@ postshots_fnc_end = {
             isNil {
                 [createHashMapFromArray [
                     ["revision",  storm_core_revision + 1],
-                    ["preset",    "shots_CC_Mars_Storm"],
+                    ["storm",     "shots_CC_Mars_Storm"],
                     ["timeStart", CBA_missionTime - 5],
                     ["timeEnd",   CBA_missionTime + 5],
                     ["slots",     createHashMapFromArray [ ["post_colorcorrections_0", ["post", "storm_fx_post_CC_Mars_Storm", 0, 1]] ]]
