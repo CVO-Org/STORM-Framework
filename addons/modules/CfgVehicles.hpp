@@ -88,6 +88,14 @@ class CfgVehicles {
                 typeName = "STRING";
                 defaultValue = "''";
             };
+            class Wind: Default {
+                property = QGVAR(Storm_Wind);
+                displayName = CSTRING(effect_Wind);
+                tooltip = CSTRING(effect_desc);
+                control = QGVAR(Effect_Wind);
+                typeName = "STRING";
+                defaultValue = "''";
+            };
             class Fog: Default {
                 property = QGVAR(Storm_Fog);
                 displayName = CSTRING(effect_Fog);

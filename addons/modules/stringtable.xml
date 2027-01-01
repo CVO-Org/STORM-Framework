@@ -34,6 +34,14 @@
                 <English>Makes an own weather preset. Choose it in a storm module or as Zeus. Empty fields keep the value of the preset it starts from.</English>
                 <German>Legt ein eigenes Wetter-Preset an. Es lässt sich im Sturm-Modul oder als Zeus auswählen. Leere Felder behalten den Wert der Vorlage.</German>
             </Key>
+            <Key ID="STR_storm_modules_Preset_Wind">
+                <English>Preset: wind</English>
+                <German>Preset: Wind</German>
+            </Key>
+            <Key ID="STR_storm_modules_Preset_Wind_desc">
+                <English>Makes an own wind preset. Choose it in a storm module or as Zeus. Empty fields keep the value of the preset it starts from.</English>
+                <German>Legt ein eigenes Wind-Preset an. Es lässt sich im Sturm-Modul oder als Zeus auswählen. Leere Felder behalten den Wert der Vorlage.</German>
+            </Key>
             <Key ID="STR_storm_modules_direction_around">
                 <English>All around</English>
                 <German>Rundherum</German>
@@ -65,6 +73,10 @@
             <Key ID="STR_storm_modules_effect_Weather">
                 <English>Weather</English>
                 <German>Wetter</German>
+            </Key>
+            <Key ID="STR_storm_modules_effect_Wind">
+                <English>Wind</English>
+                <German>Wind</German>
             </Key>
             <Key ID="STR_storm_modules_effect_desc">
                 <English>Use another effect preset than the storm does. Modules in the category STORM can make own ones.</English>
@@ -246,6 +258,14 @@
                 <English>Factor, 0 to 1. 1 changes nothing.</English>
                 <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
             </Key>
+            <Key ID="STR_storm_modules_value_GustPause">
+                <English>Pause between gusts (s)</English>
+                <German>Pause zwischen Böen (s)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_GustPause_desc">
+                <English>1 to 120. Average time between two of the storm's own gusts. Empty in the preset as well: 12 seconds.</English>
+                <German>1 bis 120. Mittlere Zeit zwischen zwei eigenen Böen des Sturms. Auch in der Vorlage leer: 12 Sekunden.</German>
+            </Key>
             <Key ID="STR_storm_modules_value_Gusts">
                 <English>Gusts</English>
                 <German>Böen</German>
@@ -309,6 +329,14 @@
             <Key ID="STR_storm_modules_value_ReloadSpeed_desc">
                 <English>Factor, 0 to 1. 1 changes nothing.</English>
                 <German>Faktor, 0 bis 1. 1 ändert nichts.</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Speed">
+                <English>Wind speed (m/s)</English>
+                <German>Windgeschwindigkeit (m/s)</German>
+            </Key>
+            <Key ID="STR_storm_modules_value_Speed_desc">
+                <English>0 to 60. The direction stays as it is.</English>
+                <German>0 bis 60. Die Richtung bleibt, wie sie ist.</German>
             </Key>
             <Key ID="STR_storm_modules_value_SpotDistance">
                 <English>Spotting distance</English>
@@ -381,14 +409,6 @@
             <Key ID="STR_storm_modules_value_Waves_desc">
                 <English>0 to 1. Only visible with Manual Override in the weather settings of the mission.</English>
                 <German>0 bis 1. Nur sichtbar, wenn der Wert in den Wettereinstellungen der Mission manuell festgelegt ist.</German>
-            </Key>
-            <Key ID="STR_storm_modules_value_Wind">
-                <English>Wind (m/s)</English>
-                <German>Wind (m/s)</German>
-            </Key>
-            <Key ID="STR_storm_modules_value_Wind_desc">
-                <English>0 to 60. The direction stays as it is.</English>
-                <German>0 bis 60. Die Richtung bleibt, wie sie ist.</German>
             </Key>
         </Container>
         <Container name="Module">
