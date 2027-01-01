@@ -10,14 +10,12 @@ class CfgFunctions {
             class getPause {};
             class getPosition {};
             class getVolume {};
-            class getWindVolumes {};
             class nextSound {};
             class play {};
             class playAmbience {};
             class remove {};
             class tick {};
             class update {};
-            class windTick {};
 
         };
     };

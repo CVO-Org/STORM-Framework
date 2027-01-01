@@ -91,7 +91,4 @@ class CfgStorm_EffectPresets {
         sounds[] = {QGVAR(AmbienceHail1), QGVAR(AmbienceHail2), QGVAR(AmbienceHail3)};
         volume = 1.8;
     };
-
-
-    #include "CfgStorm_Wind.hpp"
 };

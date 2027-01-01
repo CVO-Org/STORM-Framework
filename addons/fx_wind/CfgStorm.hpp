@@ -19,6 +19,8 @@ class CfgStorm_Effects {
 };
 
 class CfgStorm_EffectPresets {
+    class EGVAR(fx_sound,base);
+
     // All values are those at intensity 1. With less they are between the wind from before the storm and the preset. "" leaves a value as it
     // is. A storm only changes what it needs:
     // wind_speed = 15;
@@ -31,4 +33,7 @@ class CfgStorm_EffectPresets {
         gusts = "";         // 0..1. With a speed and the setting "Advanced", the storm makes its own gusts: at 1 up to 40 % on top of the wind. Otherwise the engine's gusts
         gustPause = "";     // average seconds between two of the storm's own gusts. "" is 12
     };
+
+
+    #include "CfgStorm_Sounds.hpp"
 };

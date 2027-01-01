@@ -51,7 +51,7 @@
         particles[] = {QEGVAR(fx_particle,SnowHaze)};
         blowing[] = {QEGVAR(sfx_blowing,SnowStreamers)};
         plumes[] = {QEGVAR(sfx_blowing,SnowPlumes)};
-        sounds[] = {QEGVAR(fx_sound,WindBursts)};
+        sounds[] = {QEGVAR(fx_wind,WindBursts)};
         class postProcessing {
             colorCorrections = QEGVAR(fx_post,CC_ColdSnow);
             filmGrain = QEGVAR(fx_post,FG_Storm_10);
@@ -89,7 +89,7 @@
         wind_gusts = 0.8;
         fog_viewDistance = 350;
         particles[] = {QEGVAR(fx_particle,Leaves), QEGVAR(fx_particle,Twigs), QEGVAR(fx_particle,RainSplash)};
-        sounds[] = {QEGVAR(fx_sound,WindBursts)};
+        sounds[] = {QEGVAR(fx_wind,WindBursts)};
         class postProcessing {
             colorCorrections = QEGVAR(fx_post,CC_ColdSnow_Bleak);
         };
@@ -113,7 +113,7 @@
         wind_gusts = 1;
         wind_gustPause = 8;
         particles[] = {QEGVAR(fx_particle,Leaves), QEGVAR(fx_particle,Leaves_Dry), QEGVAR(fx_particle,Twigs)};
-        sounds[] = {QEGVAR(fx_sound,WindBursts)};
+        sounds[] = {QEGVAR(fx_wind,WindBursts)};
         ai_skill = QEGVAR(sfx_skill,reducedVisibility);
         ai_skill_coef = 0.2;
         leaves = QEGVAR(sfx_leaves,Wind);
@@ -146,7 +146,7 @@
         wind_gusts = 0.8;
         fog_viewDistance = 350;
         particles[] = {QEGVAR(fx_particle,Hail), QEGVAR(fx_particle,Hail_Large)};
-        sounds[] = {QEGVAR(fx_sound,AmbienceHail), QEGVAR(fx_sound,WindBursts)};
+        sounds[] = {QEGVAR(fx_sound,AmbienceHail), QEGVAR(fx_wind,WindBursts)};
         class postProcessing {
             colorCorrections = QEGVAR(fx_post,CC_ColdSnow_Bleak);
         };
@@ -203,7 +203,7 @@
         wind_gustPause = 6;
         fog_viewDistance = 55;
         particles[] = {QEGVAR(fx_particle,Branches), QEGVAR(fx_particle,Leaves), QEGVAR(fx_particle,RainSplash)};
-        sounds[] = {QEGVAR(fx_sound,WindBursts)};
+        sounds[] = {QEGVAR(fx_wind,WindBursts)};
         class postProcessing {
             colorCorrections = QEGVAR(fx_post,CC_ColdSnow_Bleak);
             filmGrain = QEGVAR(fx_post,FG_Storm);
@@ -275,7 +275,7 @@
         wind_gusts = 0.5;
         fog_viewDistance = 350;
         particles[] = {QEGVAR(fx_particle,Ash), QEGVAR(fx_particle,Embers)};
-        sounds[] = {QEGVAR(fx_sound,WindBursts)};
+        sounds[] = {QEGVAR(fx_wind,WindBursts)};
         sounds_coef = 0.5;
         class postProcessing {
             colorCorrections = QEGVAR(fx_post,CC_Armageddon);
@@ -379,7 +379,7 @@
         wind_gusts = 0.8;
         fog_viewDistance = 350;
         particles[] = {QEGVAR(fx_particle,Smoke_100), QEGVAR(fx_particle,Ash_Glowing), QEGVAR(fx_particle,Sparks), QEGVAR(fx_particle,Sparks_Soft)};
-        sounds[] = {QEGVAR(fx_sound,WindBursts)};
+        sounds[] = {QEGVAR(fx_wind,WindBursts)};
         sounds_coef = 0.7;
         class postProcessing {
             colorCorrections = QEGVAR(fx_post,CC_Firestorm);

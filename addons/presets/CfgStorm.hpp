@@ -23,7 +23,7 @@ class CfgStorms {
         particles[] = {QEGVAR(fx_particle,Dust_35), QEGVAR(fx_particle,Dust_High), QEGVAR(fx_particle,SandGrains)};
         blowing[] = {QEGVAR(sfx_blowing,SandStreamers)};
         plumes[] = {QEGVAR(sfx_blowing,SandPlumes)};
-        sounds[] = {QEGVAR(fx_sound,WindBursts)};
+        sounds[] = {QEGVAR(fx_wind,WindBursts)};
         class postProcessing {
             colorCorrections = QEGVAR(fx_post,CC_Mars_Storm);
             filmGrain = QEGVAR(fx_post,FG_Storm);
@@ -92,7 +92,7 @@ class CfgStorms {
         wind_speed = 7.5;
         wind_gusts = 1;
         fog_viewDistance = 13;
-        sounds[] = {QEGVAR(fx_sound,WindBursts)};
+        sounds[] = {QEGVAR(fx_wind,WindBursts)};
         class postProcessing {
             colorCorrections = QEGVAR(fx_post,CC_ColdSnow);
             filmGrain = QEGVAR(fx_post,FG_Storm_10);

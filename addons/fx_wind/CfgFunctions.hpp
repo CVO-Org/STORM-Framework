@@ -10,8 +10,10 @@ class CfgFunctions {
             class getEngineGusts {};
             class getGusts {};
             class getTarget {};
+            class getVolumes {};
             class getWind {};
             class remove {};
+            class soundTick {};
             class windLoop {};
 
         };
