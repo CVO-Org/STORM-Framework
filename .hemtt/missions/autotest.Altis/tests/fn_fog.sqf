@@ -73,17 +73,17 @@ autotest_fog_sample = {
             private _world = _x;
             {
                 _x params ["_sight", "_decay"];
-                private _fog = [_sight, _decay, 100, _world] call storm_core_fnc_getFogParams;
+                private _fog = [_sight, _decay, 100, _world] call storm_fx_fog_fnc_getFogParams;
                 private _got = [100, _fog, _world] call storm_core_fnc_getVisibility;
                 [format ["%1: %2 m, decay %3", _world, _sight, _decay], abs (_got - _sight) < 0.01 * _sight, format ["%1 m with %2", _got, _fog]] call autotest_fnc_check;
                 ["the value is possible in multiplayer", (_fog select 0) >= 0 && { (_fog select 0) <= 1 }, _fog] call autotest_fnc_check;
             } forEach [[0.5, 0], [5, 0.0157], [13, 0.0157], [55, 0], [55, 0.0393], [350, 0], [5000, 0]];
         } forEach _worlds;
 
-        ["no fog", [20000, 0.0157, 100] call storm_core_fnc_getFogParams, [0, 0.0157, 100]] call autotest_fnc_checkEqual;
+        ["no fog", [20000, 0.0157, 100] call storm_fx_fog_fnc_getFogParams, [0, 0.0157, 100]] call autotest_fnc_checkEqual;
         // on Altis, the simple fog reaches 16 m
-        ["a sight that needs no decay gets none", ([25, 0, 100, "Altis"] call storm_core_fnc_getFogParams) select 1, 0] call autotest_fnc_checkEqual;
-        ["a shorter one gets the lowest", ([5, 0, 100, "Altis"] call storm_core_fnc_getFogParams) select 1, 0.0078] call autotest_fnc_checkEqual;
+        ["a sight that needs no decay gets none", ([25, 0, 100, "Altis"] call storm_fx_fog_fnc_getFogParams) select 1, 0] call autotest_fnc_checkEqual;
+        ["a shorter one gets the lowest", ([5, 0, 100, "Altis"] call storm_fx_fog_fnc_getFogParams) select 1, 0.0078] call autotest_fnc_checkEqual;
     }],
 
     ["Sight between two others", {
@@ -151,7 +151,7 @@ autotest_fog_sample = {
         ["halfway", abs (_half - _expectedHalf) < 0.25 * _expectedHalf, format ["%1 m, expected %2 m", _half, _expectedHalf]] call autotest_fnc_check;
         // the fog lands within about 9 s after the end of the transition
         uiSleep 20;
-        private _expected = [13, 0.0157, _altitude] call storm_core_fnc_getFogParams;
+        private _expected = [13, 0.0157, _altitude] call storm_fx_fog_fnc_getFogParams;
         ["at the target", fogParams, _expected] call autotest_fog_same;
 
         setAccTime 4;
@@ -212,7 +212,7 @@ autotest_fog_sample = {
     ["Duration 0", {
         ["fogtest_Static", 0, 1] call storm_core_fnc_request;
         uiSleep 2;
-        private _expected = [55, 0, [] call storm_fx_fog_fnc_getPlayerAltitude] call storm_core_fnc_getFogParams;
+        private _expected = [55, 0, [] call storm_fx_fog_fnc_getPlayerAltitude] call storm_fx_fog_fnc_getFogParams;
         ["fog at once", fogParams, _expected] call autotest_fog_same;
         uiSleep 10;
         ["it stays", fogParams, _expected] call autotest_fog_same;

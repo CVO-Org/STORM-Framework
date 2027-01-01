@@ -22,7 +22,7 @@
 * [value, decay, base] for setFog <ARRAY>
 *
 * Example:
-* 60 setFog ([5, 0.0157, getPosASL player select 2] call storm_core_fnc_getFogParams)
+* 60 setFog ([5, 0.0157, getPosASL player select 2] call storm_fx_fog_fnc_getFogParams)
 *
 * Public: Yes
 */

@@ -7,6 +7,7 @@ class CfgFunctions {
             class apply {};
             class getDecay {};
             class getFog {};
+            class getFogParams {};
             class getPlayerAltitude {};
             class mixVisibility {};
             class remove {};

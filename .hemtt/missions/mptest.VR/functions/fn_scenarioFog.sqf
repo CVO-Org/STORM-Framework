@@ -47,7 +47,7 @@ uiSleep 20;
 uiSleep 40;
 private _altitude = [] call storm_fx_fog_fnc_getPlayerAltitude;
 ["F01", abs (_altitude - (getTerrainHeightASL getPosASL _player1)) < 1, format ["the server knows the altitude of the players | %1", _altitude]] call _fnc_check;
-private _expected = [13, 0.0157, _altitude] call storm_core_fnc_getFogParams;
+private _expected = [13, 0.0157, _altitude] call storm_fx_fog_fnc_getFogParams;
 [_player1, "F01", "client 1 fog of the storm", _expected] call _fnc_fog;
 uiSleep 60;
 [_player1, "F01", "client 1 a minute later", _expected] call _fnc_fog;

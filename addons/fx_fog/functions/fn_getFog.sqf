@@ -30,15 +30,15 @@ private _fnc_mix = {
     params ["_from", "_to", "_part"];
     _from params ["_sightFrom", "_decayFrom"];
     _to params ["_sightTo", "_decayTo"];
-    private _weightFrom = (1 / _sightFrom - 1 / 20000) * (1 - _part);
-    private _weightTo = (1 / _sightTo - 1 / 20000) * _part;
+    private _weightFrom = (1 / _sightFrom - 1 / FOG_CLEAR) * (1 - _part);
+    private _weightTo = (1 / _sightTo - 1 / FOG_CLEAR) * _part;
     private _share = if ( _weightFrom + _weightTo > 0 ) then { _weightTo / (_weightFrom + _weightTo) } else { _part };
     [[_sightFrom, _sightTo, _part] call FUNC(mixVisibility), _decayFrom + (_decayTo - _decayFrom) * _share]
 };
 
 private _preset = [GVAR(transition) get "visibility", GVAR(transition) get "decay"];
 private _fixed = GVAR(transition) get "fixedAltitude";
-if ( _fixed isEqualType 0 ) then { _preset = (_preset + [_fixed]) call EFUNC(core,getFogParams) call _fnc_atPlayers };
+if ( _fixed isEqualType 0 ) then { _preset = (_preset + [_fixed]) call FUNC(getFogParams) call _fnc_atPlayers };
 
 private _target = [GVAR(baseline) call _fnc_atPlayers, _preset, GVAR(transition) get "intensity"] call _fnc_mix;
 
@@ -48,4 +48,4 @@ private _timeEnd = GVAR(transition) get "timeEnd";
 private _part = if ( _time >= _timeEnd ) then { 1 } else { linearConversion [_timeStart, _timeEnd, _time, 0, 1, true] };
 
 ([(GVAR(transition) get "start") call _fnc_atPlayers, _target, _part] call _fnc_mix) params ["_visibility", "_decay"];
-[_visibility, [_decay] call FUNC(getDecay), _altitude] call EFUNC(core,getFogParams)
+[_visibility, [_decay] call FUNC(getDecay), _altitude] call FUNC(getFogParams)

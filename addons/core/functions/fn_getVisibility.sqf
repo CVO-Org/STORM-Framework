@@ -1,4 +1,5 @@
 #include "..\script_component.hpp"
+#include "..\script_fog.hpp"
 
 /*
 * Author: Zorn
@@ -6,6 +7,7 @@
 * The view distance of the video settings doesn't count.
 *
 * Notes:
+* - The other way round is storm_fx_fog_fnc_getFogParams.
 * - The same fog is ten times thinner on some terrains, like Livonia. Their fogBeta0Max tells.
 *
 * Arguments:

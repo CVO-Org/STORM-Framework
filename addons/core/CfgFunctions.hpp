@@ -14,7 +14,6 @@ class CfgFunctions {
             class clearMarks {};
             class derivePreset {};
             class getBurnTime {};
-            class getFogParams {};
             class getFollowObject {};
             class getIntensity {};
             class getPreset {};
