@@ -44,7 +44,7 @@ if ( _count isEqualTo 2 && { ([_seed, _slot, DRAW_VOICE] call FUNC(draw)) > 0.5 
     _pitch = _pitch + (_species get "pitchanswer");
 };
 
-private _place = [_value] call FUNC(getPosition);
+private _place = [_position, _flight, _seed] call FUNC(getPosition);
 if ( !_isTest ) then {
     playSound3D [_file, objNull, false, _place, (_species get "volume") * GETMGVAR(set_volume,1), _pitch, _species get "distance", 0, true];
 };

@@ -52,7 +52,7 @@ private _calls = [];
 
     private _kindConfig = _kinds get _kind;
     private _distance = _species get toLowerANSI (_kindConfig get "species") get "distance";
-    if ( !_isTest && { _camera distance ([_value, _time] call FUNC(getPosition)) > _distance } ) then { continue };
+    if ( !_isTest && { _camera distance ([_position, _flight, _seed, _time] call FUNC(getPosition)) > _distance } ) then { continue };
 
     private _chance = (_kindConfig get "moods" get _mood get "rate") * SLOT / 60 * _rate;
     if ( ([_seed, _slot, DRAW_CALL] call FUNC(draw)) >= _chance ) then { continue };

@@ -8,8 +8,12 @@
 * - A flock is a hashmap in storm_fx_avifauna_record, id -> flock:
 *   "id", "kind" (lower case), "count" of birds, "seed" (its random number, for the calls and the paths),
 *   "home" (the plant, object or position ASL it belongs to), "homePosition" (where the birds sit there, ASL),
-*   "position" (where the flock sits now, or will sit after its flight, ASL), "flight" (empty while it sits),
-*   "mood", "revision" (goes up with every value that is sent), "isPublic" (the other machines know it),
+*   "place" (what it sits on now or will sit on after its flight), "position" (where the birds sit there, ASL),
+*   "flight" (empty while it sits, see storm_fx_avifauna_fnc_takeOff), "level" (0 at home, 2 nearby, 3 at a retreat, 4 gone),
+*   "fright" ([points, time when they were counted], see storm_fx_avifauna_fnc_getFright),
+*   "mood", "timeMood" (when it gets calm again), "timeReaction" (until when nothing makes it take off again),
+*   "revision" (goes up with every value that is sent), "isPublic" (the other machines know it),
+*   "isHidden" (it flies without being shown, because too many flocks are in the air),
 *   "isFixed" (set by a module or a script: it doesn't count for the limits), "timeNear" (when a player was near last).
 * - The number of birds follows the height of what they sit on, between countMin and countMax of the kind.
 *
@@ -51,11 +55,17 @@ private _flock = createHashMapFromArray [
     ["seed",         floor random SEED_COUNT],
     ["home",         _home],
     ["homePosition", _position],
+    ["place",        _home],
     ["position",     _position],
     ["flight",       []],
+    ["level",        0],
+    ["fright",       [0, 0]],
     ["mood",         "calm"],
+    ["timeMood",     0],
+    ["timeReaction", 0],
     ["revision",     0],
     ["isPublic",     false],
+    ["isHidden",     false],
     ["isFixed",      _isFixed],
     ["timeNear",     CBA_missionTime]
 ];

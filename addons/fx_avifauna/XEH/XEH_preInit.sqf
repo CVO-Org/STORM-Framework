@@ -6,6 +6,10 @@
 // Server: all flocks it knows, id -> flock, also those that no player is near right now, see storm_fx_avifauna_fnc_addFlock
 if ( isServer ) then {
     GVAR(record) = createHashMap;
+    // The fright of the places, [column, row] of a cell -> [points, time], see storm_fx_avifauna_fnc_getFright
+    GVAR(cells) = createHashMap;
+    // The retreat of the flocks of an area, [column, row] of the cell of their home -> [plant, [perch ASL, height]]
+    GVAR(retreats) = createHashMap;
 
     // How storm_core_placement_fnc_selectPlaces finds a plant for a new flock, and whether a flock still has its plant
     GVAR(definition) = createHashMapFromArray [
@@ -17,7 +21,29 @@ if ( isServer ) then {
     ];
 };
 
+// Server: what frightens the birds
+if ( isServer ) then {
+    // a lightning strike and an impact of debris, which the effects raise in core
+    [QEGVAR(core,noise), {
+        params ["_position", "_kind"];
+        if ( count GVAR(record) > 0 ) then { [_position, _kind] call FUNC(disturb) };
+    }] call CBA_fnc_addEventHandler;
+
+    // a shot or an explosion that a flock notices, from the machine of the shooter. The places come with the next one
+    [QGVAR(noise), {
+        params ["_position", "_cause", ["_direction", []]];
+        [_position, _cause, _direction, false] call FUNC(disturb);
+    }] call CBA_fnc_addEventHandler;
+    [QGVAR(heard), { _this call FUNC(addCells) }] call CBA_fnc_addEventHandler;
+};
+
 // The server turned the birds on for the first time. A machine that joins later gets this too
+[QGVAR(start), {
+    [] call FUNC(startNoise);
+    [] call FUNC(startClient);
+}] call CBA_fnc_addEventHandler;
+
+// A flock takes off, with its value, see storm_fx_avifauna_fnc_takeOff
 if ( hasInterface ) then {
-    [QGVAR(start), { [] call FUNC(startClient) }] call CBA_fnc_addEventHandler;
+    [QGVAR(takeOff), { _this call FUNC(showTakeOff) }] call CBA_fnc_addEventHandler;
 };

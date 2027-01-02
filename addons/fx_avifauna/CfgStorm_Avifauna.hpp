@@ -16,6 +16,73 @@ class CfgStorm_Avifauna {
     // Seconds after which a flock that no player is near is forgotten
     memory = 1800;
 
+    // Fright. Every cause has points. A flock adds them up, and so does the place where it happened, in cells of cellSize metres.
+    // The value halves every halfLife seconds, times the setting "Quiet time". The fright of a place is the highest of its cell and
+    // the eight around it, and the fright of a flock the larger of its own and that of the place where it sits
+    halfLife = 300;
+    cellSize = 200;
+    // Below this a place is calm: a flock that fled comes back, and a new flock can be picked there
+    calm = 1;
+    // Seconds a flock stays uneasy after it has landed, or after a noise just outside its distance: up to this many times
+    // the distance of the cause. Uneasy, it stays and calls more
+    uneasyTime = 90;
+    uneasyShare = 1.5;
+    // Seconds between the call of the sentinel and the take-off
+    sentinelTime = 0.6;
+    // A flock that takes off can't be disturbed again for this many seconds, so one burst is one flight
+    reactionTime = 3;
+
+    // What frightens the birds: up to which distance in metres, and with how many points. The setting "Sensitivity" multiplies
+    // both. place = 1: the place remembers it too, so that no flock comes back while a fight goes on
+    class Causes {
+        class shot {
+            distance = 200;
+            points = 2;
+            // from here on a shot is far away and has fewer points
+            farDistance = 100;
+            farPoints = 1;
+            place = 1;
+        };
+        class suppressed {
+            distance = 50;
+            points = 1;
+            place = 1;
+        };
+        class explosion {
+            distance = 400;
+            points = 4;
+            place = 1;
+        };
+        // a bullet that passes or hits this close to the birds, up to range metres from the muzzle
+        class bullet {
+            distance = 20;
+            points = 4;
+            range = 300;
+            place = 1;
+        };
+        class lightning: explosion {};
+        class debris: explosion {};
+        // a land vehicle or a boat with its engine on, and an aircraft below height metres above the ground
+        class vehicle {
+            distance = 30;
+            points = 1;
+            place = 0;
+        };
+        class aircraft: vehicle {
+            distance = 150;
+            height = 100;
+        };
+        // a flock nearby took off: with this chance, and after a delay in seconds. It doesn't spread further
+        class contagion {
+            distance = 150;
+            points = 1;
+            place = 0;
+            chance = 0.7;
+            delayMin = 1;
+            delayMax = 4;
+        };
+    };
+
     // How much the flocks call: the half hour after sunrise, in full rain, and on a terrain without crows with "on every terrain"
     dawnTime = 0.5;
     dawnRate = 1.6;
@@ -29,6 +96,11 @@ class CfgStorm_Avifauna {
             // playSound3D: volume of a call, and metres up to which it is heard
             volume = 2;
             distance = 350;
+            // The bird that warns before a flock takes off, and the wings of a large flock: times the volume, and the metres
+            // up to which the wings are heard
+            volumeSentinel = 1.3;
+            volumeWings = 1.2;
+            distanceWings = 180;
             // Every flock has its own voice in between
             pitchMin = 0.92;
             pitchMax = 1.08;
@@ -65,6 +137,29 @@ class CfgStorm_Avifauna {
             // Share of the height of a plant at which the birds sit
             perch = 0.8;
 
+            // What a flock does by its fright. Below level2 it is startled: up, some seconds over the area, and back into its
+            // plant. From level2 on it lands nearby, from level3 on it flies to a retreat, and from level4 on it leaves the area
+            level2 = 2;
+            level3 = 4;
+            level4 = 20;
+            // 0: counts for the setting "Flocks in the air at most"
+            alwaysFlies = 0;
+            // seconds in the air when startled
+            startleMin = 20;
+            startleMax = 60;
+            // metres to the plant nearby and to the retreat
+            nearbyMin = 100;
+            nearbyMax = 400;
+            retreatMin = 600;
+            retreatMax = 1500;
+            // metres it flies before it is gone, and from how far away it comes back
+            leaveDistance = 3000;
+            arriveDistance = 1500;
+            // metres per second in still air, and metres above the ground between two plants
+            speed = 11;
+            flightMin = 25;
+            flightMax = 60;
+
             // What one hears: calls per minute, and the sounds of the species they are picked from. A name that is there twice
             // is picked twice as often
             class Moods {
@@ -90,6 +185,10 @@ class CfgStorm_Avifauna {
         // Two birds that stay at their tree. They also take small trees and large bushes
         class Pair: Group {
             loneShare = 0.6;
+            // two birds cost next to nothing: they fly even when the limit of flocks in the air is reached
+            alwaysFlies = 1;
+            // a pair holds on to its tree: it only goes to a retreat when it is very afraid
+            level3 = 8;
             plants[] = {"TREE", "SMALL TREE", "BUSH"};
             heightMin = 4;
             heightMax = 4;

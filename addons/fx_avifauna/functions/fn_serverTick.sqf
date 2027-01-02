@@ -18,6 +18,8 @@
 *   themselves are the only record.
 * - "Flocks at most" is the limit of the whole map. If the groups of players together want more, each gets its share.
 * - Turned off while a mission runs: the flocks go one after the other.
+* - It also ends the flights, lets a flock that fled come back when its home is calm again, and looks for vehicles and aircraft
+*   near the flocks that a player is near.
 *
 * Arguments:
 * None
@@ -51,6 +53,47 @@ if ( _rate isNotEqualTo GETMGVAR(rate,-1) ) then {
     GVAR(rate) = _rate;
     publicVariable QGVAR(rate);
 };
+
+private _sensitivity = _values get "sensitivity";
+if ( _sensitivity isNotEqualTo GETMGVAR(sensitivity,-1) ) then {
+    GVAR(sensitivity) = _sensitivity;
+    publicVariable QGVAR(sensitivity);
+};
+
+// what the flocks do by themselves
+private _calm = _config get "calm";
+{
+    private _flock = _y;
+    private _flight = _flock get "flight";
+
+    if ( _flight isNotEqualTo [] ) then {
+        if ( _time >= (_flight select 3) + (_flight select 4) ) then { [_flock] call FUNC(land) };
+        continue
+    };
+
+    if ( (_flock get "mood") isEqualTo "uneasy" && { _time >= _flock get "timeMood" } ) then {
+        _flock set ["mood", "calm"];
+        if ( _flock get "isPublic" ) then { [_flock] call FUNC(publish) };
+    };
+
+    // a vehicle or an aircraft next to a flock that a player is near
+    if ( _flock get "isPublic" ) then {
+        private _traffic = [_flock get "position"] call FUNC(getTraffic);
+        if ( _traffic isNotEqualTo [] ) then {
+            _traffic params ["_cause", "_source", "_points"];
+            [_flock, _points, _source, _cause] call FUNC(frighten);
+        };
+    };
+    if ( (_flock get "flight") isNotEqualTo [] ) then { continue };
+
+    // away from home: back when its home is calm again, and it is calm itself
+    if (
+        (_flock get "level") > 0
+        && { ([_flock get "homePosition", _flock get "fright", _time] call FUNC(getFright)) < _calm }
+    ) then {
+        [_flock, 0, _flock get "position", false] call FUNC(takeOff);
+    };
+} forEach _record;
 
 // flocks of each kind for a group of 4 or more players
 ([_mode] call FUNC(getTerrain)) params ["_terrainAmount", "_pairShare"];
@@ -100,7 +143,8 @@ private _present = [];
         if ( _data isEqualType 0 ) then {
             _present pushBack _data;
         } else {
-            if ( count _present < _flocksMax ) then {
+            // no new flock where it isn't calm
+            if ( count _present < _flocksMax && { ([_data select 0] call FUNC(getFright)) < _calm } ) then {
                 _present pushBack (([_kind, _plant, _data] call FUNC(addFlock)) get "id");
             };
         };
@@ -109,19 +153,22 @@ private _present = [];
 
 {
     private _flock = _record get _x;
-    if ( _x in _present || { _flock get "isFixed" } ) then {
+    // a flock that left the area is only remembered
+    private _isGone = (_flock get "level") isEqualTo 4 && { (_flock get "flight") isEqualTo [] };
+    if ( !_isGone && { _x in _present || { _flock get "isFixed" } } ) then {
         _flock set ["timeNear", _time];
-        if ( !(_flock get "isPublic") ) then { [_flock] call FUNC(publish) };
+        if ( !(_flock get "isPublic") && { !(_flock get "isHidden") } ) then { [_flock] call FUNC(publish) };
     } else {
         [_flock, false] call FUNC(publish);
 
-        // forgotten: nobody was near for long, its plant is gone, or the birds are off
+        // forgotten: the birds are off, or nobody was near for long. One that fled is remembered until it is home again, and one
+        // that a module or a script has set until its plant is gone
         private _home = _flock get "home";
-        if (
+        private _isForgotten = !(_flock get "isFixed") && {
             _mode isEqualTo MODE_OFF
-            || { _time - (_flock get "timeNear") > _config get "memory" }
-            || { _home isEqualType objNull && { isNull _home || { damage _home >= 1 } } }
-        ) then {
+            || { (_flock get "level") isEqualTo 0 && { _time - (_flock get "timeNear") > _config get "memory" } }
+        };
+        if ( _isForgotten || { _home isEqualType objNull && { isNull _home || { damage _home >= 1 } } } ) then {
             _record deleteAt _x;
         };
     };

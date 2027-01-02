@@ -89,6 +89,7 @@ class CfgFunctions {
             class modifiers {};
             class everyStorm {};
             class avifauna {};
+            class avifaunaFright {};
             class addedStorms {};
             class editor {};
             class placement {};

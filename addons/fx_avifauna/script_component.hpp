@@ -37,6 +37,11 @@
 #define FLOCK_NAME(id) (format ["flock_%1", id])
 #define FLOCK_PREFIX "flock_"
 
+// Seconds in which a shooter is reported once, so a burst is one noise
+#define SHOT_GAP 0.3
+// Seconds between two messages of a machine about where its units made noise
+#define HEARD_TICK 10
+
 // Modes of the setting "Birds"
 #define MODE_OFF 0
 #define MODE_TERRAIN 1

@@ -1,0 +1,55 @@
+#include "..\script_component.hpp"
+
+/*
+* Author: Zorn
+* Server: a flock gets points of fright, and takes off by how afraid it is now.
+*
+* Notes:
+* - The four levels, by the fright of the flock (see storm_fx_avifauna_fnc_getFright) and the entries level2 to level4 of its kind:
+*   1 startled: up, some seconds over the area, and back into its plant. 2 nearby: it lands in a plant some hundred metres
+*   further. 3 further away: it flies to a retreat. 4 gone: it leaves the area.
+* - The fright of the place counts up to the retreat. Only what happens to the flock itself makes it leave the area.
+* - A flock that is away from home and disturbed again goes one level up, up to the retreat. At a retreat it moves on to another one.
+* - One burst is one flight: for reactionTime seconds after a take-off the points count, but the flock doesn't take off again.
+* - Between two plants a flock isn't turned around. The points count, so it lands afraid.
+* - While a flock circles after it was startled, vehicles, aircraft and a neighbour flock change nothing. A shot, a bullet or an
+*   explosion that makes it more afraid sends it away.
+*
+* Arguments:
+* 0: Flock, see storm_fx_avifauna_fnc_addFlock <HASHMAP>
+* 1: Points <NUMBER>
+* 2: Position ASL of what frightens it <ARRAY>
+* 3: Cause, a class of CfgStorm_Avifauna >> Causes in lower case <STRING> (default: "shot")
+*
+* Return Value:
+* Level it took off with, 0 if it didn't <NUMBER>
+*
+* Example:
+* [_flock, 2, getPosASL player] call storm_fx_avifauna_fnc_frighten
+*
+* Public: No
+*/
+
+params ["_flock", "_points", "_position", ["_cause", "shot"]];
+
+private _time = CBA_missionTime;
+_flock set ["fright", [_points, _flock get "fright", _time] call FUNC(addPoints)];
+
+if ( _time < _flock get "timeReaction" ) exitWith { 0 };
+
+private _pattern = (_flock get "flight") param [0, ""];
+if ( !(_pattern in ["", "startle"]) ) exitWith { 0 };
+if ( _pattern isEqualTo "startle" && { _cause in ["vehicle", "aircraft", "contagion"] } ) exitWith { 0 };
+
+private _kind = ([] call FUNC(getConfig)) get "kinds" get (_flock get "kind");
+private _fright = [_flock get "position", _flock get "fright", _time, (_kind get "level4") * 0.99] call FUNC(getFright);
+private _level = 1 + ({ _fright >= _kind get _x } count ["level2", "level3", "level4"]);
+
+private _away = _flock get "level";
+if ( _away > 0 ) then { _level = _level max ((_away + 1) min 3) };
+
+// it circles already, and is no more afraid than that
+if ( _pattern isEqualTo "startle" && { _level isEqualTo 1 } ) exitWith { 0 };
+
+[_flock, _level, _position, _cause isNotEqualTo "contagion"] call FUNC(takeOff);
+_level
