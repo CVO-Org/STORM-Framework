@@ -66,6 +66,7 @@ class CfgFunctions {
             file = "functions";
             class fakeEffects { preInit = 1; };
             class findSpot {};
+            class birdsClient {};
             class debrisClient {};
             class moduleClient {};
             class placementClient {};
@@ -75,6 +76,7 @@ class CfgFunctions {
             class protectPlayer {};
             class runChecks {};
             class scenario {};
+            class scenarioBirds {};
             class scenarioClient {};
             class scenarioDebris {};
             class scenarioFog {};

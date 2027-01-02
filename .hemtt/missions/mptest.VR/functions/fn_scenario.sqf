@@ -123,6 +123,7 @@ if ( "modules" in mptest_options ) then { call mptest_fnc_scenarioModules };
 // measures only, see the file
 if ( "windnet" in mptest_options ) then { call mptest_fnc_scenarioWindNet };
 if ( "placement" in mptest_options ) then { call mptest_fnc_scenarioPlacement };
+if ( "birds" in mptest_options ) then { call mptest_fnc_scenarioBirds };
 // the last ones, they move client 2 away
 if ( "lightning" in mptest_options ) then { call mptest_fnc_scenarioLightning };
 if ( "debris" in mptest_options ) then { call mptest_fnc_scenarioDebris };

@@ -103,6 +103,15 @@ private _fnc_test = {
     ["N08", STORMS, "wait", [], [["task", false]]] call _fnc_test,
     ["N09", STORMS, "wait", [], [["task", false]]] call _fnc_test,
 
+    // birds: only with the option "birds" (fn_scenarioBirds.sqf)
+    ["B01", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["B02", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["B03", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["B04", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["B05", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["B06", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+    ["B07", STORMS, "wait", [], [["task", false]]] call _fnc_test,
+
     // debris: only with the option "debris" (fn_scenarioDebris.sqf)
     ["D01", STORMS, "wait", [], [["task", false]]] call _fnc_test,
     ["D02", STORMS, "wait", [], [["task", false]]] call _fnc_test

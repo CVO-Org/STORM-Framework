@@ -67,4 +67,9 @@ class CfgStorms {
         scope = 2;
         debris[] = {"mptest_fx_Debris"};
     };
+    // only what every storm has: it drives the birds away, see fn_scenarioBirds.sqf
+    class mptest_storm_Birds {
+        scope = 2;
+        mptest_server[] = {"mptest_fx_Server"};
+    };
 };

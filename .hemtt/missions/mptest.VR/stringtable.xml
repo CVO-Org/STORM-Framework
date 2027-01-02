@@ -291,6 +291,34 @@
             <English>Particles: the server can force the settings</English>
             <German>Partikel: der Server kann die Einstellungen erzwingen</German>
         </Key>
+        <Key ID="STR_mptest_B01_title">
+            <English>Birds: the same flocks and calls for everyone</English>
+            <German>Vögel: dieselben Schwärme und Rufe für alle</German>
+        </Key>
+        <Key ID="STR_mptest_B02_title">
+            <English>Birds: one disturbance, one flight, the same path</English>
+            <German>Vögel: eine Störung, ein Flug, derselbe Weg</German>
+        </Key>
+        <Key ID="STR_mptest_B03_title">
+            <English>Birds: away while afraid, home when calm</English>
+            <German>Vögel: weg, solange sie Angst haben, zurück, wenn es ruhig ist</German>
+        </Key>
+        <Key ID="STR_mptest_B04_title">
+            <English>Birds: a storm drives them away</English>
+            <German>Vögel: ein Sturm vertreibt sie</German>
+        </Key>
+        <Key ID="STR_mptest_B05_title">
+            <English>Birds: what six flocks in the air cost</English>
+            <German>Vögel: was sechs Schwärme in der Luft kosten</German>
+        </Key>
+        <Key ID="STR_mptest_B06_title">
+            <English>Birds: a late joiner sees the flight</English>
+            <German>Vögel: wer später beitritt, sieht den Flug</German>
+        </Key>
+        <Key ID="STR_mptest_B07_title">
+            <English>Birds: nothing is left</English>
+            <German>Vögel: nichts bleibt übrig</German>
+        </Key>
         <Key ID="STR_mptest_D01_title">
             <English>Debris: the same impacts for everyone</English>
             <German>Trümmer: dieselben Einschläge für alle</German>

@@ -115,6 +115,9 @@ private _result = switch ( _action ) do {
     // strikes and damage on this client
     case "lightning": { _arguments call mptest_fnc_lightningClient };
 
+    // what this client knows and shows of the birds
+    case "birds": { _arguments call mptest_fnc_birdsClient };
+
     // falling objects and their damage on this client
     case "debris": { _arguments call mptest_fnc_debrisClient };
 
