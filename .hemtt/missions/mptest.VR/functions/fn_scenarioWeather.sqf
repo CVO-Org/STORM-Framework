@@ -28,6 +28,9 @@
 // The clouds of the storm change the temperature of ACE as well. The mod follows from 0.5 degrees on, ACE rounds to 0.1, and the mod looks
 // only once a minute, while the temperature moves on
 #define STORM_TOLERANCE 1
+// The mod takes a minute to correct its change. Seconds to wait for the end of that, and then for the next update of ACE (every 5 seconds here)
+#define CORRECTION_TIMEOUT 130
+#define ACE_UPDATE 6
 
 private _fnc_weatherJoin = {
     params ["_number", "_test"];
@@ -85,6 +88,11 @@ private _fnc_weatherWind = {
 // ACE's temperature: the shift on the server, and the same temperature on a client
 private _fnc_weatherTemperature = {
     params ["_unit", "_name", "_isStorm"];
+    if ( _isStorm ) then {
+        // [start, end, from, to] of the change. On the way to its end, the temperature is still up to 1.5 degrees too low
+        private _settled = [{ CBA_missionTime > ((missionNamespace getVariable ["storm_fx_weather_temperature", [0, 0]]) select 1) + ACE_UPDATE }, CORRECTION_TIMEOUT] call _fnc_waitFor;
+        ["W05", _settled, format ["%1 the change of the temperature is complete | %2", _name, _settled]] call _fnc_check;
+    };
     private _shift = missionNamespace getVariable ["ace_weather_temperatureShiftAPI", 999];
     private _server = missionNamespace getVariable ["ace_weather_currentTemperature", 999];
     private _client = ([_unit, "W05", _name] call _fnc_weather) param [9, 999];
