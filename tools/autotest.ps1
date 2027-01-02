@@ -153,7 +153,11 @@ if ($Rpt) {
         if ($l -match '^\s*\[([^\]]+)\]') { $inProfile = $Matches[1].Trim() -eq $Mission }
         elseif ($inProfile -and $l -match '^\s*mission\s*=\s*"([^"]+)"') { $missionName = $Matches[1] }
     }
+    # like hemtt: a mission in .hemtt\missions, or a path in the project (addons\dev\missions). TOML writes a backslash twice
+    $missionName = $missionName.Replace('\\', '\')
     $missionDir = Join-Path $root ".hemtt\missions\$missionName"
+    $inProject = Join-Path $root $missionName
+    if (Test-Path $inProject) { $missionDir = $inProject }
     $suiteFile = Join-Path $missionDir 'suites.txt'
 
     # -Suite: check the names against the suites in description.ext (the classes inside 'class autotest_suite')
