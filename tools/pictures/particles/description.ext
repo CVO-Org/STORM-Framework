@@ -15,44 +15,44 @@ class CfgStorms {
 
     class shots_Dust_35: shots_base {
         scope = 2;
-        particles[] = {"storm_fx_particle_Dust_35"};
+        particles[] = {"storm_presets_Dust_35"};
     };
     class shots_Dust_50: shots_Dust_35 {
-        particles[] = {"storm_fx_particle_Dust_50"};
+        particles[] = {"storm_presets_Dust_50"};
     };
     class shots_Dust_100: shots_Dust_35 {
-        particles[] = {"storm_fx_particle_Dust_100"};
+        particles[] = {"storm_presets_Dust_100"};
     };
     class shots_SnowBurst_35: shots_Dust_35 {
-        particles[] = {"storm_fx_particle_SnowBurst_35"};
+        particles[] = {"storm_presets_SnowBurst_35"};
     };
     class shots_SnowBurst_50: shots_Dust_35 {
-        particles[] = {"storm_fx_particle_SnowBurst_50"};
+        particles[] = {"storm_presets_SnowBurst_50"};
     };
     class shots_SnowBurst_75: shots_Dust_35 {
-        particles[] = {"storm_fx_particle_SnowBurst_75"};
+        particles[] = {"storm_presets_SnowBurst_75"};
     };
     class shots_Branches: shots_Dust_35 {
-        particles[] = {"storm_fx_particle_Branches"};
+        particles[] = {"storm_presets_Branches"};
     };
     class shots_Snow: shots_Dust_35 {
-        particles[] = {"storm_fx_particle_Snow"};
+        particles[] = {"storm_presets_Snow"};
     };
     class shots_Snow_25: shots_Dust_35 {
-        particles[] = {"storm_fx_particle_Snow_25"};
+        particles[] = {"storm_presets_Snow_25"};
     };
 
     // the particles of the old sandstorm
     class shots_Sandstorm: shots_Dust_35 {
-        particles[] = {"storm_fx_particle_Branches", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_100"};
+        particles[] = {"storm_presets_Branches", "storm_presets_Dust_35", "storm_presets_Dust_100"};
     };
 
     // STORM's own textures, all four pictures of each
     class shots_SandStreamers: shots_base {
         scope = 2;
-        blowing[] = {"storm_sfx_blowing_SandStreamers"};
+        blowing[] = {"storm_fx_blowing_SandStreamers"};
     };
     class shots_Dust_Cloud_Own: shots_Dust_35 {
-        particles[] = {"storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4"};
+        particles[] = {"storm_presets_Dust_Cloud_Own", "storm_presets_Dust_Cloud_Own_2", "storm_presets_Dust_Cloud_Own_3", "storm_presets_Dust_Cloud_Own_4"};
     };
 };

@@ -9,15 +9,16 @@ class CfgPatches {
         // Your addon is loaded after these. Add the addon of an effect here before you use the effect
         requiredAddons[] = {
             "storm_core",
+            "storm_core_particle",
+            "storm_core_sound",
+            "storm_core_post",
             "storm_fx_weather",
             "storm_fx_wind",
             "storm_fx_fog",
-            "storm_fx_particle",
-            "storm_fx_sound",
-            "storm_fx_post",
-            "storm_sfx_skill",
-            "storm_sfx_lightning",
-            "storm_sfx_blink"
+            "storm_fx_skill",
+            "storm_fx_lightning",
+            "storm_fx_blink",
+            "storm_presets"         // dust, snow, colours and everything else that belongs to no single effect
         };
 
         units[] = {};

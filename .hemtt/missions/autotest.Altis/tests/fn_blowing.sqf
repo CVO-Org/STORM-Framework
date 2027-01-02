@@ -17,13 +17,13 @@
 * Public: No
 */
 
-#define SAND "storm_sfx_blowing_SandStreamers"
-#define SNOW "storm_sfx_blowing_SnowStreamers"
-#define SAND_PLUMES "storm_sfx_blowing_SandPlumes"
-#define SNOW_PLUMES "storm_sfx_blowing_SnowPlumes"
+#define SAND "storm_fx_blowing_SandStreamers"
+#define SNOW "storm_fx_blowing_SnowStreamers"
+#define SAND_PLUMES "storm_fx_blowing_SandPlumes"
+#define SNOW_PLUMES "storm_fx_blowing_SnowPlumes"
 // seconds that the way of a plume has to be free
 #define FREE_TIME 1.5
-// see storm_sfx_blowing_fnc_findPlaces
+// see storm_fx_blowing_fnc_findPlaces
 #define BUMP 0.3
 #define RISE_MAX 0.12
 #define FALL_MAX 0.25
@@ -46,24 +46,53 @@ autotest_helper_fnc_plumesShown = {
     (storm_core_placement_client getOrDefault ["plumes", createHashMap]) getOrDefault ["shown", createHashMap]
 };
 
-// turns the wind, and waits for it. The game can have a gust on top, so only the direction is exact
+// Turns the wind, and waits for it. ACE is paused until blowingWindBack: the weather suite starts its simulation, which replaces the wind
+// every second. A gust that the engine has drawn in a suite before stays on top of the wind, and no script can remove it (see "Wind and gusts" in
+// WEATHER-ENGINE.md). So it is measured and taken off
 autotest_helper_fnc_blowingWind = {
     params ["_speed", "_direction"];
-    setWind [_speed * sin _direction, _speed * cos _direction, true];
-    [{
-        params ["_speed", "_direction"];
-        private _turn = abs (windDir - _direction);
-        vectorMagnitude wind > 0.8 * _speed && { (_turn min (360 - _turn)) < 2 }
-    }, 5, _this] call autotest_fnc_waitFor
+    if ( isNil "autotest_blowingWindBefore" ) then {
+        autotest_blowingWindBefore = [wind, missionNamespace getVariable ["ace_weather_disableWindSimulation", false]];
+        autotest_blowingGust = [0, 0, 0];
+    };
+    ace_weather_disableWindSimulation = true;
+
+    private _wanted = [_speed * sin _direction, _speed * cos _direction, 0];
+    private _end = diag_tickTime + 8;
+    private _isThere = false;
+    while { !_isThere && { diag_tickTime < _end } } do {
+        private _set = _wanted vectorDiff autotest_blowingGust;
+        setWind [_set select 0, _set select 1, true];
+        // until it stands still, the rest is the gust
+        private _last = [1e6, 0, 0];
+        waitUntil {
+            uiSleep 0.3;
+            private _isStill = wind vectorDistance _last < 0.01;
+            _last = wind;
+            _isStill || { diag_tickTime > _end }
+        };
+        _isThere = wind vectorDistance _wanted < 0.3;
+        if ( !_isThere ) then { autotest_blowingGust = wind vectorDiff _set };
+    };
+    _isThere
+};
+
+// the wind and ACE as before the first blowingWind
+autotest_helper_fnc_blowingWindBack = {
+    autotest_blowingWindBefore params ["_wind", "_isAcePaused"];
+    setWind [_wind select 0, _wind select 1, true];
+    ace_weather_disableWindSimulation = _isAcePaused;
+    autotest_blowingWindBefore = nil;
+    autotest_blowingGust = nil;
 };
 
 // what the server asks for, for one preset at an intensity
 autotest_helper_fnc_blowingRequest = {
     params ["_targets", "_name", "_intensity", ["_visibility", 20000]];
-    private _values = [_name] call storm_sfx_blowing_fnc_getValues;
-    storm_sfx_blowing_slots = createHashMapFromArray [["autotest", [_name, _values, _intensity]]];
-    private _request = [_targets, _values get "effect", _visibility] call storm_sfx_blowing_fnc_getRequest;
-    storm_sfx_blowing_slots = nil;
+    private _values = [_name] call storm_fx_blowing_fnc_getValues;
+    storm_fx_blowing_slots = createHashMapFromArray [["autotest", [_name, _values, _intensity]]];
+    private _request = [_targets, _values get "effect", _visibility] call storm_fx_blowing_fnc_getRequest;
+    storm_fx_blowing_slots = nil;
     _request
 };
 
@@ -133,10 +162,10 @@ autotest_helper_fnc_checkNoStreamers = {
         [_x + ": nothing for late joiners", ([_x] call autotest_helper_fnc_placementAnswer) select 1, []] call autotest_fnc_checkEqual;
     } forEach ["streamers", "plumes"];
     private _variables = allVariables missionNamespace select {
-        (_x select [0, 18]) == "storm_sfx_blowing_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
+        (_x select [0, 17]) == "storm_fx_blowing_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
     _variables = _variables apply { toLowerANSI _x };
-    ["only the setting is left", _variables, ["storm_sfx_blowing_set_background"]] call autotest_fnc_checkEqual;
+    ["only the setting is left", _variables, ["storm_fx_blowing_set_background"]] call autotest_fnc_checkEqual;
     ["no particle source left", [{ allMissionObjects "#particlesource" isEqualTo [] }, 2] call autotest_fnc_waitFor, allMissionObjects "#particlesource"] call autotest_fnc_check;
 };
 
@@ -148,7 +177,7 @@ autotest_helper_fnc_checkNoStreamers = {
         ["all presets", _names, [SAND, SNOW]] call autotest_fnc_checkEqual;
 
         {
-            private _values = [_x] call storm_sfx_blowing_fnc_getValues;
+            private _values = [_x] call storm_fx_blowing_fnc_getValues;
             private _numbers = ["spots", "interval", "radius", "windtime", "height", "placeheight", "bursttime", "pausetime", "lifemin", "lifemax", "signalmin", "signalmax"];
             [_x + ": all numbers are numbers", _numbers select { !((_values getOrDefault [_x, ""]) isEqualType 0) }, []] call autotest_fnc_checkEqual;
             [_x + ": follows the wind", _values get "signal", "wind"] call autotest_fnc_checkEqual;
@@ -159,40 +188,40 @@ autotest_helper_fnc_checkNoStreamers = {
             [_x + ": the cloudlets exist", isClass _day && { isClass _night }] call autotest_fnc_check;
             [_x + ": flat models", [_day, _night] apply { getText (_x >> "particleType") }, ["SpaceObject", "SpaceObject"]] call autotest_fnc_checkEqual;
             [_x + ": lives as long as the tests say", getNumber (_day >> "lifeTime") + getNumber (_day >> "lifeTimeVar"), LIFE_MAX] call autotest_fnc_checkEqual;
-            private _shapes = getArray (_day >> "storm_sfx_blowing_shapes") + getArray (_night >> "storm_sfx_blowing_shapes");
+            private _shapes = getArray (_day >> "storm_fx_blowing_shapes") + getArray (_night >> "storm_fx_blowing_shapes");
             [_x + ": 4 models for the day and 4 others for the night", count (_shapes arrayIntersect _shapes), 8] call autotest_fnc_checkEqual;
             [_x + ": every model exists", _shapes select { !fileExists (_x trim ["\", 1]) }, []] call autotest_fnc_checkEqual;
         } forEach _names;
 
         storm_core_classCache set ["cfgstorm_effectpresets/autotest_other", createHashMapFromArray [["classname", "autotest_other"], ["scope", 2], ["effect", "sound"]]];
-        ["a preset of another effect is rejected", count (["autotest_other"] call storm_sfx_blowing_fnc_getValues), 0] call autotest_fnc_checkEqual;
-        storm_core_classCache set ["cfgstorm_effectpresets/autotest_round", createHashMapFromArray [["classname", "autotest_round"], ["scope", 2], ["effect", "blowing"], ["cloudlet", "storm_fx_particle_Snow"]]];
-        ["particles without models for streaks are rejected", count (["autotest_round"] call storm_sfx_blowing_fnc_getValues), 0] call autotest_fnc_checkEqual;
+        ["a preset of another effect is rejected", count (["autotest_other"] call storm_fx_blowing_fnc_getValues), 0] call autotest_fnc_checkEqual;
+        storm_core_classCache set ["cfgstorm_effectpresets/autotest_round", createHashMapFromArray [["classname", "autotest_round"], ["scope", 2], ["effect", "blowing"], ["cloudlet", "storm_presets_Snow"]]];
+        ["particles without models for streaks are rejected", count (["autotest_round"] call storm_fx_blowing_fnc_getValues), 0] call autotest_fnc_checkEqual;
     }],
 
     ["What is wanted", {
         private _fnc_request = {
             params ["_sand", "_snow", ["_visibility", 20000]];
-            storm_sfx_blowing_slots = createHashMapFromArray [
-                ["autotest_a", [SAND, [SAND] call storm_sfx_blowing_fnc_getValues, _sand]],
-                ["autotest_b", [SNOW, [SNOW] call storm_sfx_blowing_fnc_getValues, _snow]]
+            storm_fx_blowing_slots = createHashMapFromArray [
+                ["autotest_a", [SAND, [SAND] call storm_fx_blowing_fnc_getValues, _sand]],
+                ["autotest_b", [SNOW, [SNOW] call storm_fx_blowing_fnc_getValues, _snow]]
             ];
-            private _request = [[player], "blowing", _visibility] call storm_sfx_blowing_fnc_getRequest;
+            private _request = [[player], "blowing", _visibility] call storm_fx_blowing_fnc_getRequest;
             ["preset", "count", "radius", "groupRadius"] apply { _request getOrDefault [_x, -1] }
         };
         ["the stronger preset counts: sand", [1, 0.5] call _fnc_request, [SAND, 12, 20, 10]] call autotest_fnc_checkEqual;
         ["the stronger preset counts: snow", [0.2, 0.5] call _fnc_request, [SNOW, 6, 20, 10]] call autotest_fnc_checkEqual;
         ["dense fog: closer, and fewer", [1, 0, 13] call _fnc_request, [SAND, 9, 15, 7.5]] call autotest_fnc_checkEqual;
         ["none at intensity 0", [0, 0] call _fnc_request, [-1, -1, -1, -1]] call autotest_fnc_checkEqual;
-        storm_sfx_blowing_slots = nil;
-        ["none without a storm", count ([[player], "blowing"] call storm_sfx_blowing_fnc_getRequest), 0] call autotest_fnc_checkEqual;
+        storm_fx_blowing_slots = nil;
+        ["none without a storm", count ([[player], "blowing"] call storm_fx_blowing_fnc_getRequest), 0] call autotest_fnc_checkEqual;
 
         // the background setting, sand blows from 5 to 14 m/s
-        storm_sfx_blowing_set_background = SAND;
+        storm_fx_blowing_set_background = SAND;
         private _fnc_background = {
             params ["_speed", "_effect"];
             [_speed] call autotest_helper_fnc_windSignal;
-            private _request = [[player], _effect, 20000] call storm_sfx_blowing_fnc_getRequest;
+            private _request = [[player], _effect, 20000] call storm_fx_blowing_fnc_getRequest;
             ["preset", "count"] apply { _request getOrDefault [_x, -1] }
         };
         ["background: none in light wind", [5, "blowing"] call _fnc_background, [-1, -1]] call autotest_fnc_checkEqual;
@@ -202,16 +231,16 @@ autotest_helper_fnc_checkNoStreamers = {
         [9.5] call autotest_helper_fnc_windSignal;
         ["a stronger storm counts", [0, 1] call _fnc_request, [SNOW, 12, 20, 10]] call autotest_fnc_checkEqual;
         ["a weaker one doesn't", [0, 0.2] call _fnc_request, [SAND, 6, 20, 10]] call autotest_fnc_checkEqual;
-        storm_sfx_blowing_slots = nil;
-        storm_sfx_blowing_set_background = "";
+        storm_fx_blowing_slots = nil;
+        storm_fx_blowing_set_background = "";
         [] call autotest_helper_fnc_windSignal;
     }],
 
     ["Streamers without a storm", {
         // the setting itself starts and ends the loop
         [20] call autotest_helper_fnc_windSignal;
-        ["storm_sfx_blowing_set_background", SNOW, 0, "server"] call CBA_settings_fnc_set;
-        if ( storm_sfx_blowing_set_background isNotEqualTo SNOW ) exitWith {
+        ["storm_fx_blowing_set_background", SNOW, 0, "server"] call CBA_settings_fnc_set;
+        if ( storm_fx_blowing_set_background isNotEqualTo SNOW ) exitWith {
             [] call autotest_helper_fnc_windSignal;
             ["the setting is forced on this PC"] call autotest_fnc_skip
         };
@@ -220,20 +249,19 @@ autotest_helper_fnc_checkNoStreamers = {
         [0] call autotest_helper_fnc_windSignal;
         ["the wind drops: none", [{ call autotest_helper_fnc_blowingActive isEqualTo [] }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["but the server goes on looking", "streamers" in storm_core_placement_server] call autotest_fnc_check;
-        ["storm_sfx_blowing_set_background", "", 0, "server"] call CBA_settings_fnc_set;
+        ["storm_fx_blowing_set_background", "", 0, "server"] call CBA_settings_fnc_set;
         [] call autotest_helper_fnc_windSignal;
         call autotest_helper_fnc_checkNoStreamers;
     }, 60],
 
     ["Spots on flat ground, on slopes and next to a house", {
-        private _windBefore = wind;
         // in one go: the wind must not change between the two
         private _fnc_find = {
             params ["_center", "_radius", "_count"];
             private _result = [];
             isNil {
                 private _request = [[player], SAND, 1] call autotest_helper_fnc_blowingRequest;
-                _result = [[_center, _radius, _count, _request] call storm_sfx_blowing_fnc_findPlaces, wind];
+                _result = [[_center, _radius, _count, _request] call storm_fx_blowing_fnc_findPlaces, wind];
             };
             _result
         };
@@ -298,7 +326,7 @@ autotest_helper_fnc_checkNoStreamers = {
             private _request = [[player], SAND, 1] call autotest_helper_fnc_blowingRequest;
             _request set ["windTime", 0];
             private _start = diag_tickTime;
-            for "_i" from 1 to _runs do { _blocked append ([_place vectorAdd [-8, 0, 0], 1, 18, _request] call storm_sfx_blowing_fnc_findPlaces) };
+            for "_i" from 1 to _runs do { _blocked append ([_place vectorAdd [-8, 0, 0], 1, 18, _request] call storm_fx_blowing_fnc_findPlaces) };
             _time = (diag_tickTime - _start) * 1000 / _runs;
         };
         ["in front of a wall: no spot", _blocked, []] call autotest_fnc_checkEqual;
@@ -306,11 +334,10 @@ autotest_helper_fnc_checkNoStreamers = {
         deleteVehicle _house;
 
         ["none for someone in an aircraft", ([autotest_base vectorAdd [0, 0, 150], 20, 10] call _fnc_find) select 0, []] call autotest_fnc_checkEqual;
-        setWind [_windBefore select 0, _windBefore select 1, true];
+        call autotest_helper_fnc_blowingWindBack;
     }, 120],
 
     ["Number of spots, and the wind turns", {
-        private _windBefore = wind;
         ["condition: wind from the west", [10, 90] call autotest_helper_fnc_blowingWind, wind] call autotest_fnc_check;
 
         // what the server does in a tick
@@ -392,7 +419,7 @@ autotest_helper_fnc_checkNoStreamers = {
         private _isValid = storm_core_placement_types get "streamers" get "isValid";
         ["condition: wind to the north", [10, 5] call autotest_helper_fnc_blowingWind, wind] call autotest_fnc_check;
         ["across north: 10 and 30 degrees", [355, 335] apply { [[0, 0, 0], [[], _x]] call _isValid }, [true, false]] call autotest_fnc_checkEqual;
-        setWind [_windBefore select 0, _windBefore select 1, true];
+        call autotest_helper_fnc_blowingWindBack;
     }, 60],
 
     ["Bursts follow the clock", {
@@ -402,7 +429,7 @@ autotest_helper_fnc_checkNoStreamers = {
 
         // 10 periods of 6.5 s
         private _bursts = [];
-        for "_i" from 0 to 649 do { _bursts pushBack ([_spot, 1000 + _i / 10] call storm_sfx_blowing_fnc_getBurst) };
+        for "_i" from 0 to 649 do { _bursts pushBack ([_spot, 1000 + _i / 10] call storm_fx_blowing_fnc_getBurst) };
         private _blowing = { _x >= 0 } count _bursts;
         ["2.5 of 6.5 seconds", abs (_blowing / 650 - 2.5 / 6.5) < 0.02, _blowing / 650] call autotest_fnc_check;
         private _numbers = (_bursts arrayIntersect _bursts) - [-1];
@@ -410,7 +437,7 @@ autotest_helper_fnc_checkNoStreamers = {
         private _first = _numbers select 0;
         ["every burst has the next number", _numbers, _numbers apply { _first + (_numbers find _x) }] call autotest_fnc_checkEqual;
         ["10 or 11 bursts in 65 seconds", count _numbers in [10, 11], count _numbers] call autotest_fnc_check;
-        ["the same answer at the same time", [_spot, 1234.5] call storm_sfx_blowing_fnc_getBurst, [+_spot, 1234.5] call storm_sfx_blowing_fnc_getBurst] call autotest_fnc_checkEqual;
+        ["the same answer at the same time", [_spot, 1234.5] call storm_fx_blowing_fnc_getBurst, [+_spot, 1234.5] call storm_fx_blowing_fnc_getBurst] call autotest_fnc_checkEqual;
 
         // on the client: three spots next to the player, 2 s apart in time, and one far away
         private _list = [[0, 10, 0.1], [2, 10, 0.1], [4, 10, 0.1], [300, 0, 0.1]] apply { _x call _fnc_spot };
@@ -435,7 +462,7 @@ autotest_helper_fnc_checkNoStreamers = {
                     };
                     if ( _forEachIndex < 3 ) then {
                         _samples = _samples + 1;
-                        if ( _isShown isNotEqualTo (([_x] call storm_sfx_blowing_fnc_getBurst) >= 0) ) then { _late = _late + 1 };
+                        if ( _isShown isNotEqualTo (([_x] call storm_fx_blowing_fnc_getBurst) >= 0) ) then { _late = _late + 1 };
                     };
                 } forEach _list;
             };
@@ -453,11 +480,10 @@ autotest_helper_fnc_checkNoStreamers = {
     }, 60],
 
     ["A burst has one axis", {
-        private _windBefore = wind;
         // the way of a burst without its source: [direction, velocity, upright vector, seconds]
         private _fnc_way = {
             params ["_rise"];
-            private _data = [[getPosASL player, SAND, _rise, [0, 0, 1], 5]] call storm_sfx_blowing_fnc_startBurst;
+            private _data = [[getPosASL player, SAND, _rise, [0, 0, 1], 5]] call storm_fx_blowing_fnc_startBurst;
             deleteVehicle (_data select 0);
             _data select 3
         };
@@ -516,28 +542,28 @@ autotest_helper_fnc_checkNoStreamers = {
 
         // hardly any wind, and none
         {
-            setWind [_x, 0, true];
-            [{ vectorMagnitude wind < 0.3 }, 5] call autotest_fnc_waitFor;
+            [format ["condition: wind of %1 m/s", _x], [_x, 90] call autotest_helper_fnc_blowingWind, wind] call autotest_fnc_check;
             private _way = [0] call _fnc_way;
             _way params ["_direction", "_velocity"];
             [format ["wind of %1 m/s: there is a direction", _x], abs (vectorMagnitude _direction - 1) < 0.01 && { (_direction + _velocity) findIf { !finite _x } < 0 }, [wind, _way]] call autotest_fnc_check;
             [format ["wind of %1 m/s: the streaks hardly move", _x], vectorMagnitude _velocity < 0.4, _velocity] call autotest_fnc_check;
         } forEach [0.1, 0];
 
-        setWind [_windBefore select 0, _windBefore select 1, true];
+        call autotest_helper_fnc_blowingWindBack;
         call autotest_helper_fnc_checkNoStreamers;
     }, 60],
 
     ["The wind doesn't move a streak in flight", {
         // One particle with the values of the class, and a script that tells where it is. The wind turns by 90 degrees while it flies
-        private _windBefore = wind;
         private _config = configFile >> "CfgCloudlets" >> SAND;
         private _fnc_fly = {
             params ["_rubbing"];
             [10, 90] call autotest_helper_fnc_blowingWind;
             private _start = getPosASL player vectorAdd [0, 5, 2];
-            private _direction = vectorNormalized [wind select 0, wind select 1, 0];
-            private _velocity = [wind select 0, wind select 1, 0];
+            // read once: the wind still moves a little, and the direction has to be the one of the velocity
+            private _velocity = +wind;
+            _velocity set [2, 0];
+            private _direction = vectorNormalized _velocity;
             autotest_particles = [];
             drop [
                 [getText (_config >> "particleShape"), 1, 0, 1, 0], "", "SpaceObject",
@@ -578,14 +604,14 @@ autotest_helper_fnc_checkNoStreamers = {
         private _asideBefore = selectMax ([0] + (_flightBefore apply { _x select 1 }));
         ["condition: with rubbing the wind takes it along", _asideBefore > 5, _asideBefore] call autotest_fnc_check;
 
-        setWind [_windBefore select 0, _windBefore select 1, true];
+        call autotest_helper_fnc_blowingWindBack;
     }, 60],
 
     ["Particles of the night", {
         private _date = date;
         private _spot = [getPosASL player, SAND, 0, [0, 0, 1], 5];
         private _fnc_class = {
-            private _data = [_spot] call storm_sfx_blowing_fnc_startBurst;
+            private _data = [_spot] call storm_fx_blowing_fnc_startBurst;
             deleteVehicle (_data select 0);
             _data select 1
         };
@@ -644,7 +670,7 @@ autotest_helper_fnc_checkNoStreamers = {
 
         {
             private _name = _x;
-            private _values = [_name] call storm_sfx_blowing_fnc_getValues;
+            private _values = [_name] call storm_fx_blowing_fnc_getValues;
             private _numbers = ["spots", "spotinterval", "spotintervalnight", "radius", "windtime", "height", "placeheight", "bursttime", "pausetime", "lifemin", "lifemax", "signalmin", "signalmax"];
             [_name + ": all numbers are numbers", _numbers select { !((_values getOrDefault [_x, ""]) isEqualType 0) }, []] call autotest_fnc_checkEqual;
             [_name + ": follows the wind", _values get "signal", "wind"] call autotest_fnc_checkEqual;
@@ -652,7 +678,7 @@ autotest_helper_fnc_checkNoStreamers = {
             // the preset itself, and every kind laid over it
             {
                 private _what = format ["%1, kind '%2'", _name, _x];
-                private _kind = [_name, _x] call storm_sfx_blowing_fnc_getValues;
+                private _kind = [_name, _x] call storm_fx_blowing_fnc_getValues;
                 private _day = configFile >> "CfgCloudlets" >> _kind get "cloudlet";
                 private _night = configFile >> "CfgCloudlets" >> _kind get "cloudletnight";
                 [_what + ": classes for day and night", isClass _day && { isClass _night }] call autotest_fnc_check;
@@ -661,18 +687,18 @@ autotest_helper_fnc_checkNoStreamers = {
             } forEach ([""] + keys (_values get "kinds"));
         } forEach _names;
 
-        private _kinds = ([SAND_PLUMES] call storm_sfx_blowing_fnc_getValues) get "kinds";
+        private _kinds = ([SAND_PLUMES] call storm_fx_blowing_fnc_getValues) get "kinds";
         ["kinds of the sand with their shares", ["normal", "dark", "high"] apply { (_kinds getOrDefault [_x, createHashMap]) getOrDefault ["share", 0] }, [5, 4, 7]] call autotest_fnc_checkEqual;
-        ["the snow has one kind", count (([SNOW_PLUMES] call storm_sfx_blowing_fnc_getValues) get "kinds"), 0] call autotest_fnc_checkEqual;
+        ["the snow has one kind", count (([SNOW_PLUMES] call storm_fx_blowing_fnc_getValues) get "kinds"), 0] call autotest_fnc_checkEqual;
         private _fnc_some = { ["height", "placeheight", "radius", "cloudlet"] apply { _this get _x } };
-        ["values of a kind", ([SAND_PLUMES, "high"] call storm_sfx_blowing_fnc_getValues) call _fnc_some, [4, 7, 35, SAND_PLUMES + "_High"]] call autotest_fnc_checkEqual;
-        ["a kind takes the rest from the preset", ([SAND_PLUMES, "normal"] call storm_sfx_blowing_fnc_getValues) call _fnc_some, [1.5, 2, 28, SAND_PLUMES]] call autotest_fnc_checkEqual;
-        ["the preset stays as it is", ([SAND_PLUMES] call storm_sfx_blowing_fnc_getValues) call _fnc_some, [1.5, 2, 35, SAND_PLUMES]] call autotest_fnc_checkEqual;
+        ["values of a kind", ([SAND_PLUMES, "high"] call storm_fx_blowing_fnc_getValues) call _fnc_some, [4, 7, 35, SAND_PLUMES + "_High"]] call autotest_fnc_checkEqual;
+        ["a kind takes the rest from the preset", ([SAND_PLUMES, "normal"] call storm_fx_blowing_fnc_getValues) call _fnc_some, [1.5, 2, 28, SAND_PLUMES]] call autotest_fnc_checkEqual;
+        ["the preset stays as it is", ([SAND_PLUMES] call storm_fx_blowing_fnc_getValues) call _fnc_some, [1.5, 2, 35, SAND_PLUMES]] call autotest_fnc_checkEqual;
 
         storm_core_classCache set ["cfgstorm_effectpresets/autotest_noclass", createHashMapFromArray [["classname", "autotest_noclass"], ["scope", 2], ["effect", "plumes"], ["cloudlet", SNOW_PLUMES],
             ["kinds", createHashMapFromArray [["wrong", createHashMapFromArray [["cloudlet", "autotest_missing"]]]]]
         ]];
-        ["a kind without a class is rejected", count (["autotest_noclass"] call storm_sfx_blowing_fnc_getValues), 0] call autotest_fnc_checkEqual;
+        ["a kind without a class is rejected", count (["autotest_noclass"] call storm_fx_blowing_fnc_getValues), 0] call autotest_fnc_checkEqual;
     }],
 
     ["Plumes: what is wanted", {
@@ -692,22 +718,21 @@ autotest_helper_fnc_checkNoStreamers = {
         // one effect without the other
         {
             _x params ["_name", "_other"];
-            storm_sfx_blowing_slots = createHashMapFromArray [["autotest", [_name, [_name] call storm_sfx_blowing_fnc_getValues, 1]]];
-            [_name + ": nothing of the other effect", count ([[player], _other, 20000] call storm_sfx_blowing_fnc_getRequest), 0] call autotest_fnc_checkEqual;
+            storm_fx_blowing_slots = createHashMapFromArray [["autotest", [_name, [_name] call storm_fx_blowing_fnc_getValues, 1]]];
+            [_name + ": nothing of the other effect", count ([[player], _other, 20000] call storm_fx_blowing_fnc_getRequest), 0] call autotest_fnc_checkEqual;
             private _needed = ["streamers", "plumes"] select { [] call (storm_core_placement_types get _x get "isNeeded") };
             [_name + ": only its own loop", _needed, [["plumes"], ["streamers"]] select (_other isEqualTo "plumes")] call autotest_fnc_checkEqual;
-            storm_sfx_blowing_slots = nil;
+            storm_fx_blowing_slots = nil;
         } forEach [[SAND, "plumes"], [SAND_PLUMES, "blowing"]];
     }],
 
     ["Plumes: places, and which kind", {
-        private _windBefore = wind;
         private _fnc_find = {
             params ["_center", "_radius", "_count"];
             private _result = [];
             isNil {
                 private _request = [[player], SAND_PLUMES, 1] call autotest_helper_fnc_blowingRequest;
-                _result = [[_center, _radius, _count, _request] call storm_sfx_blowing_fnc_findPlaces, wind];
+                _result = [[_center, _radius, _count, _request] call storm_fx_blowing_fnc_findPlaces, wind];
             };
             _result
         };
@@ -747,7 +772,7 @@ autotest_helper_fnc_checkNoStreamers = {
         deleteVehicle _house;
 
         ["none for someone in an aircraft", ([autotest_base vectorAdd [0, 0, 150], 35, 10] call _fnc_find) select 0, []] call autotest_fnc_checkEqual;
-        setWind [_windBefore select 0, _windBefore select 1, true];
+        call autotest_helper_fnc_blowingWindBack;
     }, 90],
 
     ["Plumes: sources on the client", {
@@ -758,8 +783,8 @@ autotest_helper_fnc_checkNoStreamers = {
             private _data = [];
             isNil {
                 // the frame rate of the test run must not change the numbers
-                storm_fx_particle_fpsFactor = 1;
-                _data = [[_place, _name, _kind]] call storm_sfx_blowing_fnc_startPlume;
+                storm_core_particle_fpsFactor = 1;
+                _data = [[_place, _name, _kind]] call storm_fx_blowing_fnc_startPlume;
             };
             deleteVehicle (_data select 0);
             [_data select 1, round ((_data select 2) * 1e5)]
@@ -777,13 +802,13 @@ autotest_helper_fnc_checkNoStreamers = {
         // many groups near the camera: 4,000 particles per second are too many, 1,500 are allowed
         private _plumes = [];
         for "_i" from 1 to 4 do { _plumes pushBack ["#particlesource" createVehicleLocal [0, 0, 0], "", 0.001, 0.001] };
-        [_plumes] call storm_sfx_blowing_fnc_thinPlumes;
+        [_plumes] call storm_fx_blowing_fnc_thinPlumes;
         private _rate = 0;
         { _rate = _rate + 1 / (_x select 3) } forEach _plumes;
         ["all of them together stay below the limit", abs (_rate - 1500) < 1, _rate] call autotest_fnc_check;
         ["all get thinner by the same", count ((_plumes apply { _x select 3 }) arrayIntersect (_plumes apply { _x select 3 })), 1] call autotest_fnc_checkEqual;
         private _one = [_plumes select 0];
-        [_one] call storm_sfx_blowing_fnc_thinPlumes;
+        [_one] call storm_fx_blowing_fnc_thinPlumes;
         ["a single one has its own number again", _one select 0 select 3, 0.001] call autotest_fnc_checkEqual;
         { deleteVehicle (_x select 0) } forEach _plumes;
     }, 40],
@@ -810,18 +835,22 @@ autotest_helper_fnc_checkNoStreamers = {
         _lists = _lists apply { private _texts = _x apply { str _x }; _texts sort true; _texts };
         ["the client has the places with their kinds", _lists select 0, _lists select 1] call autotest_fnc_checkEqual;
 
-        private _most = 0;
+        private _sum = 0;
+        private _looks = 0;
         private _wrong = 0;
         private _end = diag_tickTime + 12;
         while { diag_tickTime < _end } do {
             isNil {
                 private _shown = call autotest_helper_fnc_plumesShown;
-                _most = _most max count _shown;
+                _sum = _sum + count _shown;
+                _looks = _looks + 1;
                 _wrong = _wrong + ({ isNull (_x select 1 select 0) } count values _shown);
             };
             uiSleep 0.2;
         };
-        ["some blow, but never all", _most > 0 && { _most < 16 }, _most] call autotest_fnc_check;
+        // each blows for 3 of 5 seconds, at its own time. For a moment all of them can blow by chance, so the average counts
+        private _share = _sum / (16 * (_looks max 1));
+        ["on average a part of them blows", _share > 0.3 && { _share < 0.9 }, _share] call autotest_fnc_check;
         ["every one that blows has a source", _wrong, 0] call autotest_fnc_checkEqual;
         [0] call autotest_helper_fnc_windSignal;
         ["the wind drops: none, although the storm goes on", [{ call autotest_helper_fnc_plumesActive isEqualTo [] }, 5] call autotest_fnc_waitFor, count call autotest_helper_fnc_plumesActive] call autotest_fnc_check;

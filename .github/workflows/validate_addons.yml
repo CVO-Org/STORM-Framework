@@ -1,0 +1,24 @@
+# Checks the names of the addons and what they depend on: core_ for engines, fx_ for effects. See "Names" in docs/DESIGN.md.
+# Only STORM has this workflow, it is not from the template.
+
+name: "Validate: Addons"
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout the source code
+        uses: actions/checkout@v7
+
+      - name: Check the addons
+        shell: pwsh
+        run: ./tools/check-addons.ps1

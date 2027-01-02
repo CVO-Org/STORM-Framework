@@ -1,9 +1,9 @@
 // Post-processing: colours, film grain and blur of the picture.
-// The base decides the type: storm_fx_post_CC_base colours, storm_fx_post_FG_base film grain, storm_fx_post_DB_base blur.
+// The base decides the type: storm_core_post_CC_base colours, storm_core_post_FG_base film grain, storm_core_post_DB_base blur.
 // A storm can have one preset of each type.
-class storm_fx_post_CC_base;
+class storm_core_post_CC_base;
 
-class mytag_post_RedDust: storm_fx_post_CC_base {
+class mytag_post_RedDust: storm_core_post_CC_base {
     scope = 2;
 
     brightness = 0.9;                               // 1 is normal
@@ -15,8 +15,8 @@ class mytag_post_RedDust: storm_fx_post_CC_base {
     colorization_rgba[] = {1.4, 0.9, 0.7, 0.7};
 };
 
-// class storm_fx_post_DB_base;
-// class mytag_post_Blur: storm_fx_post_DB_base {
+// class storm_core_post_DB_base;
+// class mytag_post_Blur: storm_core_post_DB_base {
 //     scope = 2;
 //     blurriness = 0.1;
 // };

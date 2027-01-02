@@ -78,9 +78,9 @@
                 <English>Interference</English>
                 <German>Störungen</German>
             </Key>
-            <Key ID="STR_storm_dev_editor_effect_leaves">
-                <English>Leaves</English>
-                <German>Laub</German>
+            <Key ID="STR_storm_dev_editor_effect_leafabscission">
+                <English>Leaf fall</English>
+                <German>Laubfall</German>
             </Key>
             <Key ID="STR_storm_dev_editor_effect_lightning">
                 <English>Lightning strikes</English>

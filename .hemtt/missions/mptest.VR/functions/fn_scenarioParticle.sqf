@@ -45,7 +45,7 @@ private _fnc_particles = {
 setDate [2035, 6, 21, 12, 0];
 [STORM, 10, 1, MODIFIERS] call storm_core_fnc_request;
 uiSleep 15;
-["P01", isNil "storm_fx_particle_sources", "no sources on the server |"] call _fnc_check;
+["P01", isNil "storm_core_particle_sources", "no sources on the server |"] call _fnc_check;
 [_player1, "P01", "client 1 by day", false] call _fnc_particles;
 
 // ---------------------------------------------------------------- night during the storm

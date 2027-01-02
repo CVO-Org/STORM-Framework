@@ -100,7 +100,7 @@ autotest_presets_fnc_slots = {
 autotest_presets_fnc_expectedSlots = {
     params ["_effect", "_presets"];
     // all sounds of the storms but the hail are those of the wind
-    private _slots = _presets apply { format ["%1_storm_fx_%2_%3", _effect, [_effect, "wind"] select (_effect isEqualTo "sound" && { _x isNotEqualTo "AmbienceHail" }), _x] };
+    private _slots = _presets apply { format ["%1_storm_%2_%3", _effect, ["presets", "fx_wind"] select (_effect isEqualTo "sound" && { _x isNotEqualTo "AmbienceHail" }), _x] };
     _slots sort true;
     _slots
 };
@@ -138,7 +138,7 @@ autotest_presets_fnc_particles = {
         _y params ["_effect", "_effectPreset", "_coef"];
         if ( _effect isEqualTo "plumes" ) then {
             // around one group: all spots, with the pauses between two bursts
-            private _preset = [_effectPreset] call storm_sfx_blowing_fnc_getValues;
+            private _preset = [_effectPreset] call storm_fx_blowing_fnc_getValues;
             private _kinds = [];
             { _kinds pushBack [_x, _y get "share"] } forEach (_preset get "kinds");
             if ( _kinds isEqualTo [] ) then { _kinds = [["", 1]] };
@@ -147,7 +147,7 @@ autotest_presets_fnc_particles = {
             private _spotTime = (_preset get "bursttime") / ((_preset get "bursttime") + (_preset get "pausetime"));
             {
                 _x params ["_kind", "_share"];
-                private _values = [_effectPreset, _kind] call storm_sfx_blowing_fnc_getValues;
+                private _values = [_effectPreset, _kind] call storm_fx_blowing_fnc_getValues;
                 private _lifeTime = getNumber (configFile >> "CfgCloudlets" >> (_values get "cloudlet") >> "lifeTime");
                 _sum = _sum + (_preset get "spots") * _share / _shares * _lifeTime / (_values get "spotinterval") * _spotTime * _coef;
             } forEach _kinds;
@@ -185,7 +185,7 @@ autotest_presets_fnc_checkClean = {
     [8] call autotest_helper_fnc_checkClean;
     // What a strike has set on fire goes on for up to 3 minutes after the storm. Only now: until the storm has ended, a strike can start
     // another fire. The lightning suite lets a fire end by itself
-    { [_x select 0, true] call storm_sfx_lightning_fnc_extinguish } forEach +(missionNamespace getVariable ["storm_sfx_lightning_fires", []]);
+    { [_x select 0, true] call storm_fx_lightning_fnc_extinguish } forEach +(missionNamespace getVariable ["storm_fx_lightning_fires", []]);
 
     // right away, the game can start its own rain again later
     if ( _hasWeather ) then {
@@ -205,7 +205,8 @@ autotest_presets_fnc_checkClean = {
     // Only the weather from before the storm stays until the clouds are back, and the wind from before it for a storm that follows
     private _fnc_left = {
         private _left = allVariables missionNamespace apply { toLowerANSI _x } select {
-            ((_x select [0, 9]) isEqualTo "storm_fx_" || { (_x select [0, 10]) isEqualTo "storm_sfx_" })
+            private _name = _x;
+            ["storm_fx_", "storm_core_particle_", "storm_core_sound_", "storm_core_post_"] findIf { (_name find _x) isEqualTo 0 } > -1
             && { !("_fnc_" in _x) }
             && { !("_set_" in _x) }
             // the wind can be heard without a storm as well
@@ -233,7 +234,7 @@ autotest_presets_fnc_checkClean = {
         [format ["5 s later: sources %1, loops of STORM %2", allMissionObjects "#particlesource", _handlers]] call autotest_fnc_log;
     };
     ["no particle source left", _foreign, []] call autotest_fnc_checkEqual;
-    ["no debris left", allSimpleObjects [] select { _x getVariable ["storm_sfx_debris_isDebris", false] }, []] call autotest_fnc_checkEqual;
+    ["no debris left", allSimpleObjects [] select { _x getVariable ["storm_fx_debris_isDebris", false] }, []] call autotest_fnc_checkEqual;
     // the thunder of the last strike is still heard after the storm: up to 29 s late and 55 s long
     ["no sound left", [{ allMissionObjects "#soundonvehicle" isEqualTo [] }, 90] call autotest_fnc_waitFor] call autotest_fnc_check;
     private _jip = ["storm_core_update", "storm_fx_weather_rainParams", "storm_fx_weather_localValues", "storm_fx_wind_engineGusts"] select { !isNil { cba_events_eventNamespaceJIP getVariable _x } };
@@ -258,7 +259,7 @@ autotest_presets_fnc_checkValues = {
 
     private _slots = storm_core_state get "slots";
     private _got = [_slots getOrDefault ["weather", ["", ""]], _slots getOrDefault ["ai_skill", ["", ""]]] apply { _x select 1 };
-    private _should = [["storm_fx_weather_" + _weather, ""] select (_weather isEqualTo ""), ["storm_sfx_skill_reducedVisibility", ""] select (_skillCoef isEqualTo 0)];
+    private _should = [["storm_fx_weather_" + _weather, ""] select (_weather isEqualTo ""), ["storm_fx_skill_reducedVisibility", ""] select (_skillCoef isEqualTo 0)];
     ["weather and AI presets", _got, _should] call autotest_fnc_checkEqual;
 
     // the values the effect has calculated, then those of the game
@@ -324,10 +325,10 @@ autotest_presets_fnc_checkValues = {
     ["snow instead of rain", (rainParams select 15) || { !_snow }, rainParams] call autotest_fnc_check;
     if ( !_snow ) then { ["rain parameters aren't touched", rainParams, _before get "rainParams"] call autotest_fnc_checkEqual };
 
-    ["particles", ["storm_fx_particle_sources"] call autotest_presets_fnc_slots, ["particle", _particles] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
+    ["particles", ["storm_core_particle_sources"] call autotest_presets_fnc_slots, ["particle", _particles] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
     private _expectedSources = 0;
     {
-        private _preset = ["CfgStorm_EffectPresets", "storm_fx_particle_" + _x] call storm_core_fnc_getPreset;
+        private _preset = ["CfgStorm_EffectPresets", "storm_presets_" + _x] call storm_core_fnc_getPreset;
         _expectedSources = _expectedSources + (_preset get "sources");
     } forEach _particles;
     // debris has its own sources, for a trail and for the dust, and so have the trees that drop leaves, the strikes that burn,
@@ -335,9 +336,9 @@ autotest_presets_fnc_checkValues = {
     private _sources = [];
     isNil {
         private _others = [];
-        { _others append (_x get "sources"); _others append (_x get "bursts") } forEach (missionNamespace getVariable ["storm_sfx_debris_objects", []]);
-        { _others append ((_y select 1) apply { _x select 0 }) } forEach ((storm_core_placement_client getOrDefault ["leaves", createHashMap]) getOrDefault ["shown", createHashMap]);
-        { _others append (_x select 1) } forEach (missionNamespace getVariable ["storm_sfx_lightning_fires", []]);
+        { _others append (_x get "sources"); _others append (_x get "bursts") } forEach (missionNamespace getVariable ["storm_fx_debris_objects", []]);
+        { _others append ((_y select 1) apply { _x select 0 }) } forEach ((storm_core_placement_client getOrDefault ["leafabscission", createHashMap]) getOrDefault ["shown", createHashMap]);
+        { _others append (_x select 1) } forEach (missionNamespace getVariable ["storm_fx_lightning_fires", []]);
         { _others append (_y select 1) } forEach ((storm_core_placement_client getOrDefault ["fires", createHashMap]) getOrDefault ["shown", createHashMap]);
         {
             { _others pushBack (_y select 1 select 0) } forEach ((storm_core_placement_client getOrDefault [_x, createHashMap]) getOrDefault ["shown", createHashMap]);
@@ -353,8 +354,8 @@ autotest_presets_fnc_checkValues = {
     if ( count _sources isNotEqualTo _expectedSources ) then {
         isNil {
             private _own = [];
-            { _own append ((_y select 2) apply { _x select 0 }) } forEach (missionNamespace getVariable ["storm_fx_particle_sources", createHashMap]);
-            [format ["%1 sources of the presets, debris %2, strikes that burn %3", count _own, count (missionNamespace getVariable ["storm_sfx_debris_objects", []]), count (missionNamespace getVariable ["storm_sfx_lightning_fires", []])]] call autotest_fnc_log;
+            { _own append ((_y select 2) apply { _x select 0 }) } forEach (missionNamespace getVariable ["storm_core_particle_sources", createHashMap]);
+            [format ["%1 sources of the presets, debris %2, strikes that burn %3", count _own, count (missionNamespace getVariable ["storm_fx_debris_objects", []]), count (missionNamespace getVariable ["storm_fx_lightning_fires", []])]] call autotest_fnc_log;
             {
                 private _source = _x;
                 private _near = [];
@@ -371,16 +372,16 @@ autotest_presets_fnc_checkValues = {
         };
     };
 
-    ["sounds", ["storm_fx_sound_slots"] call autotest_presets_fnc_slots, ["sound", _sounds] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
-    private _soundIntensity = (values (missionNamespace getVariable ["storm_fx_sound_slots", createHashMap])) apply { _x get "intensity" };
+    ["sounds", ["storm_core_sound_slots"] call autotest_presets_fnc_slots, ["sound", _sounds] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
+    private _soundIntensity = (values (missionNamespace getVariable ["storm_core_sound_slots", createHashMap])) apply { _x get "intensity" };
     private _soundWrong = _soundIntensity select { abs (_x - _soundCoef * _intensity) > 0.01 };
     ["sounds have their own intensity", _soundWrong, []] call autotest_fnc_checkEqual;
 
     private _looks = ["post_colorcorrections_0", "post_filmgrain_0", "post_dynamicblur_0"] apply { (_slots getOrDefault [_x, ["", ""]]) select 1 };
-    ["post-processing", _looks, _post apply { ["storm_fx_post_" + _x, ""] select (_x isEqualTo "") }] call autotest_fnc_checkEqual;
+    ["post-processing", _looks, _post apply { ["storm_presets_" + _x, ""] select (_x isEqualTo "") }] call autotest_fnc_checkEqual;
     private _postWrong = (["post"] call autotest_presets_fnc_targets) select { abs ((_x select 1) - _postCoef * _intensity) > 0.01 };
     ["post-processing has its own intensity", _postWrong, []] call autotest_fnc_checkEqual;
-    private _handles = values (missionNamespace getVariable ["storm_fx_post_handles", createHashMap]) apply { _x select 1 };
+    private _handles = values (missionNamespace getVariable ["storm_core_post_handles", createHashMap]) apply { _x select 1 };
     // a commit runs in the time of the mission: with a low frame rate right after the start it takes longer
     private _arrived = [{ _this findIf { !ppEffectCommitted _x } isEqualTo -1 }, 15, _handles] call autotest_fnc_waitFor;
     ["post-processing has arrived", _arrived, format ["open %1 of %2, time %3, mission time %4, %5 FPS", _handles select { !ppEffectCommitted _x }, _handles, time, CBA_missionTime, diag_fps]] call autotest_fnc_check;
@@ -390,16 +391,16 @@ autotest_presets_fnc_checkValues = {
         private _targets = [_effect] call autotest_presets_fnc_targets;
         // the plumes are the second effect of their addon
         private _addon = [_effect, "blowing"] select (_effect isEqualTo "plumes");
-        private _names = _presets apply { format ["storm_sfx_%1_%2", _addon, _x select 0] };
+        private _names = _presets apply { format ["storm_fx_%1_%2", _addon, _x select 0] };
         [_effect + ": presets", _targets apply { _x select 0 }, _names] call autotest_fnc_checkEqual;
         private _wrong = [];
         { if ( abs ((_x select 1) - ((_presets param [_forEachIndex, ["", 0]]) select 1) * _intensity) > 0.01 ) then { _wrong pushBack _x } } forEach _targets;
         [_effect + ": own intensity", _wrong, []] call autotest_fnc_checkEqual;
         if ( _effect isEqualTo "interference" ) then { continue };
-        private _active = count (if ( _addon isEqualTo "blowing" ) then { [_effect] call storm_sfx_blowing_fnc_getSlots } else { missionNamespace getVariable [format ["storm_sfx_%1_slots", _effect], createHashMap] });
+        private _active = count (if ( _addon isEqualTo "blowing" ) then { [_effect] call storm_fx_blowing_fnc_getSlots } else { missionNamespace getVariable [format ["storm_fx_%1_slots", _effect], createHashMap] });
         [_effect + ": active", _active, count _presets] call autotest_fnc_checkEqual;
     } forEach [["blink", _blink], ["lightning", _lightning], ["interference", _interference], ["debris", _debris], ["fires", _fires], ["blowing", _blowing], ["plumes", _plumes]];
-    ["compass is disturbed", !isNil "storm_sfx_interference_compass", _interference isNotEqualTo []] call autotest_fnc_checkEqual;
+    ["compass is disturbed", !isNil "storm_fx_interference_compass", _interference isNotEqualTo []] call autotest_fnc_checkEqual;
 
     // spotDistance has the factor 0.1
     private _skill = 0.8 * (1 - 0.9 * _skillCoef * _intensity);
@@ -495,16 +496,16 @@ _tests append [
 
         ["Sandstorm", 4, 0.8] call storm_core_fnc_request;
         uiSleep 6;
-        private _handles = values storm_fx_post_handles apply { _x select 1 };
-        private _helpers = values storm_fx_sound_slots apply { _x get "helper" };
+        private _handles = values storm_core_post_handles apply { _x select 1 };
+        private _helpers = values storm_core_sound_slots apply { _x get "helper" };
 
         ["Snowstorm", 9, 0.6] call storm_core_fnc_request;
         uiSleep 4.5;
-        ["halfway: particles of both storms", ["storm_fx_particle_sources"] call autotest_presets_fnc_slots, ["particle", ["Dust_35", "Dust_High", "SandGrains", "Snow", "SnowHaze", "SnowHaze_High"]] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
+        ["halfway: particles of both storms", ["storm_core_particle_sources"] call autotest_presets_fnc_slots, ["particle", ["Dust_35", "Dust_High", "SandGrains", "Snow", "SnowHaze", "SnowHaze_High"]] call autotest_presets_fnc_expectedSlots] call autotest_fnc_checkEqual;
         uiSleep 6;
         [_snow, 0.6, _before, _unit] call autotest_presets_fnc_checkValues;
-        ["the effects on the screen go on", values storm_fx_post_handles apply { _x select 1 }, _handles] call autotest_fnc_checkEqual;
-        ["the sounds go on", values storm_fx_sound_slots apply { _x get "helper" }, _helpers] call autotest_fnc_checkEqual;
+        ["the effects on the screen go on", values storm_core_post_handles apply { _x select 1 }, _handles] call autotest_fnc_checkEqual;
+        ["the sounds go on", values storm_core_sound_slots apply { _x get "helper" }, _helpers] call autotest_fnc_checkEqual;
 
         ["Sandstorm", 9, 1] call storm_core_fnc_request;
         uiSleep 10.5;
@@ -525,13 +526,13 @@ _tests append [
 
         private _post = ["CfgStorm_EffectPresets", "myMission_post_Dark"] call storm_core_fnc_getPreset;
         ["own colours: changed value", _post get "brightness", 0.6] call autotest_fnc_checkEqual;
-        ["own colours: complete", [_post] call storm_fx_post_fnc_isComplete] call autotest_fnc_check;
+        ["own colours: complete", [_post] call storm_core_post_fnc_isComplete] call autotest_fnc_check;
 
         private _slots = ["myMission_WhiteOut"] call storm_core_fnc_getStormSlots;
         private _fog = ["CfgStorm_EffectPresets", (_slots get "fog") select 1] call storm_core_fnc_getPreset;
         ["changed view distance",                   _fog get "viewdistance",                         8                                            ] call autotest_fnc_checkEqual;
         ["own colours are used",                    (_slots get "post_colorcorrections_0") select 1, "myMission_post_Dark"                        ] call autotest_fnc_checkEqual;
-        ["changed coef, inherited list",            _slots get "ai_skill",                           ["ai_skill", "storm_sfx_skill_reducedVisibility", 0.5]] call autotest_fnc_checkEqual;
+        ["changed coef, inherited list",            _slots get "ai_skill",                           ["ai_skill", "storm_fx_skill_reducedVisibility", 0.5]] call autotest_fnc_checkEqual;
         ["the rest is as in the storm of the mod",  (_slots get "weather") select 1,                 "storm_fx_weather_SnowStorm"                 ] call autotest_fnc_checkEqual;
         _slots = ["Sandstorm", ["LessFog", "myMission_Night"]] call storm_core_fnc_getStormSlots;
         ["own modifier of the sandstorm",           (_slots get "post_colorcorrections_0") select 1, "myMission_post_Dark"                        ] call autotest_fnc_checkEqual;

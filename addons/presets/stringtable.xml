@@ -1,6 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="storm">
     <Package name="presets">
+        <Container name="CfgSounds">
+            <Key ID="STR_storm_presets_AmbienceHail1">
+                <English>STORM: Ambience hail 1</English>
+                <German>STORM: Ambiente Hagel 1</German>
+            </Key>
+            <Key ID="STR_storm_presets_AmbienceHail2">
+                <English>STORM: Ambience hail 2</English>
+                <German>STORM: Ambiente Hagel 2</German>
+            </Key>
+            <Key ID="STR_storm_presets_AmbienceHail3">
+                <English>STORM: Ambience hail 3</English>
+                <German>STORM: Ambiente Hagel 3</German>
+            </Key>
+        </Container>
         <Container name="Modifiers">
             <Key ID="STR_storm_presets_modifier_Bleak">
                 <English>Bleak</English>

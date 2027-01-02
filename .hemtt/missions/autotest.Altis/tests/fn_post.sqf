@@ -23,7 +23,7 @@
 // slot ID -> handle
 autotest_helper_fnc_handles = {
     private _handles = createHashMap;
-    { _handles set [_x, _y select 1] } forEach (missionNamespace getVariable ["storm_fx_post_handles", createHashMap]);
+    { _handles set [_x, _y select 1] } forEach (missionNamespace getVariable ["storm_core_post_handles", createHashMap]);
     _handles
 };
 
@@ -51,7 +51,7 @@ autotest_helper_fnc_freePriorities = {
 autotest_helper_fnc_checkNoHandles = {
     params ["_ctx"];
     private _variables = allVariables missionNamespace select {
-        (_x select [0, 14]) == "storm_fx_post_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
+        (_x select [0, 16]) == "storm_core_post_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
     ["no variables left", _variables, []] call autotest_fnc_checkEqual;
     ["no effect left in the game", call autotest_helper_fnc_freePriorities, _ctx get "free"] call autotest_fnc_checkEqual;
@@ -86,7 +86,7 @@ autotest_helper_fnc_checkValues = {
 
             private _minimum = [0, 0.5] select (_type == "ColorCorrections");
             // only half as strong as the others, so it has to be nearly complete early
-            if ( _name == "storm_fx_post_CC_Mars_Storm_50" ) then { _minimum = 0.8 };
+            if ( _name == "storm_presets_CC_Mars_Storm_50" ) then { _minimum = 0.8 };
             [_name + ": minimum", _preset get "minimum", _minimum] call autotest_fnc_checkEqual;
         } forEach _names;
 
@@ -99,7 +99,7 @@ autotest_helper_fnc_checkValues = {
             _x params ["_name", "_types"];
             storm_core_classCache set ["cfgstorms/" + toLowerANSI _name, createHashMapFromArray [
                 ["classname", _name], ["scope", 2], ["displayname", ""],
-                ["postprocessing", createHashMapFromArray (_types apply { [_x select 0, "storm_fx_post_" + (_x select 1)] })]
+                ["postprocessing", createHashMapFromArray (_types apply { [_x select 0, "storm_presets_" + (_x select 1)] })]
             ]];
         } forEach [
             ["post_Sand", [["colorcorrections", "CC_Mars_Storm"], ["filmgrain", "FG_Storm"], ["blur", "DB_20"]]],
@@ -112,22 +112,22 @@ autotest_helper_fnc_checkValues = {
         // a blur in the slot of the colour corrections, and an effect that the game doesn't know
         {
             _x params ["_name", "_type"];
-            private _preset = +(["CfgStorm_EffectPresets", "storm_fx_post_DB_20"] call storm_core_fnc_getPreset);
-            _preset set ["classname", "storm_fx_post_" + _name];
+            private _preset = +(["CfgStorm_EffectPresets", "storm_presets_DB_20"] call storm_core_fnc_getPreset);
+            _preset set ["classname", "storm_presets_" + _name];
             _preset set ["slot", SLOT_CC];
             _preset set ["type", _type];
-            storm_core_classCache set ["cfgstorm_effectpresets/storm_fx_post_" + toLowerANSI _name, _preset];
+            storm_core_classCache set ["cfgstorm_effectpresets/storm_presets_" + toLowerANSI _name, _preset];
         } forEach [ ["Type", "DynamicBlur"], ["Bad", "autotest_doesNotExist"] ];
 
         // what a mission gets that doesn't derive its preset from a class of STORM
-        storm_core_classCache set ["cfgstorm_effectpresets/storm_fx_post_incomplete", createHashMapFromArray [
-            ["classname", "storm_fx_post_Incomplete"], ["scope", 2], ["effect", "post"], ["slot", SLOT_CC], ["type", "ColorCorrections"]
+        storm_core_classCache set ["cfgstorm_effectpresets/storm_presets_incomplete", createHashMapFromArray [
+            ["classname", "storm_presets_Incomplete"], ["scope", 2], ["effect", "post"], ["slot", SLOT_CC], ["type", "ColorCorrections"]
         ]];
     }],
 
     ["Values between neutral and preset", {
-        private _fnc = storm_fx_post_fnc_getValues;
-        private _preset = ["CfgStorm_EffectPresets", "storm_fx_post_CC_Mars_Storm"] call storm_core_fnc_getPreset;
+        private _fnc = storm_core_post_fnc_getValues;
+        private _preset = ["CfgStorm_EffectPresets", "storm_presets_CC_Mars_Storm"] call storm_core_fnc_getPreset;
 
         // the first three numbers of a colour have no effect while the last one is neutral
         ["colour correction: neutral", [_preset, 0] call _fnc,
@@ -137,30 +137,30 @@ autotest_helper_fnc_checkValues = {
         ["colour correction: full", [_preset, 1] call _fnc,
             [0.8, 0.8, 0.05, [0.5, -0.1, -0.6, 0.2], [-0.4, 1, 2.4, 1.3], [0.33, 0.33, 0.33, 0]]] call autotest_helper_fnc_checkValues;
 
-        _preset = ["CfgStorm_EffectPresets", "storm_fx_post_FG_Storm"] call storm_core_fnc_getPreset;
+        _preset = ["CfgStorm_EffectPresets", "storm_presets_FG_Storm"] call storm_core_fnc_getPreset;
         ["film grain: neutral", [_preset, 0]   call _fnc, [0, 0.7, 2.4, 0.2, 0.5, 0]]     call autotest_helper_fnc_checkValues;
         ["film grain: half",    [_preset, 0.5] call _fnc, [0.075, 0.7, 2.4, 0.2, 0.5, 0]] call autotest_helper_fnc_checkValues;
 
-        _preset = ["CfgStorm_EffectPresets", "storm_fx_post_DB_20"] call storm_core_fnc_getPreset;
+        _preset = ["CfgStorm_EffectPresets", "storm_presets_DB_20"] call storm_core_fnc_getPreset;
         ["blur: neutral", [_preset, 0]   call _fnc, [0]]   call autotest_helper_fnc_checkValues;
         ["blur: half",    [_preset, 0.5] call _fnc, [0.1]] call autotest_helper_fnc_checkValues;
     }],
 
     ["Minimum while the storm holds", {
-        private _fnc = storm_fx_post_fnc_getStrength;
-        private _preset = ["CfgStorm_EffectPresets", "storm_fx_post_CC_ColdSnow"] call storm_core_fnc_getPreset;
+        private _fnc = storm_core_post_fnc_getStrength;
+        private _preset = ["CfgStorm_EffectPresets", "storm_presets_CC_ColdSnow"] call storm_core_fnc_getPreset;
         {
             _x params ["_intensity", "_expected"];
             [format ["colour correction at %1", _intensity], [_preset, _intensity] call _fnc, _expected] call autotest_fnc_checkEqual;
         } forEach [ [0, 0], [0.01, 0.5], [0.5, 0.5], [0.8, 0.8], [1, 1] ];
 
-        _preset = ["CfgStorm_EffectPresets", "storm_fx_post_FG_Storm"] call storm_core_fnc_getPreset;
+        _preset = ["CfgStorm_EffectPresets", "storm_presets_FG_Storm"] call storm_core_fnc_getPreset;
         ["film grain has none", [_preset, 0.1] call _fnc, 0.1] call autotest_fnc_checkEqual;
     }],
 
     ["Strength for a late joiner", {
-        private _preset = ["CfgStorm_EffectPresets", "storm_fx_post_CC_ColdSnow"] call storm_core_fnc_getPreset;
-        ["without a storm: the given intensity", [SLOT_CC, _preset, 0.3] call storm_fx_post_fnc_getStartStrength, 0.3] call autotest_fnc_checkEqual;
+        private _preset = ["CfgStorm_EffectPresets", "storm_presets_CC_ColdSnow"] call storm_core_fnc_getPreset;
+        ["without a storm: the given intensity", [SLOT_CC, _preset, 0.3] call storm_core_post_fnc_getStartStrength, 0.3] call autotest_fnc_checkEqual;
 
         {
             _x params ["_name", "_from", "_to", "_expected"];
@@ -169,10 +169,10 @@ autotest_helper_fnc_checkValues = {
                 storm_core_state = createHashMapFromArray [
                     ["timeStart", CBA_missionTime - 6],
                     ["timeEnd",   CBA_missionTime + 4],
-                    ["slots",     createHashMapFromArray [ [SLOT_CC, ["post", "storm_fx_post_CC_ColdSnow", _from, _to]] ]]
+                    ["slots",     createHashMapFromArray [ [SLOT_CC, ["post", "storm_presets_CC_ColdSnow", _from, _to]] ]]
                 ];
                 private _intensity = [storm_core_state, SLOT_CC] call storm_core_fnc_getIntensity;
-                autotest_strength = [SLOT_CC, _preset, _intensity] call storm_fx_post_fnc_getStartStrength;
+                autotest_strength = [SLOT_CC, _preset, _intensity] call storm_core_post_fnc_getStartStrength;
                 storm_core_state = nil;
             };
             [_name, abs (autotest_strength - _expected) < 0.001, [autotest_strength, _expected]] call autotest_fnc_check;
@@ -270,7 +270,7 @@ autotest_helper_fnc_checkValues = {
                 ["storm",     "post_Snow"],
                 ["timeStart", CBA_missionTime - 6],
                 ["timeEnd",   CBA_missionTime + 4],
-                ["slots",     createHashMapFromArray [ [SLOT_CC, ["post", "storm_fx_post_CC_ColdSnow", 0, 1]] ]]
+                ["slots",     createHashMapFromArray [ [SLOT_CC, ["post", "storm_presets_CC_ColdSnow", 0, 1]] ]]
             ]] call storm_core_fnc_handleUpdate;
         };
         uiSleep 2;
@@ -304,7 +304,7 @@ autotest_helper_fnc_checkValues = {
         // the same number, but another type
         _other = ppEffectCreate ["DynamicBlur", 1530];
         _other ppEffectEnable true;
-        _handle = ["ColorCorrections", 1530] call storm_fx_post_fnc_createHandle;
+        _handle = ["ColorCorrections", 1530] call storm_core_post_fnc_createHandle;
         ["other type: an effect of its own", _handle >= 0 && { _handle isNotEqualTo _other }, [_handle, _other]] call autotest_fnc_check;
         [format ["other type: the same priority is %1", ["used by STORM", "still free"] select (["ColorCorrections", 1530] call autotest_helper_fnc_isFree)]] call autotest_fnc_log;
         ppEffectDestroy _handle;
@@ -397,13 +397,13 @@ autotest_helper_fnc_checkValues = {
 
     ["Incomplete presets", {
         params ["_ctx"];
-        private _fnc = storm_fx_post_fnc_isComplete;
+        private _fnc = storm_core_post_fnc_isComplete;
 
         private _names = "getText (_x >> 'effect') == 'post' && { getNumber (_x >> 'scope') == 2 }" configClasses (configFile >> "CfgStorm_EffectPresets");
         _names = _names apply { configName _x };
         ["all presets of STORM are complete", _names select { !([["CfgStorm_EffectPresets", _x] call storm_core_fnc_getPreset] call _fnc) }, []] call autotest_fnc_checkEqual;
 
-        private _complete = ["CfgStorm_EffectPresets", "storm_fx_post_CC_Alias"] call storm_core_fnc_getPreset;
+        private _complete = ["CfgStorm_EffectPresets", "storm_presets_CC_Alias"] call storm_core_fnc_getPreset;
         {
             private _preset = +_complete;
             _preset deleteAt _x;
@@ -452,7 +452,7 @@ autotest_helper_fnc_checkValues = {
         private _light = linearConversion [ln 5, ln 20, ln (_estimated max 0.01), 0, 1, true];
         {
             _x params ["_intensity", "_most"];
-            ["autotest_exposure", "storm_fx_post_Exposure_Dark", _intensity] call storm_fx_post_fnc_applyExposure;
+            ["autotest_exposure", "storm_presets_Exposure_Dark", _intensity] call storm_core_post_fnc_applyExposure;
             private _expected = 1 + (_most - 1) * _light;
             [format ["intensity %1, aperture of the game %2", _intensity, _estimated]] call autotest_fnc_log;
             uiSleep 5;
@@ -460,13 +460,13 @@ autotest_helper_fnc_checkValues = {
             [format ["intensity %1: %2 times darker", _intensity, _expected], abs (_got - _expected) < 0.15 * _expected, _got] call autotest_fnc_check;
         } forEach [ [1, 4], [0.5, 2.5] ];
 
-        ["autotest_exposure"] call storm_fx_post_fnc_removeExposure;
+        ["autotest_exposure"] call storm_core_post_fnc_removeExposure;
         ["the game chooses alone again", [{ !(apertureParams select 1) }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
-        ["no variables left", [isNil "storm_fx_post_exposures", isNil "storm_fx_post_exposure"], [true, true]] call autotest_fnc_checkEqual;
+        ["no variables left", [isNil "storm_core_post_exposures", isNil "storm_core_post_exposure"], [true, true]] call autotest_fnc_checkEqual;
     }, 30],
 
     ["Numbers of handles in the game", {
-        // storm_fx_post_fnc_createHandle relies on this
+        // storm_core_post_fnc_createHandle relies on this
         isNil {
             private _first = ppEffectCreate ["ColorCorrections", 900002];
             private _again = ppEffectCreate ["ColorCorrections", 900002];

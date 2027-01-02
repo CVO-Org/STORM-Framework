@@ -51,7 +51,7 @@ private _section = CBA_missionTime >= (GVAR(sound) get "next");
 private _gust = CBA_missionTime >= (GVAR(sound) get "nextGust") && { _speed > _average + GUST_SPEED } && { _speed > _average * GUST_SHARE };
 if ( !_section && !_gust ) exitWith {};
 
-private _factor = SET(volume) * (linearConversion [0, 1, [[] call EFUNC(core,getFollowObject)] call EFUNC(fx_sound,getInside), 1, INSIDE, true]);
+private _factor = SET(volume) * (linearConversion [0, 1, [[] call EFUNC(core,getFollowObject)] call EFUNC(core_sound,getInside), 1, INSIDE, true]);
 
 private _fnc_play = {
     params ["_name", "_count", "_volume"];

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="fx_leafabscission">
+        <Container name="CBA_Settings">
+            <Key ID="STR_storm_fx_leafabscission_set_background">
+                <English>Leaf fall without a storm</English>
+                <German>Laubfall ohne Sturm</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_set_background_desc">
+                <English>Leaves fall from trees near the players whenever the wind is strong enough, also without a storm. The stronger the wind, the more leaves. All players see the same trees.</English>
+                <German>Blätter fallen von Bäumen in der Nähe der Spieler, sobald der Wind stark genug ist, auch ohne Sturm. Je stärker der Wind, desto mehr Blätter. Alle Spieler sehen dieselben Bäume.</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_set_strength">
+                <English>Leaf fall</English>
+                <German>Laubfall</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_set_strength_desc">
+                <English>How many leaves fall from the trees. Lower it if they cost too many frames. 0 % turns it off.</English>
+                <German>Wie viele Blätter von den Bäumen fallen. Niedriger einstellen, wenn es zu viele Bilder pro Sekunde kostet. 0 % schaltet es aus.</German>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings_Categories">
+            <Key ID="STR_storm_fx_leafabscission_set_cat_main">
+                <English>storm - FX Leaf fall</English>
+                <German>storm - FX Laubfall</German>
+            </Key>
+        </Container>
+        <Container name="Entries">
+            <Key ID="STR_storm_fx_leafabscission_entry_distanceMin">
+                <English>Distance at least</English>
+                <German>Mindestabstand</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_entry_distanceMin_desc">
+                <English>No tree with leaves is closer to a player than this.</English>
+                <German>Kein Baum mit Blättern ist näher an einem Spieler.</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_entry_intervalMax">
+                <English>Leaves when weak</English>
+                <German>Blätter bei geringer Stärke</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_entry_intervalMax_desc">
+                <English>Seconds between two leaves of a tree near intensity 0. A large crown drops more.</English>
+                <German>Sekunden zwischen zwei Blättern eines Baums nahe Intensität 0. Eine große Krone wirft mehr ab.</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_entry_intervalMin">
+                <English>Leaves at full strength</English>
+                <German>Blätter bei voller Stärke</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_entry_intervalMin_desc">
+                <English>Seconds between two leaves of a tree at intensity 1. A large crown drops more.</English>
+                <German>Sekunden zwischen zwei Blättern eines Baums bei Intensität 1. Eine große Krone wirft mehr ab.</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_entry_lifeMax">
+                <English>Time per tree at most</English>
+                <German>Zeit pro Baum höchstens</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_entry_lifeMax_desc">
+                <English>Seconds a tree drops leaves at most, before another one takes over.</English>
+                <German>Höchstens so viele Sekunden wirft ein Baum Blätter ab, bevor ein anderer übernimmt.</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_entry_lifeMin">
+                <English>Time per tree at least</English>
+                <German>Zeit pro Baum mindestens</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_entry_lifeMin_desc">
+                <English>Seconds a tree drops leaves at least, before another one takes over.</English>
+                <German>Mindestens so viele Sekunden wirft ein Baum Blätter ab, bevor ein anderer übernimmt.</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_entry_maxTrees">
+                <English>Trees</English>
+                <German>Bäume</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_entry_maxTrees_desc">
+                <English>Trees with falling leaves around a group of players at intensity 1. A lone player gets half of them, a group of 4 or more all.</English>
+                <German>Bäume mit fallenden Blättern um eine Spielergruppe bei Intensität 1. Ein einzelner Spieler bekommt die Hälfte, eine Gruppe ab 4 alle.</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_entry_radiusMax">
+                <English>Radius at full strength</English>
+                <German>Umkreis bei voller Stärke</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_entry_radiusMax_desc">
+                <English>Trees are chosen within this distance of a player at intensity 1.</English>
+                <German>Bäume werden bei Intensität 1 in diesem Abstand um einen Spieler gewählt.</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_entry_radiusMin">
+                <English>Radius when weak</English>
+                <German>Umkreis bei geringer Stärke</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_entry_radiusMin_desc">
+                <English>Trees are chosen within this distance of a player near intensity 0.</English>
+                <German>Bäume werden nahe Intensität 0 in diesem Abstand um einen Spieler gewählt.</German>
+            </Key>
+        </Container>
+        <Container name="Helpers">
+            <Key ID="STR_storm_fx_leafabscission_helper">
+                <English>STORM: Leaf fall</English>
+                <German>STORM: Laubfall</German>
+            </Key>
+        </Container>
+        <Container name="Modules">
+            <Key ID="STR_storm_fx_leafabscission_module_Tree">
+                <English>Leaf fall: tree</English>
+                <German>Laubfall: Baum</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_module_Tree_Few">
+                <English>Leaf fall: tree, a few</English>
+                <German>Laubfall: Baum, wenig</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_module_Tree_Many">
+                <English>Leaf fall: tree, many</English>
+                <German>Laubfall: Baum, viel</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_module_Tree_desc">
+                <English>Gives one tree falling leaves, with or without a storm and whatever the wind does. Synchronise a tree or bush with the module, or place the module within 15 m of a tree of the terrain. Synchronised triggers start it later.</English>
+                <German>Lässt an einem Baum Blätter fallen, mit oder ohne Sturm und unabhängig vom Wind. Einen Baum oder Busch mit dem Modul synchronisieren oder das Modul bis 15 m an einen Baum der Karte setzen. Synchronisierte Auslöser starten es später.</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_module_duration">
+                <English>Duration</English>
+                <German>Dauer</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_module_duration_desc">
+                <English>How long the leaves fall. 0 until the mission ends.</English>
+                <German>Wie lange die Blätter fallen. 0 bis zum Ende der Mission.</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_module_intensity">
+                <English>Intensity</English>
+                <German>Intensität</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_module_intensity_desc">
+                <English>How many leaves fall, from 0 to 100 %.</English>
+                <German>Wie viele Blätter fallen, von 0 bis 100 %.</German>
+            </Key>
+            <Key ID="STR_storm_fx_leafabscission_module_noTree">
+                <English>There is no tree here. Place the module on a tree.</English>
+                <German>Hier ist kein Baum. Das Modul auf einen Baum setzen.</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>

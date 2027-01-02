@@ -18,7 +18,7 @@
 class CfgStorm_Effects {};
 
 // Flat list of presets for all effects, from mods and missions
-// class storm_fx_particle_base {
+// class storm_core_particle_base {
 //     scope = 0;               // 0: base class, 2: usable
 //     effect = "particle";     // class in CfgStorm_Effects
 //     slot = "";               // optional, overrides the default of the effect

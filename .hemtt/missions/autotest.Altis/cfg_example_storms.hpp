@@ -21,7 +21,7 @@ class myMission_DustOnly {
     displayName = "Dust";
     description = "Only dust in the air, with the weather of the mission.";
 
-    particles[] = {"storm_fx_particle_Dust_50", "storm_fx_particle_Branches"};
+    particles[] = {"storm_presets_Dust_50", "storm_presets_Branches"};
     sounds[] = {"storm_fx_wind_WindBursts"};
     sounds_coef = 0.5;
 };
@@ -38,7 +38,7 @@ class Sandstorm {
         // not in the example: for the suite modifiers
         class autotest_Dark {
             displayName = "Autotest dark";
-            class postProcessing { colorCorrections = "storm_fx_post_CC_Ash"; };
+            class postProcessing { colorCorrections = "storm_presets_CC_Ash"; };
         };
     };
 };

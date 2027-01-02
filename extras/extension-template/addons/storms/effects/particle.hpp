@@ -1,7 +1,7 @@
 // Particles: dust, sand, snow, leaves around the player. What one particle looks like is in CfgCloudlets.hpp.
-class storm_fx_particle_base;
+class storm_core_particle_base;
 
-class mytag_particle_RedDust: storm_fx_particle_base {
+class mytag_particle_RedDust: storm_core_particle_base {
     scope = 2;
 
     cloudlet = "mytag_cloudlet_RedDust";    // class in CfgCloudlets.hpp, or one of any loaded mod
@@ -14,5 +14,5 @@ class mytag_particle_RedDust: storm_fx_particle_base {
     height = 2;             // metres above the player
 
     // More values, all optional: nothing below an intensity (intensityStart), only near the ground (altitudeMax), only while
-    // it rains (needsRain), other particles at night or in a building. See class storm_fx_particle_base in the addon fx_particle
+    // it rains (needsRain), other particles at night or in a building. See class storm_core_particle_base in the addon core_particle
 };

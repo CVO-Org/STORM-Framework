@@ -10,15 +10,15 @@
         description = CSTRING(DustHaze_desc);
 
         fog_viewDistance = 350;
-        particles[] = {QEGVAR(fx_particle,Dust_50), QEGVAR(fx_particle,Dust_High), QEGVAR(fx_particle,HeatShimmer)};
+        particles[] = {QEGVAR(presets,Dust_50), QEGVAR(presets,Dust_High), QEGVAR(presets,HeatShimmer)};
         class postProcessing {
-            colorCorrections = QEGVAR(fx_post,CC_01);
-            filmGrain = QEGVAR(fx_post,FG_Basic);
+            colorCorrections = QEGVAR(presets,CC_01);
+            filmGrain = QEGVAR(presets,FG_Basic);
         };
         postProcessing_coef = 0.5;
-        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
+        ai_skill = QEGVAR(fx_skill,reducedVisibility);
         ai_skill_coef = 0.5;
-        blink = QEGVAR(sfx_blink,Sand);
+        blink = QEGVAR(fx_blink,Sand);
         blink_coef = 0.3;
     };
 
@@ -31,9 +31,9 @@
         weather = QEGVAR(fx_weather,Heatwave);
         wind_speed = 1.5;
         wind_gusts = 0;
-        particles[] = {QEGVAR(fx_particle,HeatShimmer)};
+        particles[] = {QEGVAR(presets,HeatShimmer)};
         class postProcessing {
-            colorCorrections = QEGVAR(fx_post,CC_Heat);
+            colorCorrections = QEGVAR(presets,CC_Heat);
         };
     };
 
@@ -48,16 +48,16 @@
         wind_speed = 12;
         wind_gusts = 1;
         fog_viewDistance = 130;
-        particles[] = {QEGVAR(fx_particle,SnowHaze)};
-        blowing[] = {QEGVAR(sfx_blowing,SnowStreamers)};
-        plumes[] = {QEGVAR(sfx_blowing,SnowPlumes)};
+        particles[] = {QEGVAR(presets,SnowHaze)};
+        blowing[] = {QEGVAR(fx_blowing,SnowStreamers)};
+        plumes[] = {QEGVAR(fx_blowing,SnowPlumes)};
         sounds[] = {QEGVAR(fx_wind,WindBursts)};
         class postProcessing {
-            colorCorrections = QEGVAR(fx_post,CC_ColdSnow);
-            filmGrain = QEGVAR(fx_post,FG_Storm_10);
+            colorCorrections = QEGVAR(presets,CC_ColdSnow);
+            filmGrain = QEGVAR(presets,FG_Storm_10);
         };
-        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
-        blink = QEGVAR(sfx_blink,Snow);
+        ai_skill = QEGVAR(fx_skill,reducedVisibility);
+        blink = QEGVAR(fx_blink,Snow);
     };
 
     class IceFog: StormBase {
@@ -69,12 +69,12 @@
         wind_speed = 0;
         wind_gusts = 0;
         fog_viewDistance = 55;
-        particles[] = {QEGVAR(fx_particle,FrostMist), QEGVAR(fx_particle,IceCrystals)};
+        particles[] = {QEGVAR(presets,FrostMist), QEGVAR(presets,IceCrystals)};
         class postProcessing {
-            colorCorrections = QEGVAR(fx_post,CC_IceFog);
-            filmGrain = QEGVAR(fx_post,FG_Basic);
+            colorCorrections = QEGVAR(presets,CC_IceFog);
+            filmGrain = QEGVAR(presets,FG_Basic);
         };
-        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
+        ai_skill = QEGVAR(fx_skill,reducedVisibility);
     };
 
 
@@ -88,18 +88,18 @@
         wind_speed = 8;
         wind_gusts = 0.8;
         fog_viewDistance = 350;
-        particles[] = {QEGVAR(fx_particle,Leaves), QEGVAR(fx_particle,Twigs), QEGVAR(fx_particle,RainSplash)};
+        particles[] = {QEGVAR(presets,Leaves), QEGVAR(presets,Twigs), QEGVAR(presets,RainSplash)};
         sounds[] = {QEGVAR(fx_wind,WindBursts)};
         class postProcessing {
-            colorCorrections = QEGVAR(fx_post,CC_ColdSnow_Bleak);
+            colorCorrections = QEGVAR(presets,CC_ColdSnow_Bleak);
         };
-        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
+        ai_skill = QEGVAR(fx_skill,reducedVisibility);
         ai_skill_coef = 0.5;
-        lightning[] = {QEGVAR(sfx_lightning,Approaching), QEGVAR(sfx_lightning,Lethal_Rare)};
-        interference = QEGVAR(sfx_interference,Light);
+        lightning[] = {QEGVAR(fx_lightning,Approaching), QEGVAR(fx_lightning,Lethal_Rare)};
+        interference = QEGVAR(fx_interference,Light);
         interference_coef = 0.3;
-        leaves = QEGVAR(sfx_leaves,Wind);
-        debris[] = {QEGVAR(sfx_debris,Debris)};
+        leafabscission = QEGVAR(fx_leafabscission,Wind);
+        debris[] = {QEGVAR(fx_debris,Debris)};
         debris_coef = 0.2;
     };
 
@@ -112,13 +112,13 @@
         wind_speed = 18;
         wind_gusts = 1;
         wind_gustPause = 8;
-        particles[] = {QEGVAR(fx_particle,Leaves), QEGVAR(fx_particle,Leaves_Dry), QEGVAR(fx_particle,Twigs)};
+        particles[] = {QEGVAR(presets,Leaves), QEGVAR(presets,Leaves_Dry), QEGVAR(presets,Twigs)};
         sounds[] = {QEGVAR(fx_wind,WindBursts)};
-        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
+        ai_skill = QEGVAR(fx_skill,reducedVisibility);
         ai_skill_coef = 0.2;
-        leaves = QEGVAR(sfx_leaves,Wind);
-        blink = QEGVAR(sfx_blink,Wind);
-        debris[] = {QEGVAR(sfx_debris,Debris)};
+        leafabscission = QEGVAR(fx_leafabscission,Wind);
+        blink = QEGVAR(fx_blink,Wind);
+        debris[] = {QEGVAR(fx_debris,Debris)};
         debris_coef = 0.5;
     };
 
@@ -131,9 +131,9 @@
         weather = QEGVAR(fx_weather,DenseFog);
         fog_viewDistance = 25;
         class postProcessing {
-            colorCorrections = QEGVAR(fx_post,CC_Muted_Pale_Blue);
+            colorCorrections = QEGVAR(presets,CC_Muted_Pale_Blue);
         };
-        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
+        ai_skill = QEGVAR(fx_skill,reducedVisibility);
     };
 
     class Hailstorm: StormBase {
@@ -145,25 +145,25 @@
         wind_speed = 8;
         wind_gusts = 0.8;
         fog_viewDistance = 350;
-        particles[] = {QEGVAR(fx_particle,Hail), QEGVAR(fx_particle,Hail_Large)};
-        sounds[] = {QEGVAR(fx_sound,AmbienceHail), QEGVAR(fx_wind,WindBursts)};
+        particles[] = {QEGVAR(presets,Hail), QEGVAR(presets,Hail_Large)};
+        sounds[] = {QEGVAR(presets,AmbienceHail), QEGVAR(fx_wind,WindBursts)};
         class postProcessing {
-            colorCorrections = QEGVAR(fx_post,CC_ColdSnow_Bleak);
+            colorCorrections = QEGVAR(presets,CC_ColdSnow_Bleak);
         };
-        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
+        ai_skill = QEGVAR(fx_skill,reducedVisibility);
         ai_skill_coef = 0.5;
-        lightning[] = {QEGVAR(sfx_lightning,Approaching)};
+        lightning[] = {QEGVAR(fx_lightning,Approaching)};
         lightning_coef = 0.3;
-        blink = QEGVAR(sfx_blink,Wind);
-        leaves = QEGVAR(sfx_leaves,Wind);
-        leaves_coef = 0.6;
+        blink = QEGVAR(fx_blink,Wind);
+        leafabscission = QEGVAR(fx_leafabscission,Wind);
+        leafabscission_coef = 0.6;
 
         class modifiers {
             // above 80 % large stones injure everyone who isn't under a roof
             class Severe {
                 displayName = CSTRING(modifier_Severe);
                 description = CSTRING(modifier_Severe_Hailstorm_desc);
-                debris[] = {QEGVAR(sfx_debris,Hailstones)};
+                debris[] = {QEGVAR(fx_debris,Hailstones)};
             };
         };
     };
@@ -177,18 +177,18 @@
         wind_speed = 2;
         wind_gusts = 0.1;
         fog_viewDistance = 130;
-        particles[] = {QEGVAR(fx_particle,RainSplash)};
+        particles[] = {QEGVAR(presets,RainSplash)};
         class postProcessing {
-            colorCorrections = QEGVAR(fx_post,CC_Monsoon);
-            blur = QEGVAR(fx_post,DB_05);
+            colorCorrections = QEGVAR(presets,CC_Monsoon);
+            blur = QEGVAR(presets,DB_05);
         };
-        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
+        ai_skill = QEGVAR(fx_skill,reducedVisibility);
         ai_skill_coef = 0.8;
         // the heavy rain brings them down, there is hardly any wind
-        leaves = QEGVAR(sfx_leaves,Wind);
-        leaves_signal = "";
-        leaves_coef = 0.6;
-        lightning[] = {QEGVAR(sfx_lightning,Distant)};
+        leafabscission = QEGVAR(fx_leafabscission,Wind);
+        leafabscission_signal = "";
+        leafabscission_coef = 0.6;
+        lightning[] = {QEGVAR(fx_lightning,Distant)};
         lightning_coef = 0.5;
     };
 
@@ -202,19 +202,19 @@
         wind_gusts = 1;
         wind_gustPause = 6;
         fog_viewDistance = 55;
-        particles[] = {QEGVAR(fx_particle,Branches), QEGVAR(fx_particle,Leaves), QEGVAR(fx_particle,RainSplash)};
+        particles[] = {QEGVAR(presets,Branches), QEGVAR(presets,Leaves), QEGVAR(presets,RainSplash)};
         sounds[] = {QEGVAR(fx_wind,WindBursts)};
         class postProcessing {
-            colorCorrections = QEGVAR(fx_post,CC_ColdSnow_Bleak);
-            filmGrain = QEGVAR(fx_post,FG_Storm);
-            blur = QEGVAR(fx_post,DB_20);
+            colorCorrections = QEGVAR(presets,CC_ColdSnow_Bleak);
+            filmGrain = QEGVAR(presets,FG_Storm);
+            blur = QEGVAR(presets,DB_20);
         };
-        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
-        lightning[] = {QEGVAR(sfx_lightning,Approaching), QEGVAR(sfx_lightning,NonLethal_Frequent)};
-        debris[] = {QEGVAR(sfx_debris,Debris)};
-        leaves = QEGVAR(sfx_leaves,Wind);
-        blink = QEGVAR(sfx_blink,Wind);
-        interference = QEGVAR(sfx_interference,Light);
+        ai_skill = QEGVAR(fx_skill,reducedVisibility);
+        lightning[] = {QEGVAR(fx_lightning,Approaching), QEGVAR(fx_lightning,NonLethal_Frequent)};
+        debris[] = {QEGVAR(fx_debris,Debris)};
+        leafabscission = QEGVAR(fx_leafabscission,Wind);
+        blink = QEGVAR(fx_blink,Wind);
+        interference = QEGVAR(fx_interference,Light);
         interference_coef = 0.3;
     };
 
@@ -229,17 +229,17 @@
         wind_speed = 3;
         wind_gusts = 0.2;
         fog_viewDistance = 55;
-        particles[] = {QEGVAR(fx_particle,Ash)};
+        particles[] = {QEGVAR(presets,Ash)};
         class postProcessing {
-            colorCorrections = QEGVAR(fx_post,CC_Ash);
-            filmGrain = QEGVAR(fx_post,FG_Storm);
+            colorCorrections = QEGVAR(presets,CC_Ash);
+            filmGrain = QEGVAR(presets,FG_Storm);
         };
-        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
-        blink = QEGVAR(sfx_blink,Sand);
-        debris[] = {QEGVAR(sfx_debris,Rocks), QEGVAR(sfx_debris,Rocks_Large)};
-        lightning[] = {QEGVAR(sfx_lightning,Distant)};
+        ai_skill = QEGVAR(fx_skill,reducedVisibility);
+        blink = QEGVAR(fx_blink,Sand);
+        debris[] = {QEGVAR(fx_debris,Rocks), QEGVAR(fx_debris,Rocks_Large)};
+        lightning[] = {QEGVAR(fx_lightning,Distant)};
         lightning_coef = 0.5;
-        interference = QEGVAR(sfx_interference,Light);
+        interference = QEGVAR(fx_interference,Light);
         interference_coef = 0.3;
     };
 
@@ -252,14 +252,14 @@
         weather = QEGVAR(fx_weather,ClearSky);
         wind_speed = 0;
         wind_gusts = 0;
-        debris[] = {QEGVAR(sfx_debris,Meteors)};
+        debris[] = {QEGVAR(fx_debris,Meteors)};
 
         class modifiers {
             // some come down close to the players
             class Severe {
                 displayName = CSTRING(modifier_Severe);
                 description = CSTRING(modifier_Severe_MeteorShower_desc);
-                debris[] = {QEGVAR(sfx_debris,Meteors), QEGVAR(sfx_debris,Meteors_Dangerous)};
+                debris[] = {QEGVAR(fx_debris,Meteors), QEGVAR(fx_debris,Meteors_Dangerous)};
             };
         };
     };
@@ -274,21 +274,21 @@
         wind_speed = 6;
         wind_gusts = 0.5;
         fog_viewDistance = 350;
-        particles[] = {QEGVAR(fx_particle,Ash), QEGVAR(fx_particle,Embers)};
+        particles[] = {QEGVAR(presets,Ash), QEGVAR(presets,Embers)};
         sounds[] = {QEGVAR(fx_wind,WindBursts)};
         sounds_coef = 0.5;
         class postProcessing {
-            colorCorrections = QEGVAR(fx_post,CC_Armageddon);
-            filmGrain = QEGVAR(fx_post,FG_Storm);
+            colorCorrections = QEGVAR(presets,CC_Armageddon);
+            filmGrain = QEGVAR(presets,FG_Storm);
         };
-        exposure = QEGVAR(fx_post,Exposure_Dark);
-        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
+        exposure = QEGVAR(presets,Exposure_Dark);
+        ai_skill = QEGVAR(fx_skill,reducedVisibility);
         ai_skill_coef = 0.5;
-        blink = QEGVAR(sfx_blink,Sand);
+        blink = QEGVAR(fx_blink,Sand);
         blink_coef = 0.25;
-        debris[] = {QEGVAR(sfx_debris,Armageddon), QEGVAR(sfx_debris,Armageddon_Large)};
-        lightning[] = {QEGVAR(sfx_lightning,Distant), QEGVAR(sfx_lightning,NonLethal_Frequent)};
-        interference = QEGVAR(sfx_interference,Light);
+        debris[] = {QEGVAR(fx_debris,Armageddon), QEGVAR(fx_debris,Armageddon_Large)};
+        lightning[] = {QEGVAR(fx_lightning,Distant), QEGVAR(fx_lightning,NonLethal_Frequent)};
+        interference = QEGVAR(fx_interference,Light);
         interference_coef = 0.5;
 
         class modifiers {
@@ -296,7 +296,7 @@
             class Severe {
                 displayName = CSTRING(modifier_Severe);
                 description = CSTRING(modifier_Severe_Armageddon_desc);
-                debris[] = {QEGVAR(sfx_debris,Armageddon), QEGVAR(sfx_debris,Armageddon_Large), QEGVAR(sfx_debris,Armageddon_Dangerous), QEGVAR(sfx_debris,Armageddon_Large_Dangerous)};
+                debris[] = {QEGVAR(fx_debris,Armageddon), QEGVAR(fx_debris,Armageddon_Large), QEGVAR(fx_debris,Armageddon_Dangerous), QEGVAR(fx_debris,Armageddon_Large_Dangerous)};
             };
         };
     };
@@ -310,16 +310,16 @@
         wind_speed = 2;
         wind_gusts = 0.1;
         fog_viewDistance = 130;
-        particles[] = {QEGVAR(fx_particle,Ash_Light)};
+        particles[] = {QEGVAR(presets,Ash_Light)};
         class postProcessing {
-            colorCorrections = QEGVAR(fx_post,CC_Fallout);
-            filmGrain = QEGVAR(fx_post,FG_Storm);
+            colorCorrections = QEGVAR(presets,CC_Fallout);
+            filmGrain = QEGVAR(presets,FG_Storm);
         };
-        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
+        ai_skill = QEGVAR(fx_skill,reducedVisibility);
         ai_skill_coef = 0.8;
-        blink = QEGVAR(sfx_blink,Sand);
+        blink = QEGVAR(fx_blink,Sand);
         blink_coef = 0.5;
-        interference = QEGVAR(sfx_interference,Light);
+        interference = QEGVAR(fx_interference,Light);
         interference_coef = 0.5;
     };
 
@@ -333,15 +333,15 @@
         wind_gusts = 1;
         fog_viewDistance = 130;
         class postProcessing {
-            colorCorrections = QEGVAR(fx_post,CC_Frosted_Blue_Purple);
-            filmGrain = QEGVAR(fx_post,FG_Storm_02);
+            colorCorrections = QEGVAR(presets,CC_Frosted_Blue_Purple);
+            filmGrain = QEGVAR(presets,FG_Storm_02);
         };
-        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
+        ai_skill = QEGVAR(fx_skill,reducedVisibility);
         ai_skill_coef = 0.8;
-        lightning[] = {QEGVAR(sfx_lightning,NonLethal_Frequent), QEGVAR(sfx_lightning,Lethal), QEGVAR(sfx_lightning,Distant)};
-        interference = QEGVAR(sfx_interference,Heavy);
-        leaves = QEGVAR(sfx_leaves,Wind);
-        leaves_coef = 0.5;
+        lightning[] = {QEGVAR(fx_lightning,NonLethal_Frequent), QEGVAR(fx_lightning,Lethal), QEGVAR(fx_lightning,Distant)};
+        interference = QEGVAR(fx_interference,Heavy);
+        leafabscission = QEGVAR(fx_leafabscission,Wind);
+        leafabscission_coef = 0.5;
     };
 
     class WildfireSmoke: StormBase {
@@ -353,17 +353,17 @@
         wind_speed = 6;
         wind_gusts = 0.5;
         fog_viewDistance = 55;
-        particles[] = {QEGVAR(fx_particle,Smoke_50), QEGVAR(fx_particle,Smoke_100), QEGVAR(fx_particle,Smoke_High), QEGVAR(fx_particle,Ash_Glowing), QEGVAR(fx_particle,Sparks), QEGVAR(fx_particle,Sparks_Soft)};
+        particles[] = {QEGVAR(presets,Smoke_50), QEGVAR(presets,Smoke_100), QEGVAR(presets,Smoke_High), QEGVAR(presets,Ash_Glowing), QEGVAR(presets,Sparks), QEGVAR(presets,Sparks_Soft)};
         class postProcessing {
-            colorCorrections = QEGVAR(fx_post,CC_Wildfire);
-            filmGrain = QEGVAR(fx_post,FG_Basic);
+            colorCorrections = QEGVAR(presets,CC_Wildfire);
+            filmGrain = QEGVAR(presets,FG_Basic);
         };
-        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
-        blink = QEGVAR(sfx_blink,Sand);
-        leaves = QEGVAR(sfx_leaves,Wind);
-        leaves_coef = 0.5;
-        exposure = QEGVAR(fx_post,Exposure_Smoke);
-        fires = QEGVAR(sfx_fires,Wildfire);
+        ai_skill = QEGVAR(fx_skill,reducedVisibility);
+        blink = QEGVAR(fx_blink,Sand);
+        leafabscission = QEGVAR(fx_leafabscission,Wind);
+        leafabscission_coef = 0.5;
+        exposure = QEGVAR(presets,Exposure_Smoke);
+        fires = QEGVAR(fx_fires,Wildfire);
     };
 
     // In the middle of the fire: flames all around and a sky full of sparks. Dry lightning started it, and still sets more on fire.
@@ -378,20 +378,20 @@
         wind_speed = 10;
         wind_gusts = 0.8;
         fog_viewDistance = 350;
-        particles[] = {QEGVAR(fx_particle,Smoke_100), QEGVAR(fx_particle,Ash_Glowing), QEGVAR(fx_particle,Sparks), QEGVAR(fx_particle,Sparks_Soft)};
+        particles[] = {QEGVAR(presets,Smoke_100), QEGVAR(presets,Ash_Glowing), QEGVAR(presets,Sparks), QEGVAR(presets,Sparks_Soft)};
         sounds[] = {QEGVAR(fx_wind,WindBursts)};
         sounds_coef = 0.7;
         class postProcessing {
-            colorCorrections = QEGVAR(fx_post,CC_Firestorm);
-            filmGrain = QEGVAR(fx_post,FG_Basic);
+            colorCorrections = QEGVAR(presets,CC_Firestorm);
+            filmGrain = QEGVAR(presets,FG_Basic);
         };
-        exposure = QEGVAR(fx_post,Exposure_Dark);
-        ai_skill = QEGVAR(sfx_skill,reducedVisibility);
+        exposure = QEGVAR(presets,Exposure_Dark);
+        ai_skill = QEGVAR(fx_skill,reducedVisibility);
         ai_skill_coef = 0.7;
-        blink = QEGVAR(sfx_blink,Sand);
+        blink = QEGVAR(fx_blink,Sand);
         blink_coef = 0.5;
-        fires = QEGVAR(sfx_fires,Firestorm);
-        lightning[] = {QEGVAR(sfx_lightning,Distant), QEGVAR(sfx_lightning,Dry)};
-        leaves = QEGVAR(sfx_leaves,Wind);
-        leaves_coef = 0.5;
+        fires = QEGVAR(fx_fires,Firestorm);
+        lightning[] = {QEGVAR(fx_lightning,Distant), QEGVAR(fx_lightning,Dry)};
+        leafabscission = QEGVAR(fx_leafabscission,Wind);
+        leafabscission_coef = 0.5;
     };

@@ -13,7 +13,7 @@
 * What the function returns, nil if there is none <ANY>
 *
 * Example:
-* ["particle", "onremove", ["particle_Snow", "storm_fx_particle_Snow"]] call storm_core_fnc_callEffect
+* ["particle", "onremove", ["particle_Snow", "storm_presets_Snow"]] call storm_core_fnc_callEffect
 *
 * Public: No
 */

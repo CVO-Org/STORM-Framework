@@ -26,7 +26,7 @@
 
 #define ROOT "CfgStorm_EffectPresets"
 #define FOG "storm_fx_fog_Default"
-#define SKILL "storm_sfx_skill_reducedVisibility"
+#define SKILL "storm_fx_skill_reducedVisibility"
 
 // effect presets in the running storm, sorted
 autotest_presets_used = {
@@ -143,12 +143,12 @@ autotest_presets_entries = {
             ["string for an unset value",         "storm_fx_wind_Default",     "speed",    "12",      "" ],
             ["number below the limit",            "storm_fx_wind_Default",     "speed",    -1,        "" ],
             ["unset a value of the weather",      "storm_fx_weather_ClearSky", "rain",     "",        "" ],
-            ["text of a list",                    "storm_fx_sound_base",       "type",     "corner",  "corner"],
-            ["text that isn't in the list",       "storm_fx_sound_base",       "type",     "autotest", "around"],
-            ["fixed entry",                       "storm_fx_particle_base",    "cloudlet", "autotest", ""]
+            ["text of a list",                    "storm_core_sound_base",       "type",     "corner",  "corner"],
+            ["text that isn't in the list",       "storm_core_sound_base",       "type",     "autotest", "around"],
+            ["fixed entry",                       "storm_core_particle_base",    "cloudlet", "autotest", ""]
         ];
         // a blur value does nothing on a colour correction
-        ["autotest_other_kind", "storm_fx_post_CC_01", createHashMapFromArray [["blurriness", 0.5]]] call storm_core_fnc_addEffectPreset;
+        ["autotest_other_kind", "storm_presets_CC_01", createHashMapFromArray [["blurriness", 0.5]]] call storm_core_fnc_addEffectPreset;
         ["entry the preset doesn't have", "blurriness" in ([ROOT, "autotest_other_kind"] call storm_core_fnc_loadClass), false] call autotest_fnc_checkEqual;
         ["the name can't be used again", ["Autotest_Own", FOG] call storm_core_fnc_addEffectPreset, false] call autotest_fnc_checkEqual;
         storm_core_addedPresets = nil;
@@ -208,9 +208,9 @@ autotest_presets_entries = {
         ["values are in the state", call autotest_presets_sent, ["autotest_fog", "autotest_skill"]] call autotest_fnc_checkEqual;
 
         ["fog of the module", [{ abs (([storm_fx_fog_transition get "altitude"] call storm_core_fnc_getVisibility) - 35.5) < 2 }, 10] call autotest_fnc_waitFor, fogParams] call autotest_fnc_check;
-        private _fnc_general = { ((missionNamespace getVariable ["storm_sfx_skill_factors", []]) param [0, -1]) };
+        private _fnc_general = { ((missionNamespace getVariable ["storm_fx_skill_factors", []]) param [0, -1]) };
         ["skill of the module", [{ abs ((call (_this select 0)) - 0.5) < 0.01 }, 5, [_fnc_general]] call autotest_fnc_waitFor, call _fnc_general] call autotest_fnc_check;
-        ["skill of the preset it starts from", abs ((storm_sfx_skill_factors param [1, -1]) - 0.3) < 0.01, storm_sfx_skill_factors] call autotest_fnc_check;
+        ["skill of the preset it starts from", abs ((storm_fx_skill_factors param [1, -1]) - 0.3) < 0.01, storm_fx_skill_factors] call autotest_fnc_check;
 
         { deleteVehicle _x } forEach _logics;
     }],
@@ -260,7 +260,7 @@ autotest_presets_entries = {
         ["fog: not the default preset, a storm changes its entries", FOG in _entries, false] call autotest_fnc_checkEqual;
         ["fog: no other effect", _entries findIf { _x in ["autotest_skill", SKILL, "storm_fx_weather_SnowStorm"] }, -1] call autotest_fnc_checkEqual;
         ["weather: presets of the mod", "storm_fx_weather_SnowStorm" in ([_display displayCtrl IDC_WEATHER] call autotest_presets_entries)] call autotest_fnc_check;
-        ["lightning: distant strikes", "storm_sfx_lightning_Distant" in ([_display displayCtrl IDC_LIGHTNING] call autotest_presets_entries)] call autotest_fnc_check;
+        ["lightning: distant strikes", "storm_fx_lightning_Distant" in ([_display displayCtrl IDC_LIGHTNING] call autotest_presets_entries)] call autotest_fnc_check;
         ["starts with: as in the storm", [IDC_WEATHER, IDC_WIND, IDC_FOG, IDC_AI_SKILL, IDC_LIGHTNING] apply { lbCurSel (_display displayCtrl _x) }, [0, 0, 0, 0, 0]] call autotest_fnc_checkEqual;
 
         (_display displayCtrl IDC_ACTION) lbSetCurSel 1;
@@ -290,7 +290,7 @@ autotest_presets_entries = {
     ["Everything is as before", {
         params ["_ctx"];
         [0] call storm_core_fnc_stop;
-        ["effects have ended", [{ isNil "storm_core_state" && { isNil "storm_sfx_skill_handle" } }, 20] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["effects have ended", [{ isNil "storm_core_state" && { isNil "storm_fx_skill_handle" } }, 20] call autotest_fnc_waitFor] call autotest_fnc_check;
 
         // they stay until the mission ends, a Zeus may use them again. Here the next suites need a clean mission
         ["the presets are still there", isNil "storm_core_addedPresets", false] call autotest_fnc_checkEqual;

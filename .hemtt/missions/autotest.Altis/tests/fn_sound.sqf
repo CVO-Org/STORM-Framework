@@ -20,11 +20,11 @@
 // a value of a slot, for example "source" or "helper". nil if the slot doesn't exist
 autotest_helper_fnc_soundValue = {
     params ["_slot", "_key"];
-    ((missionNamespace getVariable ["storm_fx_sound_slots", createHashMap]) getOrDefault [_slot, createHashMap]) get _key
+    ((missionNamespace getVariable ["storm_core_sound_slots", createHashMap]) getOrDefault [_slot, createHashMap]) get _key
 };
 
 autotest_helper_fnc_soundSlots = {
-    private _slots = keys (missionNamespace getVariable ["storm_fx_sound_slots", createHashMap]);
+    private _slots = keys (missionNamespace getVariable ["storm_core_sound_slots", createHashMap]);
     _slots sort true;
     _slots
 };
@@ -38,7 +38,7 @@ autotest_helper_fnc_soundPlays = {
 // timers in the list of CBA. Newer versions have a list of their own for handlers that run every frame
 autotest_helper_fnc_soundTimers = {
     private _handlers = cba_common_perFrameHandlerArray + (missionNamespace getVariable ["cba_common_eachFrameHandlerArray", []]);
-    { (_x select 0) isEqualTo storm_fx_sound_fnc_tick } count _handlers
+    { (_x select 0) isEqualTo storm_core_sound_fnc_tick } count _handlers
 };
 
 // all sounds of say3D in the game
@@ -48,11 +48,11 @@ autotest_helper_fnc_checkNoSounds = {
     ["no sound left in the game", [{ call autotest_helper_fnc_soundsInGame isEqualTo [] }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;
     ["no timer left", call autotest_helper_fnc_soundTimers, 0] call autotest_fnc_checkEqual;
     private _variables = allVariables missionNamespace select {
-        (_x select [0, 15]) == "storm_fx_sound_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
+        (_x select [0, 17]) == "storm_core_sound_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
     _variables = _variables apply { toLowerANSI _x };
     _variables sort true;
-    ["only the setting is left", _variables, ["storm_fx_sound_set_volume"]] call autotest_fnc_checkEqual;
+    ["only the setting is left", _variables, ["storm_core_sound_set_volume"]] call autotest_fnc_checkEqual;
 };
 
 // puts a storm with the given sound presets of the wind into the cache of the preset loader
@@ -106,8 +106,8 @@ autotest_helper_fnc_soundStorm = {
         _names = _names apply { configName _x };
         _names sort true;
         ["all presets", _names, [
-            "storm_fx_sound_AmbienceHail", "storm_fx_wind_AmbienceHurricane", "storm_fx_wind_AmbienceWind", "storm_fx_wind_Corners",
-            "storm_fx_wind_Gusts", "storm_fx_wind_WindBursts", "storm_fx_wind_WindLong"
+            "storm_fx_wind_AmbienceHurricane", "storm_fx_wind_AmbienceWind", "storm_fx_wind_Corners",
+            "storm_fx_wind_Gusts", "storm_fx_wind_WindBursts", "storm_fx_wind_WindLong", "storm_presets_AmbienceHail"
         ]] call autotest_fnc_checkEqual;
 
         {
@@ -117,7 +117,7 @@ autotest_helper_fnc_soundStorm = {
             private _missing = ["distancemin", "distancemax", "pausemin", "pausemax", "volume", "intensitystart", "interval", "signalmin", "signalmax"] select { !((_preset getOrDefault [_x, ""]) isEqualType 0) };
             [_x + ": all values are numbers", _missing, []] call autotest_fnc_checkEqual;
 
-            [_x + ": follows the wind", _preset get "signal", ["wind", ""] select (_x isEqualTo "storm_fx_sound_AmbienceHail")] call autotest_fnc_checkEqual;
+            [_x + ": follows the wind", _preset get "signal", ["wind", ""] select (_x isEqualTo "storm_presets_AmbienceHail")] call autotest_fnc_checkEqual;
 
             private _sounds = _preset get "sounds";
             [_x + ": has sounds", count _sounds > 1, _sounds] call autotest_fnc_check;
@@ -136,11 +136,11 @@ autotest_helper_fnc_soundStorm = {
         {
             _x params ["_intensity", "_pause", "_distanceLong", "_distanceBursts"];
             private _name = format ["intensity %1", _intensity];
-            [_name + ": pause", [_long, _intensity] call storm_fx_sound_fnc_getPause, _pause] call autotest_fnc_checkEqual;
+            [_name + ": pause", [_long, _intensity] call storm_core_sound_fnc_getPause, _pause] call autotest_fnc_checkEqual;
 
-            private _got = player distance2D ([_long, player, _intensity] call storm_fx_sound_fnc_getPosition);
+            private _got = player distance2D ([_long, player, _intensity] call storm_core_sound_fnc_getPosition);
             [_name + ": distance of WindLong", abs (_got - _distanceLong) < 0.5, _got] call autotest_fnc_check;
-            _got = player distance2D ([_bursts, player, _intensity] call storm_fx_sound_fnc_getPosition);
+            _got = player distance2D ([_bursts, player, _intensity] call storm_core_sound_fnc_getPosition);
             [_name + ": distance of WindBursts", abs (_got - _distanceBursts) < 0.5, _got] call autotest_fnc_check;
         } forEach [
             [0,   30, 1000, 50  ],
@@ -153,14 +153,14 @@ autotest_helper_fnc_soundStorm = {
         setWind [6, -4, true];
         uiSleep 0.5;
         isNil {
-            private _offset = ([_long, player, 1] call storm_fx_sound_fnc_getPosition) vectorDiff getPosASL player;
+            private _offset = ([_long, player, 1] call storm_core_sound_fnc_getPosition) vectorDiff getPosASL player;
             private _cos = (vectorNormalized [_offset select 0, _offset select 1, 0]) vectorCos (vectorNormalized [wind select 0, wind select 1, 0]);
             ["WindLong comes from upwind", _cos < -0.95, [_cos, wind, _offset]] call autotest_fnc_check;
         };
 
         private _fixed = +_bursts;
         _fixed set ["direction", 90];
-        private _direction = player getDir ([_fixed, player, 0.5] call storm_fx_sound_fnc_getPosition);
+        private _direction = player getDir ([_fixed, player, 0.5] call storm_core_sound_fnc_getPosition);
         ["fixed direction", abs (_direction - 90) < 1, _direction] call autotest_fnc_check;
 
         private _object = "Helper_Base_F" createVehicleLocal [0, 0, 0];
@@ -168,7 +168,7 @@ autotest_helper_fnc_soundStorm = {
             _x params ["_name", "_height", "_expected"];
             isNil {
                 _object setPosASL [autotest_base select 0, autotest_base select 1, _height];
-                private _got = ([_bursts, _object, 1] call storm_fx_sound_fnc_getPosition) select 2;
+                private _got = ([_bursts, _object, 1] call storm_core_sound_fnc_getPosition) select 2;
                 [_name, abs (_got - _expected) < 0.5, _got] call autotest_fnc_check;
             };
         } forEach [
@@ -361,20 +361,20 @@ autotest_helper_fnc_soundStorm = {
         private _hurricane = ["CfgStorm_EffectPresets", "storm_fx_wind_AmbienceHurricane"] call storm_core_fnc_getPreset;
         private _check = {
             params ["_name", "_arguments", "_expected"];
-            private _got = _arguments call storm_fx_sound_fnc_getVolume;
+            private _got = _arguments call storm_core_sound_fnc_getVolume;
             [_name, abs (_got - _expected) < 0.001, [_got, _expected]] call autotest_fnc_check;
         };
 
-        ["setting is 100 % by default", storm_fx_sound_set_volume, 1] call autotest_fnc_checkEqual;
+        ["setting is 100 % by default", storm_core_sound_set_volume, 1] call autotest_fnc_checkEqual;
         ["wind at 0",            [_wind, 0, 0],         0   ] call _check;
         ["wind at a half",       [_wind, 0.5, 0],       0.9 ] call _check;
         ["wind at 1",            [_wind, 1, 0],         1.8 ] call _check;
         ["hurricane at a half",  [_hurricane, 0.5, 0],  0.7 ] call _check;
         ["inside a building",    [_wind, 1, 1],         0.72] call _check;
 
-        ["storm_fx_sound_set_volume", 0.5, 0, "client"] call CBA_settings_fnc_set;
+        ["storm_core_sound_set_volume", 0.5, 0, "client"] call CBA_settings_fnc_set;
         ["setting 50 %",         [_wind, 1, 0],         0.9 ] call _check;
-        ["storm_fx_sound_set_volume", 1, 0, "client"] call CBA_settings_fnc_set;
+        ["storm_core_sound_set_volume", 1, 0, "client"] call CBA_settings_fnc_set;
     }],
 
     ["2D layers overlap and stop with the storm", {
@@ -407,10 +407,10 @@ autotest_helper_fnc_soundStorm = {
     }, 60],
 
     ["Corners of buildings", {
-        ["nothing in open terrain", [player, 75] call storm_fx_sound_fnc_getCorner, []] call autotest_fnc_checkEqual;
+        ["nothing in open terrain", [player, 75] call storm_core_sound_fnc_getCorner, []] call autotest_fnc_checkEqual;
 
         // like during a transition: the first sound is due after the pause, 2 seconds at intensity 1
-        ["autotest_corner", "storm_fx_wind_Corners", 1, 1, 60] call storm_fx_sound_fnc_apply;
+        ["autotest_corner", "storm_fx_wind_Corners", 1, 1, 60] call storm_core_sound_fnc_apply;
         uiSleep 6;
         ["open terrain: waits for the longest pause", ["autotest_corner"] call autotest_helper_fnc_soundPlays, false] call autotest_fnc_checkEqual;
 
@@ -421,7 +421,7 @@ autotest_helper_fnc_soundStorm = {
 
         for "_i" from 1 to 4 do {
             isNil {
-                private _corner = [player, 75] call storm_fx_sound_fnc_getCorner;
+                private _corner = [player, 75] call storm_core_sound_fnc_getCorner;
                 if ( _corner isEqualTo [] ) exitWith { ["finds the house", false] call autotest_fnc_check };
 
                 // across the wind, all corners of the house lie between the two that can be chosen
@@ -442,7 +442,7 @@ autotest_helper_fnc_soundStorm = {
         private _distance = (["autotest_corner", "helper"] call autotest_helper_fnc_soundValue) distance2D _house;
         ["the sound is at the house", _distance < (0 boundingBoxReal _house) select 2, _distance] call autotest_fnc_check;
 
-        ["autotest_corner"] call storm_fx_sound_fnc_remove;
+        ["autotest_corner"] call storm_core_sound_fnc_remove;
         deleteVehicle _house;
         uiSleep 0.5;
         call autotest_helper_fnc_checkNoSounds;
@@ -450,13 +450,13 @@ autotest_helper_fnc_soundStorm = {
 
     ["Corners in a running storm without buildings", {
         // what a late joiner gets in the desert: a gust at once, somewhere around
-        ["autotest_corner", "storm_fx_wind_Corners", 1, 1, 0] call storm_fx_sound_fnc_apply;
+        ["autotest_corner", "storm_fx_wind_Corners", 1, 1, 0] call storm_core_sound_fnc_apply;
         uiSleep 1;
         ["a gust around the player", ["autotest_corner"] call autotest_helper_fnc_soundPlays] call autotest_fnc_check;
         private _distance = (["autotest_corner", "helper"] call autotest_helper_fnc_soundValue) distance2D player;
         ["as close as the intensity says", abs (_distance - 10) < 1, _distance] call autotest_fnc_check;
 
-        ["autotest_corner"] call storm_fx_sound_fnc_remove;
+        ["autotest_corner"] call storm_core_sound_fnc_remove;
         call autotest_helper_fnc_checkNoSounds;
     }],
 
@@ -464,7 +464,7 @@ autotest_helper_fnc_soundStorm = {
         // the tests before had a fixed wind
         [] call autotest_helper_fnc_windSignal;
 
-        ["on foot in the open", [player] call storm_fx_sound_fnc_getInside, 0] call autotest_fnc_checkEqual;
+        ["on foot in the open", [player] call storm_core_sound_fnc_getInside, 0] call autotest_fnc_checkEqual;
 
         {
             _x params ["_name", "_class", "_expected"];
@@ -473,11 +473,11 @@ autotest_helper_fnc_soundStorm = {
             private _in = [{ objectParent player isEqualTo _this }, 5, _vehicle] call autotest_fnc_waitFor;
             uiSleep 1;
             ["player sits in the " + _name, _in] call autotest_fnc_check;
-            [_name, [_vehicle] call storm_fx_sound_fnc_getInside, _expected] call autotest_fnc_checkEqual;
+            [_name, [_vehicle] call storm_core_sound_fnc_getInside, _expected] call autotest_fnc_checkEqual;
 
             moveOut player;
             [{ isNull objectParent player }, 5] call autotest_fnc_waitFor;
-            ["next to the " + _name, [_vehicle] call storm_fx_sound_fnc_getInside, 0] call autotest_fnc_checkEqual;
+            ["next to the " + _name, [_vehicle] call storm_core_sound_fnc_getInside, 0] call autotest_fnc_checkEqual;
             deleteVehicle _vehicle;
         } forEach [
             ["closed car", "B_MRAP_01_F",    1],

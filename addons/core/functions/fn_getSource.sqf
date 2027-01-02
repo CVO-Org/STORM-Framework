@@ -17,7 +17,7 @@
 * [effect preset, values, intensity], empty if nothing wants the effect. The first one wins a tie <ARRAY>
 *
 * Example:
-* [values storm_sfx_leaves_slots, "maxtrees"] call storm_core_fnc_getSource
+* [values storm_fx_leafabscission_slots, "maxtrees"] call storm_core_fnc_getSource
 *
 * Public: Yes
 */

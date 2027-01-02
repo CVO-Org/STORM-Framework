@@ -19,7 +19,7 @@ The mod has to be loaded on the server and on all clients. There is one storm at
 
 - **Zeus:** place the module **Storm** from the category STORM. Choose a storm, its modifiers, how strong it gets and how long that takes.
 - **Eden editor:** the same module. It waits for a synchronised trigger. Without one, the storm starts with the mission.
-- **Single lightning strikes and falling leaves** have modules of their own in the same category. Delete the module of a tree as Zeus, and its leaves stop.
+- **Single lightning strikes and leaf fall** have modules of their own in the same category. Delete the module of a tree as Zeus, and its leaves stop.
 - **Large meteors and space debris** are modules for Zeus, each harmless or lethal. They come down where you place the module.
 - **Script**, on any machine:
 
@@ -32,7 +32,7 @@ The mod has to be loaded on the server and on all clients. There is one storm at
 - **Your own storm:** start the scenario **STORM Editor** (Singleplayer > Scenarios). You see the storm in the game while you change it. Then copy it as text into the `description.ext` of your mission.
 - **Watch and rate the storms:** start the scenario **STORM Feedback** (Singleplayer > Scenarios). Choose a storm in the list or play all of them, on any terrain. "Copy ratings" copies your ratings as text. Paste it into a [GitHub issue](https://github.com/CVO-Org/STORM-Framework/issues/new), so we can make the storms better.
 - **Wind without a storm:** you always hear the wind. In the addon options, a server or a mission can also let it blow leaves from the trees and sand or snow over the ground, and irritate the eyes. The stronger the wind, the more.
-- **Addon options:** particle amount, volume of the wind, falling leaves, blinking and more. If your frame rate drops in a storm, lower the particle amount first. A server or a mission can force these options. For a fair PvP, force "Particle amount" to 100 % and turn "Fewer particles at low frame rate" off.
+- **Addon options:** particle amount, volume of the wind, leaf fall, blinking and more. If your frame rate drops in a storm, lower the particle amount first. A server or a mission can force these options. For a fair PvP, force "Particle amount" to 100 % and turn "Fewer particles at low frame rate" off.
 
 ## Storms
 There are 21 storms, and some of them have modifiers. Zeus, the Eden editor and the STORM Editor show these texts too, when you hold the mouse over a storm in the list.
@@ -123,8 +123,8 @@ A modifier changes one thing about a storm. You can switch on several, the last 
 **Not covered by this license:** the 13 older wind recordings in `addons/fx_wind/data` (all `*.ogg` except `gust_*.ogg`). They were taken from another storm script and reworked, most of them probably from the "Alias Dust Storm Script". We don't have a clear source or license for them. The rights belong to their authors, and this project can't give you any permission to use them.
 
 ## Sound credits
-The thunder is cut from recordings on freesound.org by -CASK-, BobVoldar, CGEffex, GregorQuendel, InspectorJ, Shuhmi, Spennnyyy, lonemonk, pointedjack and qubodup ([CC BY](https://creativecommons.org/licenses/by/4.0/)) and others ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Every file with its source, license and changes is in [`addons/sfx_lightning/data/LICENSE.md`](addons/sfx_lightning/data/LICENSE.md).
+The thunder is cut from recordings on freesound.org by -CASK-, BobVoldar, CGEffex, GregorQuendel, InspectorJ, Shuhmi, Spennnyyy, lonemonk, pointedjack and qubodup ([CC BY](https://creativecommons.org/licenses/by/4.0/)) and others ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Every file with its source, license and changes is in [`addons/fx_lightning/data/LICENSE.md`](addons/fx_lightning/data/LICENSE.md).
 
-The hail (`addons/fx_sound/data/ambience_hail_*.ogg` and `addons/sfx_debris/data/hail_hit_*.ogg`) is cut from [Hailstorm.mp3](https://freesound.org/s/436145/) by [zecchi](https://freesound.org/people/zecchi/) on freesound.org, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Details in [`addons/sfx_debris/data/LICENSE.md`](addons/sfx_debris/data/LICENSE.md).
+The hail (`addons/presets/data/ambience_hail_*.ogg` and `addons/fx_debris/data/hail_hit_*.ogg`) is cut from [Hailstorm.mp3](https://freesound.org/s/436145/) by [zecchi](https://freesound.org/people/zecchi/) on freesound.org, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Details in [`addons/fx_debris/data/LICENSE.md`](addons/fx_debris/data/LICENSE.md).
 
 The gust sounds `addons/fx_wind/data/gust_1.ogg` to `gust_8.ogg` are from the pack [Wind Gusts](https://freesound.org/people/ZIP.Creates/packs/40560/) by [ZIP.Creates](https://freesound.org/people/ZIP.Creates/) on freesound.org, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). CC0 needs no credit, but thank you anyway. We made them mono and changed their volume and fades. Details in [`addons/fx_wind/data/LICENSE.md`](addons/fx_wind/data/LICENSE.md).

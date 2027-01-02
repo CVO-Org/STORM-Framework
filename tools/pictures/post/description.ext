@@ -9,42 +9,42 @@ debriefing = 0;
 
 // one storm per preset, with nothing but post-processing
 class CfgStorms {
-    SHOT(shots_CC_Alias,colorCorrections,"storm_fx_post_CC_Alias");
-    SHOT(shots_CC_01,colorCorrections,"storm_fx_post_CC_01");
-    SHOT(shots_CC_Mars_Storm,colorCorrections,"storm_fx_post_CC_Mars_Storm");
-    SHOT(shots_CC_Muted_Green_Yellow,colorCorrections,"storm_fx_post_CC_Muted_Green_Yellow");
-    SHOT(shots_CC_Muted_Pale_Blue,colorCorrections,"storm_fx_post_CC_Muted_Pale_Blue");
-    SHOT(shots_CC_Frosted_Blue_Purple,colorCorrections,"storm_fx_post_CC_Frosted_Blue_Purple");
-    SHOT(shots_CC_ColdSnow,colorCorrections,"storm_fx_post_CC_ColdSnow");
-    SHOT(shots_CC_ColdSnow_Bleak,colorCorrections,"storm_fx_post_CC_ColdSnow_Bleak");
+    SHOT(shots_CC_Alias,colorCorrections,"storm_presets_CC_Alias");
+    SHOT(shots_CC_01,colorCorrections,"storm_presets_CC_01");
+    SHOT(shots_CC_Mars_Storm,colorCorrections,"storm_presets_CC_Mars_Storm");
+    SHOT(shots_CC_Muted_Green_Yellow,colorCorrections,"storm_presets_CC_Muted_Green_Yellow");
+    SHOT(shots_CC_Muted_Pale_Blue,colorCorrections,"storm_presets_CC_Muted_Pale_Blue");
+    SHOT(shots_CC_Frosted_Blue_Purple,colorCorrections,"storm_presets_CC_Frosted_Blue_Purple");
+    SHOT(shots_CC_ColdSnow,colorCorrections,"storm_presets_CC_ColdSnow");
+    SHOT(shots_CC_ColdSnow_Bleak,colorCorrections,"storm_presets_CC_ColdSnow_Bleak");
 
-    SHOT(shots_FG_Basic,filmGrain,"storm_fx_post_FG_Basic");
-    SHOT(shots_FG_Storm,filmGrain,"storm_fx_post_FG_Storm");
-    SHOT(shots_FG_Storm_10,filmGrain,"storm_fx_post_FG_Storm_10");
-    SHOT(shots_FG_Storm_02,filmGrain,"storm_fx_post_FG_Storm_02");
+    SHOT(shots_FG_Basic,filmGrain,"storm_presets_FG_Basic");
+    SHOT(shots_FG_Storm,filmGrain,"storm_presets_FG_Storm");
+    SHOT(shots_FG_Storm_10,filmGrain,"storm_presets_FG_Storm_10");
+    SHOT(shots_FG_Storm_02,filmGrain,"storm_presets_FG_Storm_02");
 
-    SHOT(shots_DB_05,blur,"storm_fx_post_DB_05");
-    SHOT(shots_DB_10,blur,"storm_fx_post_DB_10");
-    SHOT(shots_DB_15,blur,"storm_fx_post_DB_15");
-    SHOT(shots_DB_20,blur,"storm_fx_post_DB_20");
-    SHOT(shots_DB_25,blur,"storm_fx_post_DB_25");
-    SHOT(shots_DB_30,blur,"storm_fx_post_DB_30");
+    SHOT(shots_DB_05,blur,"storm_presets_DB_05");
+    SHOT(shots_DB_10,blur,"storm_presets_DB_10");
+    SHOT(shots_DB_15,blur,"storm_presets_DB_15");
+    SHOT(shots_DB_20,blur,"storm_presets_DB_20");
+    SHOT(shots_DB_25,blur,"storm_presets_DB_25");
+    SHOT(shots_DB_30,blur,"storm_presets_DB_30");
 
     // the combinations of the storms
     class storm_Sandstorm {
         scope = 2;
-        class postProcessing { colorCorrections = "storm_fx_post_CC_Mars_Storm"; filmGrain = "storm_fx_post_FG_Storm"; blur = "storm_fx_post_DB_20"; };
+        class postProcessing { colorCorrections = "storm_presets_CC_Mars_Storm"; filmGrain = "storm_presets_FG_Storm"; blur = "storm_presets_DB_20"; };
     };
     class storm_Sandstorm_Pale: storm_Sandstorm {
-        class postProcessing { colorCorrections = "storm_fx_post_CC_01"; filmGrain = "storm_fx_post_FG_Storm"; blur = "storm_fx_post_DB_20"; };
+        class postProcessing { colorCorrections = "storm_presets_CC_01"; filmGrain = "storm_presets_FG_Storm"; blur = "storm_presets_DB_20"; };
     };
     class storm_Sandstorm_Green: storm_Sandstorm {
-        class postProcessing { colorCorrections = "storm_fx_post_CC_Alias"; filmGrain = "storm_fx_post_FG_Storm"; blur = "storm_fx_post_DB_20"; };
+        class postProcessing { colorCorrections = "storm_presets_CC_Alias"; filmGrain = "storm_presets_FG_Storm"; blur = "storm_presets_DB_20"; };
     };
     class storm_Snowstorm: storm_Sandstorm {
-        class postProcessing { colorCorrections = "storm_fx_post_CC_ColdSnow"; filmGrain = "storm_fx_post_FG_Storm_10"; blur = "storm_fx_post_DB_15"; };
+        class postProcessing { colorCorrections = "storm_presets_CC_ColdSnow"; filmGrain = "storm_presets_FG_Storm_10"; blur = "storm_presets_DB_15"; };
     };
     class storm_Snowstorm_Bleak: storm_Sandstorm {
-        class postProcessing { colorCorrections = "storm_fx_post_CC_ColdSnow_Bleak"; filmGrain = "storm_fx_post_FG_Storm_10"; blur = "storm_fx_post_DB_15"; };
+        class postProcessing { colorCorrections = "storm_presets_CC_ColdSnow_Bleak"; filmGrain = "storm_presets_FG_Storm_10"; blur = "storm_presets_DB_15"; };
     };
 };

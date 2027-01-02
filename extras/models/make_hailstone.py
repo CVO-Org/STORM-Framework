@@ -1,9 +1,9 @@
-"""Writes the hailstone of sfx_debris: an uneven lump of ice, 10 cm long, with its material. Plain Python, no textures to paint.
+"""Writes the hailstone of fx_debris: an uneven lump of ice, 10 cm long, with its material. Plain Python, no textures to paint.
 
-    python -I extras/models/make_hailstone.py addons/sfx_debris/data zrn\\storm\\addons\\sfx_debris\\data
+    python -I extras/models/make_hailstone.py addons/fx_debris/data zrn\\storm\\addons\\fx_debris\\data
 
 - Two LODs to look at and nothing else: no geometry, so it can't push a unit or stop a car.
-- The origin is in the middle, storm_sfx_debris_fnc_rest lays it on the ground.
+- The origin is in the middle, storm_fx_debris_fnc_rest lays it on the ground.
 - Another SEED gives another stone.
 
 MLOD layout: https://community.bistudio.com/wiki/P3D_File_Format_-_MLOD

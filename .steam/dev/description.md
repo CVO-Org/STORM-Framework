@@ -18,4 +18,4 @@ It gets every pre-release before it reaches the stable version, so things may br
 [GitHub: STORM Framework](https://github.com/CVO-Org/STORM-Framework)
 
 # Credits
-Thunder by -CASK-, BobVoldar, CGEffex, GregorQuendel, InspectorJ, Shuhmi, Spennnyyy, lonemonk, pointedjack, qubodup ([CC BY](https://creativecommons.org/licenses/by/4.0/)) and others (CC0), via [freesound.org](https://freesound.org). We cut the recordings and made distant thunder duller. [All files with source and license](https://github.com/CVO-Org/STORM-Framework/blob/main/addons/sfx_lightning/data/LICENSE.md).
+Thunder by -CASK-, BobVoldar, CGEffex, GregorQuendel, InspectorJ, Shuhmi, Spennnyyy, lonemonk, pointedjack, qubodup ([CC BY](https://creativecommons.org/licenses/by/4.0/)) and others (CC0), via [freesound.org](https://freesound.org). We cut the recordings and made distant thunder duller. [All files with source and license](https://github.com/CVO-Org/STORM-Framework/blob/main/addons/fx_lightning/data/LICENSE.md).

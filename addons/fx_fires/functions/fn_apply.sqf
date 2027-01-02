@@ -1,0 +1,32 @@
+#include "..\script_component.hpp"
+
+/*
+* Author: Zorn
+* onApply of the effect "fires", on the server: stores the preset of the slot. The fires come from the loop of core_placement.
+*
+* Notes:
+* - storm_fx_fires_slots holds slot ID -> [effect preset, values, intensity].
+*
+* Arguments:
+* 0: Slot ID <STRING>
+* 1: Effect preset <STRING>
+* 2: Intensity right now <NUMBER>
+*
+* Return Value:
+* None
+*
+* Example:
+* ["fires", "storm_fx_fires_Firestorm", 0, 1, 600] call storm_fx_fires_fnc_apply
+*
+* Public: No
+*/
+
+params ["_slot", "_name", "_intensity"];
+
+private _values = [_name] call FUNC(getValues);
+if ( count _values isEqualTo 0 ) exitWith {};
+
+if ( isNil QGVAR(slots) ) then { GVAR(slots) = createHashMap };
+GVAR(slots) set [_slot, [_name, _values, _intensity]];
+
+[PLACES] call EFUNC(core_placement,startLoop);

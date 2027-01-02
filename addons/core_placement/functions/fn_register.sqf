@@ -40,7 +40,7 @@
 * None
 *
 * Example:
-* ["leaves", _definition] call storm_core_placement_fnc_register
+* ["leafabscission", _definition] call storm_core_placement_fnc_register
 *
 * Public: No
 */

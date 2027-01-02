@@ -111,7 +111,7 @@ particleshots_fnc_next = {
         } forEach [
             [["\A3\data_f\cl_basic", 1, 0, 1, 0], -6],
             [["\A3\data_f\ParticleEffects\Universal\Universal", 16, 12, 8, 0], -3.6],
-            [["\zrn\storm\addons\fx_particle\data\clouds.p3d", 4, 0, 1, 0], 3.6]
+            [["\zrn\storm\addons\presets\data\clouds.p3d", 4, 0, 1, 0], 3.6]
         ];
         uiSleep 5;
         ["foot_Own_Diag"] call pictures_fnc_shot;

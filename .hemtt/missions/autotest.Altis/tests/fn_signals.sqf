@@ -71,7 +71,7 @@
             } forEach _slots;
         } forEach ("getNumber (_x >> 'scope') == 2" configClasses (configFile >> "CfgStorms"));
         ["no effect is in a storm for nothing", _wrong, []] call autotest_fnc_checkEqual;
-        ["the leaves of the monsoon come down with the rain", [["CfgStorm_EffectPresets", (["Monsoon"] call storm_core_fnc_getStormSlots) get "leaves" select 1] call storm_core_fnc_loadClass, 0] call storm_core_fnc_getSignalIntensity, 1] call autotest_fnc_checkEqual;
+        ["the leaves of the monsoon come down with the rain", [["CfgStorm_EffectPresets", (["Monsoon"] call storm_core_fnc_getStormSlots) get "leafabscission" select 1] call storm_core_fnc_loadClass, 0] call storm_core_fnc_getSignalIntensity, 1] call autotest_fnc_checkEqual;
     }],
 
     ["The stronger one counts", {
@@ -104,8 +104,8 @@
             storm_core_classCache set ["cfgstorms/autotest_" + _name, createHashMapFromArray [
                 ["classname", "autotest_" + _name], ["scope", 2], ["displayname", ""], ["blink", _preset]
             ]];
-        } forEach [["wind", "storm_sfx_blink_Wind"], ["sand", "storm_sfx_blink_Sand"]];
-        private _fnc_intensity = { ((missionNamespace getVariable ["storm_sfx_blink_slots", createHashMap]) getOrDefault ["blink", ["", createHashMap, -1]]) select 2 };
+        } forEach [["wind", "storm_fx_blink_Wind"], ["sand", "storm_fx_blink_Sand"]];
+        private _fnc_intensity = { ((missionNamespace getVariable ["storm_fx_blink_slots", createHashMap]) getOrDefault ["blink", ["", createHashMap, -1]]) select 2 };
         private _fnc_is = { params ["_expected", "_fnc_intensity"]; abs ((call _fnc_intensity) - _expected) < 0.01 };
 
         // 6 to 15 m/s
@@ -126,7 +126,7 @@
         [0] call storm_core_fnc_stop;
         [] call autotest_helper_fnc_checkClean;
         // the eyes recover within seconds
-        [{ isNil "storm_sfx_blink_irritation" }, 20] call autotest_fnc_waitFor;
+        [{ isNil "storm_fx_blink_irritation" }, 20] call autotest_fnc_waitFor;
         storm_core_classCache = nil;
     }, 60]
 ]

@@ -20,7 +20,7 @@ Each storm combines several effects:
 # For mission makers
 - **Eden modules:** start and stop a storm, choose intensity and duration
 - **Zeus modules:** the same, live during the mission
-- **Single modules:** lightning strikes, harmless or lethal, and falling leaves on a tree, for Eden and Zeus
+- **Single modules:** lightning strikes, harmless or lethal, and leaf fall on a tree, for Eden and Zeus
 - **STORM Editor:** a scenario in which you change a storm and see it in the game at once. Then copy it into your mission
 - **STORM Feedback:** a scenario in which you watch all storms and rate them. Copy your ratings and send them to us
 - **Own presets:** missions can bring their own storms and effect presets, and Eden modules can create them without writing config
@@ -42,4 +42,4 @@ Attach your RPT file and describe step by step how to make the problem happen ag
 - [GitHub: STORM Framework](https://github.com/CVO-Org/STORM-Framework) and its [releases](https://github.com/CVO-Org/STORM-Framework/releases)
 
 # Credits
-Thunder by -CASK-, BobVoldar, CGEffex, GregorQuendel, InspectorJ, Shuhmi, Spennnyyy, lonemonk, pointedjack, qubodup ([CC BY](https://creativecommons.org/licenses/by/4.0/)) and others (CC0), via [freesound.org](https://freesound.org). We cut the recordings and made distant thunder duller. [All files with source and license](https://github.com/CVO-Org/STORM-Framework/blob/main/addons/sfx_lightning/data/LICENSE.md).
+Thunder by -CASK-, BobVoldar, CGEffex, GregorQuendel, InspectorJ, Shuhmi, Spennnyyy, lonemonk, pointedjack, qubodup ([CC BY](https://creativecommons.org/licenses/by/4.0/)) and others (CC0), via [freesound.org](https://freesound.org). We cut the recordings and made distant thunder duller. [All files with source and license](https://github.com/CVO-Org/STORM-Framework/blob/main/addons/fx_lightning/data/LICENSE.md).

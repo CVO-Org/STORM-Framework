@@ -44,7 +44,7 @@ autotest_storms_slots = {
             ["fog_viewDistance", 130],
             ["ai_skill_coef",    0.5],
             ["postProcessing",   createHashMapFromArray [["colorCorrections", ""], ["filmGrain", ""], ["blur", ""]]],
-            ["Blink",            toLower "storm_sfx_blink_Snow"],
+            ["Blink",            toLower "storm_fx_blink_Snow"],
             ["blink_coef",       0.7]
         ];
         ["a valid one is added", ["autotest_storm", toLower SAND, _changes, "Autotest storm"] call storm_core_fnc_addStorm, true] call autotest_fnc_checkEqual;
@@ -59,24 +59,24 @@ autotest_storms_slots = {
         ["fog with the changed value", (["CfgStorm_EffectPresets", _fog] call storm_core_fnc_loadClass) getOrDefault ["viewdistance", -1], 130] call autotest_fnc_checkEqual;
         ["coef of the AI skill", _slots select { (_x select 0) isEqualTo "ai_skill" } apply { _x select 2 }, [0.5]] call autotest_fnc_checkEqual;
         ["post-processing taken out", _slots findIf { "post_" in (_x select 0) }, -1] call autotest_fnc_checkEqual;
-        ["blinking replaced, with the name as in the config", _slots select { (_x select 0) isEqualTo "blink" }, [["blink", "storm_sfx_blink_Snow", 0.7]]] call autotest_fnc_checkEqual;
+        ["blinking replaced, with the name as in the config", _slots select { (_x select 0) isEqualTo "blink" }, [["blink", "storm_fx_blink_Snow", 0.7]]] call autotest_fnc_checkEqual;
         ["the particles stay", _slots select { "particle" in (_x select 0) }, _base select { "particle" in (_x select 0) }] call autotest_fnc_checkEqual;
         ["the modifiers stay", ["autotest_storm"] call storm_core_fnc_listModifiers, [SAND] call storm_core_fnc_listModifiers] call autotest_fnc_checkEqual;
 
         // what can't be used is skipped, the rest still works
         _changes = createHashMapFromArray [
-            ["fog",            "storm_sfx_blink_Sand"],
+            ["fog",            "storm_fx_blink_Sand"],
             ["autotest",       1],
             ["sounds_coef",    3],
             ["particles_coef", "1"],
-            ["particles",      "storm_fx_particle_Snow"],
+            ["particles",      "storm_presets_Snow"],
             ["weather",        5],
-            ["leaves_coef",    0.1]
+            ["leafabscission_coef", 0.1]
         ];
         ["wrong changes: the rest still works", ["autotest_wrong", SAND, _changes] call storm_core_fnc_addStorm, true] call autotest_fnc_checkEqual;
         _storm = [ROOT, "autotest_wrong"] call storm_core_fnc_loadClass;
         private _source = [ROOT, SAND] call storm_core_fnc_loadClass;
-        ["the good one is used", _storm get "leaves_coef", 0.1] call autotest_fnc_checkEqual;
+        ["the good one is used", _storm get "leafabscission_coef", 0.1] call autotest_fnc_checkEqual;
         {
             [_x + " stays", _storm getOrDefault [_x, "none"], _source getOrDefault [_x, "none"]] call autotest_fnc_checkEqual;
         } forEach ["fog", "fog_viewdistance", "autotest", "sounds_coef", "particles_coef", "particles", "weather"];
@@ -91,7 +91,7 @@ autotest_storms_slots = {
         ["storm runs", [{ !isNil "storm_core_state" }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
         private _used = values (storm_core_state getOrDefault ["slots", createHashMap]) apply { _x select 1 };
         ["its fog", _used findIf { ((["CfgStorm_EffectPresets", _x] call storm_core_fnc_loadClass) getOrDefault ["viewdistance", -1]) isEqualTo 130 } isNotEqualTo -1, _used] call autotest_fnc_check;
-        ["its blinking", "storm_sfx_blink_Snow" in _used, _used] call autotest_fnc_check;
+        ["its blinking", "storm_fx_blink_Snow" in _used, _used] call autotest_fnc_check;
     }],
 
     ["Everything is as before", {

@@ -115,7 +115,7 @@
         scope = 2;
         displayName = CSTRING(Preset_AiSkill);
         GVAR(effect) = "ai_skill";
-        GVAR(base) = QEGVAR(sfx_skill,base);
+        GVAR(base) = QEGVAR(fx_skill,base);
 
         class Attributes: AttributesBase {
             PRESET_START(Preset_AiSkill,StartFrom_AiSkill);
@@ -143,7 +143,7 @@
         icon = "\a3\Modules_F_Curator\Data\iconLightning_ca.paa";
         portrait = "\a3\Modules_F_Curator\Data\portraitLightning_ca.paa";
         GVAR(effect) = "lightning";
-        GVAR(base) = QEGVAR(sfx_lightning,base);
+        GVAR(base) = QEGVAR(fx_lightning,base);
 
         class Attributes: AttributesBase {
             PRESET_START(Preset_Lightning,StartFrom_Lightning);

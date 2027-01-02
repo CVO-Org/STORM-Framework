@@ -12,7 +12,7 @@
 * Type as in the definition of the effect, empty if the effect has no types or none fits <STRING>
 *
 * Example:
-* ["post", "storm_fx_post_DB_20"] call storm_dev_fnc_editor_presetType
+* ["post", "storm_presets_DB_20"] call storm_dev_fnc_editor_presetType
 *
 * Public: No
 */

@@ -11,10 +11,10 @@
 
 // [text, lightning presets instead of those of the storm]
 thunder_variants = [
-    ["STR_thunder_variant_approaching", ["storm_sfx_lightning_Approaching"]],
+    ["STR_thunder_variant_approaching", ["storm_fx_lightning_Approaching"]],
     ["STR_thunder_variant_dense", ["thunder_Dense"]],
     ["STR_thunder_variant_east", ["thunder_East"]],
-    ["STR_thunder_variant_old", ["storm_sfx_lightning_NonLethal", "storm_sfx_lightning_Distant"]]
+    ["STR_thunder_variant_old", ["storm_fx_lightning_NonLethal", "storm_fx_lightning_Distant"]]
 ];
 thunder_variant = 0;
 thunder_phase = "STR_thunder_phase_none";
@@ -25,8 +25,8 @@ thunder_strikes = [];
 thunder_count = 0;
 
 // the same front with a strike every few seconds, to see where they are. And one that ignores the wind
-["thunder_Dense", "storm_sfx_lightning_Approaching", createHashMapFromArray [["intervalMin", 2], ["intervalMax", 6]]] call storm_core_fnc_addEffectPreset;
-["thunder_East", "storm_sfx_lightning_Approaching", createHashMapFromArray [["directionMode", 2], ["direction", 90]]] call storm_core_fnc_addEffectPreset;
+["thunder_Dense", "storm_fx_lightning_Approaching", createHashMapFromArray [["intervalMin", 2], ["intervalMax", 6]]] call storm_core_fnc_addEffectPreset;
+["thunder_East", "storm_fx_lightning_Approaching", createHashMapFromArray [["directionMode", 2], ["direction", 90]]] call storm_core_fnc_addEffectPreset;
 
 // none of the variants harms, but a variant may be changed to one that does
 player allowDamage false;
@@ -92,7 +92,7 @@ player addAction [localize "STR_thunder_action_time", { call thunder_fnc_nextTim
 player addAction [localize "STR_thunder_action_speed", { setAccTime ([4, 1] select (accTime > 1)) }, nil, 6, false, false];
 
 // every strike: a marker, and a line in the RPT
-["storm_sfx_lightning_show", {
+["storm_fx_lightning_show", {
     params ["_position"];
     private _distance = player distance2D _position;
     private _direction = player getDir _position;
@@ -120,20 +120,20 @@ player addAction [localize "STR_thunder_action_speed", { setAccTime ([4, 1] sele
             format [localize "STR_thunder_hud_wind", [windDir + 180] call thunder_fnc_compass, (vectorMagnitude wind) toFixed 1]
         ];
 
-        // the same as storm_sfx_lightning_fnc_update decides for the next strike
+        // the same as storm_fx_lightning_fnc_update decides for the next strike
         if !( isNil "storm_core_state" ) then {
             {
                 _y params ["_values", "", "", "_side", "_scale", "_calm"];
                 private _intensity = [storm_core_state, _x] call storm_core_fnc_getIntensity;
-                private _now = [_values, (_intensity / (_scale max 0.01)) min 1] call storm_sfx_lightning_fnc_getArea;
-                private _heading = [_now, _side, _calm] call storm_sfx_lightning_fnc_getHeading;
+                private _now = [_values, (_intensity / (_scale max 0.01)) min 1] call storm_fx_lightning_fnc_getArea;
+                private _heading = [_now, _side, _calm] call storm_fx_lightning_fnc_getHeading;
                 private _area = localize "STR_thunder_hud_around";
                 if ( _heading >= 0 ) then {
                     _area = format [localize "STR_thunder_hud_from", [_heading] call thunder_fnc_compass, round ((_now get "spread") / 2)];
                 };
                 _lines pushBack format [localize "STR_thunder_hud_slot", _x select [10], _intensity toFixed 2, _area,
                     ((_now get "distancemin") / 1000) toFixed 1, ((_now get "distancemax") / 1000) toFixed 1];
-            } forEach (missionNamespace getVariable ["storm_sfx_lightning_slots", createHashMap]);
+            } forEach (missionNamespace getVariable ["storm_fx_lightning_slots", createHashMap]);
         };
 
         if ( thunder_strikes isNotEqualTo [] ) then {

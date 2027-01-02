@@ -85,7 +85,7 @@ private _result = switch ( _action ) do {
         // the effect looks at the time of day once per second
         uiSleep 3;
 
-        private _entries = values (missionNamespace getVariable ["storm_fx_particle_sources", createHashMap]);
+        private _entries = values (missionNamespace getVariable ["storm_core_particle_sources", createHashMap]);
         private _all = [];
         { _all append (_x select 2) } forEach _entries;
         // places that aren't free are far below the ground
@@ -108,7 +108,7 @@ private _result = switch ( _action ) do {
             (["CfgStorm_EffectPresets", "mptest_moduleFog"] call storm_core_fnc_loadClass) getOrDefault ["viewdistance", -1],
             (["CfgStorm_EffectPresets", "mptest_moduleSkill"] call storm_core_fnc_loadClass) getOrDefault ["general", -1],
             fogParams select 0,
-            (missionNamespace getVariable ["storm_sfx_skill_factors", []]) param [0, -1]
+            (missionNamespace getVariable ["storm_fx_skill_factors", []]) param [0, -1]
         ]
     };
 
@@ -129,7 +129,7 @@ private _result = switch ( _action ) do {
         } forEach _arguments;
         // the change of a setting comes with an event
         uiSleep 1;
-        [storm_fx_particle_set_amount, storm_fx_particle_set_adaptive]
+        [storm_core_particle_set_amount, storm_core_particle_set_adaptive]
     };
 
     // the bursts of the streamers or the plumes that start here within some seconds, and the time here: [[[key of the spot, number of the burst, CBA_missionTime], ...], CBA_missionTime]

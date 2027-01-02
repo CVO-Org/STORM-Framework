@@ -6,7 +6,7 @@
         overcast = 1;
         rain = 1;
         waves = 0.7;
-        lightnings = 0.5;   // far away. The strikes near the players are those of sfx_lightning
+        lightnings = 0.5;   // far away. The strikes near the players are those of fx_lightning
         temperature = -5;
     };
 

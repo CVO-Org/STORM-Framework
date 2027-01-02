@@ -1,11 +1,11 @@
-"""Writes the space debris of sfx_debris: torn parts of a station or a rocket, with their material. Plain Python, the metal is from the game.
+"""Writes the space debris of fx_debris: torn parts of a station or a rocket, with their material. Plain Python, the metal is from the game.
 
-    python extras/models/make_wreck.py addons/sfx_debris/data zrn\\storm\\addons\\sfx_debris\\data
+    python extras/models/make_wreck.py addons/fx_debris/data zrn\\storm\\addons\\fx_debris\\data
 
 - wreck_1 to wreck_6 come down: a piece of the hull, a tank, a truss, an engine, a solar panel, a whole section of the hull.
 - wreck_station and wreck_rocket are only seen far away in the sky, before they break up.
 - Three LODs to look at and nothing else: no geometry, so they can't push a unit or stop a car.
-- The origin is in the middle, storm_sfx_debris_fnc_rest lays them on the ground. The preset sets their size.
+- The origin is in the middle, storm_fx_debris_fnc_rest lays them on the ground. The preset sets their size.
 - Coordinates as in the file: x, up, along.
 """
 

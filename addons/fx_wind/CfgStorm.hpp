@@ -19,7 +19,7 @@ class CfgStorm_Effects {
 };
 
 class CfgStorm_EffectPresets {
-    class EGVAR(fx_sound,base);
+    class EGVAR(core_sound,base);
 
     // All values are those at intensity 1. With less they are between the wind from before the storm and the preset. "" leaves a value as it
     // is. A storm only changes what it needs:
