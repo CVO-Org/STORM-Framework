@@ -726,6 +726,35 @@ autotest_helper_fnc_aviModulesClear = {
         deleteVehicle _module;
         ["a deleted module takes its flock away too", [{ !(_this in storm_fx_avifauna_record) }, 5, _moduleId] call autotest_fnc_waitFor] call autotest_fnc_check;
 
+        // a flock that the server places around the players
+        private _wild = [[-200, 0, 0], 17.5] call autotest_helper_fnc_aviModulesPlant;
+        private _other = [[-260, 0, 0], 17.5] call autotest_helper_fnc_aviModulesPlant;
+        private _facts = [];
+        isNil {
+            private _placed = ["group", _wild select 0, _wild select 1] call storm_fx_avifauna_fnc_addFlock;
+            private _placedId = _placed get "id";
+            [] call storm_fx_avifauna_fnc_updateHelpers;
+            _facts pushBack (_placedId in storm_fx_avifauna_helpers);
+            _placed set ["isNear", true];
+            [] call storm_fx_avifauna_fnc_updateHelpers;
+            private _own = storm_fx_avifauna_helpers getOrDefault [_placedId, objNull];
+            _facts pushBack [typeOf _own, _own distance2D (_wild select 0) < 1, [_own, _first] call _fnc_canEdit];
+            // it has moved to another plant
+            _placed set ["home", _other select 0];
+            _placed set ["homePosition", (_other select 1) select 0];
+            [] call storm_fx_avifauna_fnc_updateHelpers;
+            _facts pushBack [(storm_fx_avifauna_helpers getOrDefault [_placedId, objNull]) isEqualTo _own, _own distance2D (_other select 0) < 1];
+            _placed set ["isNear", false];
+            [] call storm_fx_avifauna_fnc_updateHelpers;
+            _facts pushBack (_placedId in storm_fx_avifauna_helpers);
+            [_placed] call storm_fx_avifauna_fnc_deleteFlock;
+        };
+        ["a flock of the server that no player is near has no helper", _facts param [0, "?"], false] call autotest_fnc_checkEqual;
+        ["a player is near it: it has one at its home, and the Zeus can edit it", _facts param [1, []], ["storm_fx_avifauna_Helper", true, true]] call autotest_fnc_checkEqual;
+        ["the flock has another home: the same helper is there now", _facts param [2, []], [true, true]] call autotest_fnc_checkEqual;
+        ["nobody is near it any more: the helper goes", _facts param [3, "?"], false] call autotest_fnc_checkEqual;
+        ["and no helper is left", [{ count entities "storm_fx_avifauna_Helper" isEqualTo 0 }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+
         // a script sets a flock again, and takes it away itself
         private _zones = count storm_fx_avifauna_zones;
         [_plant, "pair"] call storm_fx_avifauna_fnc_addTree;
