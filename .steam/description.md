@@ -42,4 +42,4 @@ Attach your RPT file and describe step by step how to make the problem happen ag
 - [GitHub: STORM Framework](https://github.com/CVO-Org/STORM-Framework) and its [releases](https://github.com/CVO-Org/STORM-Framework/releases)
 
 # Credits
-Thunder by -CASK-, BobVoldar, CGEffex, GregorQuendel, InspectorJ, Shuhmi, Spennnyyy, lonemonk, pointedjack, qubodup ([CC BY](https://creativecommons.org/licenses/by/4.0/)) and others (CC0), via [freesound.org](https://freesound.org). We cut the recordings and made distant thunder duller. [All files with source and license](https://github.com/CVO-Org/STORM-Framework/blob/main/addons/sfx_lightning/data/LICENSE.md).
+Thunder by -CASK-, BobVoldar, CGEffex, GregorQuendel, InspectorJ, Shuhmi, Spennnyyy, lonemonk, pointedjack, qubodup ([CC BY](https://creativecommons.org/licenses/by/4.0/)) and others (CC0), via [freesound.org](https://freesound.org). We cut the recordings and made distant thunder duller. [All files with source and license](https://github.com/CVO-Org/STORM-Framework/blob/main/addons/fx_lightning/data/LICENSE.md).

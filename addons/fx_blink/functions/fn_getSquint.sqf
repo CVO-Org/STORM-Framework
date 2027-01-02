@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * How far the lids are closed by the eye irritation alone: from SQUINT_START on, up to SQUINT_MAX at 100.
-* Weaker with the client setting. They waver a bit, see storm_sfx_blink_fnc_updateWaver.
+* Weaker with the client setting. They waver a bit, see storm_fx_blink_fnc_updateWaver.
 *
 * Arguments:
 * 0: Eye irritation <NUMBER> (default: the current one)
@@ -12,7 +12,7 @@
 * 0 open .. SQUINT_MAX + WAVER_MAX <NUMBER>
 *
 * Example:
-* [] call storm_sfx_blink_fnc_getSquint
+* [] call storm_fx_blink_fnc_getSquint
 *
 * Public: No
 */

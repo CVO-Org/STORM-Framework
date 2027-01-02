@@ -17,7 +17,7 @@
 */
 
 // [angle, shortest pause, longest pause], or [] for a normal compass
-autotest_helper_fnc_compass = { missionNamespace getVariable ["storm_sfx_interference_compass", []] };
+autotest_helper_fnc_compass = { missionNamespace getVariable ["storm_fx_interference_compass", []] };
 
 autotest_helper_fnc_checkCompass = {
     params ["_name", "_expected"];
@@ -27,8 +27,8 @@ autotest_helper_fnc_checkCompass = {
     [_name, _same, format ["got %1, expected %2", _got, _expected]] call autotest_fnc_check;
 };
 
-autotest_helper_fnc_interferenceFailure = { !isNil "storm_sfx_interference_failure" };
-autotest_helper_fnc_interferenceDisplay = { uiNamespace getVariable ["storm_sfx_interference_display", displayNull] };
+autotest_helper_fnc_interferenceFailure = { !isNil "storm_fx_interference_failure" };
+autotest_helper_fnc_interferenceDisplay = { uiNamespace getVariable ["storm_fx_interference_display", displayNull] };
 
 // timers in the list of CBA. Newer versions have a list of their own for handlers that run every frame
 autotest_helper_fnc_interferenceHandlers = {
@@ -65,7 +65,7 @@ autotest_helper_fnc_interferenceClear = {
     params ["_name"];
     [_name + ": no failure", call autotest_helper_fnc_interferenceFailure, false] call autotest_fnc_checkEqual;
     [_name + ": the noise is gone", [{ isNull (call autotest_helper_fnc_interferenceDisplay) }, 1] call autotest_fnc_waitFor] call autotest_fnc_check;
-    [_name + ": no handler for every frame", [storm_sfx_interference_fnc_failureFrame] call autotest_helper_fnc_interferenceHandlers, 0] call autotest_fnc_checkEqual;
+    [_name + ": no handler for every frame", [storm_fx_interference_fnc_failureFrame] call autotest_helper_fnc_interferenceHandlers, 0] call autotest_fnc_checkEqual;
 };
 
 [
@@ -74,39 +74,39 @@ autotest_helper_fnc_interferenceClear = {
         {
             storm_core_classCache set ["cfgstorms/interference_" + toLowerANSI _x, createHashMapFromArray [
                 ["classname", "interference_" + _x], ["scope", 2], ["displayname", ""],
-                ["interference", "storm_sfx_interference_" + _x]
+                ["interference", "storm_fx_interference_" + _x]
             ]];
         } forEach ["Light", "Heavy", "Bare", "Often", "Quiet", "Radio", "Fading"];
         // like a class in a mission that doesn't inherit from the base class
-        storm_core_classCache set ["cfgstorm_effectpresets/storm_sfx_interference_bare", createHashMapFromArray [
-            ["classname", "storm_sfx_interference_Bare"], ["scope", 2], ["effect", "interference"]
+        storm_core_classCache set ["cfgstorm_effectpresets/storm_fx_interference_bare", createHashMapFromArray [
+            ["classname", "storm_fx_interference_Bare"], ["scope", 2], ["effect", "interference"]
         ]];
 
         // asks for more than the limits allow
-        storm_core_classCache set ["cfgstorm_effectpresets/storm_sfx_interference_often", createHashMapFromArray [
-            ["classname", "storm_sfx_interference_Often"], ["scope", 2], ["effect", "interference"],
+        storm_core_classCache set ["cfgstorm_effectpresets/storm_fx_interference_often", createHashMapFromArray [
+            ["classname", "storm_fx_interference_Often"], ["scope", 2], ["effect", "interference"],
             ["panels", 1], ["vision", 1], ["failurepausemin", 0], ["failurepausemax", 0], ["failuretimemin", 0], ["failuretimemax", 0]
         ]];
         // steady, so that the values can be calculated here. More than the limit allows
-        storm_core_classCache set ["cfgstorm_effectpresets/storm_sfx_interference_radio", createHashMapFromArray [
-            ["classname", "storm_sfx_interference_Radio"], ["scope", 2], ["effect", "interference"], ["radioloss", 1]
+        storm_core_classCache set ["cfgstorm_effectpresets/storm_fx_interference_radio", createHashMapFromArray [
+            ["classname", "storm_fx_interference_Radio"], ["scope", 2], ["effect", "interference"], ["radioloss", 1]
         ]];
-        storm_core_classCache set ["cfgstorm_effectpresets/storm_sfx_interference_fading", createHashMapFromArray [
-            ["classname", "storm_sfx_interference_Fading"], ["scope", 2], ["effect", "interference"], ["radioloss", 0.8], ["radiofading", 0.5]
+        storm_core_classCache set ["cfgstorm_effectpresets/storm_fx_interference_fading", createHashMapFromArray [
+            ["classname", "storm_fx_interference_Fading"], ["scope", 2], ["effect", "interference"], ["radioloss", 0.8], ["radiofading", 0.5]
         ]];
         // no failure of its own during a test
-        storm_core_classCache set ["cfgstorm_effectpresets/storm_sfx_interference_quiet", createHashMapFromArray [
-            ["classname", "storm_sfx_interference_Quiet"], ["scope", 2], ["effect", "interference"],
+        storm_core_classCache set ["cfgstorm_effectpresets/storm_fx_interference_quiet", createHashMapFromArray [
+            ["classname", "storm_fx_interference_Quiet"], ["scope", 2], ["effect", "interference"],
             ["panels", 1], ["vision", 1], ["failurepausemin", 10000], ["failurepausemax", 10000]
         ]];
 
         ["the settings are on by default",
-            [storm_sfx_interference_set_compass, storm_sfx_interference_set_radio, storm_sfx_interference_set_devices], [true, true, true]
+            [storm_fx_interference_set_compass, storm_fx_interference_set_radio, storm_fx_interference_set_devices], [true, true, true]
         ] call autotest_fnc_checkEqual;
 
-        private _base = ["CfgStorm_EffectPresets", "storm_sfx_interference_base"] call storm_core_fnc_loadClass;
+        private _base = ["CfgStorm_EffectPresets", "storm_fx_interference_base"] call storm_core_fnc_loadClass;
         {
-            private _preset = ["CfgStorm_EffectPresets", "storm_sfx_interference_" + _x] call storm_core_fnc_getPreset;
+            private _preset = ["CfgStorm_EffectPresets", "storm_fx_interference_" + _x] call storm_core_fnc_getPreset;
             private _wrong = keys _base select { (_base get _x) isEqualType 0 && { !((_preset getOrDefault [_x, ""]) isEqualType 0) } };
             [_x + ": all values are numbers", _wrong, []] call autotest_fnc_checkEqual;
             [_x + ": failures stay within the limits",
@@ -135,10 +135,10 @@ autotest_helper_fnc_interferenceClear = {
     }],
 
     ["The setting turns it off during a storm", {
-        storm_sfx_interference_set_compass = false;
+        storm_fx_interference_set_compass = false;
         uiSleep 1.5;
         ["off", []] call autotest_helper_fnc_checkCompass;
-        storm_sfx_interference_set_compass = true;
+        storm_fx_interference_set_compass = true;
         uiSleep 1.5;
         ["on again", [25, 2, 6]] call autotest_helper_fnc_checkCompass;
     }],
@@ -153,7 +153,7 @@ autotest_helper_fnc_interferenceClear = {
         private _preset = createHashMapFromArray [ ["failurepausemin", 10], ["failurepausemax", 50] ];
         {
             _x params ["_intensity", "_variation", "_expected"];
-            private _got = [_preset, _intensity, _variation] call storm_sfx_interference_fnc_getFailurePause;
+            private _got = [_preset, _intensity, _variation] call storm_fx_interference_fnc_getFailurePause;
             [format ["intensity %1, factor %2", _intensity, _variation], abs (_got - _expected) < 0.001, _got] call autotest_fnc_check;
         } forEach [ [1, 1, 10], [0, 1, 50], [0.5, 1, 30], [1, 0.5, 5], [1, 0.1, 3] ];
     }],
@@ -162,7 +162,7 @@ autotest_helper_fnc_interferenceClear = {
         private _values = [];
         private _end = diag_tickTime + 12;
         while { diag_tickTime < _end } do {
-            _values pushBack ([] call storm_sfx_interference_fnc_getRadioFade);
+            _values pushBack ([] call storm_fx_interference_fnc_getRadioFade);
             uiSleep 0.1;
         };
         ["from 0 to 1", selectMin _values >= 0 && { selectMax _values <= 1 }] call autotest_fnc_check;
@@ -196,7 +196,7 @@ autotest_helper_fnc_interferenceClear = {
 
         ["interference_Radio", 0, 0.5] call storm_core_fnc_request;
         uiSleep 1.5;
-        ["our function is set", !isNil "acre_sys_signal_customSignalFunc" && { acre_sys_signal_customSignalFunc isEqualTo storm_sfx_interference_acreFunction }] call autotest_fnc_check;
+        ["our function is set", !isNil "acre_sys_signal_customSignalFunc" && { acre_sys_signal_customSignalFunc isEqualTo storm_fx_interference_acreFunction }] call autotest_fnc_check;
         ["it doesn't lock the variable of ACRE2", isFinal acre_sys_signal_customSignalFunc, false] call autotest_fnc_checkEqual;
         if ( !isNil "autotest_interference_fakeACRE" ) then {
             ["half of the quality, the strength for the squelch stays", [0.4, -70]] call _checkSignal;
@@ -208,17 +208,17 @@ autotest_helper_fnc_interferenceClear = {
             ["never weaker than 95 %", [0.04, -70]] call _checkSignal;
         };
 
-        storm_sfx_interference_set_radio = false;
+        storm_fx_interference_set_radio = false;
         uiSleep 1.5;
         ["the setting takes it away", isNil "acre_sys_signal_customSignalFunc"] call autotest_fnc_check;
-        storm_sfx_interference_set_radio = true;
+        storm_fx_interference_set_radio = true;
 
         if ( !isNil "autotest_interference_fakeACRE" ) then {
             ["interference_Fading", 0, 1] call storm_core_fnc_request;
             uiSleep 1.5;
             private _losses = [];
             for "_i" from 1 to 8 do {
-                _losses pushBack storm_sfx_interference_acreLoss;
+                _losses pushBack storm_fx_interference_acreLoss;
                 uiSleep 1;
             };
             ["the signal comes and goes within its limits", selectMin _losses >= 0.399 && { selectMax _losses <= 0.801 } && { selectMax _losses - selectMin _losses > 0.02 }, _losses] call autotest_fnc_check;
@@ -236,7 +236,7 @@ autotest_helper_fnc_interferenceClear = {
         [0] call storm_core_fnc_stop;
         [5] call autotest_helper_fnc_checkClean;
         ["the function of the mission is back", (missionNamespace getVariable ["acre_sys_signal_customSignalFunc", {}]) isEqualTo autotest_interference_signal] call autotest_fnc_check;
-        ["nothing of ours is left", isNil "storm_sfx_interference_acreBefore" && { isNil "storm_sfx_interference_acreFunction" }] call autotest_fnc_check;
+        ["nothing of ours is left", isNil "storm_fx_interference_acreBefore" && { isNil "storm_fx_interference_acreFunction" }] call autotest_fnc_check;
 
         // another mod that wraps ours during the storm
         ["interference_Radio", 0, 0.5] call storm_core_fnc_request;
@@ -254,7 +254,7 @@ autotest_helper_fnc_interferenceClear = {
         // a mod that was there before us registers again during the storm, so both call each other
         if ( !isNil "autotest_interference_fakeACRE" ) then {
             [{}] call acre_api_fnc_setCustomSignalFunc;
-            storm_sfx_interference_acreBefore = nil;
+            storm_fx_interference_acreBefore = nil;
             autotest_interference_inner = { _this call acre_sys_signal_fnc_getSignalCore };
             [autotest_interference_wrapper] call acre_api_fnc_setCustomSignalFunc;
             ["interference_Radio", 0, 0.5] call storm_core_fnc_request;
@@ -268,8 +268,8 @@ autotest_helper_fnc_interferenceClear = {
             [5] call autotest_helper_fnc_checkClean;
         };
 
-        storm_sfx_interference_acreBefore = nil;
-        storm_sfx_interference_acreFunction = nil;
+        storm_fx_interference_acreBefore = nil;
+        storm_fx_interference_acreFunction = nil;
         autotest_interference_inner = nil;
         autotest_interference_wrapper = nil;
         [{}] call acre_api_fnc_setCustomSignalFunc;
@@ -314,10 +314,10 @@ autotest_helper_fnc_interferenceClear = {
             ["back in the old unit: the other one is normal", _other call _factor, -1] call autotest_fnc_checkEqual;
         };
 
-        storm_sfx_interference_set_radio = false;
+        storm_fx_interference_set_radio = false;
         uiSleep 1.5;
         ["the setting takes it away", _unit call _factor, -1] call autotest_fnc_checkEqual;
-        storm_sfx_interference_set_radio = true;
+        storm_fx_interference_set_radio = true;
 
         // a value of the mission
         _unit setVariable ["tf_receivingDistanceMultiplicator", 0.5];
@@ -346,11 +346,11 @@ autotest_helper_fnc_interferenceClear = {
         ["condition: the GPS is open", openGPS true && { [{ visibleGPS }, 2] call autotest_fnc_waitFor }] call autotest_fnc_check;
         private _open = [infoPanel "left", infoPanel "right"];
 
-        isNil { [1.5] call storm_sfx_interference_fnc_startFailure };
+        isNil { [1.5] call storm_fx_interference_fnc_startFailure };
         uiSleep 0.3;
         ["the GPS is closed", visibleGPS, false] call autotest_fnc_checkEqual;
         ["it can't be opened", openGPS true, false] call autotest_fnc_checkEqual;
-        ["crackling", (storm_sfx_interference_failure get "sound") >= 0] call autotest_fnc_check;
+        ["crackling", (storm_fx_interference_failure get "sound") >= 0] call autotest_fnc_check;
         ["no noise without electronic picture", call autotest_helper_fnc_interferenceDark, 0] call autotest_fnc_checkEqual;
 
         ["it ends by itself", [{ !(call autotest_helper_fnc_interferenceFailure) }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
@@ -364,9 +364,9 @@ autotest_helper_fnc_interferenceClear = {
         call autotest_helper_fnc_interferenceCloseGPS;
         player enableInfoPanelComponent ["left", "MinimapDisplayComponent", false];
         private _before = [player] call autotest_helper_fnc_interferencePanels;
-        isNil { [0.5] call storm_sfx_interference_fnc_startFailure };
+        isNil { [0.5] call storm_fx_interference_fnc_startFailure };
         uiSleep 0.2;
-        ["nothing noticed, no crackling", storm_sfx_interference_failure get "sound", -1] call autotest_fnc_checkEqual;
+        ["nothing noticed, no crackling", storm_fx_interference_failure get "sound", -1] call autotest_fnc_checkEqual;
         uiSleep 1.2;
         ["the same components are on", [player] call autotest_helper_fnc_interferencePanels, _before] call autotest_fnc_checkEqual;
         player enableInfoPanelComponent ["left", "MinimapDisplayComponent", true];
@@ -387,7 +387,7 @@ autotest_helper_fnc_interferenceClear = {
         private _open = infoPanel "left";
         ["condition: the GPS is open", _open param [1, ""], "MinimapDisplayComponent"] call autotest_fnc_checkEqual;
 
-        isNil { [1] call storm_sfx_interference_fnc_startFailure };
+        isNil { [1] call storm_fx_interference_fnc_startFailure };
         uiSleep 0.3;
         private _during = [_target] call autotest_helper_fnc_interferencePanels;
         ["the GPS is off", _during findIf { "Minimap" in (_x select 1) }, -1] call autotest_fnc_checkEqual;
@@ -397,7 +397,7 @@ autotest_helper_fnc_interferenceClear = {
         ["the sights of the vehicle weren't touched", equipmentDisabled _vehicle, _wasDisabled] call autotest_fnc_checkEqual;
 
         // the player leaves the vehicle during a failure
-        isNil { [1] call storm_sfx_interference_fnc_startFailure };
+        isNil { [1] call storm_fx_interference_fnc_startFailure };
         uiSleep 0.3;
         moveOut player;
         uiSleep 1.5;
@@ -410,9 +410,9 @@ autotest_helper_fnc_interferenceClear = {
         call autotest_helper_fnc_interferenceCloseGPS;
         ["condition: the passenger has the GPS open", openGPS true && { [{ visibleGPS }, 2] call autotest_fnc_waitFor }] call autotest_fnc_check;
         _open = [infoPanel "left", infoPanel "right"];
-        isNil { [1] call storm_sfx_interference_fnc_startFailure };
+        isNil { [1] call storm_fx_interference_fnc_startFailure };
         uiSleep 0.3;
-        [format ["passenger: turret %1, stored %2", _vehicle unitTurret player, storm_sfx_interference_failure get "panels"]] call autotest_fnc_log;
+        [format ["passenger: turret %1, stored %2", _vehicle unitTurret player, storm_fx_interference_failure get "panels"]] call autotest_fnc_log;
         ["passenger: the GPS is closed", visibleGPS, false] call autotest_fnc_checkEqual;
         uiSleep 1.5;
         ["passenger: the same panels are open", [infoPanel "left", infoPanel "right"], _open] call autotest_fnc_checkEqual;
@@ -428,9 +428,9 @@ autotest_helper_fnc_interferenceClear = {
         player action ["nvGoggles", player];
         ["condition: night vision is on", [{ currentVisionMode player isEqualTo 1 }, 3] call autotest_fnc_waitFor] call autotest_fnc_check;
 
-        isNil { [2] call storm_sfx_interference_fnc_startFailure };
+        isNil { [2] call storm_fx_interference_fnc_startFailure };
         ["the picture is dark", [{ (call autotest_helper_fnc_interferenceDark) > 0.99 }, 1] call autotest_fnc_waitFor] call autotest_fnc_check;
-        ["crackling", (storm_sfx_interference_failure get "sound") >= 0] call autotest_fnc_check;
+        ["crackling", (storm_fx_interference_failure get "sound") >= 0] call autotest_fnc_check;
         ["the goggles stay on", currentVisionMode player, 1] call autotest_fnc_checkEqual;
 
         player action ["nvGogglesOff", player];
@@ -462,14 +462,14 @@ autotest_helper_fnc_interferenceClear = {
         { if ( _forEachIndex > 0 && { _x - (_ends select (_forEachIndex - 1)) < 2.9 } ) then { _tooSoon pushBack _forEachIndex } } forEach _starts;
         ["at least 3 seconds between two", _tooSoon, []] call autotest_fnc_checkEqual;
 
-        isNil { [] call storm_sfx_interference_fnc_endFailure; [100] call storm_sfx_interference_fnc_startFailure };
-        ["never longer than 5 seconds", (storm_sfx_interference_failure get "end") - diag_tickTime <= 5] call autotest_fnc_check;
-        storm_sfx_interference_set_devices = false;
+        isNil { [] call storm_fx_interference_fnc_endFailure; [100] call storm_fx_interference_fnc_startFailure };
+        ["never longer than 5 seconds", (storm_fx_interference_failure get "end") - diag_tickTime <= 5] call autotest_fnc_check;
+        storm_fx_interference_set_devices = false;
         uiSleep 0.6;
         ["turned off during a failure"] call autotest_helper_fnc_interferenceClear;
         uiSleep 4;
         ["no new one", call autotest_helper_fnc_interferenceFailure, false] call autotest_fnc_checkEqual;
-        storm_sfx_interference_set_devices = true;
+        storm_fx_interference_set_devices = true;
     }],
 
     ["Normal after the storm", {
@@ -478,16 +478,16 @@ autotest_helper_fnc_interferenceClear = {
         ["condition: disturbed", [180, 0.5, 2]] call autotest_helper_fnc_checkCompass;
 
         // the storm ends in the middle of a failure
-        isNil { [5] call storm_sfx_interference_fnc_startFailure };
+        isNil { [5] call storm_fx_interference_fnc_startFailure };
         ["condition: failure", call autotest_helper_fnc_interferenceFailure, true] call autotest_fnc_checkEqual;
 
         [2] call storm_core_fnc_stop;
         [5] call autotest_helper_fnc_checkClean;
         ["normal compass", []] call autotest_helper_fnc_checkCompass;
         ["after the storm"] call autotest_helper_fnc_interferenceClear;
-        ["no timer left", [storm_sfx_interference_fnc_tick] call autotest_helper_fnc_interferenceHandlers, 0] call autotest_fnc_checkEqual;
+        ["no timer left", [storm_fx_interference_fnc_tick] call autotest_helper_fnc_interferenceHandlers, 0] call autotest_fnc_checkEqual;
         private _variables = allVariables missionNamespace select {
-            (_x select [0, 23]) == "storm_sfx_interference_" && { !("_fnc_" in toLowerANSI _x) } && { !("_set_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
+            (_x select [0, 22]) == "storm_fx_interference_" && { !("_fnc_" in toLowerANSI _x) } && { !("_set_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
         };
         ["no variables left", _variables, []] call autotest_fnc_checkEqual;
         storm_core_classCache = nil;

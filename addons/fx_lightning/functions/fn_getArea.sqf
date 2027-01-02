@@ -6,14 +6,14 @@
 * for the start of the storm to those at its highest intensity.
 *
 * Arguments:
-* 0: Values of the preset, from storm_sfx_lightning_fnc_getValues <HASHMAP>
+* 0: Values of the preset, from storm_fx_lightning_fnc_getValues <HASHMAP>
 * 1: Progress, 0 at the start of the storm, 1 at its highest intensity <NUMBER>
 *
 * Return Value:
 * A copy of the values with "distancemin", "distancemax" and "spread" of this moment <HASHMAP>
 *
 * Example:
-* [_values, 0.5] call storm_sfx_lightning_fnc_getArea
+* [_values, 0.5] call storm_fx_lightning_fnc_getArea
 *
 * Public: No
 */

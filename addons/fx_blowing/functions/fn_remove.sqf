@@ -12,7 +12,7 @@
 * None
 *
 * Example:
-* ["blowing_storm_sfx_blowing_SandStreamers"] call storm_sfx_blowing_fnc_remove
+* ["blowing_storm_fx_blowing_SandStreamers"] call storm_fx_blowing_fnc_remove
 *
 * Public: No
 */

@@ -5,7 +5,7 @@
 * onApply of the effect "fires", on the server: stores the preset of the slot. The fires come from the loop of core_placement.
 *
 * Notes:
-* - storm_sfx_fires_slots holds slot ID -> [effect preset, values, intensity].
+* - storm_fx_fires_slots holds slot ID -> [effect preset, values, intensity].
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -16,7 +16,7 @@
 * None
 *
 * Example:
-* ["fires", "storm_sfx_fires_Firestorm", 0, 1, 600] call storm_sfx_fires_fnc_apply
+* ["fires", "storm_fx_fires_Firestorm", 0, 1, 600] call storm_fx_fires_fnc_apply
 *
 * Public: No
 */

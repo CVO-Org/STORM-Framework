@@ -12,7 +12,7 @@
 * None
 *
 * Example:
-* ["lightning_storm_sfx_lightning_NonLethal"] call storm_sfx_lightning_fnc_remove
+* ["lightning_storm_fx_lightning_NonLethal"] call storm_fx_lightning_fnc_remove
 *
 * Public: No
 */

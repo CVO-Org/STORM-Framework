@@ -1,7 +1,7 @@
 // Lightning strikes near the players.
-class storm_sfx_lightning_base;
+class storm_fx_lightning_base;
 
-class mytag_lightning_Dry: storm_sfx_lightning_base {
+class mytag_lightning_Dry: storm_fx_lightning_base {
     scope = 2;
 
     intervalMin = 40;       // average seconds between two strikes in the full storm

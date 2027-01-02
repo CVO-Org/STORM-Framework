@@ -13,7 +13,7 @@
 * or its effect isn't loaded <ARRAY>
 *
 * Example:
-* ["storm_fx_particle_Snow"] call storm_core_fnc_resolveEffectPreset
+* ["storm_presets_Snow"] call storm_core_fnc_resolveEffectPreset
 *
 * Public: Yes
 */

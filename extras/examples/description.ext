@@ -19,10 +19,10 @@
 
 // Own presets for single effects
 class CfgStorm_EffectPresets {
-    import storm_fx_post_CC_ColdSnow from CfgStorm_EffectPresets;
+    import storm_presets_CC_ColdSnow from CfgStorm_EffectPresets;
 
     // a darker picture
-    class myMission_post_Dark: storm_fx_post_CC_ColdSnow {
+    class myMission_post_Dark: storm_presets_CC_ColdSnow {
         brightness = 0.6;
     };
 };
@@ -50,7 +50,7 @@ class CfgStorms {
         displayName = "Dust";
         description = "Only dust in the air, with the weather of the mission.";
 
-        particles[] = {"storm_fx_particle_Dust_50", "storm_fx_particle_Branches"};
+        particles[] = {"storm_presets_Dust_50", "storm_presets_Branches"};
         sounds[] = {"storm_fx_wind_WindBursts"};
         sounds_coef = 0.5;
     };

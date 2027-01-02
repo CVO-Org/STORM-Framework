@@ -12,12 +12,12 @@ class CfgPatches {
             "storm_fx_weather",
             "storm_fx_wind",
             "storm_fx_fog",
-            "storm_fx_particle",
-            "storm_fx_sound",
-            "storm_fx_post",
-            "storm_sfx_skill",
-            "storm_sfx_lightning",
-            "storm_sfx_blink"
+            "storm_core_particle",
+            "storm_core_sound",
+            "storm_core_post",
+            "storm_fx_skill",
+            "storm_fx_lightning",
+            "storm_fx_blink"
         };
 
         units[] = {};

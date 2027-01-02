@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Client: creates the flames and the smoke of a fire. The light comes from storm_sfx_fires_fnc_updateLights. Everything is local, and
+* Client: creates the flames and the smoke of a fire. The light comes from storm_fx_fires_fnc_updateLights. Everything is local, and
 * none of it can harm anything.
 *
 * Arguments:
@@ -13,7 +13,7 @@
 * Particle sources <ARRAY>
 *
 * Example:
-* [getPosASL player, 1] call storm_sfx_fires_fnc_createFire
+* [getPosASL player, 1] call storm_fx_fires_fnc_createFire
 *
 * Public: No
 */

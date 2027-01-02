@@ -15,7 +15,7 @@
 * None
 *
 * Example:
-* ["debris_storm_sfx_debris_Rocks", "storm_sfx_debris_Rocks", 0.5] call storm_sfx_debris_fnc_update
+* ["debris_storm_fx_debris_Rocks", "storm_fx_debris_Rocks", 0.5] call storm_fx_debris_fnc_update
 *
 * Public: No
 */

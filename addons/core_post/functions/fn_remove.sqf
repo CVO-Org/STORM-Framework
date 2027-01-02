@@ -11,7 +11,7 @@
 * None
 *
 * Example:
-* ["post_colorcorrections_0"] call storm_fx_post_fnc_remove
+* ["post_colorcorrections_0"] call storm_core_post_fnc_remove
 *
 * Public: No
 */

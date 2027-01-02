@@ -15,7 +15,7 @@
 * None
 *
 * Example:
-* [_logic, "storm_sfx_lightning_NonLethal", 5, 100, 10] call storm_sfx_lightning_fnc_strikeSeries
+* [_logic, "storm_fx_lightning_NonLethal", 5, 100, 10] call storm_fx_lightning_fnc_strikeSeries
 *
 * Public: No
 */

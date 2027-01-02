@@ -12,7 +12,7 @@
 * Factors in the order of SUB_SKILLS <ARRAY>
 *
 * Example:
-* [_preset, 0.5] call storm_sfx_skill_fnc_getFactors
+* [_preset, 0.5] call storm_fx_skill_fnc_getFactors
 *
 * Public: No
 */

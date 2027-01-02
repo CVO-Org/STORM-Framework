@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Turns on what storm_sfx_interference_fnc_closePanels has turned off, and opens the panels that were open.
+* Turns on what storm_fx_interference_fnc_closePanels has turned off, and opens the panels that were open.
 *
 * Arguments:
 * 0: What closePanels has stored, or an empty array <ARRAY>
@@ -11,7 +11,7 @@
 * None
 *
 * Example:
-* [storm_sfx_interference_failure get "panels"] call storm_sfx_interference_fnc_openPanels
+* [storm_fx_interference_failure get "panels"] call storm_fx_interference_fnc_openPanels
 *
 * Public: No
 */

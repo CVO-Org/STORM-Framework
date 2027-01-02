@@ -17,7 +17,7 @@
 * [source, class in CfgCloudlets, seconds between two particles] <ARRAY>
 *
 * Example:
-* [_place, _values, 0.2, 0.2] call storm_sfx_blowing_fnc_createSource
+* [_place, _values, 0.2, 0.2] call storm_fx_blowing_fnc_createSource
 *
 * Public: No
 */

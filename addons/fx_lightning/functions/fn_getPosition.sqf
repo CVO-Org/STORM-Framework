@@ -17,7 +17,7 @@
 * Position ASL, [] if there is no place right now <ARRAY>
 *
 * Example:
-* [_values, player, [player], 90] call storm_sfx_lightning_fnc_getPosition
+* [_values, player, [player], 90] call storm_fx_lightning_fnc_getPosition
 *
 * Public: No
 */

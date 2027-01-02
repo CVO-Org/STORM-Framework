@@ -11,7 +11,7 @@
 * The eyes can be rubbed <BOOL>
 *
 * Example:
-* [] call storm_sfx_blink_fnc_canRub
+* [] call storm_fx_blink_fnc_canRub
 *
 * Public: No
 */

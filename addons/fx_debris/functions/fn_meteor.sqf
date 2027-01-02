@@ -16,7 +16,7 @@
 * None
 *
 * Example:
-* [getPosASL myCar, true] call storm_sfx_debris_fnc_meteor
+* [getPosASL myCar, true] call storm_fx_debris_fnc_meteor
 *
 * Public: Yes
 */

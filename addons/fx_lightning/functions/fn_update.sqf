@@ -15,7 +15,7 @@
 * None
 *
 * Example:
-* ["lightning_storm_sfx_lightning_NonLethal", "storm_sfx_lightning_NonLethal", 0.5] call storm_sfx_lightning_fnc_update
+* ["lightning_storm_fx_lightning_NonLethal", "storm_fx_lightning_NonLethal", 0.5] call storm_fx_lightning_fnc_update
 *
 * Public: No
 */
@@ -30,7 +30,7 @@ _data params ["_values", "_lastUpdate", "", "_side", "_scale", "_calm"];
 _data set [1, CBA_missionTime];
 if ( _intensity <= 0 ) exitWith {};
 
-// distances, spread and direction of this moment, see storm_sfx_lightning_fnc_apply for scale and side
+// distances, spread and direction of this moment, see storm_fx_lightning_fnc_apply for scale and side
 private _now = [_values, (_intensity / (_scale max 0.01)) min 1] call FUNC(getArea);
 private _heading = [_now, _side, _calm] call FUNC(getHeading);
 

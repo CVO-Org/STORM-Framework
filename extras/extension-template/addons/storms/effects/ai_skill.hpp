@@ -1,8 +1,8 @@
 // AI skill: the AI sees and shoots worse in the storm.
 // Every value is what is left of the skill: 1 is all of it, 0.4 is 40 %.
-class storm_sfx_skill_base;
+class storm_fx_skill_base;
 
-class mytag_ai_skill_RedDust: storm_sfx_skill_base {
+class mytag_ai_skill_RedDust: storm_fx_skill_base {
     scope = 2;
 
     general = 0.5;

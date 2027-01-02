@@ -23,7 +23,7 @@
 * None
 *
 * Example:
-* [storm_fx_post_fnc_tickExposure, 0] call CBA_fnc_addPerFrameHandler
+* [storm_core_post_fnc_tickExposure, 0] call CBA_fnc_addPerFrameHandler
 *
 * Public: No
 */

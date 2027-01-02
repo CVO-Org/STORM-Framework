@@ -12,7 +12,7 @@
 * None
 *
 * Example:
-* [0.4, 0.6] call storm_sfx_blink_fnc_showBlur
+* [0.4, 0.6] call storm_fx_blink_fnc_showBlur
 *
 * Public: No
 */

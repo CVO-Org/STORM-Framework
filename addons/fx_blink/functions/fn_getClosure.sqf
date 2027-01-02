@@ -19,7 +19,7 @@
 * 0 open, 1 closed <NUMBER>
 *
 * Example:
-* [0.3] call storm_sfx_blink_fnc_getClosure
+* [0.3] call storm_fx_blink_fnc_getClosure
 *
 * Public: No
 */

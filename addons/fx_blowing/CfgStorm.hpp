@@ -23,7 +23,7 @@ class CfgStorm_Effects {
                 fixed = 1;
             };
             ENTRY_NUMBER(spots,0,30,1,"");
-            // the lowest value is MIN_INTERVAL of storm_fx_particle_fnc_getInterval
+            // the lowest value is MIN_INTERVAL of storm_core_particle_fnc_getInterval
             ENTRY_NUMBER(interval,0.001,1,0.0001,"s");
             ENTRY_NUMBER(radius,5,100,1,"m");
             ENTRY_NUMBER(windTime,0,10,0.1,"s");
@@ -61,7 +61,7 @@ class CfgStorm_Effects {
                 fixed = 1;
             };
             ENTRY_NUMBER(spots,0,30,1,"");
-            // the lowest value is MIN_INTERVAL of storm_fx_particle_fnc_getInterval
+            // the lowest value is MIN_INTERVAL of storm_core_particle_fnc_getInterval
             ENTRY_NUMBER(spotInterval,0.001,1,0.0001,"s");
             ENTRY_NUMBER(spotIntervalNight,0,1,0.0001,"s");
             ENTRY_NUMBER(radius,5,100,1,"m");
@@ -82,7 +82,7 @@ class CfgStorm_EffectPresets {
         scope = 0;
         effect = "blowing";
 
-        // class in CfgCloudlets of any loaded mod. Its particles have to lie along the wind, see storm_sfx_blowing_fnc_alignSource
+        // class in CfgCloudlets of any loaded mod. Its particles have to lie along the wind, see storm_fx_blowing_fnc_alignSource
         cloudlet = "";
         // the same at night, optional. Lamps light up particles but not the fog
         cloudletNight = "";

@@ -16,7 +16,7 @@
 */
 
 #define STORM "autotest_storm_Modifiers"
-#define SKILL "storm_sfx_skill_reducedVisibility"
+#define SKILL "storm_fx_skill_reducedVisibility"
 #define SLOT_CC "post_colorcorrections_0"
 #define SLOT_FG "post_filmgrain_0"
 #define SLOT_DB "post_dynamicblur_0"
@@ -52,9 +52,9 @@ autotest_modifiers_changed = {
         private _slots = [[]] call autotest_modifiers_slots;
         private _names = keys _slots;
         _names sort true;
-        ["slots", _names, ["ai_skill", "fog", "particle_storm_fx_particle_Dust_50", SLOT_CC, SLOT_DB, SLOT_FG]] call autotest_fnc_checkEqual;
+        ["slots", _names, ["ai_skill", "fog", "particle_storm_presets_Dust_50", SLOT_CC, SLOT_DB, SLOT_FG]] call autotest_fnc_checkEqual;
         ["AI skill with its coefficient", _slots get "ai_skill", [SKILL, 0.5]] call autotest_fnc_checkEqual;
-        ["type with its coefficient", _slots get SLOT_DB, ["storm_fx_post_DB_20", 0.8]] call autotest_fnc_checkEqual;
+        ["type with its coefficient", _slots get SLOT_DB, ["storm_presets_DB_20", 0.8]] call autotest_fnc_checkEqual;
         ["no modifiers and no argument are the same", keys ([STORM] call storm_core_fnc_getStormSlots) isEqualTo keys ([STORM, []] call storm_core_fnc_getStormSlots)] call autotest_fnc_check;
     }],
 
@@ -84,29 +84,29 @@ autotest_modifiers_changed = {
         ["the name isn't case-sensitive", [["LESSFOG"]] call autotest_modifiers_slots, _slots] call autotest_fnc_checkEqual;
 
         _slots = [["Red"]] call autotest_modifiers_slots;
-        ["colour", _slots get SLOT_CC, ["storm_fx_post_CC_Sand_Red", 1]] call autotest_fnc_checkEqual;
+        ["colour", _slots get SLOT_CC, ["storm_presets_CC_Sand_Red", 1]] call autotest_fnc_checkEqual;
         ["film grain and blur stay", [_slots] call autotest_modifiers_changed, [SLOT_CC]] call autotest_fnc_checkEqual;
 
         _slots = [["Clean"]] call autotest_modifiers_slots;
         ["an empty list and an empty text take it out", keys _slots select { _x isEqualTo SLOT_DB || { "particle" in _x } }, []] call autotest_fnc_checkEqual;
-        ["the rest stays", [_slots] call autotest_modifiers_changed, ["particle_storm_fx_particle_Dust_50", SLOT_DB]] call autotest_fnc_checkEqual;
+        ["the rest stays", [_slots] call autotest_modifiers_changed, ["particle_storm_presets_Dust_50", SLOT_DB]] call autotest_fnc_checkEqual;
     }],
 
     ["Several modifiers", {
         private _slots = [["LessFog", "Red"]] call autotest_modifiers_slots;
         ["both count", [_slots] call autotest_modifiers_changed, ["fog", SLOT_CC]] call autotest_fnc_checkEqual;
-        ["the last one wins", (([["Red", "Yellow"]] call autotest_modifiers_slots) get SLOT_CC) select 0, "storm_fx_post_CC_Sand_Yellow"] call autotest_fnc_checkEqual;
-        ["also the other way round", (([["Yellow", "Red"]] call autotest_modifiers_slots) get SLOT_CC) select 0, "storm_fx_post_CC_Sand_Red"] call autotest_fnc_checkEqual;
+        ["the last one wins", (([["Red", "Yellow"]] call autotest_modifiers_slots) get SLOT_CC) select 0, "storm_presets_CC_Sand_Yellow"] call autotest_fnc_checkEqual;
+        ["also the other way round", (([["Yellow", "Red"]] call autotest_modifiers_slots) get SLOT_CC) select 0, "storm_presets_CC_Sand_Red"] call autotest_fnc_checkEqual;
     }],
 
     ["Coefficient of a modifier", {
         private _slots = [[["Red", 0.5]]] call autotest_modifiers_slots;
-        ["the colour is half as strong", _slots get SLOT_CC, ["storm_fx_post_CC_Sand_Red", 0.5]] call autotest_fnc_checkEqual;
+        ["the colour is half as strong", _slots get SLOT_CC, ["storm_presets_CC_Sand_Red", 0.5]] call autotest_fnc_checkEqual;
         ["film grain and blur stay", [_slots] call autotest_modifiers_changed, [SLOT_CC]] call autotest_fnc_checkEqual;
         ["times the one of the storm", ([[["Skill", 0.5]]] call autotest_modifiers_slots) get "ai_skill", [SKILL, 0.25]] call autotest_fnc_checkEqual;
-        ["the last one counts", ([[["Red", 0.5], ["Yellow", 0.7]]] call autotest_modifiers_slots) get SLOT_CC, ["storm_fx_post_CC_Sand_Yellow", 0.7]] call autotest_fnc_checkEqual;
-        ["at most 1.5", ([[["Red", 3]]] call autotest_modifiers_slots) get SLOT_CC, ["storm_fx_post_CC_Sand_Red", 1.5]] call autotest_fnc_checkEqual;
-        ["at least 0", ([[["Red", -1]]] call autotest_modifiers_slots) get SLOT_CC, ["storm_fx_post_CC_Sand_Red", 0]] call autotest_fnc_checkEqual;
+        ["the last one counts", ([[["Red", 0.5], ["Yellow", 0.7]]] call autotest_modifiers_slots) get SLOT_CC, ["storm_presets_CC_Sand_Yellow", 0.7]] call autotest_fnc_checkEqual;
+        ["at most 1.5", ([[["Red", 3]]] call autotest_modifiers_slots) get SLOT_CC, ["storm_presets_CC_Sand_Red", 1.5]] call autotest_fnc_checkEqual;
+        ["at least 0", ([[["Red", -1]]] call autotest_modifiers_slots) get SLOT_CC, ["storm_presets_CC_Sand_Red", 0]] call autotest_fnc_checkEqual;
     }],
 
     ["Wrong modifiers are skipped", {
@@ -131,7 +131,7 @@ autotest_modifiers_changed = {
             ["FOG_viewDistance", 80],
             ["sounds", ["storm_fx_wind_WindBursts"]],
             ["ai_skill_coef", 1],
-            ["postProcessing", createHashMapFromArray [["filmGrain", "storm_fx_post_FG_Basic"]]],
+            ["postProcessing", createHashMapFromArray [["filmGrain", "storm_presets_FG_Basic"]]],
             ["typo", 1],
             ["fog_typo", 1]
         ];
@@ -139,7 +139,7 @@ autotest_modifiers_changed = {
         ["view distance", [_slots] call autotest_modifiers_sight, 80] call autotest_fnc_checkEqual;
         ["sound added", _slots get "sound_storm_fx_wind_WindBursts", ["storm_fx_wind_WindBursts", 1]] call autotest_fnc_checkEqual;
         ["coefficient of the effect", _slots get "ai_skill", [SKILL, 1]] call autotest_fnc_checkEqual;
-        ["one type, next to the named modifier", [SLOT_CC, SLOT_FG] apply { (_slots get _x) select 0 }, ["storm_fx_post_CC_Sand_Red", "storm_fx_post_FG_Basic"]] call autotest_fnc_checkEqual;
+        ["one type, next to the named modifier", [SLOT_CC, SLOT_FG] apply { (_slots get _x) select 0 }, ["storm_presets_CC_Sand_Red", "storm_presets_FG_Basic"]] call autotest_fnc_checkEqual;
         ["nothing else", [_slots] call autotest_modifiers_changed, ["ai_skill", "fog", SLOT_CC, SLOT_FG, "sound_storm_fx_wind_WindBursts"]] call autotest_fnc_checkEqual;
 
         // an effect preset of its own doesn't keep the entries that the storm changed in the old one
@@ -159,7 +159,7 @@ autotest_modifiers_changed = {
         ["the storm of the mod stays", [_storm get "weather", _storm get "particles"], [getText (_config >> "weather"), getArray (_config >> "particles")]] call autotest_fnc_checkEqual;
 
         private _slots = [["LessFog", "autotest_Dark"], "Sandstorm"] call autotest_modifiers_slots;
-        ["it works", (_slots get SLOT_CC) select 0, "storm_fx_post_CC_Ash"] call autotest_fnc_checkEqual;
+        ["it works", (_slots get SLOT_CC) select 0, "storm_presets_CC_Ash"] call autotest_fnc_checkEqual;
         ["together with one of the mod", [_slots] call autotest_modifiers_sight, getNumber (_config >> "modifiers" >> "LessFog" >> "fog_viewDistance")] call autotest_fnc_checkEqual;
 
         private _inherited = ["myMission_WhiteOut"] call storm_core_fnc_listModifiers apply { _x select 0 };
@@ -190,7 +190,7 @@ autotest_modifiers_changed = {
         // the same storm with other modifiers
         [STORM, 0, 1, [["Red", 0.5]]] call storm_core_fnc_request;
         private _slots = storm_core_state get "slots";
-        ["new colour with its coefficient", (_slots get SLOT_CC) select [1, 3], ["storm_fx_post_CC_Sand_Red", 1, 0.5]] call autotest_fnc_checkEqual;
+        ["new colour with its coefficient", (_slots get SLOT_CC) select [1, 3], ["storm_presets_CC_Sand_Red", 1, 0.5]] call autotest_fnc_checkEqual;
         ["the fog is the one of the storm again", [{ abs ((call (_this select 0)) - 55) < 5 }, 10, [_sight]] call autotest_fnc_waitFor, call _sight] call autotest_fnc_check;
     }, 40],
 

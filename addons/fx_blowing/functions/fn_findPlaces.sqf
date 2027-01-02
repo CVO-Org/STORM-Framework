@@ -12,7 +12,7 @@
 /*
 * Author: Zorn
 * Server: looks for spots for streamers or plumes. The way downwind has to be free: no roof above its start and no wall. Streaks also need even
-* ground, see storm_sfx_blowing_fnc_findWay. A plume flies above the bumps, and only ground that is as steep as a wall stops it.
+* ground, see storm_fx_blowing_fnc_findWay. A plume flies above the bumps, and only ground that is as steep as a wall stops it.
 *
 * Notes:
 * - The place for core_placement is not the start of the way, but where its streaks or its cloud are after windTime: that is what has to
@@ -25,7 +25,7 @@
 * 0: Position ATL <ARRAY>
 * 1: Largest distance to it in metres <NUMBER>
 * 2: How many at most, and never more than TRIES_ALL <NUMBER>
-* 3: Request, the keys from "preset" on are used, see storm_sfx_blowing_fnc_getRequest <HASHMAP>
+* 3: Request, the keys from "preset" on are used, see storm_fx_blowing_fnc_getRequest <HASHMAP>
 *
 * Return Value:
 * [place ASL, [spot, direction of the wind]] for each <ARRAY>
@@ -33,7 +33,7 @@
 * Spot of a plume: [start ASL, effect preset, kind of cloud]
 *
 * Example:
-* [getPosATL player, 20, 3, [[player], "blowing"] call storm_sfx_blowing_fnc_getRequest] call storm_sfx_blowing_fnc_findPlaces
+* [getPosATL player, 20, 3, [[player], "blowing"] call storm_fx_blowing_fnc_getRequest] call storm_fx_blowing_fnc_findPlaces
 *
 * Public: No
 */

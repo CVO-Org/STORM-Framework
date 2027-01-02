@@ -15,10 +15,10 @@
 * 2: How many at most <NUMBER> (default: 10)
 *
 * Return Value:
-* [plant, kind] for each, see storm_sfx_leaves_fnc_getKind <ARRAY>
+* [plant, kind] for each, see storm_fx_leaves_fnc_getKind <ARRAY>
 *
 * Example:
-* [getPosATL player, 80, 10] call storm_sfx_leaves_fnc_findTrees
+* [getPosATL player, 80, 10] call storm_fx_leaves_fnc_findTrees
 *
 * Public: No
 */

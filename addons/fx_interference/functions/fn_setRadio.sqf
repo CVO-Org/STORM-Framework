@@ -18,7 +18,7 @@
 * None
 *
 * Example:
-* [0.5] call storm_sfx_interference_fnc_setRadio
+* [0.5] call storm_fx_interference_fnc_setRadio
 *
 * Public: No
 */

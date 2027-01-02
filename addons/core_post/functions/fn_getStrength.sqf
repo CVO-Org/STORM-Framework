@@ -12,7 +12,7 @@
 * Strength, 0..1 <NUMBER>
 *
 * Example:
-* [_preset, 0.2] call storm_fx_post_fnc_getStrength
+* [_preset, 0.2] call storm_core_post_fnc_getStrength
 *
 * Public: No
 */

@@ -17,7 +17,7 @@
 * None
 *
 * Example:
-* ["sound_storm_fx_wind_AmbienceWind"] call storm_fx_sound_fnc_playAmbience
+* ["sound_storm_fx_wind_AmbienceWind"] call storm_core_sound_fnc_playAmbience
 *
 * Public: No
 */

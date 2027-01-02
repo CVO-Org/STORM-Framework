@@ -14,7 +14,7 @@
 * A failure can be seen <BOOL>
 *
 * Example:
-* [] call storm_sfx_interference_fnc_isPictureDisturbed
+* [] call storm_fx_interference_fnc_isPictureDisturbed
 *
 * Public: No
 */

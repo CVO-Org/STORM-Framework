@@ -58,7 +58,7 @@ private _trees = (_leaves getOrDefault ["list", []]) apply {
         "fires" in storm_core_placement_client,
         _fires getOrDefault ["list", []],
         count (_fires getOrDefault ["shown", createHashMap]),
-        count (missionNamespace getVariable ["storm_sfx_fires_lights", createHashMap])
+        count (missionNamespace getVariable ["storm_fx_fires_lights", createHashMap])
     ],
     ["streamers"] call _fnc_bursts,
     ["plumes"] call _fnc_bursts

@@ -149,7 +149,7 @@ postshots_fnc_end = {
                     ["storm",     "shots_CC_Mars_Storm"],
                     ["timeStart", CBA_missionTime - 5],
                     ["timeEnd",   CBA_missionTime + 5],
-                    ["slots",     createHashMapFromArray [ ["post_colorcorrections_0", ["post", "storm_fx_post_CC_Mars_Storm", 0, 1]] ]]
+                    ["slots",     createHashMapFromArray [ ["post_colorcorrections_0", ["post", "storm_presets_CC_Mars_Storm", 0, 1]] ]]
                 ]] call storm_core_fnc_handleUpdate;
             };
         }, 8],

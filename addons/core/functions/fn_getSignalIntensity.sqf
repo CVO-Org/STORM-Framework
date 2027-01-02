@@ -12,7 +12,7 @@
 * Intensity, 0..1. 1 for a preset without a signal: nothing holds it back <NUMBER>
 *
 * Example:
-* [["CfgStorm_EffectPresets", "storm_sfx_leaves_Wind"] call storm_core_fnc_getPreset, 10] call storm_core_fnc_getSignalIntensity
+* [["CfgStorm_EffectPresets", "storm_fx_leaves_Wind"] call storm_core_fnc_getPreset, 10] call storm_core_fnc_getSignalIntensity
 *
 * Public: Yes
 */

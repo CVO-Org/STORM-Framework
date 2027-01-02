@@ -26,7 +26,7 @@
 * MIN_TIME seconds <ARRAY>
 *
 * Example:
-* [getPosASL player, 0.1, 5, 0.05] call storm_sfx_blowing_fnc_findWay
+* [getPosASL player, 0.1, 5, 0.05] call storm_fx_blowing_fnc_findWay
 *
 * Public: No
 */

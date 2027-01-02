@@ -26,7 +26,7 @@
 * None
 *
 * Example:
-* [getPosASL player, getPosASL player, _values] call storm_sfx_debris_fnc_damageArea
+* [getPosASL player, getPosASL player, _values] call storm_fx_debris_fnc_damageArea
 *
 * Public: No
 */

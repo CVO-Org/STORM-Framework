@@ -88,7 +88,7 @@ private _stored = allVariables cba_events_eventNamespaceJIP select { "debris" in
 private _house = createVehicle ["Land_i_House_Small_01_V1_F", SITE, [], 0, "CAN_COLLIDE"];
 uiSleep 1;
 private _above = (getPosASL _house) vectorAdd [0, 0, 100];
-private _roof = ([_above, _above vectorDiff [0, 0, 110]] call storm_sfx_debris_fnc_traceLine) param [0, [0, 0, 0]];
+private _roof = ([_above, _above vectorDiff [0, 0, 110]] call storm_fx_debris_fnc_traceLine) param [0, [0, 0, 0]];
 private _height = (_roof select 2) - getTerrainHeightASL SITE;
 ["D01", _height > 2 && { _height < 15 }, format ["a roof stops an object on the server | %1 m high", _height]] call _fnc_check;
 deleteVehicle _house;

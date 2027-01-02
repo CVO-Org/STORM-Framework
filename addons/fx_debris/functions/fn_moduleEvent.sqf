@@ -6,7 +6,7 @@
 * The module is deleted.
 *
 * Notes:
-* - Entries of the module class: storm_sfx_debris_event is the function for [position, isDangerous], storm_sfx_debris_isDangerous 0 or 1.
+* - Entries of the module class: storm_fx_debris_event is the function for [position, isDangerous], storm_fx_debris_isDangerous 0 or 1.
 *
 * Arguments:
 * 0: Module <OBJECT>
@@ -17,7 +17,7 @@
 * None
 *
 * Example:
-* [_logic, [], true] call storm_sfx_debris_fnc_moduleEvent
+* [_logic, [], true] call storm_fx_debris_fnc_moduleEvent
 *
 * Public: No
 */

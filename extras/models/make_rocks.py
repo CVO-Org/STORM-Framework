@@ -1,10 +1,10 @@
-"""Writes the glowing rocks of sfx_debris: broken lumps of lava, 30 cm long, with their material. Plain Python, the texture is from the game.
+"""Writes the glowing rocks of fx_debris: broken lumps of lava, 30 cm long, with their material. Plain Python, the texture is from the game.
 
-    python extras/models/make_rocks.py addons/sfx_debris/data zrn\\storm\\addons\\sfx_debris\\data
+    python extras/models/make_rocks.py addons/fx_debris/data zrn\\storm\\addons\\fx_debris\\data
 
 - The rocks of the game are groups of boulders, 5 to 12 m wide, or have a roadway LOD that could lift a unit.
 - Three LODs to look at and nothing else: no geometry, so they can't push a unit or stop a car.
-- The origin is in the middle, storm_sfx_debris_fnc_rest lays them on the ground.
+- The origin is in the middle, storm_fx_debris_fnc_rest lays them on the ground.
 - Another seed in ROCKS gives another rock.
 """
 

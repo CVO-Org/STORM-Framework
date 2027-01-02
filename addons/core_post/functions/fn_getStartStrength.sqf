@@ -15,7 +15,7 @@
 * Strength, 0..1 <NUMBER>
 *
 * Example:
-* ["post_colorcorrections_0", _preset, 0.1] call storm_fx_post_fnc_getStartStrength
+* ["post_colorcorrections_0", _preset, 0.1] call storm_core_post_fnc_getStartStrength
 *
 * Public: No
 */

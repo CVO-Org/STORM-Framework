@@ -17,7 +17,7 @@
 * A panel was open and is closed now <BOOL>
 *
 * Example:
-* [] call storm_sfx_interference_fnc_closePanels
+* [] call storm_fx_interference_fnc_closePanels
 *
 * Public: No
 */

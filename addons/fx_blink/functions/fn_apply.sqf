@@ -6,7 +6,7 @@
 * through the slot, the timer decides when the player blinks.
 *
 * Notes:
-* - storm_sfx_blink_slots holds slot ID -> [effect preset, values, intensity]. Normally there is only the slot "blink".
+* - storm_fx_blink_slots holds slot ID -> [effect preset, values, intensity]. Normally there is only the slot "blink".
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -17,7 +17,7 @@
 * None
 *
 * Example:
-* ["blink", "storm_sfx_blink_Sand", 0, 1, 600] call storm_sfx_blink_fnc_apply
+* ["blink", "storm_fx_blink_Sand", 0, 1, 600] call storm_fx_blink_fnc_apply
 *
 * Public: No
 */

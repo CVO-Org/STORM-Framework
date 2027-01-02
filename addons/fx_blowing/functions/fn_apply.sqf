@@ -5,7 +5,7 @@
 * onApply of the effects "blowing" and "plumes", on the server: stores the preset of the slot. The spots come from the loop of core_placement.
 *
 * Notes:
-* - storm_sfx_blowing_slots holds slot ID -> [effect preset, values, intensity], for both effects.
+* - storm_fx_blowing_slots holds slot ID -> [effect preset, values, intensity], for both effects.
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -16,7 +16,7 @@
 * None
 *
 * Example:
-* ["blowing_storm_sfx_blowing_SandStreamers", "storm_sfx_blowing_SandStreamers", 0, 1, 600] call storm_sfx_blowing_fnc_apply
+* ["blowing_storm_fx_blowing_SandStreamers", "storm_fx_blowing_SandStreamers", 0, 1, 600] call storm_fx_blowing_fnc_apply
 *
 * Public: No
 */

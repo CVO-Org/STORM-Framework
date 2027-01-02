@@ -1,8 +1,8 @@
 // Blinking: the storm irritates the eyes of players who are outside without eye protection. Then the lids close a bit, and now and
 // then they blink a few times.
-class storm_sfx_blink_base;
+class storm_fx_blink_base;
 
-class mytag_blink_RedDust: storm_sfx_blink_base {
+class mytag_blink_RedDust: storm_fx_blink_base {
     scope = 2;
 
     irritation = 3;         // how fast the eyes get irritated. 3: sand, 1.5: snow, 0.5: only strong wind

@@ -29,7 +29,7 @@ waitUntil { uiSleep 0.05; !isNull player && { local player } };
 player allowDamage false;
 
 // every strike that this client sees
-["storm_sfx_lightning_show", {
+["storm_fx_lightning_show", {
     params ["_position"];
     mptest_lastStrike = [_position, diag_tickTime];
     ["N05", "INFO", format ["2P a strike | at %1 (ASL), %2 m away from the player", _position, ((getPosASL player) vectorDistance _position) toFixed 1]] call mptest_fnc_log;

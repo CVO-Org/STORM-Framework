@@ -6,9 +6,9 @@
 * nor the background setting, and the eyes have recovered.
 *
 * Notes:
-* - storm_sfx_blink_irritation: the eye irritation, 0..100, for the unit in storm_sfx_blink_unit.
-* - storm_sfx_blink_series: a series of blinks is running.
-* - storm_sfx_blink_lastSeries: diag_tickTime when the last series ended.
+* - storm_fx_blink_irritation: the eye irritation, 0..100, for the unit in storm_fx_blink_unit.
+* - storm_fx_blink_series: a series of blinks is running.
+* - storm_fx_blink_lastSeries: diag_tickTime when the last series ended.
 *
 * Arguments:
 * None
@@ -17,7 +17,7 @@
 * None
 *
 * Example:
-* [] call storm_sfx_blink_fnc_startTick
+* [] call storm_fx_blink_fnc_startTick
 *
 * Public: No
 */
@@ -37,7 +37,7 @@ GVAR(lastSeries) = diag_tickTime;
 GVAR(held)       = 0;
 GVAR(delayed)    = false;
 
-// next to the blur of fx_post
+// next to the blur of core_post
 if ( isNil QGVAR(blurHandle) ) then { GVAR(blurHandle) = ["DynamicBlur", 440] call FUNC(createEffect) };
 if ( isNil QGVAR(tearsHandle) ) then { GVAR(tearsHandle) = ["WetDistortion", 340] call FUNC(createEffect) };
 GVAR(tickHandle) = [FUNC(tick), TICK] call CBA_fnc_addPerFrameHandler;

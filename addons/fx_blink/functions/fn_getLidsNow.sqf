@@ -11,7 +11,7 @@
 * 0 open, 1 closed <NUMBER>
 *
 * Example:
-* [] call storm_sfx_blink_fnc_getLidsNow
+* [] call storm_fx_blink_fnc_getLidsNow
 *
 * Public: No
 */

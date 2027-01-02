@@ -14,7 +14,7 @@
 * None
 *
 * Example:
-* call storm_sfx_skill_fnc_processQueue
+* call storm_fx_skill_fnc_processQueue
 *
 * Public: No
 */

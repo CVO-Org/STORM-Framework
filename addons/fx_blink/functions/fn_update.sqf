@@ -13,7 +13,7 @@
 * None
 *
 * Example:
-* ["blink", "storm_sfx_blink_Sand", 0.5] call storm_sfx_blink_fnc_update
+* ["blink", "storm_fx_blink_Sand", 0.5] call storm_fx_blink_fnc_update
 *
 * Public: No
 */

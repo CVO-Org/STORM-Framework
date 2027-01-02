@@ -14,7 +14,7 @@
 
 #define NEUTRAL [1, 1, 0, [0, 0, 0, 0], [1, 1, 1, 1], [0.299, 0.587, 0.114, 0]]
 
-// not one of the usual numbers, see storm_fx_post_fnc_createHandle
+// not one of the usual numbers, see storm_core_post_fnc_createHandle
 #define PRIORITY 1580
 
 /*
@@ -23,16 +23,16 @@
 * nothing of a strike is visible in it, not even from 100 m.
 *
 * Notes:
-* - storm_sfx_lightning_fogFlash is the handle of the effect. It only exists during a flash. A second strike in this time adds nothing.
+* - storm_fx_lightning_fogFlash is the handle of the effect. It only exists during a flash. A second strike in this time adds nothing.
 *
 * Arguments:
-* 0: Strength, 0..1, see storm_sfx_lightning_fnc_getFogFlash <NUMBER>
+* 0: Strength, 0..1, see storm_fx_lightning_fnc_getFogFlash <NUMBER>
 *
 * Return Value:
 * None
 *
 * Example:
-* [1] call storm_sfx_lightning_fnc_flashFog
+* [1] call storm_fx_lightning_fnc_flashFog
 *
 * Public: No
 */
@@ -41,7 +41,7 @@ params ["_strength"];
 
 if ( !hasInterface || { _strength < STRENGTH_MIN } || { !isNil QGVAR(fogFlash) } ) exitWith {};
 
-private _handle = ["ColorCorrections", PRIORITY] call EFUNC(fx_post,createHandle);
+private _handle = ["ColorCorrections", PRIORITY] call EFUNC(core_post,createHandle);
 if ( _handle < 0 ) exitWith {};
 GVAR(fogFlash) = _handle;
 

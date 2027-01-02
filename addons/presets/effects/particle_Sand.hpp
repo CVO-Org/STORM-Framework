@@ -1,6 +1,6 @@
     // Moving sand, made for the modifier Drift of Sandstorm. Included at the end of CfgStorm_EffectPresets. It has the own
     // clouds of CfgStorm_Own.hpp instead of SandHaze and SandLow now; these two stay for missions. The denser clouds that fly with the wind
-    // are the plumes of sfx_blowing
+    // are the plumes of fx_blowing
     // Live particles of all of them at full intensity: about 1,900 by day, 2,100 at night
 
     // even haze around the player: 500, at night 1,250
@@ -44,7 +44,7 @@
         height = 1.5;
     };
 
-    // --- Snow of GroundBlizzard: about 500 live particles by day, 1,000 at night. The streamers and plumes of sfx_blowing come on top
+    // --- Snow of GroundBlizzard: about 500 live particles by day, 1,000 at night. The streamers and plumes of fx_blowing come on top
     class GVAR(SnowHaze): GVAR(SandHaze) {
         cloudlet = QGVAR(SnowHaze);
         cloudletNight = QGVAR(SnowHaze_Night);

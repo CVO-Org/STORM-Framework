@@ -21,7 +21,7 @@
 * Position ASL, at sea not below the surface <ARRAY>
 *
 * Example:
-* [getPosASL player, 50] call storm_sfx_lightning_fnc_getStrikePoint
+* [getPosASL player, 50] call storm_fx_lightning_fnc_getStrikePoint
 *
 * Public: No
 */

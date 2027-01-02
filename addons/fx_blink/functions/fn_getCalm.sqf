@@ -5,7 +5,7 @@
 * Client: how much of the irritation counts right now. Little during a blink and right after it, then more and more.
 *
 * Notes:
-* - storm_sfx_blink_calmed holds [end of the last blink, seconds until all of it counts again].
+* - storm_fx_blink_calmed holds [end of the last blink, seconds until all of it counts again].
 *
 * Arguments:
 * None
@@ -14,7 +14,7 @@
 * CALM_RATE to 1 <NUMBER>
 *
 * Example:
-* [] call storm_sfx_blink_fnc_getCalm
+* [] call storm_fx_blink_fnc_getCalm
 *
 * Public: No
 */

@@ -11,7 +11,7 @@
 * None
 *
 * Example:
-* [] call storm_sfx_blink_fnc_stopTick
+* [] call storm_fx_blink_fnc_stopTick
 *
 * Public: No
 */

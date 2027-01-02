@@ -13,7 +13,7 @@
 * Values for ppEffectAdjust <ARRAY>
 *
 * Example:
-* [_preset, 0.5] call storm_fx_post_fnc_getValues
+* [_preset, 0.5] call storm_core_post_fnc_getValues
 *
 * Public: No
 */

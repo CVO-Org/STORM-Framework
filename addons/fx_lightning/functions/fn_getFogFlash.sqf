@@ -21,7 +21,7 @@
 * 0..1 <NUMBER>
 *
 * Example:
-* [500, 20, fogParams] call storm_sfx_lightning_fnc_getFogFlash
+* [500, 20, fogParams] call storm_fx_lightning_fnc_getFogFlash
 *
 * Public: No
 */

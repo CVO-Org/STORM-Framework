@@ -11,7 +11,7 @@
 * The next blink has to wait <BOOL>
 *
 * Example:
-* [] call storm_sfx_blink_fnc_canHold
+* [] call storm_fx_blink_fnc_canHold
 *
 * Public: No
 */

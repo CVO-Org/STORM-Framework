@@ -12,7 +12,7 @@
 * [vectorDir, vectorUp] <ARRAY>
 *
 * Example:
-* [[1, 0, 0], 90] call storm_sfx_debris_fnc_rotate
+* [[1, 0, 0], 90] call storm_fx_debris_fnc_rotate
 *
 * Public: No
 */

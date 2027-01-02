@@ -6,13 +6,13 @@
 * It uses the time and not the intensity: two presets can have the same intensity, and the factors still have to move.
 *
 * Arguments:
-* None, see storm_sfx_skill_fnc_apply
+* None, see storm_fx_skill_fnc_apply
 *
 * Return Value:
 * None
 *
 * Example:
-* call storm_sfx_skill_fnc_update
+* call storm_fx_skill_fnc_update
 *
 * Public: No
 */

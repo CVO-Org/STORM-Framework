@@ -6,14 +6,14 @@
 * of the spot, so it is the same on every machine without a message, and not all spots blow at once.
 *
 * Arguments:
-* 0: Spot from the list, see storm_sfx_blowing_fnc_findPlaces <ARRAY>
+* 0: Spot from the list, see storm_fx_blowing_fnc_findPlaces <ARRAY>
 * 1: Time <NUMBER> (default: CBA_missionTime)
 *
 * Return Value:
 * Number of the burst, one higher for the next one. -1 in the pause between two bursts <NUMBER>
 *
 * Example:
-* [_spot] call storm_sfx_blowing_fnc_getBurst
+* [_spot] call storm_fx_blowing_fnc_getBurst
 *
 * Public: No
 */

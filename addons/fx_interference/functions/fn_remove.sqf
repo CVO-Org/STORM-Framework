@@ -5,13 +5,13 @@
 * onRemove of the effect "interference": compass, radios and devices are normal again.
 *
 * Arguments:
-* None, see storm_sfx_interference_fnc_apply
+* None, see storm_fx_interference_fnc_apply
 *
 * Return Value:
 * None
 *
 * Example:
-* call storm_sfx_interference_fnc_remove
+* call storm_fx_interference_fnc_remove
 *
 * Public: No
 */

@@ -11,7 +11,7 @@
 * None
 *
 * Example:
-* [] call storm_sfx_interference_fnc_endFailure
+* [] call storm_fx_interference_fnc_endFailure
 *
 * Public: No
 */

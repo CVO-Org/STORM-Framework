@@ -81,13 +81,13 @@ class CfgStorms {
     class autotest_storm_Modifiers {
         scope = 2;
         fog_viewDistance = 55;
-        particles[] = {"storm_fx_particle_Dust_50"};
-        ai_skill = "storm_sfx_skill_reducedVisibility";
+        particles[] = {"storm_presets_Dust_50"};
+        ai_skill = "storm_fx_skill_reducedVisibility";
         ai_skill_coef = 0.5;
         class postProcessing {
-            colorCorrections = "storm_fx_post_CC_Mars_Storm";
-            filmGrain = "storm_fx_post_FG_Storm";
-            blur = "storm_fx_post_DB_20";
+            colorCorrections = "storm_presets_CC_Mars_Storm";
+            filmGrain = "storm_presets_FG_Storm";
+            blur = "storm_presets_DB_20";
             blur_coef = 0.8;
         };
 
@@ -98,13 +98,13 @@ class CfgStorms {
                 fog_viewDistance = 200;
             };
             class Red {
-                class postProcessing { colorCorrections = "storm_fx_post_CC_Sand_Red"; };
+                class postProcessing { colorCorrections = "storm_presets_CC_Sand_Red"; };
             };
             class Yellow {
-                class postProcessing { colorCorrections = "storm_fx_post_CC_Sand_Yellow"; };
+                class postProcessing { colorCorrections = "storm_presets_CC_Sand_Yellow"; };
             };
             class Skill {
-                ai_skill = "storm_sfx_skill_reducedVisibility";
+                ai_skill = "storm_fx_skill_reducedVisibility";
             };
             class Clean {
                 particles[] = {};

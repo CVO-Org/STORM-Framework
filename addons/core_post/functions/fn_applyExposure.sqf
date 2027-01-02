@@ -5,7 +5,7 @@
 * onApply and onUpdate of the effect "exposure": stores how dark it gets, and starts the per-frame handler.
 *
 * Notes:
-* - storm_fx_post_exposures holds slot ID -> how many times darker <NUMBER>. It only exists while there is one.
+* - storm_core_post_exposures holds slot ID -> how many times darker <NUMBER>. It only exists while there is one.
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -16,7 +16,7 @@
 * None
 *
 * Example:
-* ["exposure", "storm_fx_post_Exposure_Dark", 1] call storm_fx_post_fnc_applyExposure
+* ["exposure", "storm_presets_Exposure_Dark", 1] call storm_core_post_fnc_applyExposure
 *
 * Public: No
 */

@@ -6,8 +6,8 @@
 * would jump.
 *
 * Notes:
-* - storm_sfx_blink_waver holds [offset now, offset it goes to, part of the way for each run, time of the next one].
-*   storm_sfx_blink_fnc_getSquint adds the offset.
+* - storm_fx_blink_waver holds [offset now, offset it goes to, part of the way for each run, time of the next one].
+*   storm_fx_blink_fnc_getSquint adds the offset.
 *
 * Arguments:
 * None
@@ -16,7 +16,7 @@
 * None
 *
 * Example:
-* [] call storm_sfx_blink_fnc_updateWaver
+* [] call storm_fx_blink_fnc_updateWaver
 *
 * Public: No
 */

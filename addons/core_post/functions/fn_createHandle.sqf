@@ -25,7 +25,7 @@
 * Handle, -1 if it failed <NUMBER>
 *
 * Example:
-* ["ColorCorrections", 1530] call storm_fx_post_fnc_createHandle
+* ["ColorCorrections", 1530] call storm_core_post_fnc_createHandle
 *
 * Public: No
 */

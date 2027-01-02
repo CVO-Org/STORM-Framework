@@ -5,7 +5,7 @@
 * Client: moves an object with its trail and its light.
 *
 * Arguments:
-* 0: Object, one of storm_sfx_debris_objects <HASHMAP>
+* 0: Object, one of storm_fx_debris_objects <HASHMAP>
 * 1: Position ASL of the centre of the model <ARRAY>
 * 2: vectorDir <ARRAY>
 * 3: vectorUp <ARRAY>
@@ -14,7 +14,7 @@
 * None
 *
 * Example:
-* [_entry, _position, [0, 1, 0], [0, 0, 1]] call storm_sfx_debris_fnc_move
+* [_entry, _position, [0, 1, 0], [0, 0, 1]] call storm_fx_debris_fnc_move
 *
 * Public: No
 */

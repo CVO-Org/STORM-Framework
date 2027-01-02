@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * onRemove of the effect "ai_skill": starts to give all units their original skills back, and returns at once.
-* storm_sfx_skill_fnc_fillQueue ends the handler and deletes the variables when no unit is left.
+* storm_fx_skill_fnc_fillQueue ends the handler and deletes the variables when no unit is left.
 *
 * Arguments:
 * None
@@ -12,7 +12,7 @@
 * None
 *
 * Example:
-* ["ai_skill", "storm_sfx_skill_reducedVisibility"] call storm_sfx_skill_fnc_remove
+* ["ai_skill", "storm_fx_skill_reducedVisibility"] call storm_fx_skill_fnc_remove
 *
 * Public: No
 */

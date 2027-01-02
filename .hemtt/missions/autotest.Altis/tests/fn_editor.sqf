@@ -30,8 +30,8 @@
 
 #define STORM "editortest_Static"
 #define FOG "storm_fx_fog_Default"
-#define SNOW "storm_fx_particle_Snow_25"
-#define BLUR "storm_fx_post_DB_20"
+#define SNOW "storm_presets_Snow_25"
+#define BLUR "storm_presets_DB_20"
 
 // rows of values in the effects area: [entry, control that holds the value]
 autotest_editor_rows = {
@@ -180,8 +180,8 @@ autotest_editor_rows = {
 
         // a stackable effect
         ["effect", "particle"] call storm_dev_fnc_editor_changed;
-        ["add", "storm_fx_particle_Snow_25"] call storm_dev_fnc_editor_changePresets;
-        ["added to the storm", ((_settings get "effects") get "particle") get "presets", ["storm_fx_particle_Snow_25"]] call autotest_fnc_checkEqual;
+        ["add", "storm_presets_Snow_25"] call storm_dev_fnc_editor_changePresets;
+        ["added to the storm", ((_settings get "effects") get "particle") get "presets", ["storm_presets_Snow_25"]] call autotest_fnc_checkEqual;
         ["its values are shown", count call autotest_editor_rows > 5] call autotest_fnc_check;
         // a list can't have changed values, so the storm gets an effect preset of its own
         (_settings get "values") set [toLowerANSI SNOW, createHashMapFromArray [["interval", 0.5]]];
@@ -194,11 +194,11 @@ autotest_editor_rows = {
 
         // an effect with types: one effect preset per type
         ["effect", "post"] call storm_dev_fnc_editor_changed;
-        { ["add", _x] call storm_dev_fnc_editor_changePresets } forEach ["storm_fx_post_DB_30", BLUR, "storm_fx_post_FG_Storm"];
-        ["the second blur replaces the first", ((_settings get "effects") get "post") get "presets", [BLUR, "storm_fx_post_FG_Storm"]] call autotest_fnc_checkEqual;
+        { ["add", _x] call storm_dev_fnc_editor_changePresets } forEach ["storm_presets_DB_30", BLUR, "storm_presets_FG_Storm"];
+        ["the second blur replaces the first", ((_settings get "effects") get "post") get "presets", [BLUR, "storm_presets_FG_Storm"]] call autotest_fnc_checkEqual;
         _slots = values ([[] call storm_dev_fnc_editor_buildStorm] call storm_core_fnc_getStormSlots) select { (_x select 0) == "post" } apply { _x select 1 };
         _slots sort true;
-        ["both are in the storm", _slots, [BLUR, "storm_fx_post_FG_Storm"]] call autotest_fnc_checkEqual;
+        ["both are in the storm", _slots, [BLUR, "storm_presets_FG_Storm"]] call autotest_fnc_checkEqual;
 
         ["base", STORM] call storm_dev_fnc_editor_changed;
         ["a new base storm drops the changes", [] call storm_dev_fnc_editor_buildStorm, STORM] call autotest_fnc_checkEqual;
@@ -247,10 +247,10 @@ autotest_editor_rows = {
         {
             [format ["config text: %1", _x], _x in _config, _config] call autotest_fnc_check;
         } forEach [
-            "import storm_fx_particle_Snow_25 from CfgStorm_EffectPresets;",
-            "class custom_mixed_fx_particle_Snow_25: storm_fx_particle_Snow_25 {",
-            "particles[] = {""custom_mixed_fx_particle_Snow_25""};",
-            "class postProcessing { blur = ""storm_fx_post_DB_20""; };",
+            "import storm_presets_Snow_25 from CfgStorm_EffectPresets;",
+            "class custom_mixed_presets_Snow_25: storm_presets_Snow_25 {",
+            "particles[] = {""custom_mixed_presets_Snow_25""};",
+            "class postProcessing { blur = ""storm_presets_DB_20""; };",
             "postProcessing_coef = 0.5;",
             "fog = """";"
         ];

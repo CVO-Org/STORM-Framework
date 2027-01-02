@@ -11,7 +11,7 @@
 * 0 is outside, 1 is inside <NUMBER>
 *
 * Example:
-* [[] call storm_core_fnc_getFollowObject] call storm_fx_sound_fnc_getInside
+* [[] call storm_core_fnc_getFollowObject] call storm_core_sound_fnc_getInside
 *
 * Public: No
 */

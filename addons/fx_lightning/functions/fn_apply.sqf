@@ -5,10 +5,10 @@
 
 /*
 * Author: Zorn
-* onApply of the effect "lightning": stores the values of the slot. The strikes come from storm_sfx_lightning_fnc_update.
+* onApply of the effect "lightning": stores the values of the slot. The strikes come from storm_fx_lightning_fnc_update.
 *
 * Notes:
-* - storm_sfx_lightning_slots holds slot ID -> [values of the effect preset, CBA_missionTime of the last update,
+* - storm_fx_lightning_slots holds slot ID -> [values of the effect preset, CBA_missionTime of the last update,
 *   thunder of the last strike, side, scale, direction for calm weather, target of the last rise].
 * - Scale: the intensity at which the strikes are as close as at the highest intensity. A rise sets it to its target, so a
 *   storm that only grows to 0.3 comes just as close, also if it grew to more before. A fall keeps it: the strikes move away.
@@ -29,7 +29,7 @@
 * None
 *
 * Example:
-* ["lightning_storm_sfx_lightning_NonLethal", "storm_sfx_lightning_NonLethal", 0, 1, 600] call storm_sfx_lightning_fnc_apply
+* ["lightning_storm_fx_lightning_NonLethal", "storm_fx_lightning_NonLethal", 0, 1, 600] call storm_fx_lightning_fnc_apply
 *
 * Public: No
 */

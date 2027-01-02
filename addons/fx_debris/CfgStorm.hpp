@@ -316,7 +316,7 @@ class CfgStorm_EffectPresets {
         damageRadius = 40;
     };
 
-    // A single one for the Zeus modules and scripts, see storm_sfx_debris_fnc_meteor. No storm uses it
+    // A single one for the Zeus modules and scripts, see storm_fx_debris_fnc_meteor. No storm uses it
     class GVAR(Meteor_Large): GVAR(Meteors) {
         number = 1;
         distanceMin = 100;
@@ -342,7 +342,7 @@ class CfgStorm_EffectPresets {
     };
 
     // Burning wreckage of a station or a rocket. In a storm single parts come down, for a whole one that breaks up in the sky see
-    // storm_sfx_debris_fnc_spaceDebris. Other than a meteor, it doesn't burst: it stays there and burns for a while
+    // storm_fx_debris_fnc_spaceDebris. Other than a meteor, it doesn't burst: it stays there and burns for a while
     class GVAR(SpaceDebris): GVAR(base) {
         scope = 2;
 
@@ -483,7 +483,7 @@ class CfgStorm_EffectPresets {
         damageVehicle = 0.15;
     };
 
-    // Hailstones as large as a tennis ball, only when a hailstorm is at its worst. On top of the small ones of fx_particle.
+    // Hailstones as large as a tennis ball, only when a hailstorm is at its worst. On top of the small ones of core_particle.
     // In the open, one of them hits a player every 7 seconds at full intensity: bruises first, and after two minutes it gets deadly
     class GVAR(Hailstones): GVAR(base) {
         scope = 2;

@@ -8,7 +8,7 @@
 * Client: starts one blink. A handler moves the lids every frame until it ends.
 *
 * Notes:
-* - storm_sfx_blink_blink holds the values of the running blink, nil without one.
+* - storm_fx_blink_blink holds the values of the running blink, nil without one.
 *
 * Arguments:
 * 0: Seconds, limited to 0.1..1 <NUMBER>
@@ -24,7 +24,7 @@
 * None
 *
 * Example:
-* [0.3, 1, 0, 0, 0.9, 1] call storm_sfx_blink_fnc_startBlink
+* [0.3, 1, 0, 0, 0.9, 1] call storm_fx_blink_fnc_startBlink
 *
 * Public: No
 */

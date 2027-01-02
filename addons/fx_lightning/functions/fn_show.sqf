@@ -26,14 +26,14 @@
 * 2: Direction of the bolt <NUMBER>
 * 3: Thunder near, in the middle and far away, classes in CfgSounds <ARRAY>
 * 4: Pitch of the thunder <NUMBER>
-* 5: What burns afterwards, see storm_sfx_lightning_fnc_getFire <ARRAY>
+* 5: What burns afterwards, see storm_fx_lightning_fnc_getFire <ARRAY>
 * 6: Seconds that the burnt spot on the ground stays <NUMBER> (default: 0)
 *
 * Return Value:
 * None
 *
 * Example:
-* [getPosASL player, "Lightning1_F", 0, ["storm_sfx_lightning_ThunderNear01", "storm_sfx_lightning_ThunderMiddle01", "storm_sfx_lightning_ThunderFar01"], 1, [1, 45]] call storm_sfx_lightning_fnc_show
+* [getPosASL player, "Lightning1_F", 0, ["storm_fx_lightning_ThunderNear01", "storm_fx_lightning_ThunderMiddle01", "storm_fx_lightning_ThunderFar01"], 1, [1, 45]] call storm_fx_lightning_fnc_show
 *
 * Public: No
 */

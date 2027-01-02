@@ -8,7 +8,7 @@
     0
 ] call CBA_fnc_addSetting;
 
-// Background: irritated eyes in strong wind also without a storm (preset storm_sfx_blink_Wind). Same for everyone
+// Background: irritated eyes in strong wind also without a storm (preset storm_fx_blink_Wind). Same for everyone
 [
     QSET(background),
     "CHECKBOX",

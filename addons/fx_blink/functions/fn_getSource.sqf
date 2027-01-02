@@ -12,7 +12,7 @@
 * [effect preset, values, intensity], empty if nothing irritates the eyes <ARRAY>
 *
 * Example:
-* [] call storm_sfx_blink_fnc_getSource
+* [] call storm_fx_blink_fnc_getSource
 *
 * Public: No
 */

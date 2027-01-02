@@ -8,10 +8,10 @@
 * 0: Effect, "blowing" or "plumes" <STRING>
 *
 * Return Value:
-* [effect preset, values, intensity] for each slot, see storm_sfx_blowing_fnc_apply <ARRAY>
+* [effect preset, values, intensity] for each slot, see storm_fx_blowing_fnc_apply <ARRAY>
 *
 * Example:
-* ["plumes"] call storm_sfx_blowing_fnc_getSlots
+* ["plumes"] call storm_fx_blowing_fnc_getSlots
 *
 * Public: No
 */

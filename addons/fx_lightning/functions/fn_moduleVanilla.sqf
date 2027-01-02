@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Function of the lightning module of the game (ModuleLightning_F). The server setting storm_sfx_lightning_set_vanilla
+* Function of the lightning module of the game (ModuleLightning_F). The server setting storm_fx_lightning_set_vanilla
 * decides: the original, or one of our strikes. Scripts that call BIS_fnc_moduleLightning always get the original.
 *
 * Arguments:
@@ -14,7 +14,7 @@
 * None
 *
 * Example:
-* [_logic, [], true] call storm_sfx_lightning_fnc_moduleVanilla
+* [_logic, [], true] call storm_fx_lightning_fnc_moduleVanilla
 *
 * Public: No
 */

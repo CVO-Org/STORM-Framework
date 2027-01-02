@@ -2,8 +2,8 @@
 
 /*
 * Author: Zorn
-* Creates particle sources that don't drop anything at the right place yet: storm_fx_particle_fnc_moveSources and
-* storm_fx_particle_fnc_update have to follow in the same frame.
+* Creates particle sources that don't drop anything at the right place yet: storm_core_particle_fnc_moveSources and
+* storm_core_particle_fnc_update have to follow in the same frame.
 *
 * Arguments:
 * 0: Class in CfgCloudlets <STRING>
@@ -13,7 +13,7 @@
 * Sources: [source, place, since when it is there, how long it stays] <ARRAY>
 *
 * Example:
-* ["storm_fx_particle_Snow", 1] call storm_fx_particle_fnc_createSources
+* ["storm_presets_Snow", 1] call storm_core_particle_fnc_createSources
 *
 * Public: No
 */

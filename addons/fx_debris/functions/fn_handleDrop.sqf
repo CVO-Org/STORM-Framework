@@ -14,13 +14,13 @@
 * Arguments:
 * 0: Position ASL <ARRAY>
 * 1: Effect preset <STRING>
-* 2: The way that several objects have in common <ARRAY> (default: that of the storm, see storm_sfx_debris_fnc_getAxis)
+* 2: The way that several objects have in common <ARRAY> (default: that of the storm, see storm_fx_debris_fnc_getAxis)
 *
 * Return Value:
 * None
 *
 * Example:
-* [getPosASL player, "storm_sfx_debris_Rocks"] call storm_sfx_debris_fnc_handleDrop
+* [getPosASL player, "storm_fx_debris_Rocks"] call storm_fx_debris_fnc_handleDrop
 *
 * Public: No
 */

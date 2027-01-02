@@ -3,17 +3,17 @@
 
 class CfgCloudlets {
     // All vectors are {x, up, y}, not {x, y, up}
-    class EGVAR(fx_particle,base);
-    class EGVAR(fx_particle,Sand_base);
+    class EGVAR(core_particle,base);
+    class EGVAR(core_particle,Sand_base);
 
     // Sand streak: a long, thin, torn streak of sand that flies just above the ground.
     // The source stands still for a moment (burstTime in CfgStorm.hpp), so the streaks that fly off make a band
-    class GVAR(SandStreamers): EGVAR(fx_particle,base) {
+    class GVAR(SandStreamers): EGVAR(core_particle,base) {
         // a flat 3D object that lies along the wind. As a billboard it turned with the camera, and lay across the view of someone who
         // looked along the wind
         particleShape = QPATHTOF(data\streak_sand_1.p3d);
         particleType = "SpaceObject";
-        // storm_sfx_blowing_fnc_alignSource takes one of these models for each streak
+        // storm_fx_blowing_fnc_alignSource takes one of these models for each streak
         GVAR(shapes)[] = {QPATHTOF(data\streak_sand_1.p3d), QPATHTOF(data\streak_sand_2.p3d), QPATHTOF(data\streak_sand_3.p3d), QPATHTOF(data\streak_sand_4.p3d)};
         // colour and see-through come from the material of the model, the game ignores color[] here. The night has models with a darker one
         color[] = {{1, 1, 1, 1}};
@@ -24,7 +24,7 @@ class CfgCloudlets {
 
         position[] = {0, 0, 0};
         positionVar[] = {0.8, 0.02, 0.8};
-        // storm_sfx_blowing_fnc_alignSource sets the velocity. A random one would push the streaks sideways
+        // storm_fx_blowing_fnc_alignSource sets the velocity. A random one would push the streaks sideways
         moveVelocity[] = {0, 0, 0};
         moveVelocityVar[] = {0, 0, 0};
         circleRadius = 0;
@@ -62,7 +62,7 @@ class CfgCloudlets {
     // Plume: a source stands still for a moment (burstTime in CfgStorm.hpp), and the wind takes the particles along almost at once. So the
     // cloud is long, and flies past in one piece. The particles start far apart, and are large and faint: close together they make a ball
     // with an edge
-    class GVAR(SandPlumes): EGVAR(fx_particle,Sand_base) {
+    class GVAR(SandPlumes): EGVAR(core_particle,Sand_base) {
         particleFSFrameCount = 13;
         lifeTime = 4.5;
         lifeTimeVar = 0.8;

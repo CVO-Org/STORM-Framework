@@ -21,7 +21,7 @@
 * [metres, 0 if the preset doesn't spread its particles; share of the particles, 0..1] <ARRAY>
 *
 * Example:
-* [_preset, "storm_fx_particle_Dust_100", 30] call storm_fx_particle_fnc_getReach
+* [_preset, "storm_presets_Dust_100", 30] call storm_core_particle_fnc_getReach
 *
 * Public: No
 */

@@ -16,7 +16,7 @@
 * None
 *
 * Example:
-* ["post_colorcorrections_0", "storm_fx_post_CC_Alias", 0, 1, 600] call storm_fx_post_fnc_apply
+* ["post_colorcorrections_0", "storm_presets_CC_Alias", 0, 1, 600] call storm_core_post_fnc_apply
 *
 * Public: No
 */
@@ -27,7 +27,7 @@ private _preset = ["CfgStorm_EffectPresets", _name] call EFUNC(core,getPreset);
 
 // without an effect rather than with the look of the old preset, which nothing would change any more
 if !( [_preset] call FUNC(isComplete) ) exitWith {
-    ERROR_1("Effect preset '%1' skipped: it is incomplete. It has to be derived from a class like storm_fx_post_CC_base",_name);
+    ERROR_1("Effect preset '%1' skipped: it is incomplete. It has to be derived from a class like storm_core_post_CC_base",_name);
     [_slot] call FUNC(remove);
 };
 

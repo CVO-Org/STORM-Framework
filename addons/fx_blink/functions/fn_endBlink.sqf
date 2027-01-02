@@ -12,7 +12,7 @@
 * None
 *
 * Example:
-* [true] call storm_sfx_blink_fnc_endBlink
+* [true] call storm_fx_blink_fnc_endBlink
 *
 * Public: No
 */

@@ -5,7 +5,7 @@
 * Client, in every run of the loop: gives a few of the fires a light, lets it flicker, and fades it in and out.
 *
 * Notes:
-* - storm_sfx_fires_lights holds the lights: key of the place -> [light, kind of fire, brightness 0 to 1]. A light outlives its fire
+* - storm_fx_fires_lights holds the lights: key of the place -> [light, kind of fire, brightness 0 to 1]. A light outlives its fire
 *   by the seconds it needs to fade, so they are not part of what core_placement shows. Without a light the variable is gone.
 *
 * Arguments:
@@ -15,7 +15,7 @@
 * There is a light, so the loop has to go on <BOOL>
 *
 * Example:
-* [createHashMap] call storm_sfx_fires_fnc_updateLights
+* [createHashMap] call storm_fx_fires_fnc_updateLights
 *
 * Public: No
 */

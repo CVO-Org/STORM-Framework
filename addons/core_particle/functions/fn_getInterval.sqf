@@ -12,13 +12,13 @@
 *
 * Arguments:
 * 0: Interval of the effect preset, at intensity 1 <NUMBER>
-* 1: Intensity or share of the full amount, 0..1, see storm_fx_particle_fnc_getAmount <NUMBER>
+* 1: Intensity or share of the full amount, 0..1, see storm_core_particle_fnc_getAmount <NUMBER>
 *
 * Return Value:
 * Seconds between two particles. 0 at intensity 0, the game drops nothing then <NUMBER>
 *
 * Example:
-* [0.01, 0.5] call storm_fx_particle_fnc_getInterval
+* [0.01, 0.5] call storm_core_particle_fnc_getInterval
 *
 * Public: No
 */

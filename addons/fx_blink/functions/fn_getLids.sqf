@@ -16,7 +16,7 @@
 * Values for ppEffectAdjust <ARRAY>
 *
 * Example:
-* [0.5, 0.9] call storm_sfx_blink_fnc_getLids
+* [0.5, 0.9] call storm_fx_blink_fnc_getLids
 *
 * Public: No
 */

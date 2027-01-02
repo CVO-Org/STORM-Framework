@@ -19,7 +19,7 @@
 * Position ASL <ARRAY>
 *
 * Example:
-* [_preset, player, 0.5] call storm_fx_sound_fnc_getPosition
+* [_preset, player, 0.5] call storm_core_sound_fnc_getPosition
 *
 * Public: No
 */

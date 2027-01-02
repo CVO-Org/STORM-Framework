@@ -1,8 +1,8 @@
-#define COMPONENT sfx_fires
+#define COMPONENT fx_fires
 
 
 // This is being used for the Addon's Name and can be "My Addon Template Framework"
-#define COMPONENT_BEAUTIFIED SFX Fires
+#define COMPONENT_BEAUTIFIED Effects: Fires
 
 
 #include "\zrn\storm\addons\main\script_mod.hpp"

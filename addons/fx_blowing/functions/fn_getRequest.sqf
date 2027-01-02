@@ -9,7 +9,7 @@
 *   sandstorm to those of a snowstorm, it changes halfway.
 * - The background setting can want streamers without a storm, through the wind. Not plumes: they are made for the fog of a storm.
 * - In dense fog, spots far away cost performance and nobody sees them. The radius ends where the sight ends, and there are fewer
-*   spots in the same proportion, like the particles of storm_fx_particle_fnc_getReach.
+*   spots in the same proportion, like the particles of storm_core_particle_fnc_getReach.
 *
 * Arguments:
 * 0: Units the spots are picked around <ARRAY>
@@ -17,11 +17,11 @@
 * 2: How far one can see in metres <NUMBER> (default: the worst sight of these units)
 *
 * Return Value:
-* Request, see storm_core_placement_fnc_selectPlaces. The keys from "preset" on are for storm_sfx_blowing_fnc_findPlaces. Empty if
+* Request, see storm_core_placement_fnc_selectPlaces. The keys from "preset" on are for storm_fx_blowing_fnc_findPlaces. Empty if
 * nothing is wanted, then all spots go at once <HASHMAP>
 *
 * Example:
-* [[player], "blowing"] call storm_sfx_blowing_fnc_getRequest
+* [[player], "blowing"] call storm_fx_blowing_fnc_getRequest
 *
 * Public: No
 */

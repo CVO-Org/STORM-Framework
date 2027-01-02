@@ -15,7 +15,7 @@
 * Particle sources <ARRAY>
 *
 * Example:
-* [["storm_sfx_debris_Dust"], getPosASL player] call storm_sfx_debris_fnc_createSources
+* [["storm_fx_debris_Dust"], getPosASL player] call storm_fx_debris_fnc_createSources
 *
 * Public: No
 */

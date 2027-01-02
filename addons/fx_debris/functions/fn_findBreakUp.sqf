@@ -21,7 +21,7 @@
 * [flight of the whole object up to the break-up, flight of the main part from there on], empty if there is no way <ARRAY>
 *
 * Example:
-* [_values, getPosASL player] call storm_sfx_debris_fnc_findBreakUp
+* [_values, getPosASL player] call storm_fx_debris_fnc_findBreakUp
 *
 * Public: No
 */

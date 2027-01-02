@@ -6,7 +6,7 @@
 * modules and scripts. Drops the trees of modules that have ended, and keeps the helpers for Zeus up to date.
 *
 * Notes:
-* - storm_sfx_leaves_fixed holds the trees of the modules: [tree, effect preset, intensity, time when it stops or -1, kind,
+* - storm_fx_leaves_fixed holds the trees of the modules: [tree, effect preset, intensity, time when it stops or -1, kind,
 *   [helper object] or []]. The leaves stop when the helper object is deleted.
 * - A tree that is chosen and has a module at once counts once, with the stronger intensity.
 *
@@ -17,7 +17,7 @@
 * [tree, effect preset, intensity, kind] for each <ARRAY>
 *
 * Example:
-* [[]] call storm_sfx_leaves_fnc_getList
+* [[]] call storm_fx_leaves_fnc_getList
 *
 * Public: No
 */

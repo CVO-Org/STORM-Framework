@@ -12,7 +12,7 @@
 * None
 *
 * Example:
-* [storm_sfx_blink_fnc_guardLids, 0.5] call CBA_fnc_addPerFrameHandler
+* [storm_fx_blink_fnc_guardLids, 0.5] call CBA_fnc_addPerFrameHandler
 *
 * Public: No
 */

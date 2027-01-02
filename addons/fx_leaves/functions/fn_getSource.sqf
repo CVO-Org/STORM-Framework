@@ -12,7 +12,7 @@
 * [effect preset, values, intensity], empty if nothing wants leaves <ARRAY>
 *
 * Example:
-* [] call storm_sfx_leaves_fnc_getSource
+* [] call storm_fx_leaves_fnc_getSource
 *
 * Public: No
 */

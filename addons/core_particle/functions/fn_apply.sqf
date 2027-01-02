@@ -13,7 +13,7 @@
 * None
 *
 * Example:
-* ["particle_storm_fx_particle_Snow", "storm_fx_particle_Snow", 0, 1, 600] call storm_fx_particle_fnc_apply
+* ["particle_storm_presets_Snow", "storm_presets_Snow", 0, 1, 600] call storm_core_particle_fnc_apply
 *
 * Public: No
 */

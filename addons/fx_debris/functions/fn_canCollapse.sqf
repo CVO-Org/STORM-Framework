@@ -12,7 +12,7 @@
 * Can collapse <BOOL>
 *
 * Example:
-* [nearestBuilding player] call storm_sfx_debris_fnc_canCollapse
+* [nearestBuilding player] call storm_fx_debris_fnc_canCollapse
 *
 * Public: No
 */

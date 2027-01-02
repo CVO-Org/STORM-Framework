@@ -10,7 +10,7 @@
 * Sets the factor for the distance of received radios that TFAR reads from the unit of the player, or gives the old one back.
 *
 * Notes:
-* - storm_sfx_interference_tfar holds the unit, our value and the value from before ("" if there was none).
+* - storm_fx_interference_tfar holds the unit, our value and the value from before ("" if there was none).
 * - After a respawn the new unit gets the variables of the dead one, so our value can already be there.
 * - TFAR distorts a voice by its distance, compared with the range of the radio. There is no value for the signal alone.
 * - If the mission changes the factor during the storm, its value counts as the one from before.
@@ -22,7 +22,7 @@
 * None
 *
 * Example:
-* [0.5] call storm_sfx_interference_fnc_setRadioTFAR
+* [0.5] call storm_fx_interference_fnc_setRadioTFAR
 *
 * Public: No
 */

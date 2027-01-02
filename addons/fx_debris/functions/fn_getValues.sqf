@@ -11,7 +11,7 @@
 * Values, empty if the preset is unknown, a base class, has no objects or belongs to another effect <HASHMAP>
 *
 * Example:
-* ["storm_sfx_debris_Rocks"] call storm_sfx_debris_fnc_getValues
+* ["storm_fx_debris_Rocks"] call storm_fx_debris_fnc_getValues
 *
 * Public: No
 */

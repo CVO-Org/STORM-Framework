@@ -6,13 +6,13 @@
 * factor. That only happens when several groups of players are near the camera.
 *
 * Arguments:
-* 0: What is shown, see storm_sfx_blowing_fnc_startPlume <ARRAY>
+* 0: What is shown, see storm_fx_blowing_fnc_startPlume <ARRAY>
 *
 * Return Value:
 * None
 *
 * Example:
-* [_plumes] call storm_sfx_blowing_fnc_thinPlumes
+* [_plumes] call storm_fx_blowing_fnc_thinPlumes
 *
 * Public: No
 */

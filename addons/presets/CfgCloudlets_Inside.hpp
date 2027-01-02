@@ -1,6 +1,6 @@
     // Everything that falls or flies, as it is seen from the inside of a building. Included at the end of CfgCloudlets.
     // Particles go through roofs and walls. While the player is inside, the sources stand at places outside where the way is free,
-    // see storm_fx_particle_fnc_findPlaceOutside. So all particles of a source have to start close together, and LIFE is
+    // see storm_core_particle_fnc_findPlaceOutside. So all particles of a source have to start close together, and LIFE is
     // the time in which they reach the ground or leave the surroundings: the way is checked for that long.
 
     #define INSIDE_CLASS(NAME,LIFE) \

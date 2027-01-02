@@ -1,8 +1,8 @@
-#define COMPONENT sfx_lightning
+#define COMPONENT fx_lightning
 
 
 // This is being used for the Addon's Name and can be "My Addon Template Framework"
-#define COMPONENT_BEAUTIFIED SFX Lightning
+#define COMPONENT_BEAUTIFIED Effects: Lightning
 
 
 #include "\zrn\storm\addons\main\script_mod.hpp"
@@ -33,7 +33,7 @@
     ] \
 ]
 
-// what burns after a strike, see storm_sfx_lightning_fnc_getFire
+// what burns after a strike, see storm_fx_lightning_fnc_getFire
 #define FIRE_NONE 0
 #define FIRE_GROUND 1
 #define FIRE_TREE 2

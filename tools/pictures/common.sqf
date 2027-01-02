@@ -148,7 +148,7 @@ pictures_fnc_ready = {
     enableEnvironment false;
     ace_weather_windSimulation = false;
     // saving a picture makes the frame rate drop
-    storm_fx_particle_set_adaptive = false;
+    storm_core_particle_set_adaptive = false;
     ["step", "ready", worldName] call pictures_fnc_log;
 };
 

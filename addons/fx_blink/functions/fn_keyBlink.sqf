@@ -12,7 +12,7 @@
 * The key was used <BOOL>
 *
 * Example:
-* [] call storm_sfx_blink_fnc_keyBlink
+* [] call storm_fx_blink_fnc_keyBlink
 *
 * Public: No
 */

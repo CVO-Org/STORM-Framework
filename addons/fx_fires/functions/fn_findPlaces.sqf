@@ -13,13 +13,13 @@
 * 0: Position ATL <ARRAY>
 * 1: Largest distance to it in metres <NUMBER>
 * 2: How many at most <NUMBER>
-* 3: Request, plantShare, largeShare and distanceMin are used, see storm_sfx_fires_fnc_getRequest <HASHMAP>
+* 3: Request, plantShare, largeShare and distanceMin are used, see storm_fx_fires_fnc_getRequest <HASHMAP>
 *
 * Return Value:
 * [position ASL, FIRE_LOW, FIRE_HIGH, FIRE_TREE or FIRE_BUSH] for each <ARRAY>
 *
 * Example:
-* [getPosATL player, 300, 3, [] call storm_sfx_fires_fnc_getRequest] call storm_sfx_fires_fnc_findPlaces
+* [getPosATL player, 300, 3, [] call storm_fx_fires_fnc_getRequest] call storm_fx_fires_fnc_findPlaces
 *
 * Public: No
 */

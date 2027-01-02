@@ -17,7 +17,7 @@
 * Seconds, 0 under a roof <NUMBER>
 *
 * Example:
-* [getPosASL player, 0.5, wind, 5] call storm_sfx_blowing_fnc_getFreeTime
+* [getPosASL player, 0.5, wind, 5] call storm_fx_blowing_fnc_getFreeTime
 *
 * Public: No
 */

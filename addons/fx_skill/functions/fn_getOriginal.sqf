@@ -17,7 +17,7 @@
 * Original skills in the order of SUB_SKILLS <ARRAY>
 *
 * Example:
-* [_unit] call storm_sfx_skill_fnc_getOriginal
+* [_unit] call storm_fx_skill_fnc_getOriginal
 *
 * Public: No
 */

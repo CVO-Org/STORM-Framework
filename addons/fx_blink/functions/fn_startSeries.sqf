@@ -13,7 +13,7 @@
 * None
 *
 * Example:
-* [] call storm_sfx_blink_fnc_startSeries
+* [] call storm_fx_blink_fnc_startSeries
 *
 * Public: No
 */

@@ -12,7 +12,7 @@
 * The eyes were rubbed <BOOL>
 *
 * Example:
-* [] call storm_sfx_blink_fnc_rubEyes
+* [] call storm_fx_blink_fnc_rubEyes
 *
 * Public: No
 */

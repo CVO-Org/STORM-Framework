@@ -21,14 +21,14 @@
 * Place, ASL. Far below the ground if nothing is free <ARRAY>
 *
 * Example:
-* [getPosASL player, _preset] call storm_fx_particle_fnc_findPlace
+* [getPosASL player, _preset] call storm_core_particle_fnc_findPlace
 *
 * Public: No
 */
 
 params ["_center", "_preset"];
 
-// smaller in dense fog, see storm_fx_particle_fnc_update
+// smaller in dense fog, see storm_core_particle_fnc_update
 private _radius = _preset getOrDefault ["reach", _preset get "placeradius"];
 private _height = (_preset get "height") + random (_preset get "placeheight");
 private _way = wind vectorMultiply FREE_TIME;

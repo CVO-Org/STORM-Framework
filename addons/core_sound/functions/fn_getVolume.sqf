@@ -13,7 +13,7 @@
 * Volume, 0..5 <NUMBER>
 *
 * Example:
-* [_preset, 0.5, 0] call storm_fx_sound_fnc_getVolume
+* [_preset, 0.5, 0] call storm_core_sound_fnc_getVolume
 *
 * Public: No
 */

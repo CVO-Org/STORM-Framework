@@ -14,7 +14,7 @@
 * None
 *
 * Example:
-* [] call storm_sfx_interference_fnc_tick
+* [] call storm_fx_interference_fnc_tick
 *
 * Public: No
 */

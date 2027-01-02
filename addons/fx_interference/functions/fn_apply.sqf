@@ -16,7 +16,7 @@
 * None
 *
 * Example:
-* ["interference", "storm_sfx_interference_Heavy", 0, 1, 600] call storm_sfx_interference_fnc_apply
+* ["interference", "storm_fx_interference_Heavy", 0, 1, 600] call storm_fx_interference_fnc_apply
 *
 * Public: No
 */

@@ -9,7 +9,7 @@
 * Author: Zorn
 * onUpdate of the effect "particle": sets how many particles the sources of a slot drop, and changes
 * between the particles for the day, for the night and for the inside of a building.
-* In dense fog, the particles start closer to the player and there are fewer, see storm_fx_particle_fnc_getReach.
+* In dense fog, the particles start closer to the player and there are fewer, see storm_core_particle_fnc_getReach.
 * Runs every second, so a change of the client setting needs no handler of its own.
 *
 * Arguments:
@@ -21,7 +21,7 @@
 * None
 *
 * Example:
-* ["particle_storm_fx_particle_Snow", "storm_fx_particle_Snow", 0.5] call storm_fx_particle_fnc_update
+* ["particle_storm_presets_Snow", "storm_presets_Snow", 0.5] call storm_core_particle_fnc_update
 *
 * Public: No
 */

@@ -18,7 +18,7 @@
 * Share, 0..1 <NUMBER>
 *
 * Example:
-* [_preset, 0.5, player] call storm_fx_particle_fnc_getAmount
+* [_preset, 0.5, player] call storm_core_particle_fnc_getAmount
 *
 * Public: No
 */

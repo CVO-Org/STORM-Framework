@@ -11,7 +11,7 @@
 * Class in CfgSounds <STRING>
 *
 * Example:
-* [storm_fx_sound_slots get _slot] call storm_fx_sound_fnc_nextSound
+* [storm_core_sound_slots get _slot] call storm_core_sound_fnc_nextSound
 *
 * Public: No
 */

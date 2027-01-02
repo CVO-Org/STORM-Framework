@@ -12,7 +12,7 @@
 * None
 *
 * Example:
-* ["add", "storm_fx_particle_Snow"] call storm_dev_fnc_editor_changePresets
+* ["add", "storm_presets_Snow"] call storm_dev_fnc_editor_changePresets
 *
 * Public: No
 */

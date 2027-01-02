@@ -11,11 +11,11 @@
 * None
 *
 * Return Value:
-* Request, see storm_core_placement_fnc_selectPlaces. plantShare and largeShare are for storm_sfx_fires_fnc_findPlaces. Empty if no
+* Request, see storm_core_placement_fnc_selectPlaces. plantShare and largeShare are for storm_fx_fires_fnc_findPlaces. Empty if no
 * fires are wanted, then all of them go out at once <HASHMAP>
 *
 * Example:
-* [] call storm_sfx_fires_fnc_getRequest
+* [] call storm_fx_fires_fnc_getRequest
 *
 * Public: No
 */

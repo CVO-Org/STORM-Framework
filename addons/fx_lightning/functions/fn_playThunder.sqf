@@ -29,7 +29,7 @@
 * None
 *
 * Example:
-* [getPosASL player, ["storm_sfx_lightning_ThunderNear01", "storm_sfx_lightning_ThunderMiddle01", "storm_sfx_lightning_ThunderFar01"], 1] call storm_sfx_lightning_fnc_playThunder
+* [getPosASL player, ["storm_fx_lightning_ThunderNear01", "storm_fx_lightning_ThunderMiddle01", "storm_fx_lightning_ThunderFar01"], 1] call storm_fx_lightning_fnc_playThunder
 *
 * Public: No
 */

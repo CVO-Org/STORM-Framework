@@ -16,7 +16,7 @@
 * The player can blink <BOOL>
 *
 * Example:
-* [] call storm_sfx_blink_fnc_canBlink
+* [] call storm_fx_blink_fnc_canBlink
 *
 * Public: No
 */

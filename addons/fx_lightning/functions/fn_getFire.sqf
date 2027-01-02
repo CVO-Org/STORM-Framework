@@ -11,7 +11,7 @@
 * falls. Nothing burns on water, roads, buildings, masts and vehicles.
 *
 * Notes:
-* - Not on snow either, but only a client knows whether it snows, see storm_sfx_lightning_fnc_burn.
+* - Not on snow either, but only a client knows whether it snows, see storm_fx_lightning_fnc_burn.
 *
 * Arguments:
 * 0: Position of the strike ASL <ARRAY>
@@ -21,7 +21,7 @@
 * [FIRE_NONE, FIRE_GROUND or FIRE_TREE, seconds] <ARRAY>
 *
 * Example:
-* [getPosASL player, 45] call storm_sfx_lightning_fnc_getFire
+* [getPosASL player, 45] call storm_fx_lightning_fnc_getFire
 *
 * Public: No
 */

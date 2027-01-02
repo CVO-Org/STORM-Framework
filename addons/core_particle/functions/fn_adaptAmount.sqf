@@ -19,7 +19,7 @@
 * None
 *
 * Example:
-* [diag_fps] call storm_fx_particle_fnc_adaptAmount
+* [diag_fps] call storm_core_particle_fnc_adaptAmount
 *
 * Public: No
 */

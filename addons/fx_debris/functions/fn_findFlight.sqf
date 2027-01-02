@@ -19,10 +19,10 @@
 * 2: All players, no object comes closer than distanceMin to any of them <ARRAY>
 *
 * Return Value:
-* Flight, see storm_sfx_debris_fnc_traceFlight. Empty if there is none right now <HASHMAP>
+* Flight, see storm_fx_debris_fnc_traceFlight. Empty if there is none right now <HASHMAP>
 *
 * Example:
-* [_values, player, [player]] call storm_sfx_debris_fnc_findFlight
+* [_values, player, [player]] call storm_fx_debris_fnc_findFlight
 *
 * Public: No
 */

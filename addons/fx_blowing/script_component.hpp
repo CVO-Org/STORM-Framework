@@ -1,8 +1,8 @@
-#define COMPONENT sfx_blowing
+#define COMPONENT fx_blowing
 
 
 // This is being used for the Addon's Name and can be "My Addon Template Framework"
-#define COMPONENT_BEAUTIFIED SFX Blowing
+#define COMPONENT_BEAUTIFIED Effects: Blowing
 
 
 #include "\zrn\storm\addons\main\script_mod.hpp"

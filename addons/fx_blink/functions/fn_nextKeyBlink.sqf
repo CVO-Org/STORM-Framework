@@ -5,7 +5,7 @@
 * Client: the next of the blinks that one press of the key makes. Each one is different, like those of a series.
 *
 * Notes:
-* - storm_sfx_blink_keyLeft is the number of blinks that are left. It only exists while there are any, or one of them runs.
+* - storm_fx_blink_keyLeft is the number of blinks that are left. It only exists while there are any, or one of them runs.
 *
 * Arguments:
 * None
@@ -14,7 +14,7 @@
 * None
 *
 * Example:
-* [] call storm_sfx_blink_fnc_nextKeyBlink
+* [] call storm_fx_blink_fnc_nextKeyBlink
 *
 * Public: No
 */

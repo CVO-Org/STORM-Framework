@@ -3,13 +3,13 @@
 // Particles can only change in number, their look (CfgCloudlets) can't come from a mission.
 
 class CfgStorm_EffectPresets {
-    import storm_fx_post_CC_Mars_Storm from CfgStorm_EffectPresets;
-    import storm_fx_post_CC_ColdSnow from CfgStorm_EffectPresets;
-    import storm_fx_particle_Dust_35 from CfgStorm_EffectPresets;
+    import storm_presets_CC_Mars_Storm from CfgStorm_EffectPresets;
+    import storm_presets_CC_ColdSnow from CfgStorm_EffectPresets;
+    import storm_presets_Dust_35 from CfgStorm_EffectPresets;
 
     // --- Sandstorm: the colour
     // half way between the original picture and the preset
-    class variant_CC_Mars_50: storm_fx_post_CC_Mars_Storm {
+    class variant_CC_Mars_50: storm_presets_CC_Mars_Storm {
         brightness = 0.9;
         contrast = 0.9;
         offset = 0.025;
@@ -17,7 +17,7 @@ class CfgStorm_EffectPresets {
         colorization_rgba[] = {-0.4, 1, 2.4, 1.15};
     };
     // a quarter of it
-    class variant_CC_Mars_25: storm_fx_post_CC_Mars_Storm {
+    class variant_CC_Mars_25: storm_presets_CC_Mars_Storm {
         brightness = 0.95;
         contrast = 0.95;
         offset = 0.0125;
@@ -26,17 +26,17 @@ class CfgStorm_EffectPresets {
     };
 
     // --- the minimum of the colours, only a difference below an intensity of 50 %
-    class variant_CC_Mars_min25: storm_fx_post_CC_Mars_Storm { minimum = 0.25; };
-    class variant_CC_Mars_min0: storm_fx_post_CC_Mars_Storm { minimum = 0; };
-    class variant_CC_Snow_min25: storm_fx_post_CC_ColdSnow { minimum = 0.25; };
-    class variant_CC_Snow_min0: storm_fx_post_CC_ColdSnow { minimum = 0; };
+    class variant_CC_Mars_min25: storm_presets_CC_Mars_Storm { minimum = 0.25; };
+    class variant_CC_Mars_min0: storm_presets_CC_Mars_Storm { minimum = 0; };
+    class variant_CC_Snow_min25: storm_presets_CC_ColdSnow { minimum = 0.25; };
+    class variant_CC_Snow_min0: storm_presets_CC_ColdSnow { minimum = 0; };
 
     // --- Snowstorm: darker
-    class variant_CC_Snow_80: storm_fx_post_CC_ColdSnow { brightness = 0.8; };
-    class variant_CC_Snow_65: storm_fx_post_CC_ColdSnow { brightness = 0.65; };
+    class variant_CC_Snow_80: storm_presets_CC_ColdSnow { brightness = 0.8; };
+    class variant_CC_Snow_65: storm_presets_CC_ColdSnow { brightness = 0.65; };
 
     // --- twice as much dust: 6,000 particles instead of 3,000
-    class variant_Dust_double: storm_fx_particle_Dust_35 { interval = 0.005; };
+    class variant_Dust_double: storm_presets_Dust_35 { interval = 0.005; };
 };
 
 class CfgStorms {
@@ -49,52 +49,52 @@ class CfgStorms {
         fog_viewDistance = 55;
     };
     class Sandstorm_colour50: Sandstorm {
-        class postProcessing { colorCorrections = "variant_CC_Mars_50"; filmGrain = "storm_fx_post_FG_Storm"; blur = "storm_fx_post_DB_20"; };
+        class postProcessing { colorCorrections = "variant_CC_Mars_50"; filmGrain = "storm_presets_FG_Storm"; blur = "storm_presets_DB_20"; };
     };
     class Sandstorm_fog70_colour50: Sandstorm_fog70 {
-        class postProcessing { colorCorrections = "variant_CC_Mars_50"; filmGrain = "storm_fx_post_FG_Storm"; blur = "storm_fx_post_DB_20"; };
+        class postProcessing { colorCorrections = "variant_CC_Mars_50"; filmGrain = "storm_presets_FG_Storm"; blur = "storm_presets_DB_20"; };
     };
     class Sandstorm_fog70_colour25: Sandstorm_fog70 {
-        class postProcessing { colorCorrections = "variant_CC_Mars_25"; filmGrain = "storm_fx_post_FG_Storm"; blur = "storm_fx_post_DB_20"; };
+        class postProcessing { colorCorrections = "variant_CC_Mars_25"; filmGrain = "storm_presets_FG_Storm"; blur = "storm_presets_DB_20"; };
     };
     class Sandstorm_fog70_colour50_dust: Sandstorm_fog70_colour50 {
-        particles[] = {"storm_fx_particle_Branches", "variant_Dust_double", "storm_fx_particle_Dust_100"};
+        particles[] = {"storm_presets_Branches", "variant_Dust_double", "storm_presets_Dust_100"};
     };
 
     // --- the minimum of the colours
     class Sandstorm_min25: Sandstorm {
-        class postProcessing { colorCorrections = "variant_CC_Mars_min25"; filmGrain = "storm_fx_post_FG_Storm"; blur = "storm_fx_post_DB_20"; };
+        class postProcessing { colorCorrections = "variant_CC_Mars_min25"; filmGrain = "storm_presets_FG_Storm"; blur = "storm_presets_DB_20"; };
     };
     class Sandstorm_min0: Sandstorm {
-        class postProcessing { colorCorrections = "variant_CC_Mars_min0"; filmGrain = "storm_fx_post_FG_Storm"; blur = "storm_fx_post_DB_20"; };
+        class postProcessing { colorCorrections = "variant_CC_Mars_min0"; filmGrain = "storm_presets_FG_Storm"; blur = "storm_presets_DB_20"; };
     };
     class Snowstorm_min25: Snowstorm {
-        class postProcessing { colorCorrections = "variant_CC_Snow_min25"; filmGrain = "storm_fx_post_FG_Storm_10"; blur = "storm_fx_post_DB_15"; };
+        class postProcessing { colorCorrections = "variant_CC_Snow_min25"; filmGrain = "storm_presets_FG_Storm_10"; blur = "storm_presets_DB_15"; };
     };
     class Snowstorm_min0: Snowstorm {
-        class postProcessing { colorCorrections = "variant_CC_Snow_min0"; filmGrain = "storm_fx_post_FG_Storm_10"; blur = "storm_fx_post_DB_15"; };
+        class postProcessing { colorCorrections = "variant_CC_Snow_min0"; filmGrain = "storm_presets_FG_Storm_10"; blur = "storm_presets_DB_15"; };
     };
 
     // --- Snowstorm, darker and with more snow in the air
     class Snowstorm_dark80: Snowstorm {
-        class postProcessing { colorCorrections = "variant_CC_Snow_80"; filmGrain = "storm_fx_post_FG_Storm_10"; blur = "storm_fx_post_DB_15"; };
+        class postProcessing { colorCorrections = "variant_CC_Snow_80"; filmGrain = "storm_presets_FG_Storm_10"; blur = "storm_presets_DB_15"; };
     };
     class Snowstorm_dark65: Snowstorm {
-        class postProcessing { colorCorrections = "variant_CC_Snow_65"; filmGrain = "storm_fx_post_FG_Storm_10"; blur = "storm_fx_post_DB_15"; };
+        class postProcessing { colorCorrections = "variant_CC_Snow_65"; filmGrain = "storm_presets_FG_Storm_10"; blur = "storm_presets_DB_15"; };
     };
     // blown up snow on top of it: 15,000 particles, the limit
     class Snowstorm_burst: Snowstorm {
-        particles[] = {"storm_fx_particle_Snow", "storm_fx_particle_SnowBurst_35"};
+        particles[] = {"storm_presets_Snow", "storm_presets_SnowBurst_35"};
     };
     class Snowstorm_dark80_burst: Snowstorm_dark80 {
-        particles[] = {"storm_fx_particle_Snow", "storm_fx_particle_SnowBurst_35"};
+        particles[] = {"storm_presets_Snow", "storm_presets_SnowBurst_35"};
     };
 
-    // --- STORM's own particles (addons\fx_particle\CfgCloudlets_Own.hpp). Each look with fog 0.9 and 0.7 in the same
+    // --- STORM's own particles (addons\presets\CfgCloudlets_Own.hpp). Each look with fog 0.9 and 0.7 in the same
     // scene, the rest of the storm unchanged. No storm of the mod uses them yet: these are only for pictures
     // Sandstorm with the own clouds and streaks on top of its dust: Sandstorm 6,500 + 500 + 730
     class Sandstorm_own: Sandstorm {
-        particles[] = {"storm_fx_particle_Branches", "storm_fx_particle_Dust_35", "storm_fx_particle_Dust_100", "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4"};
+        particles[] = {"storm_presets_Branches", "storm_presets_Dust_35", "storm_presets_Dust_100", "storm_presets_Dust_Cloud_Own", "storm_presets_Dust_Cloud_Own_2", "storm_presets_Dust_Cloud_Own_3", "storm_presets_Dust_Cloud_Own_4"};
     };
     class Sandstorm_own_fog70: Sandstorm_own {
         fog_viewDistance = 55;
@@ -103,37 +103,37 @@ class CfgStorms {
     // The sandstorm with the modifier Drift as it was before the own clouds, with SandHaze and SandLow: to compare
     class Drift_before: Sandstorm {
         fog_viewDistance = 55;
-        particles[] = {"storm_fx_particle_SandGrains", "storm_fx_particle_SandHaze", "storm_fx_particle_SandLow"};
+        particles[] = {"storm_presets_SandGrains", "storm_presets_SandHaze", "storm_presets_SandLow"};
     };
     class Drift_fog90: Sandstorm {
         fog_viewDistance = 25;
-        particles[] = {"storm_fx_particle_SandGrains", "storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4", "storm_fx_particle_Dust_Cloud_Own_High"};
+        particles[] = {"storm_presets_SandGrains", "storm_presets_Dust_Cloud_Own", "storm_presets_Dust_Cloud_Own_2", "storm_presets_Dust_Cloud_Own_3", "storm_presets_Dust_Cloud_Own_4", "storm_presets_Dust_Cloud_Own_High"};
     };
 
     // the own particles alone: no weather, fog, colours or other particles
     class ownstreamers_alone: StormBase {
         scope = 2;
-        blowing[] = {"storm_sfx_blowing_SandStreamers"};
+        blowing[] = {"storm_fx_blowing_SandStreamers"};
     };
     class ownclouds_alone: StormBase {
         scope = 2;
-        particles[] = {"storm_fx_particle_Dust_Cloud_Own", "storm_fx_particle_Dust_Cloud_Own_2", "storm_fx_particle_Dust_Cloud_Own_3", "storm_fx_particle_Dust_Cloud_Own_4"};
+        particles[] = {"storm_presets_Dust_Cloud_Own", "storm_presets_Dust_Cloud_Own_2", "storm_presets_Dust_Cloud_Own_3", "storm_presets_Dust_Cloud_Own_4"};
     };
 
     class Sandstorm_streamers: Sandstorm {
-        particles[] = {"storm_fx_particle_Dust_35", "storm_fx_particle_SandGrains"};
+        particles[] = {"storm_presets_Dust_35", "storm_presets_SandGrains"};
     };
     // alone, with the wind of the storm but without its weather, fog, colours and other particles
     class snowstreamers_alone: StormBase {
         scope = 2;
         wind_speed = 12;
         wind_gusts = 1;
-        blowing[] = {"storm_sfx_blowing_SnowStreamers"};
+        blowing[] = {"storm_fx_blowing_SnowStreamers"};
     };
     class sandstreamers_alone: StormBase {
         scope = 2;
         wind_speed = 15;
         wind_gusts = 1;
-        blowing[] = {"storm_sfx_blowing_SandStreamers"};
+        blowing[] = {"storm_fx_blowing_SandStreamers"};
     };
 };

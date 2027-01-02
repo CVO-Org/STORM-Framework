@@ -8,7 +8,7 @@
 * Lets the needle of the player's compass swing, or gives the normal compass back.
 *
 * Notes:
-* - storm_sfx_interference_compass holds the values that are active. It is nil with a normal compass.
+* - storm_fx_interference_compass holds the values that are active. It is nil with a normal compass.
 * - A command may start the pause of the needle anew (not known). So during a transition the next one comes after two of the
 *   longest pauses at the earliest, otherwise the needle would hardly move. The update runs every second and catches up.
 * - The game can't return the current values. So a compass that the mission has changed itself is a normal one after the storm.
@@ -22,7 +22,7 @@
 * None
 *
 * Example:
-* [90, 1, 3] call storm_sfx_interference_fnc_setCompass
+* [90, 1, 3] call storm_fx_interference_fnc_setCompass
 *
 * Public: No
 */

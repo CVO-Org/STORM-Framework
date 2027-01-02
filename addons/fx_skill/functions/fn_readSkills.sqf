@@ -11,7 +11,7 @@
 * Skills in the order of SUB_SKILLS <ARRAY>
 *
 * Example:
-* [_unit] call storm_sfx_skill_fnc_readSkills
+* [_unit] call storm_fx_skill_fnc_readSkills
 *
 * Public: No
 */

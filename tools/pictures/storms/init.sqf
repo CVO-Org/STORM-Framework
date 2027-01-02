@@ -253,7 +253,7 @@ storms_fnc_monitorTest = {
 [] spawn {
     call pictures_fnc_ready;
     // no lids in front of the camera: a dense storm irritates the eyes, and they squint
-    storm_sfx_blink_set_strength = 0;
+    storm_fx_blink_set_strength = 0;
 
     storms_dates = call pictures_fnc_dates;
     ["check", "clouds at the start", "overcast " + str overcast, "dusk " + str (storms_dates get "dusk")] call pictures_fnc_log;

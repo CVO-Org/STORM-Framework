@@ -26,23 +26,23 @@ if ( _mode isEqualTo "start" ) then {
     mptest_debrisDamages = [];
     if ( isNil "mptest_debrisHandlers" ) then {
         mptest_debrisHandlers = [
-            ["storm_sfx_debris_show", {
+            ["storm_fx_debris_show", {
                 params ["_flight"];
                 mptest_debrisFlights pushBack (["impact", "start", "model", "size"] apply { _flight get _x });
             }] call CBA_fnc_addEventHandler,
-            ["storm_sfx_debris_damage", { mptest_debrisDamages pushBack (_this select 0) }] call CBA_fnc_addEventHandler
+            ["storm_fx_debris_damage", { mptest_debrisDamages pushBack (_this select 0) }] call CBA_fnc_addEventHandler
         ];
     };
 };
 
-if ( _mode isEqualTo "drop" ) then { [_position, "storm_sfx_debris_Rocks_Dangerous"] call storm_sfx_debris_fnc_drop };
+if ( _mode isEqualTo "drop" ) then { [_position, "storm_fx_debris_Rocks_Dangerous"] call storm_fx_debris_fnc_drop };
 if ( _mode isEqualTo "move" ) then { player setPosASL _position };
 
 // phase 2: on the ground. The last seconds don't count, it sinks
-private _landed = (missionNamespace getVariable ["storm_sfx_debris_objects", []]) select { (_x get "phase") isEqualTo 2 && { (_x get "end") - CBA_missionTime > 3 } };
+private _landed = (missionNamespace getVariable ["storm_fx_debris_objects", []]) select { (_x get "phase") isEqualTo 2 && { (_x get "end") - CBA_missionTime > 3 } };
 [
     missionNamespace getVariable ["mptest_debrisFlights", []],
     missionNamespace getVariable ["mptest_debrisDamages", []],
-    { _x getVariable ["storm_sfx_debris_isDebris", false] } count allSimpleObjects [],
+    { _x getVariable ["storm_fx_debris_isDebris", false] } count allSimpleObjects [],
     _landed apply { [_x get "flight" get "impact", getPosWorld (_x get "object")] }
 ]

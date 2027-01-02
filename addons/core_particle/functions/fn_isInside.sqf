@@ -20,7 +20,7 @@
 * It is inside <BOOL>
 *
 * Example:
-* [player] call storm_fx_particle_fnc_isInside
+* [player] call storm_core_particle_fnc_isInside
 *
 * Public: No
 */

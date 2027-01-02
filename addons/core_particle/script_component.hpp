@@ -1,8 +1,8 @@
-#define COMPONENT fx_particle
+#define COMPONENT core_particle
 
 
 // This is being used for the Addon's Name and can be "My Addon Template Framework"
-#define COMPONENT_BEAUTIFIED FX Particle
+#define COMPONENT_BEAUTIFIED Core Particle
 
 
 #include "\zrn\storm\addons\main\script_mod.hpp"

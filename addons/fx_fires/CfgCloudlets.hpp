@@ -1,4 +1,4 @@
-// What burns at a place, see storm_sfx_fires_fnc_createFire. The interval of a class is used as it is.
+// What burns at a place, see storm_fx_fires_fnc_createFire. The interval of a class is used as it is.
 
 class CfgCloudlets {
     // All vectors are {x, up, y}, not {x, y, up}

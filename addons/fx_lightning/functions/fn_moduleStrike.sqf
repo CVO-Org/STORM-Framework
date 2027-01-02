@@ -3,8 +3,8 @@
 /*
 * Author: Zorn
 * Server: function of the lightning modules.
-* - Eden (storm_sfx_lightning_Module): a series of strikes at the module or around it, with the values of its attributes.
-* - Zeus (storm_sfx_lightning_Module_Harmless, _Lethal): one strike at the module, or at the object it is attached to.
+* - Eden (storm_fx_lightning_Module): a series of strikes at the module or around it, with the values of its attributes.
+* - Zeus (storm_fx_lightning_Module_Harmless, _Lethal): one strike at the module, or at the object it is attached to.
 *   The module is deleted.
 *
 * Arguments:
@@ -17,7 +17,7 @@
 * None
 *
 * Example:
-* [_logic, [], true] call storm_sfx_lightning_fnc_moduleStrike
+* [_logic, [], true] call storm_fx_lightning_fnc_moduleStrike
 *
 * Public: No
 */

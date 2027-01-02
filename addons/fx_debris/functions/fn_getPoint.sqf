@@ -16,7 +16,7 @@
 * Position ASL <ARRAY>
 *
 * Example:
-* [_flight, 1.5] call storm_sfx_debris_fnc_getPoint
+* [_flight, 1.5] call storm_fx_debris_fnc_getPoint
 *
 * Public: No
 */

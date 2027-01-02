@@ -9,4 +9,4 @@
 #include "\zrn\storm\addons\main\script_macros.hpp"
 
 
-#include "\zrn\storm\addons\fx_sound\script_sound.hpp"
+#include "\zrn\storm\addons\core_sound\script_sound.hpp"

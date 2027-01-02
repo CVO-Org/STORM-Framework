@@ -23,7 +23,7 @@
 * Position ASL, empty if there is no building <ARRAY>
 *
 * Example:
-* [player, 75] call storm_fx_sound_fnc_getCorner
+* [player, 75] call storm_core_sound_fnc_getCorner
 *
 * Public: No
 */

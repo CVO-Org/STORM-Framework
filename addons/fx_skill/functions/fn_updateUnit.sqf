@@ -16,7 +16,7 @@
 * None
 *
 * Example:
-* [_unit] call storm_sfx_skill_fnc_updateUnit
+* [_unit] call storm_fx_skill_fnc_updateUnit
 *
 * Public: No
 */

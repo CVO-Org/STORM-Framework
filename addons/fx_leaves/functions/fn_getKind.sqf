@@ -6,7 +6,7 @@
 * the model, otherwise "leaves" for a tree and "bush" for a bush.
 *
 * Notes:
-* - The answer is kept per model in storm_sfx_leaves_kinds, a terrain has thousands of plants but few models. It goes
+* - The answer is kept per model in storm_fx_leaves_kinds, a terrain has thousands of plants but few models. It goes
 *   when the loop of the server ends.
 *
 * Arguments:
@@ -17,7 +17,7 @@
 * "leaves", "needles", "bush" or "none" <STRING>
 *
 * Example:
-* [cursorObject] call storm_sfx_leaves_fnc_getKind
+* [cursorObject] call storm_fx_leaves_fnc_getKind
 *
 * Public: No
 */

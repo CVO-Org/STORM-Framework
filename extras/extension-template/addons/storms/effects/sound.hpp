@@ -1,7 +1,7 @@
 // Sound: plays sounds around the player, one after the other. The sound files are in CfgSounds.hpp.
-class storm_fx_sound_base;
+class storm_core_sound_base;
 
-class mytag_sound_Wind: storm_fx_sound_base {
+class mytag_sound_Wind: storm_core_sound_base {
     scope = 2;
 
     // "around": somewhere around the player. "corner": at the corners of buildings.

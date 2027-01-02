@@ -1,8 +1,8 @@
-#define COMPONENT sfx_skill
+#define COMPONENT fx_skill
 
 
 // This is being used for the Addon's Name and can be "My Addon Template Framework"
-#define COMPONENT_BEAUTIFIED SFX Skill
+#define COMPONENT_BEAUTIFIED Effects: Skill
 
 
 #include "\zrn\storm\addons\main\script_mod.hpp"

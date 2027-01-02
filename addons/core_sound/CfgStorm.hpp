@@ -84,7 +84,7 @@ class CfgStorm_EffectPresets {
     };
 
 
-    // hailstones that patter down everywhere around the player. The single large ones are in sfx_debris
+    // hailstones that patter down everywhere around the player. The single large ones are in fx_debris
     class GVAR(AmbienceHail): GVAR(base) {
         scope = 2;
         type = "ambience";

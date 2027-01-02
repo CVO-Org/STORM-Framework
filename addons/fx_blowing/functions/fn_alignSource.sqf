@@ -6,7 +6,7 @@
 /*
 * Author: Zorn
 * Client: the next streaks of a source lie along the axis of the burst and fly along it. The game can only turn particles of the type
-* "SpaceObject", and only by script. Each call also tilts them a bit to one side, takes another model from "storm_sfx_blowing_shapes" of the
+* "SpaceObject", and only by script. Each call also tilts them a bit to one side, takes another model from "storm_fx_blowing_shapes" of the
 * class than the call before, and makes them a bit faster or slower. The game can't animate the picture of such a particle, but see-through
 * streaks that slide through each other change their look all the time. Everything else stays as in the class.
 * The wind doesn't move a streak in flight (rubbing = 0 in the class). Otherwise it would lie across its way as soon as the wind turns.
@@ -16,13 +16,13 @@
 * 1: Class in CfgCloudlets that the source already has <STRING>
 * 2: Number of the model from the call before, -1 for none <NUMBER>
 * 3: The way: [direction with a length of 1, velocity in m/s, upright vector of the ground, seconds until something is in it at this
-*    velocity], see storm_sfx_blowing_fnc_startBurst <ARRAY>
+*    velocity], see storm_fx_blowing_fnc_startBurst <ARRAY>
 *
 * Return Value:
 * Number of the model <NUMBER>
 *
 * Example:
-* [_source, "storm_sfx_blowing_SnowStreamers", -1, [[0, 1, 0], [0, 10, 0], [0, 0, 1], 5]] call storm_sfx_blowing_fnc_alignSource
+* [_source, "storm_fx_blowing_SnowStreamers", -1, [[0, 1, 0], [0, 10, 0], [0, 0, 1], 5]] call storm_fx_blowing_fnc_alignSource
 *
 * Public: No
 */

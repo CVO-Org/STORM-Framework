@@ -11,7 +11,7 @@
 * Values. Those of the base class if the preset is unknown <HASHMAP>
 *
 * Example:
-* ["storm_sfx_blink_Sand"] call storm_sfx_blink_fnc_getValues
+* ["storm_fx_blink_Sand"] call storm_fx_blink_fnc_getValues
 *
 * Public: No
 */

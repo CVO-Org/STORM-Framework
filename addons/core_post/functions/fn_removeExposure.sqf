@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* onRemove of the effect "exposure". After the last slot, storm_fx_post_fnc_tickExposure ends itself.
+* onRemove of the effect "exposure". After the last slot, storm_core_post_fnc_tickExposure ends itself.
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -11,7 +11,7 @@
 * None
 *
 * Example:
-* ["exposure"] call storm_fx_post_fnc_removeExposure
+* ["exposure"] call storm_core_post_fnc_removeExposure
 *
 * Public: No
 */

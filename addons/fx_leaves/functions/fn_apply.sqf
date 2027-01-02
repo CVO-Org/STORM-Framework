@@ -6,7 +6,7 @@
 * addon, which also serves the background setting and the modules.
 *
 * Notes:
-* - storm_sfx_leaves_slots holds slot ID -> [effect preset, values, intensity].
+* - storm_fx_leaves_slots holds slot ID -> [effect preset, values, intensity].
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -17,7 +17,7 @@
 * None
 *
 * Example:
-* ["leaves", "storm_sfx_leaves_Wind", 0, 1, 600] call storm_sfx_leaves_fnc_apply
+* ["leaves", "storm_fx_leaves_Wind", 0, 1, 600] call storm_fx_leaves_fnc_apply
 *
 * Public: No
 */

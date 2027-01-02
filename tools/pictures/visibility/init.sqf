@@ -210,7 +210,7 @@ visibility_fnc_places = {
     call pictures_fnc_ready;
     player hideObject true;
     // no lids in front of the camera
-    storm_sfx_blink_set_strength = 0;
+    storm_fx_blink_set_strength = 0;
 
     setDate [2035, 6, 21, 10, 0];
     0 setFog 0;

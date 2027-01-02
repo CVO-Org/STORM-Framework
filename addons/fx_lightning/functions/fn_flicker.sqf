@@ -27,7 +27,7 @@
 * None
 *
 * Example:
-* [storm_sfx_lightning_fnc_flicker, 0, _strike] call CBA_fnc_addPerFrameHandler
+* [storm_fx_lightning_fnc_flicker, 0, _strike] call CBA_fnc_addPerFrameHandler
 *
 * Public: No
 */

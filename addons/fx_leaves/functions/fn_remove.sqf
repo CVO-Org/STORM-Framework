@@ -12,7 +12,7 @@
 * None
 *
 * Example:
-* ["leaves"] call storm_sfx_leaves_fnc_remove
+* ["leaves"] call storm_fx_leaves_fnc_remove
 *
 * Public: No
 */

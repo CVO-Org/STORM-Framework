@@ -11,7 +11,7 @@
 * Aiming <BOOL>
 *
 * Example:
-* [] call storm_sfx_blink_fnc_isAiming
+* [] call storm_fx_blink_fnc_isAiming
 *
 * Public: No
 */

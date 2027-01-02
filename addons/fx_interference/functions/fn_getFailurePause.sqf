@@ -13,7 +13,7 @@
 * Seconds, never less than 3 <NUMBER>
 *
 * Example:
-* [storm_sfx_interference_preset, 0.5, 1.2] call storm_sfx_interference_fnc_getFailurePause
+* [storm_fx_interference_preset, 0.5, 1.2] call storm_fx_interference_fnc_getFailurePause
 *
 * Public: No
 */

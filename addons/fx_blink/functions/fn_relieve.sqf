@@ -11,7 +11,7 @@
 * None
 *
 * Example:
-* [10] call storm_sfx_blink_fnc_relieve
+* [10] call storm_fx_blink_fnc_relieve
 *
 * Public: No
 */

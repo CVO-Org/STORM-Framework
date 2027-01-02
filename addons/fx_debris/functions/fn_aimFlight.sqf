@@ -18,18 +18,18 @@
 /*
 * Author: Zorn
 * Calculates where a flight has to start, and how fast, to come down at a position. Something can still be in the way, see
-* storm_sfx_debris_fnc_traceFlight.
+* storm_fx_debris_fnc_traceFlight.
 *
 * Arguments:
 * 0: Values of the effect preset <HASHMAP>
 * 1: Position ASL <ARRAY>
-* 2: The way that all objects have in common <ARRAY> (default: that of the storm, see storm_sfx_debris_fnc_getAxis)
+* 2: The way that all objects have in common <ARRAY> (default: that of the storm, see storm_fx_debris_fnc_getAxis)
 *
 * Return Value:
 * Flight with "start", "velocity", "gravity" and "drag" <HASHMAP>
 *
 * Example:
-* [_values, getPosASL player] call storm_sfx_debris_fnc_aimFlight
+* [_values, getPosASL player] call storm_fx_debris_fnc_aimFlight
 *
 * Public: No
 */

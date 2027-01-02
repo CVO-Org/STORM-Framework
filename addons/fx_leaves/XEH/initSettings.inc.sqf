@@ -1,4 +1,4 @@
-// Background: falling leaves without a storm, whenever the wind is strong enough (preset storm_sfx_leaves_Wind). The server decides, so it is the same for everyone
+// Background: falling leaves without a storm, whenever the wind is strong enough (preset storm_fx_leaves_Wind). The server decides, so it is the same for everyone
 [
     QSET(background),
     "CHECKBOX",

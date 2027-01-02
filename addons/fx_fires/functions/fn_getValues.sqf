@@ -11,7 +11,7 @@
 * Values, empty if the preset is unknown, a base class or belongs to another effect <HASHMAP>
 *
 * Example:
-* ["storm_sfx_fires_Firestorm"] call storm_sfx_fires_fnc_getValues
+* ["storm_fx_fires_Firestorm"] call storm_fx_fires_fnc_getValues
 *
 * Public: No
 */

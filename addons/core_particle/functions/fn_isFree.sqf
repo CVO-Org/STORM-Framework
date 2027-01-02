@@ -15,7 +15,7 @@
 * No building in between <BOOL>
 *
 * Example:
-* [eyePos player, eyePos player vectorAdd [0, 0, 20]] call storm_fx_particle_fnc_isFree
+* [eyePos player, eyePos player vectorAdd [0, 0, 20]] call storm_core_particle_fnc_isFree
 *
 * Public: No
 */

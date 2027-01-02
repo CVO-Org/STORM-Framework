@@ -6,7 +6,7 @@
 * arrives.
 *
 * Arguments:
-* 0: Flight from storm_sfx_debris_fnc_traceFlight, is changed <HASHMAP>
+* 0: Flight from storm_fx_debris_fnc_traceFlight, is changed <HASHMAP>
 * 1: Values of the effect preset <HASHMAP>
 * 2: Slot ID, "" for a single object without a storm <STRING>
 *
@@ -14,7 +14,7 @@
 * None
 *
 * Example:
-* [_flight, _values, ""] call storm_sfx_debris_fnc_launch
+* [_flight, _values, ""] call storm_fx_debris_fnc_launch
 *
 * Public: No
 */
@@ -58,7 +58,7 @@ if ( _collapses ) then {
 [QGVAR(show), [_flight]] call CBA_fnc_globalEvent;
 
 if ( (_values get "damage") > 0 || { (_values get "damagevehicle") > 0 } || { (_values get "damagebuilding") > 0 } ) then {
-    // below a wall it is still falling down for a moment, see storm_sfx_debris_fnc_animateObject. A building collapses right at the
+    // below a wall it is still falling down for a moment, see storm_fx_debris_fnc_animateObject. A building collapses right at the
     // explosion
     private _fall = if ( _collapses ) then { 0 } else { ((_impact select 2) - (_flight get "rest" select 2)) max 0 };
     private _storm = GETMGVAR(slots,createHashMap) getOrDefault [_slot, []] param [2, -1];

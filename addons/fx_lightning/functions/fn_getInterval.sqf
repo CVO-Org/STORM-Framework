@@ -16,7 +16,7 @@
 * Seconds <NUMBER>
 *
 * Example:
-* [_values, 0.5] call storm_sfx_lightning_fnc_getInterval
+* [_values, 0.5] call storm_fx_lightning_fnc_getInterval
 *
 * Public: No
 */

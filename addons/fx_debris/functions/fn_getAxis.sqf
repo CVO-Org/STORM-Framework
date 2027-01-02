@@ -15,7 +15,7 @@
 * [direction it comes from in degrees, tilt, speed, height, the last three from 0 to 1]. By chance if no storm has debris <ARRAY>
 *
 * Example:
-* [] call storm_sfx_debris_fnc_getAxis
+* [] call storm_fx_debris_fnc_getAxis
 *
 * Public: No
 */

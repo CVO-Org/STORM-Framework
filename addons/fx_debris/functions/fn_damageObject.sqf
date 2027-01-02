@@ -12,7 +12,7 @@
 *
 * Notes:
 * - Not storm_core_fnc_isOutside: for it, an object of this effect above the unit would be a roof, and so would a tree.
-*   What stops an object protects from it, so both use storm_sfx_debris_fnc_traceLine.
+*   What stops an object protects from it, so both use storm_fx_debris_fnc_traceLine.
 * - With ACE medical a unit gets a wound like from a blow ("punch"), always exactly one. "collision" splits the damage into two wounds
 *   by chance, and two small ones aren't fatal.
 *
@@ -25,7 +25,7 @@
 * None
 *
 * Example:
-* [player, 0.5] call storm_sfx_debris_fnc_damageObject
+* [player, 0.5] call storm_fx_debris_fnc_damageObject
 *
 * Public: No
 */

@@ -11,7 +11,7 @@
 * None
 *
 * Example:
-* [] call storm_sfx_blink_fnc_clearLids
+* [] call storm_fx_blink_fnc_clearLids
 *
 * Public: No
 */

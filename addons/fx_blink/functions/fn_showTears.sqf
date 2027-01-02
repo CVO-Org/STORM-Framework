@@ -11,7 +11,7 @@
 * None
 *
 * Example:
-* [0.5] call storm_sfx_blink_fnc_showTears
+* [0.5] call storm_fx_blink_fnc_showTears
 *
 * Public: No
 */

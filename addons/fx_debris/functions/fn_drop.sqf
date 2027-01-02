@@ -10,13 +10,13 @@
 *
 * Arguments:
 * 0: Position ASL <ARRAY>
-* 1: Effect preset, not case-sensitive <STRING> (default: "storm_sfx_debris_Rocks")
+* 1: Effect preset, not case-sensitive <STRING> (default: "storm_fx_debris_Rocks")
 *
 * Return Value:
 * None
 *
 * Example:
-* [getPosASL myCar, "storm_sfx_debris_Rocks_Dangerous"] call storm_sfx_debris_fnc_drop
+* [getPosASL myCar, "storm_fx_debris_Rocks_Dangerous"] call storm_fx_debris_fnc_drop
 *
 * Public: Yes
 */

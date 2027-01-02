@@ -11,7 +11,7 @@
 * Blur, 0 for none <NUMBER>
 *
 * Example:
-* [] call storm_sfx_blink_fnc_getBlur
+* [] call storm_fx_blink_fnc_getBlur
 *
 * Public: No
 */

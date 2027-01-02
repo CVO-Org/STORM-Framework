@@ -22,7 +22,7 @@
 * None
 *
 * Example:
-* [getPosASL player, false] call storm_sfx_debris_fnc_handleMeteor
+* [getPosASL player, false] call storm_fx_debris_fnc_handleMeteor
 *
 * Public: No
 */

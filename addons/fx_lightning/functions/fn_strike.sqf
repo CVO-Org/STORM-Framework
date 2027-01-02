@@ -9,13 +9,13 @@
 *
 * Arguments:
 * 0: Position ASL <ARRAY>
-* 1: Effect preset, not case-sensitive <STRING> (default: "storm_sfx_lightning_NonLethal")
+* 1: Effect preset, not case-sensitive <STRING> (default: "storm_fx_lightning_NonLethal")
 *
 * Return Value:
 * None
 *
 * Example:
-* [getPosASL myTower, "storm_sfx_lightning_Lethal"] call storm_sfx_lightning_fnc_strike
+* [getPosASL myTower, "storm_fx_lightning_Lethal"] call storm_fx_lightning_fnc_strike
 *
 * Public: Yes
 */

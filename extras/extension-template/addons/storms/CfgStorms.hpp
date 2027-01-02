@@ -13,11 +13,11 @@ class CfgStorms {
         wind_gusts = 0.8;                       // 0 to 1, how strong the gusts are
         wind_gustPause = 12;                    // average seconds between two gusts
         fog = "mytag_fog_RedDust";
-        particles[] = {"mytag_particle_RedDust", "storm_fx_particle_Branches"};
+        particles[] = {"mytag_particle_RedDust", "storm_presets_Branches"};
         sounds[] = {"mytag_sound_Wind", "storm_fx_wind_WindLong"};
         class postProcessing {
             colorCorrections = "mytag_post_RedDust";
-            filmGrain = "storm_fx_post_FG_Storm";
+            filmGrain = "storm_presets_FG_Storm";
         };
         ai_skill = "mytag_ai_skill_RedDust";
         lightning[] = {"mytag_lightning_Dry"};

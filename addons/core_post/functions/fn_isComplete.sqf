@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * Checks if an effect preset has everything that the effect needs. A preset of a mission doesn't if it isn't derived from
-* one of the classes for a type, for example storm_fx_post_CC_base.
+* one of the classes for a type, for example storm_core_post_CC_base.
 *
 * Arguments:
 * 0: Effect preset <HASHMAP>
@@ -12,7 +12,7 @@
 * All entries exist, and the values have the same structure as the neutral look <BOOL>
 *
 * Example:
-* [_preset] call storm_fx_post_fnc_isComplete
+* [_preset] call storm_core_post_fnc_isComplete
 *
 * Public: No
 */

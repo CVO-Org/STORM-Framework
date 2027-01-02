@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * onUpdate of the effect "interference": sets compass and radios for the current intensity. Runs every second, so a changed setting
-* works at once. The failures of the devices have their own timer, see storm_sfx_interference_fnc_tick.
+* works at once. The failures of the devices have their own timer, see storm_fx_interference_fnc_tick.
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -14,7 +14,7 @@
 * None
 *
 * Example:
-* ["interference", "storm_sfx_interference_Heavy", 0.5] call storm_sfx_interference_fnc_update
+* ["interference", "storm_fx_interference_Heavy", 0.5] call storm_fx_interference_fnc_update
 *
 * Public: No
 */

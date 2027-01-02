@@ -16,7 +16,7 @@
 * None
 *
 * Example:
-* [player, 0.5] call storm_sfx_lightning_fnc_damageObject
+* [player, 0.5] call storm_fx_lightning_fnc_damageObject
 *
 * Public: No
 */

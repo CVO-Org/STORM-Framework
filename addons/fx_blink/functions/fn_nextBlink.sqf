@@ -15,7 +15,7 @@
 * None
 *
 * Example:
-* [storm_sfx_blink_seriesId] call storm_sfx_blink_fnc_nextBlink
+* [storm_fx_blink_seriesId] call storm_fx_blink_fnc_nextBlink
 *
 * Public: No
 */

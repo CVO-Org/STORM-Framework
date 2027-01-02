@@ -11,7 +11,7 @@
 * Values, empty if the preset is unknown, a base class or belongs to another effect <HASHMAP>
 *
 * Example:
-* ["storm_sfx_leaves_Wind"] call storm_sfx_leaves_fnc_getValues
+* ["storm_fx_leaves_Wind"] call storm_fx_leaves_fnc_getValues
 *
 * Public: No
 */

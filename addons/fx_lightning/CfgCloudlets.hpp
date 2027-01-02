@@ -1,4 +1,4 @@
-// What burns at the place of a strike, see storm_sfx_lightning_fnc_burn. The interval of a class is used as it is.
+// What burns at the place of a strike, see storm_fx_lightning_fnc_burn. The interval of a class is used as it is.
 
 class CfgCloudlets {
     // All vectors are {x, up, y}, not {x, y, up}

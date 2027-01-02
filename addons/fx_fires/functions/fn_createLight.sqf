@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Client: creates the light of a fire, still dark. storm_sfx_fires_fnc_updateLights makes it brighter and lets it flicker.
+* Client: creates the light of a fire, still dark. storm_fx_fires_fnc_updateLights makes it brighter and lets it flicker.
 *
 * Arguments:
 * 0: Position ASL <ARRAY>
@@ -12,7 +12,7 @@
 * Light <OBJECT>
 *
 * Example:
-* [getPosASL player, 1] call storm_sfx_fires_fnc_createLight
+* [getPosASL player, 1] call storm_fx_fires_fnc_createLight
 *
 * Public: No
 */

@@ -27,13 +27,13 @@
 *   "building": what it has hit, objNull for the ground
 *
 * Arguments:
-* 0: Flight from storm_sfx_debris_fnc_aimFlight, is changed <HASHMAP>
+* 0: Flight from storm_fx_debris_fnc_aimFlight, is changed <HASHMAP>
 *
 * Return Value:
 * The flight ends somewhere <BOOL>
 *
 * Example:
-* [_flight] call storm_sfx_debris_fnc_traceFlight
+* [_flight] call storm_fx_debris_fnc_traceFlight
 *
 * Public: No
 */

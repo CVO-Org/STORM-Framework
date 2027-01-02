@@ -6,7 +6,7 @@
 * A running storm goes on from the current factors, so another preset doesn't make the skills jump.
 *
 * Notes:
-* - storm_sfx_skill_factors holds the factors of this moment. It is nil while the units are being restored after a storm.
+* - storm_fx_skill_factors holds the factors of this moment. It is nil while the units are being restored after a storm.
 * - A storm that starts while units are still being restored takes over: these units keep the original skills stored on them.
 *
 * Arguments:
@@ -20,7 +20,7 @@
 * None
 *
 * Example:
-* ["ai_skill", "storm_sfx_skill_reducedVisibility", 0, 1, 600] call storm_sfx_skill_fnc_apply
+* ["ai_skill", "storm_fx_skill_reducedVisibility", 0, 1, 600] call storm_fx_skill_fnc_apply
 *
 * Public: No
 */

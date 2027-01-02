@@ -14,7 +14,7 @@
 * None
 *
 * Example:
-* [_flight, _values, "", -1] call storm_sfx_debris_fnc_impact
+* [_flight, _values, "", -1] call storm_fx_debris_fnc_impact
 *
 * Public: No
 */

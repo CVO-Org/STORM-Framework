@@ -34,13 +34,13 @@
 * breaks up in the air ("vanishes" in the flight).
 *
 * Arguments:
-* 0: Object, one of storm_sfx_debris_objects <HASHMAP>
+* 0: Object, one of storm_fx_debris_objects <HASHMAP>
 *
 * Return Value:
 * None
 *
 * Example:
-* [_entry] call storm_sfx_debris_fnc_hit
+* [_entry] call storm_fx_debris_fnc_hit
 *
 * Public: No
 */

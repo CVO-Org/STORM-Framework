@@ -11,7 +11,7 @@ class CfgVehicles {
         };
     };
 
-    // The lightning of the game. The server setting storm_sfx_lightning_set_vanilla can turn it into one of ours
+    // The lightning of the game. The server setting storm_fx_lightning_set_vanilla can turn it into one of ours
     class ModuleLightning_F: Module_F {
         function = QFUNC(moduleVanilla);
     };
@@ -38,7 +38,7 @@ class CfgVehicles {
                 displayName = CSTRING(module_preset);
                 tooltip = CSTRING(module_preset_desc);
                 typeName = "STRING";
-                defaultValue = "'storm_sfx_lightning_NonLethal'";
+                defaultValue = "'storm_fx_lightning_NonLethal'";
                 class Values {
                     class NonLethal {
                         name = CSTRING(module_preset_harmless);

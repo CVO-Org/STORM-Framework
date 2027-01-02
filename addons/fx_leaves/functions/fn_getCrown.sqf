@@ -7,13 +7,13 @@
 *
 * Arguments:
 * 0: Plant <OBJECT>
-* 1: Kind of plant, see storm_sfx_leaves_fnc_getKind <STRING> (default: "leaves")
+* 1: Kind of plant, see storm_fx_leaves_fnc_getKind <STRING> (default: "leaves")
 *
 * Return Value:
 * [middle of the crown ASL, half the width, depth and height in metres] <ARRAY>
 *
 * Example:
-* [cursorObject, "bush"] call storm_sfx_leaves_fnc_getCrown
+* [cursorObject, "bush"] call storm_fx_leaves_fnc_getCrown
 *
 * Public: No
 */

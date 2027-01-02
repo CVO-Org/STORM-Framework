@@ -5,7 +5,7 @@
 * Returns the direction the strikes of a slot come from right now.
 *
 * Arguments:
-* 0: Values of this moment, from storm_sfx_lightning_fnc_getArea <HASHMAP>
+* 0: Values of this moment, from storm_fx_lightning_fnc_getArea <HASHMAP>
 * 1: Side: 1 where the storm comes from, -1 after it has passed over the players <NUMBER>
 * 2: Direction for calm weather <NUMBER>
 * 3: Wind, where it blows to <ARRAY> (default: wind)
@@ -14,7 +14,7 @@
 * Degrees, 0 north and 90 east. -1 for all around <NUMBER>
 *
 * Example:
-* [_now, 1, 45] call storm_sfx_lightning_fnc_getHeading
+* [_now, 1, 45] call storm_fx_lightning_fnc_getHeading
 *
 * Public: No
 */

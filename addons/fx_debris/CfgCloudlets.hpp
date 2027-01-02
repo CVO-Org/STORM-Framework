@@ -224,7 +224,7 @@ class CfgCloudlets {
         sizeVar = 0.06;
     };
 
-    // Armageddon: larger and brighter flames, about 130 at once, and dark smoke, about 130. See storm_sfx_debris_fnc_createSources
+    // Armageddon: larger and brighter flames, about 130 at once, and dark smoke, about 130. See storm_fx_debris_fnc_createSources
     // for "_Day": an emissive colour has a limit and looks dull by day. A colour above 1 gets brighter with the daylight
     class GVAR(TrailFire_Armageddon): GVAR(TrailFire_Meteor) {
         interval = 0.015;

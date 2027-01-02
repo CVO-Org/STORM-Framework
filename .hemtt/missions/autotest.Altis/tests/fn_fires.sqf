@@ -17,7 +17,7 @@
 
 // lights of the fires that exist right now
 autotest_helper_fnc_firesLights = {
-    { !isNull (_x select 0) } count values (missionNamespace getVariable ["storm_sfx_fires_lights", createHashMap])
+    { !isNull (_x select 0) } count values (missionNamespace getVariable ["storm_fx_fires_lights", createHashMap])
 };
 
 // how many fires the client shows, and which ones burn for the server
@@ -34,7 +34,7 @@ autotest_helper_fnc_checkNoFires = {
     ["no loop on the client", [{ !("fires" in storm_core_placement_client) }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
     ["nothing for late joiners", (["fires"] call autotest_helper_fnc_placementAnswer) select 1, []] call autotest_fnc_checkEqual;
     private _variables = allVariables missionNamespace select {
-        (_x select [0, 16]) == "storm_sfx_fires_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
+        (_x select [0, 15]) == "storm_fx_fires_" && { !("_fnc_" in toLowerANSI _x) } && { !isNil { missionNamespace getVariable _x } }
     };
     ["no variable left", _variables, []] call autotest_fnc_checkEqual;
     ["no particle source left", [{ allMissionObjects "#particlesource" isEqualTo [] }, 2] call autotest_fnc_waitFor, allMissionObjects "#particlesource"] call autotest_fnc_check;
@@ -46,46 +46,46 @@ autotest_helper_fnc_checkNoFires = {
         private _names = "getText (_x >> 'effect') == 'fires' && { getNumber (_x >> 'scope') == 2 }" configClasses (configFile >> "CfgStorm_EffectPresets");
         _names = _names apply { configName _x };
         _names sort true;
-        ["all presets", _names, ["storm_sfx_fires_Firestorm", "storm_sfx_fires_Wildfire"]] call autotest_fnc_checkEqual;
+        ["all presets", _names, ["storm_fx_fires_Firestorm", "storm_fx_fires_Wildfire"]] call autotest_fnc_checkEqual;
 
         {
-            private _values = [_x] call storm_sfx_fires_fnc_getValues;
+            private _values = [_x] call storm_fx_fires_fnc_getValues;
             private _numbers = ["maxfires", "plantshare", "largeshare", "radius", "distancemin", "lifemin", "lifemax"];
             [_x + ": all numbers are numbers", _numbers select { !((_values getOrDefault [_x, ""]) isEqualType 0) }, []] call autotest_fnc_checkEqual;
             [_x + ": burns for 1 to 5 minutes", [_values get "lifemin", _values get "lifemax"], [60, 300]] call autotest_fnc_checkEqual;
         } forEach _names;
 
         storm_core_classCache set ["cfgstorm_effectpresets/autotest_other", createHashMapFromArray [["classname", "autotest_other"], ["scope", 2], ["effect", "sound"]]];
-        ["a preset of another effect is rejected", count (["autotest_other"] call storm_sfx_fires_fnc_getValues), 0] call autotest_fnc_checkEqual;
+        ["a preset of another effect is rejected", count (["autotest_other"] call storm_fx_fires_fnc_getValues), 0] call autotest_fnc_checkEqual;
 
         private _wrong = [];
         for "_kind" from 0 to 3 do {
-            private _sources = [getPosASL player, _kind] call storm_sfx_fires_fnc_createFire;
+            private _sources = [getPosASL player, _kind] call storm_fx_fires_fnc_createFire;
             if ( _sources isEqualTo [] || { objNull in _sources } ) then { _wrong pushBack _kind };
             deleteVehicle _sources;
         };
         ["every kind of fire has its sources", _wrong, []] call autotest_fnc_checkEqual;
-        private _cloudlets = ["Flames", "Flames_Low", "Flames_Tree", "Flames_Bush", "Glow", "Glow_Small", "Smoke", "Sparks", "Embers"] apply { "storm_sfx_fires_" + _x };
+        private _cloudlets = ["Flames", "Flames_Low", "Flames_Tree", "Flames_Bush", "Glow", "Glow_Small", "Smoke", "Sparks", "Embers"] apply { "storm_fx_fires_" + _x };
         ["every cloudlet exists", _cloudlets select { getNumber (configFile >> "CfgCloudlets" >> _x >> "interval") <= 0 }, []] call autotest_fnc_checkEqual;
     }],
 
     ["What is wanted", {
-        private _fnc_values = { ["storm_sfx_fires_" + _this] call storm_sfx_fires_fnc_getValues };
+        private _fnc_values = { ["storm_fx_fires_" + _this] call storm_fx_fires_fnc_getValues };
         private _fnc_request = {
             params ["_firestorm", "_wildfire"];
-            storm_sfx_fires_slots = createHashMapFromArray [
-                ["autotest_a", ["storm_sfx_fires_Firestorm", "Firestorm" call _fnc_values, _firestorm]],
-                ["autotest_b", ["storm_sfx_fires_Wildfire", "Wildfire" call _fnc_values, _wildfire]]
+            storm_fx_fires_slots = createHashMapFromArray [
+                ["autotest_a", ["storm_fx_fires_Firestorm", "Firestorm" call _fnc_values, _firestorm]],
+                ["autotest_b", ["storm_fx_fires_Wildfire", "Wildfire" call _fnc_values, _wildfire]]
             ];
-            private _request = [] call storm_sfx_fires_fnc_getRequest;
+            private _request = [] call storm_fx_fires_fnc_getRequest;
             ["count", "radius", "groupRadius", "distanceMin"] apply { _request getOrDefault [_x, -1] }
         };
         ["the preset with the most fires counts: Firestorm", [1, 1] call _fnc_request, [10, 300, 150, 50]] call autotest_fnc_checkEqual;
         ["the preset with the most fires counts: Wildfire", [0.5, 1] call _fnc_request, [6, 120, 60, 20]] call autotest_fnc_checkEqual;
         ["a weak storm has one fire", [0.01, 0] call _fnc_request, [1, 300, 150, 50]] call autotest_fnc_checkEqual;
         ["none at intensity 0", [0, 0] call _fnc_request, [-1, -1, -1, -1]] call autotest_fnc_checkEqual;
-        storm_sfx_fires_slots = nil;
-        ["none without a storm", count ([] call storm_sfx_fires_fnc_getRequest), 0] call autotest_fnc_checkEqual;
+        storm_fx_fires_slots = nil;
+        ["none without a storm", count ([] call storm_fx_fires_fnc_getRequest), 0] call autotest_fnc_checkEqual;
     }],
 
     ["Places", {
@@ -93,7 +93,7 @@ autotest_helper_fnc_checkNoFires = {
         private _fnc_find = {
             params ["_center", "_radius", "_distanceMin", "_largeShare", "_plantShare"];
             private _request = createHashMapFromArray [["distanceMin", _distanceMin], ["largeShare", _largeShare], ["plantShare", _plantShare]];
-            [_center, _radius, 30, _request] call storm_sfx_fires_fnc_findPlaces
+            [_center, _radius, 30, _request] call storm_fx_fires_fnc_findPlaces
         };
 
         private _large = [getPosATL player, 300, 50, 1, 0] call _fnc_find;
@@ -149,7 +149,7 @@ autotest_helper_fnc_checkNoFires = {
         // where they burn is random. This checks the chain and the cleanup
         storm_core_classCache set ["cfgstorms/autotest_fires", createHashMapFromArray [
             ["classname", "autotest_fires"], ["scope", 2], ["displayname", ""],
-            ["fires", "storm_sfx_fires_Firestorm"]
+            ["fires", "storm_fx_fires_Firestorm"]
         ]];
         ["autotest_fires", 0, 1] call storm_core_fnc_request;
         // one more every 2 seconds

@@ -6,9 +6,9 @@
 * Trees of the modules keep the module as their helper.
 *
 * Notes:
-* - storm_sfx_leaves_helpers holds the position of the tree as text -> helper object. The text, because a reference to
+* - storm_fx_leaves_helpers holds the position of the tree as text -> helper object. The text, because a reference to
 *   a tree of the terrain can become null.
-* - storm_sfx_leaves_curators holds the Zeuses that have got the helpers already, so one that comes later gets them too.
+* - storm_fx_leaves_curators holds the Zeuses that have got the helpers already, so one that comes later gets them too.
 *
 * Arguments:
 * 0: Trees that drop leaves: [tree, effect preset, intensity, kind] for each <ARRAY>
@@ -17,7 +17,7 @@
 * None
 *
 * Example:
-* [_list] call storm_sfx_leaves_fnc_updateHelpers
+* [_list] call storm_fx_leaves_fnc_updateHelpers
 *
 * Public: No
 */

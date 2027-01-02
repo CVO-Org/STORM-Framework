@@ -16,7 +16,7 @@
 * [position ASL, normal, is the sea, object or objNull], [] if there is nothing <ARRAY>
 *
 * Example:
-* [eyePos player, eyePos player vectorAdd [0, 0, -5]] call storm_sfx_debris_fnc_traceLine
+* [eyePos player, eyePos player vectorAdd [0, 0, -5]] call storm_fx_debris_fnc_traceLine
 *
 * Public: No
 */

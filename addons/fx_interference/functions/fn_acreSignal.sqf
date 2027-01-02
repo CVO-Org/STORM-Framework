@@ -19,7 +19,7 @@
 * Quality from 0 to 1, signal in dBm <ARRAY>
 *
 * Example:
-* [30, 5000, "ACRE_PRC343_ID_1", "ACRE_PRC343_ID_2"] call storm_sfx_interference_fnc_acreSignal
+* [30, 5000, "ACRE_PRC343_ID_1", "ACRE_PRC343_ID_2"] call storm_fx_interference_fnc_acreSignal
 *
 * Public: No
 */

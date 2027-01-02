@@ -15,9 +15,9 @@ debriefing = 0;
 
 // Is the effect of the mod strong enough? "strong" leaves much less of the skills for seeing and aiming, "zero" nothing at all
 class CfgStorm_EffectPresets {
-    import storm_sfx_skill_reducedVisibility from CfgStorm_EffectPresets;
+    import storm_fx_skill_reducedVisibility from CfgStorm_EffectPresets;
 
-    class ai_skill_strong: storm_sfx_skill_reducedVisibility {
+    class ai_skill_strong: storm_fx_skill_reducedVisibility {
         aimingAccuracy = 0.02;
         aimingShake = 0.1;
         aimingSpeed = 0.1;

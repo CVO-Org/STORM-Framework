@@ -28,7 +28,7 @@
 * Place, ASL. Empty if nothing is free <ARRAY>
 *
 * Example:
-* [getPosASL player, _preset] call storm_fx_particle_fnc_findPlaceOutside
+* [getPosASL player, _preset] call storm_core_particle_fnc_findPlaceOutside
 *
 * Public: No
 */

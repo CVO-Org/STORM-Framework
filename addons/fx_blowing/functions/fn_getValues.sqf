@@ -12,7 +12,7 @@
 * Values, empty if the preset is unknown, a base class or belongs to another effect <HASHMAP>
 *
 * Example:
-* ["storm_sfx_blowing_SandPlumes", "high"] call storm_sfx_blowing_fnc_getValues
+* ["storm_fx_blowing_SandPlumes", "high"] call storm_fx_blowing_fnc_getValues
 *
 * Public: No
 */

@@ -14,7 +14,7 @@
 * None
 *
 * Example:
-* [cursorObject, 0.3] call storm_sfx_leaves_fnc_toggleTree
+* [cursorObject, 0.3] call storm_fx_leaves_fnc_toggleTree
 *
 * Public: No
 */

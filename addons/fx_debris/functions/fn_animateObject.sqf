@@ -11,13 +11,13 @@
 * Client: moves one object to where it is now. It flies, falls down if it has hit a wall, lies on the ground and sinks into it.
 *
 * Arguments:
-* 0: Object, one of storm_sfx_debris_objects <HASHMAP>
+* 0: Object, one of storm_fx_debris_objects <HASHMAP>
 *
 * Return Value:
 * None
 *
 * Example:
-* [_entry] call storm_sfx_debris_fnc_animateObject
+* [_entry] call storm_fx_debris_fnc_animateObject
 *
 * Public: No
 */

@@ -16,7 +16,7 @@
 * 0 full signal, 1 weakest signal <NUMBER>
 *
 * Example:
-* [] call storm_sfx_interference_fnc_getRadioFade
+* [] call storm_fx_interference_fnc_getRadioFade
 *
 * Public: No
 */

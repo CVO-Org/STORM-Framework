@@ -1,8 +1,8 @@
-#define COMPONENT sfx_blink
+#define COMPONENT fx_blink
 
 
 // This is being used for the Addon's Name and can be "My Addon Template Framework"
-#define COMPONENT_BEAUTIFIED SFX Blink
+#define COMPONENT_BEAUTIFIED Effects: Blink
 
 
 #include "\zrn\storm\addons\main\script_mod.hpp"
@@ -100,7 +100,7 @@
 // seconds that make the first blink afterwards longer, after the full HOLD_MAX. Together with BLINK_DURATION_MAX at most MAX_DURATION
 #define STRAIN_DURATION 0.5
 
-// The lids are a dark ellipse around the open part of the eye, see storm_sfx_blink_fnc_getLids. The look is from Zorn, made with the
+// The lids are a dark ellipse around the open part of the eye, see storm_fx_blink_fnc_getLids. The look is from Zorn, made with the
 // post process editor. In parts of the screen, so 0.5 is from the middle to its side
 // Half the width of the ellipse when the lids are nearly closed, and how much wider it is when they are open: squinting narrows it from
 // the sides, too

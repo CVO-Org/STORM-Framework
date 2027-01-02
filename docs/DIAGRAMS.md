@@ -212,23 +212,23 @@ flowchart LR
         fx_weather["fx_weather<br/>weather"]
         fx_wind["fx_wind<br/>wind. Also plays the sound of<br/>the wind on every client"]
         fx_fog["fx_fog<br/>fog"]
-        sfx_lightning["sfx_lightning<br/>lightning"]
-        sfx_debris["sfx_debris<br/>debris"]
-        sfx_leaves["sfx_leaves<br/>leaves"]
-        sfx_fires["sfx_fires<br/>fires"]
-        sfx_blowing["sfx_blowing<br/>blowing: streamers<br/>plumes"]
+        fx_lightning["fx_lightning<br/>lightning"]
+        fx_debris["fx_debris<br/>debris"]
+        fx_leaves["fx_leaves<br/>leaves"]
+        fx_fires["fx_fires<br/>fires"]
+        fx_blowing["fx_blowing<br/>blowing: streamers<br/>plumes"]
     end
 
     subgraph client["Effects on every client"]
-        fx_particle["fx_particle<br/>particle"]
-        fx_sound["fx_sound<br/>sound"]
-        fx_post["fx_post<br/>post, exposure"]
-        sfx_blink["sfx_blink<br/>blink"]
-        sfx_interference["sfx_interference<br/>interference"]
+        core_particle["core_particle<br/>particle"]
+        core_sound["core_sound<br/>sound"]
+        core_post["core_post<br/>post, exposure"]
+        fx_blink["fx_blink<br/>blink"]
+        fx_interference["fx_interference<br/>interference"]
     end
 
     subgraph everywhere["Effect on every machine"]
-        sfx_skill["sfx_skill<br/>ai_skill"]
+        fx_skill["fx_skill<br/>ai_skill"]
     end
 
     modules -->|storm_core_fnc_request, _stop| core
@@ -238,21 +238,21 @@ flowchart LR
     core -->|onApply, onUpdate, onRemove| server
     core -->|onApply, onUpdate, onRemove| client
     core -->|onApply, onUpdate, onRemove| everywhere
-    sfx_leaves -->|"its rule for a place,<br/>what to show"| placement
-    sfx_fires -->|"its rule for a place,<br/>what to show"| placement
-    sfx_blowing -->|"its rule for a place,<br/>what to show"| placement
-    sfx_lightning -->|"around whom,<br/>groups"| placement
-    sfx_debris -->|"around whom,<br/>groups"| placement
+    fx_leaves -->|"its rule for a place,<br/>what to show"| placement
+    fx_fires -->|"its rule for a place,<br/>what to show"| placement
+    fx_blowing -->|"its rule for a place,<br/>what to show"| placement
+    fx_lightning -->|"around whom,<br/>groups"| placement
+    fx_debris -->|"around whom,<br/>groups"| placement
     fx_fog -->|"who counts as a player"| placement
-    fx_wind -->|"its sounds for storms"| fx_sound
+    fx_wind -->|"its sounds for storms"| core_sound
     server -.->|"own events: what every player sees"| client
 ```
 
 - `core` knows no effect by name. An effect add-on puts a class into `CfgStorm_Effects` with `runOn` and the names of its functions, and its presets into `CfgStorm_EffectPresets`. `core` only calls these functions (`fn_callEffect.sqf`).
 - A storm skips the effects that are not loaded, with a line in the log. `presets` needs the add-ons of the effects its storms use, and the effects with a Zeus module need `modules`.
 - `core_placement` knows no effect by name either. An effect registers a type with its rule for a place and what to show there. The server then picks the places and sends the changes of the list, and every client shows those near its camera. The leaves, the fires, the streamers and the plumes use all of this. Lightning and debris are single events, so they only ask it around whom they come down, and who can be harmed. The fog only asks who counts as a player.
-- The effects on the server that players have to see send their own events: `storm_sfx_lightning_show`, `storm_sfx_debris_show`, and the events of `fx_weather` and `fx_wind` named in part 5.
-- `fx_wind` is the only effect that needs another one: `fx_sound` plays its sounds. That ends when `fx_sound` becomes an engine (#250).
+- The effects on the server that players have to see send their own events: `storm_fx_lightning_show`, `storm_fx_debris_show`, and the events of `fx_weather` and `fx_wind` named in part 5.
+- `fx_wind` is the only effect that needs another one: `core_sound` plays its sounds. That ends when `core_sound` becomes an engine (#250).
 - `dev` holds the preset editor and the feedback scenario (#246). Before that, they were the add-ons `editor` and `feedback`.
 - The plan to rename the add-ons by what they are (`core_` for engines, `fx_` for effects) is in [DESIGN.md](DESIGN.md). This picture shows the names of today.
 

@@ -16,7 +16,7 @@
 * Client: shows an object from its flight to its end. Everything is local, and none of it can harm anything.
 *
 * Notes:
-* - storm_sfx_debris_objects holds one HashMap for each object. It only exists while there are objects, like the per-frame handler.
+* - storm_fx_debris_objects holds one HashMap for each object. It only exists while there are objects, like the per-frame handler.
 *
 * Arguments:
 * 0: Flight, is not changed <HASHMAP>
@@ -25,7 +25,7 @@
 * None
 *
 * Example:
-* [_flight] call storm_sfx_debris_fnc_show
+* [_flight] call storm_fx_debris_fnc_show
 *
 * Public: No
 */

@@ -13,7 +13,7 @@
 * None
 *
 * Example:
-* ["fires", "storm_sfx_fires_Firestorm", 0.5] call storm_sfx_fires_fnc_update
+* ["fires", "storm_fx_fires_Firestorm", 0.5] call storm_fx_fires_fnc_update
 *
 * Public: No
 */

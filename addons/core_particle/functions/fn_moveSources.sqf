@@ -19,7 +19,7 @@
 * None
 *
 * Example:
-* [] call storm_fx_particle_fnc_moveSources
+* [] call storm_core_particle_fnc_moveSources
 *
 * Public: No
 */

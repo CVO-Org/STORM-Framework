@@ -20,7 +20,7 @@
 * and none of it can harm anything.
 *
 * Notes:
-* - storm_sfx_lightning_fires holds [light, particle sources] of every fire. It only exists while something burns.
+* - storm_fx_lightning_fires holds [light, particle sources] of every fire. It only exists while something burns.
 * - Nothing burns on the ground while it snows.
 * - A fire goes on when the storm ends, it is out after its time.
 *
@@ -33,7 +33,7 @@
 * None
 *
 * Example:
-* [getPosASL player, 1, 45] call storm_sfx_lightning_fnc_burn
+* [getPosASL player, 1, 45] call storm_fx_lightning_fnc_burn
 *
 * Public: No
 */
@@ -54,7 +54,7 @@ _light setLightColor [1, 0.4, 0.1];
 _light setLightAmbient [0.3, 0.12, 0.03];
 _light setLightBrightness ([LIGHT_BRIGHTNESS / 3, LIGHT_BRIGHTNESS] select _isGround);
 
-// the flames are the last one, see storm_sfx_lightning_fnc_extinguish
+// the flames are the last one, see storm_fx_lightning_fnc_extinguish
 private _classes = [QGVAR(Embers), QGVAR(Smoke)];
 if ( _isGround ) then { _classes pushBack QGVAR(Flames) };
 private _sources = _classes apply {

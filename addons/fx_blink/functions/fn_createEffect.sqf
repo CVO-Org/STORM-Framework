@@ -22,7 +22,7 @@
 * Handle, -1 if it failed <NUMBER>
 *
 * Example:
-* ["DynamicBlur", 440] call storm_sfx_blink_fnc_createEffect
+* ["DynamicBlur", 440] call storm_fx_blink_fnc_createEffect
 *
 * Public: No
 */

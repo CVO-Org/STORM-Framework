@@ -1,8 +1,8 @@
-#define COMPONENT sfx_debris
+#define COMPONENT fx_debris
 
 
 // This is being used for the Addon's Name and can be "My Addon Template Framework"
-#define COMPONENT_BEAUTIFIED SFX Debris
+#define COMPONENT_BEAUTIFIED Effects: Debris
 
 
 #include "\zrn\storm\addons\main\script_mod.hpp"
@@ -20,7 +20,7 @@
 // Metres in which everything of a break-up can be seen, also the small parts: it happens far away in the sky
 #define VISIBLE_DISTANCE_SKY 6000
 
-// What an object does right now, see storm_sfx_debris_fnc_animateObject
+// What an object does right now, see storm_fx_debris_fnc_animateObject
 #define PHASE_FLIGHT 0
 #define PHASE_FALL 1
 #define PHASE_REST 2

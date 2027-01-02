@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Client: ends a fire of storm_sfx_lightning_fnc_burn, or only its flames and light. Nothing happens if it is out already.
+* Client: ends a fire of storm_fx_lightning_fnc_burn, or only its flames and light. Nothing happens if it is out already.
 *
 * Arguments:
 * 0: Light of the fire <OBJECT>
@@ -12,7 +12,7 @@
 * None
 *
 * Example:
-* [storm_sfx_lightning_fires select 0 select 0, true] call storm_sfx_lightning_fnc_extinguish
+* [storm_fx_lightning_fires select 0 select 0, true] call storm_fx_lightning_fnc_extinguish
 *
 * Public: No
 */

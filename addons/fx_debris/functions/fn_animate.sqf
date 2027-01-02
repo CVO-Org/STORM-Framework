@@ -12,7 +12,7 @@
 * None
 *
 * Example:
-* [storm_sfx_debris_fnc_animate, 0] call CBA_fnc_addPerFrameHandler
+* [storm_fx_debris_fnc_animate, 0] call CBA_fnc_addPerFrameHandler
 *
 * Public: No
 */

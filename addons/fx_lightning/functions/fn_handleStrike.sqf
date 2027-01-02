@@ -13,7 +13,7 @@
 * Thunder of this strike, near, in the middle and far away. Empty if the preset was rejected <ARRAY>
 *
 * Example:
-* [getPosASL player, "storm_sfx_lightning_NonLethal"] call storm_sfx_lightning_fnc_handleStrike
+* [getPosASL player, "storm_fx_lightning_NonLethal"] call storm_fx_lightning_fnc_handleStrike
 *
 * Public: No
 */
