@@ -10,6 +10,7 @@
 *   - types[]: a class with one effect preset per type, like postProcessing
 *   - stackable = 1: a list of effect presets, like particles[]
 *   - otherwise: the name of one effect preset, like weather
+* - inEveryStorm = 1: a storm that doesn't name the property uses the default preset of the effect, see storm_core_fnc_getStormSlots.
 * - The result is cached and shared.
 *
 * Arguments:
@@ -35,6 +36,9 @@ private _properties = createHashMap;
     if ( _property isEqualTo "" ) then {
         WARNING_1("Effect '%1' can't be used in a storm: it has no 'property' entry",configName _x);
         continue
+    };
+    if ( getNumber (_x >> "inEveryStorm") isEqualTo 1 && { getText (_x >> "defaultPreset") isEqualTo "" || { getArray (_x >> "types") isNotEqualTo [] } } ) then {
+        WARNING_1("Effect '%1': 'inEveryStorm' does nothing, it needs a 'defaultPreset' and an effect with 'types' can't have it",configName _x);
     };
     _properties set [toLowerANSI _property, configName _x];
 } forEach configProperties [configFile >> "CfgStorm_Effects", "isClass _x"];

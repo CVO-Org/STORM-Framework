@@ -241,6 +241,7 @@ class CfgStorm_Effects {
         stackable = 1;                              // optional, a storm has a list of its presets
         types[] = {};                               // optional, a storm has a class with one preset per type, like postProcessing
         defaultPreset = "";                         // optional, used if a storm only changes single entries, like fog_viewDistance
+        inEveryStorm = 1;                           // optional, a storm that doesn't name the property uses defaultPreset, see "Storms"
         getWarnings = "";                           // optional, see "Warnings before a transition"
         class entries {};                           // type and limits of every entry of its presets, see "Types and limits of the values"
     };
@@ -348,6 +349,21 @@ class CfgStorms {
 - **Coefficient:** `<property>_coef`, 0 to 1.5, 1 without an entry. In `postProcessing` also per type, for example `blur_coef`. The target intensity of a slot is `request intensity * coefficient`, limited to 0..1.
 - **A single value:** `<property>_<entry>` changes one entry of the effect preset, checked like every other value ([Types and limits of the values](#types-and-limits-of-the-values)). Not for lists, they have more than one effect preset. An effect can name a `defaultPreset`, so `fog_viewDistance` or `wind_speed` alone is enough. `core` makes an effect preset from it with a name like `storm_fx_fog_Default(viewdistance=30)`. The state carries its values, and it is in no list.
 - **Take an effect out:** `""` or `{}`.
+- **An effect that every storm uses:** an effect with `inEveryStorm = 1` is in every storm that doesn't name its property, with its `defaultPreset` and a coefficient of 1. So a storm that nobody has thought about, also one of a mission or another mod, still has the effect. Only the storm can say that it doesn't want it:
+
+    | In the storm or a modifier | The storm has |
+    |---|---|
+    | Nothing | The default preset, coefficient 1 |
+    | `<property> = "";`, for a list `{}` | Nothing of the effect |
+    | `<property> = "<preset>";` | That effect preset |
+    | `<property>_coef = 0.5;` | The default preset, half as strong |
+    | `<property>_<entry> = 3;` | The default preset with this entry changed |
+
+    - It is the same on every way to a storm: the config of a mod or a mission, a modifier, an unnamed modifier in a request, and `storm_core_fnc_addStorm`. `core` adds the default preset when it makes the slots (`storm_core_fnc_getStormSlots`), so `storm_core_fnc_getStorm` still returns the storm as it is written.
+    - A class that inherits from a storm with `""` has no effect either, until it names an effect preset.
+    - An effect preset that can't be used is skipped with a log line as always, and then counts as not named: the storm has the default preset.
+    - For an effect with a list, the default preset is the whole list. Not for an effect with `types[]`, and not without a `defaultPreset`: `core` writes a log line for such an effect when it loads.
+    - No effect of the mod has it yet (2027-01-02). The autotest suite `everyStorm` checks it with effects of its own.
 - **A new effect preset** replaces the whole effect: changed values of the old one go away with it, only the coefficient stays. This also holds for a class that inherits from the storm.
 - `description` says in one or two sentences what the storm is like. Zeus, Eden and the editor show it as the tooltip in the list of storms. Optional.
 

@@ -12,6 +12,7 @@
 //     stackable = 1;           // - optional, a list of effect presets:       particles[] = {};
 //     types[] = {};            // - optional, a class with one per type:      class postProcessing { blur = ""; };
 //     defaultPreset = "";      // optional, for a storm that only changes entries: fog_viewDistance = 30;
+//     inEveryStorm = 1;        // optional, a storm that doesn't name the property uses defaultPreset. Not with types[]
 //     slot = "";               // optional default for all presets of the effect
 //     getWarnings = "";        // optional
 // };

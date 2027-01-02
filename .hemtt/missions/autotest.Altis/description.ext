@@ -87,6 +87,7 @@ class CfgFunctions {
             class effectPresets {};
             class entries {};
             class modifiers {};
+            class everyStorm {};
             class addedStorms {};
             class editor {};
             class placement {};

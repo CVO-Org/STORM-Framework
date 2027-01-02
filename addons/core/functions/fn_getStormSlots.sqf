@@ -7,6 +7,9 @@
 *
 * Notes:
 * - An empty result doesn't mean that the storm is valid. Check it with storm_core_fnc_getPreset first.
+* - An effect with inEveryStorm = 1 is in every storm with its default preset and a coefficient of 1, unless the storm or a modifier
+*   names its property: "" or {} takes it out, another effect preset replaces it. An effect preset that can't be used counts as not
+*   named. <property>_coef and <property>_<entry> work as for every effect.
 *
 * Arguments:
 * 0: Storm, not case-sensitive <STRING>
@@ -75,14 +78,22 @@ _sorted sort true;
     private _property = _x;
     private _effect = ["CfgStorm_Effects", _properties get _property] call FUNC(loadClass);
     private _types = _effect getOrDefault ["types", []];
+    private _isList = (_effect getOrDefault ["stackable", 0]) isEqualTo 1;
     private _coef = _storm getOrDefault [_property + "_coef", 1];
+
+    // an effect that every storm uses: a storm that doesn't name the property has the default preset. "" and {} are in the storm, so
+    // they take it out
+    private _default = _effect getOrDefault ["defaultpreset", ""];
+    if ( !(_property in _storm) && { (_effect getOrDefault ["ineverystorm", 0]) isEqualTo 1 } && { _default isNotEqualTo "" } && { _types isEqualTo [] } ) then {
+        _storm set [_property, [_default, [_default]] select _isList];
+    };
 
     switch ( true ) do {
         case ( _types isNotEqualTo [] ): {
             private _values = _storm getOrDefault [_property, createHashMap];
             { [_values, toLowerANSI _x, _effect, _coef] call _fnc_addSingle } forEach _types;
         };
-        case ( (_effect getOrDefault ["stackable", 0]) isEqualTo 1 ): {
+        case ( _isList ): {
             { [_x, _coef] call _fnc_add } forEach (_storm getOrDefault [_property, []]);
         };
         default { [_storm, _property, _effect, 1] call _fnc_addSingle };

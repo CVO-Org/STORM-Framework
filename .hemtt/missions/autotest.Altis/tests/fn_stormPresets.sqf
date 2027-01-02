@@ -123,10 +123,13 @@ autotest_presets_fnc_count = {
     private _listed = { _x params ["_effect", "_entry"]; _entry in _values && { !(_effect in _values) } } count [["fog", "fog_viewdistance"], ["wind", "wind_speed"]];
     {
         private _value = _values getOrDefault [_x, ""];
+        // an effect that every storm uses: its default preset counts for a storm that doesn't name the property
+        private _effect = ["CfgStorm_Effects", _y] call storm_core_fnc_loadClass;
+        if ( !(_x in _values) && { (_effect getOrDefault ["ineverystorm", 0]) isEqualTo 1 } ) then { _value = _effect getOrDefault ["defaultpreset", ""] };
         if ( _value isEqualType createHashMap ) then { _value = values _value select { _x isEqualType "" } };
         if ( _value isEqualType "" ) then { _value = [_value] - [""] };
         _listed = _listed + count _value;
-    } forEach keys ([] call storm_core_fnc_getProperties);
+    } forEach ([] call storm_core_fnc_getProperties);
     [_listed, count ([_storm, _modifiers] call storm_core_fnc_getStormSlots)]
 };
 

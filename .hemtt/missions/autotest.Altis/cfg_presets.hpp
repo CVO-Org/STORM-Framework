@@ -41,6 +41,17 @@ class CfgStorm_EffectPresets {
         scope = 2;
         effect = "autotest_missing";
     };
+
+    // everyStorm suite (tests\fn_everyStorm.sqf): presets of effects that every storm uses. The effects only exist in the suite
+    class everytest_fx_Default {
+        scope = 2;
+        effect = "everytest";
+        value = 1;
+    };
+    class everytest_fx_Other: everytest_fx_Default {};
+    class everytest_fx_ListDefault: everytest_fx_Default { effect = "everylist"; };
+    class everytest_fx_ListOther: everytest_fx_ListDefault {};
+    class everytest_fx_TypeDefault: everytest_fx_Default { effect = "everytypes"; };
 };
 
 class CfgStorms {
@@ -121,6 +132,29 @@ class CfgStorms {
     class autotest_storm_OtherFog: autotest_storm_Modifiers { fog = "fogtest_fx_13"; };
     class autotest_storm_NoFog: autotest_storm_Modifiers { fog = ""; };
     class autotest_storm_SameFog: autotest_storm_Modifiers { ai_skill = ""; };
+
+    // everyStorm suite (tests\fn_everyStorm.sqf). The storm itself says nothing about the effects that every storm uses
+    class everytest_Plain {
+        scope = 2;
+
+        class modifiers {
+            class Without { everytest = ""; };
+            class Other { everytest = "everytest_fx_Other"; };
+            class Half { everytest_coef = 0.5; };
+        };
+    };
+    class everytest_Out: everytest_Plain { everytest = ""; };
+    class everytest_OutInherited: everytest_Out {};
+    class everytest_Back: everytest_Out { everytest = "everytest_fx_Default"; };
+    class everytest_Other: everytest_Plain { everytest = "everytest_fx_Other"; };
+    class everytest_Half: everytest_Plain { everytest_coef = 0.5; };
+    class everytest_Entry: everytest_Plain { everytest_value = 3; };
+    class everytest_Wrong: everytest_Plain { everytest = "everytest_fx_doesNotExist"; };
+    class everytest_NoList: everytest_Plain { everylist[] = {}; };
+    class everytest_OwnList: everytest_Plain {
+        everylist[] = {"everytest_fx_ListOther"};
+        everylist_coef = 0.5;
+    };
 };
 
 // The root classes of the mod have no real presets yet, so import is tested with a weapon of the base game:
