@@ -25,12 +25,13 @@
 // the snowstorm of the mod, in degrees: this much colder, and not warmer than the second one. Written down here, so a change of the mod shows
 #define SNOW_COLDER -15
 #define SNOW_MAX -2
-// The clouds of the storm change the temperature of ACE as well. The mod follows from 0.5 degrees on, ACE rounds to 0.1, and the mod looks
-// only once a minute, while the temperature moves on
-#define STORM_TOLERANCE 1
-// The mod takes a minute to correct its change. Seconds to wait for the end of that, and then for the next update of ACE (every 5 seconds here)
-#define CORRECTION_TIMEOUT 130
-#define ACE_UPDATE 6
+// The clouds of the storm make it colder as well. The mod looks for that only once a minute, and then takes another minute to correct its
+// change. Until then it is colder than it has to be, so the exact change is only checked after this many seconds
+#define SETTLE_TIME 130
+// The mod follows from 0.5 degrees on, and ACE rounds to 0.1
+#define MAX_TOLERANCE 0.6
+// For the change itself, because the temperature moves on between two looks of the mod
+#define SHIFT_TOLERANCE 1
 
 private _fnc_weatherJoin = {
     params ["_number", "_test"];
@@ -85,21 +86,27 @@ private _fnc_weatherWind = {
     [_test, _far < 1.5, format ["%1 has the wind of the server, with its gusts | at most %2 m/s apart", _name, _far]] call _fnc_check;
 };
 
-// ACE's temperature: the shift on the server, and the same temperature on a client
+// how much the storm has to change a temperature, in degrees
+private _fnc_snowShift = { params ["_without"]; ((_without + SNOW_COLDER) min SNOW_MAX) - _without };
+
+// ACE's temperature: the shift on the server, and the same temperature on a client. [unit, name, "settling", "settled" or "none" for no storm]
 private _fnc_weatherTemperature = {
-    params ["_unit", "_name", "_isStorm"];
-    if ( _isStorm ) then {
-        // [start, end, from, to] of the change. On the way to its end, the temperature is still up to 1.5 degrees too low
-        private _settled = [{ CBA_missionTime > ((missionNamespace getVariable ["storm_fx_weather_temperature", [0, 0]]) select 1) + ACE_UPDATE }, CORRECTION_TIMEOUT] call _fnc_waitFor;
-        ["W05", _settled, format ["%1 the change of the temperature is complete | %2", _name, _settled]] call _fnc_check;
-    };
+    params ["_unit", "_name", "_phase"];
     private _shift = missionNamespace getVariable ["ace_weather_temperatureShiftAPI", 999];
     private _server = missionNamespace getVariable ["ace_weather_currentTemperature", 999];
     private _client = ([_unit, "W05", _name] call _fnc_weather) param [9, 999];
-    // in the storm from the temperature that there would be without it right now, not from the one before the storm
+    // the temperature that there would be without the storm right now
     private _without = _server - _shift;
-    private _expected = if ( _isStorm ) then { ((_without + SNOW_COLDER) min SNOW_MAX) - _without } else { 0 };
-    ["W05", abs (_shift - _expected) < ([0.2, STORM_TOLERANCE] select _isStorm), format ["%1 shift | %2, expected %3", _name, _shift, _expected]] call _fnc_check;
+    if ( _phase isEqualTo "settling" ) then {
+        // cold enough, but not colder than with the change from before the storm and what the clouds have cooled since then
+        private _coldest = _without + ([_temperatureBefore] call _fnc_snowShift) - SHIFT_TOLERANCE;
+        ["W05", _server <= SNOW_MAX + MAX_TOLERANCE && { _server >= _coldest }, format ["%1 cold enough, and not too cold | %2, expected %3 to %4. Before the storm %5, without it now %6",
+            _name, _server, _coldest, SNOW_MAX + MAX_TOLERANCE, _temperatureBefore, _without]] call _fnc_check;
+    } else {
+        private _isStorm = _phase isEqualTo "settled";
+        private _expected = if ( _isStorm ) then { [_without] call _fnc_snowShift } else { 0 };
+        ["W05", abs (_shift - _expected) < ([0.2, SHIFT_TOLERANCE] select _isStorm), format ["%1 shift | %2, expected %3", _name, _shift, _expected]] call _fnc_check;
+    };
     ["W05", _server < 900 && { abs (_client - _server) < 1 }, format ["%1 temperature | client %2, server %3", _name, _client, _server]] call _fnc_check;
 };
 
@@ -119,12 +126,14 @@ private _temperatureLoop = [] spawn {
 0 setRain 0.4;
 uiSleep 15;
 private _before = [_player1, "W01", "client 1 before"] call _fnc_weather;
+private _temperatureBefore = missionNamespace getVariable ["ace_weather_currentTemperature", 999];
 ["W01", (_before param [1, 0]) > 0.5, format ["enough clouds on the client | overcast %1", _before param [1, 0]]] call _fnc_check;
 ["W01", missionNamespace getVariable ["ace_weather_enabled", false], "ACE's weather is on |"] call _fnc_check;
 ["W01", (_before param [4, 0]) isEqualTo SPEED_MISSION, format ["snow of the mission | fall speed %1", _before param [4, 0]]] call _fnc_check;
 
 // ---------------------------------------------------------------- snowstorm
 ["mptest_storm_Snow", 60, 1] call storm_core_fnc_request;
+private _stormStart = diag_tickTime;
 uiSleep 4;
 private _baseline = storm_fx_weather_baseline getOrDefault ["rainParams", []];
 ["W01", (_baseline param [5, 0]) isEqualTo SPEED_MISSION, format ["the server knows the rain parameters of the mission | %1", _baseline]] call _fnc_check;
@@ -144,7 +153,7 @@ private _storm = [_player1, "W01", "client 1 storm"] call _fnc_weather;
 ["W01", overcast > 0.97, format ["clouds of the server keep the duration | overcast %1", overcast]] call _fnc_check;
 ["W01", missionNamespace getVariable ["ace_weather_disableWindSimulation", false], format ["ACE's wind is paused | wind %1", wind]] call _fnc_check;
 
-[_player1, "client 1 storm", true] call _fnc_weatherTemperature;
+[_player1, "client 1 storm", "settling"] call _fnc_weatherTemperature;
 
 // ---------------------------------------------------------------- client 6 joins during the storm
 private _player6 = [6, "W02"] call _fnc_weatherJoin;
@@ -154,7 +163,8 @@ if ( isNull _player6 ) exitWith {};
 ["W02", _lateGusts < 0.01 && { abs (_lateWaves - 0.5) < 0.01 }, format ["late joiner: the engine's gusts are off, waves | %1 and %2", _lateGusts, _lateWaves]] call _fnc_check;
 [_player6, "W02", "late joiner"] call _fnc_weatherWind;
 
-[_player6, "late joiner", true] call _fnc_weatherTemperature;
+uiSleep ((_stormStart + SETTLE_TIME - diag_tickTime) max 0);
+[_player6, "late joiner", "settled"] call _fnc_weatherTemperature;
 
 // ---------------------------------------------------------------- rain instead of snow, for all of them
 // the rain of the clients is some seconds behind the server, so a much shorter transition shows the switch
@@ -193,7 +203,7 @@ uiSleep 15;
 private _jip = ["storm_fx_weather_rainParams", "storm_fx_weather_localValues", "storm_fx_wind_engineGusts"] select { !isNil { cba_events_eventNamespaceJIP getVariable _x } };
 ["W04", _jip isEqualTo [], format ["no JIP event left | %1", _jip]] call _fnc_check;
 
-[_player1, "client 1 after the storm", false] call _fnc_weatherTemperature;
+[_player1, "client 1 after the storm", "none"] call _fnc_weatherTemperature;
 mptest_temperature params ["_samples", "_lost"];
 terminate _temperatureLoop;
 ["W05", _lost isEqualTo 0 && { _samples > 100 }, format ["temperature never lost on the server | %1 of %2 samples", _lost, _samples]] call _fnc_check;
