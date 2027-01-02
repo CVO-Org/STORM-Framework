@@ -17,7 +17,7 @@
 * None
 *
 * Example:
-* ["leaves", _list] call storm_core_placement_fnc_sendList
+* ["leafabscission", _list] call storm_core_placement_fnc_sendList
 *
 * Public: No
 */

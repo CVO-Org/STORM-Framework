@@ -13,7 +13,7 @@
 *
 * Arguments:
 * 0: Tree <OBJECT>
-* 1: Effect preset <STRING> (default: "storm_fx_leaves_Wind")
+* 1: Effect preset <STRING> (default: "storm_fx_leafabscission_Wind")
 * 2: Intensity, 0..1 <NUMBER> (default: 1)
 * 3: Seconds, -1 until the mission ends <NUMBER> (default: -1)
 * 4: Helper object, the leaves stop when it is deleted <OBJECT> (default: objNull)
@@ -22,7 +22,7 @@
 * None
 *
 * Example:
-* [cursorObject, "storm_fx_leaves_Wind", 0.5, 600] call storm_fx_leaves_fnc_addTree
+* [cursorObject, "storm_fx_leafabscission_Wind", 0.5, 600] call storm_fx_leafabscission_fnc_addTree
 *
 * Public: Yes
 */

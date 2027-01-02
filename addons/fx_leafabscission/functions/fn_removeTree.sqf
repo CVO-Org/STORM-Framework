@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Takes the leaves of storm_fx_leaves_fnc_addTree from a tree again. Can be called on any machine, the server handles it.
+* Takes the leaves of storm_fx_leafabscission_fnc_addTree from a tree again. Can be called on any machine, the server handles it.
 * A storm or the background setting may still choose the tree on their own.
 *
 * Arguments:
@@ -12,7 +12,7 @@
 * None
 *
 * Example:
-* [cursorObject] call storm_fx_leaves_fnc_removeTree
+* [cursorObject] call storm_fx_leafabscission_fnc_removeTree
 *
 * Public: Yes
 */

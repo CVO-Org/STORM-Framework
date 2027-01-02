@@ -5,7 +5,7 @@
 * Server, in every run of the loop: what the leaves want right now. Looks for lost helpers first: the leaves of those trees stop.
 *
 * Notes:
-* - storm_fx_leaves_blocked holds the trees whose helper a Zeus deleted: their position as text -> true. No storm and no
+* - storm_fx_leafabscission_blocked holds the trees whose helper a Zeus deleted: their position as text -> true. No storm and no
 *   background chooses them, until a storm ends or nothing wants leaves any more.
 * - In fog the radius ends where the sight ends. Then there is a second place upwind of it: nobody sees those trees, but the wind carries
 *   their leaves past the player.
@@ -19,7 +19,7 @@
 * Request, see storm_core_placement_fnc_selectPlaces. Empty if nothing wants leaves <HASHMAP>
 *
 * Example:
-* [[player]] call storm_fx_leaves_fnc_getRequest
+* [[player]] call storm_fx_leafabscission_fnc_getRequest
 *
 * Public: No
 */

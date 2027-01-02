@@ -1,8 +1,8 @@
-#define COMPONENT fx_leaves
+#define COMPONENT fx_leafabscission
 
 
 // This is being used for the Addon's Name and can be "My Addon Template Framework"
-#define COMPONENT_BEAUTIFIED Effects: Leaves
+#define COMPONENT_BEAUTIFIED Effects: Leaf fall
 
 
 #include "\zrn\storm\addons\main\script_mod.hpp"
@@ -10,7 +10,7 @@
 
 
 // Type of the trees in core_placement
-#define PLACES "leaves"
+#define PLACES "leafabscission"
 // Seconds between two runs of the tree selection on the server
 #define SERVER_TICK 2
 // Seconds between two runs of the particle sources on a client

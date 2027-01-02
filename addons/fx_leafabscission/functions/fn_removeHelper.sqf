@@ -6,13 +6,13 @@
 * a trigger can start them again.
 *
 * Arguments:
-* 0: Entry of storm_fx_leaves_fixed, see storm_fx_leaves_fnc_getList <ARRAY>
+* 0: Entry of storm_fx_leafabscission_fixed, see storm_fx_leafabscission_fnc_getList <ARRAY>
 *
 * Return Value:
 * None
 *
 * Example:
-* [_entry] call storm_fx_leaves_fnc_removeHelper
+* [_entry] call storm_fx_leafabscission_fnc_removeHelper
 *
 * Public: No
 */

@@ -2,11 +2,11 @@
 
 /*
 * Author: Zorn
-* onApply of the effect "leaves", on the server: stores the preset of the slot. The trees come from the loop of the
+* onApply of the effect "leafabscission", on the server: stores the preset of the slot. The trees come from the loop of the
 * addon, which also serves the background setting and the modules.
 *
 * Notes:
-* - storm_fx_leaves_slots holds slot ID -> [effect preset, values, intensity].
+* - storm_fx_leafabscission_slots holds slot ID -> [effect preset, values, intensity].
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -17,7 +17,7 @@
 * None
 *
 * Example:
-* ["leaves", "storm_fx_leaves_Wind", 0, 1, 600] call storm_fx_leaves_fnc_apply
+* ["leafabscission", "storm_fx_leafabscission_Wind", 0, 1, 600] call storm_fx_leafabscission_fnc_apply
 *
 * Public: No
 */

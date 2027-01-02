@@ -6,13 +6,13 @@
 * stretched by the same factor.
 *
 * Arguments:
-* 0: Trees with leaves, "shown" of storm_core_placement_fnc_register. The data is what storm_fx_leaves_fnc_createSources returns <HASHMAP>
+* 0: Trees with leaves, "shown" of storm_core_placement_fnc_register. The data is what storm_fx_leafabscission_fnc_createSources returns <HASHMAP>
 *
 * Return Value:
 * False: nothing else keeps the loop alive <BOOL>
 *
 * Example:
-* [_shown] call storm_fx_leaves_fnc_limitDrops
+* [_shown] call storm_fx_leafabscission_fnc_limitDrops
 *
 * Public: No
 */

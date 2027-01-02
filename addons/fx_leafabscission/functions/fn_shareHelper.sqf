@@ -12,7 +12,7 @@
 * None
 *
 * Example:
-* [[_helper]] call storm_fx_leaves_fnc_shareHelper
+* [[_helper]] call storm_fx_leafabscission_fnc_shareHelper
 *
 * Public: No
 */

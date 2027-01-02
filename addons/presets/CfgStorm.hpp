@@ -31,8 +31,8 @@ class CfgStorms {
         };
         ai_skill = QEGVAR(fx_skill,reducedVisibility);
         blink = QEGVAR(fx_blink,Sand);
-        leaves = QEGVAR(fx_leaves,Wind);
-        leaves_coef = 0.5;
+        leafabscission = QEGVAR(fx_leafabscission,Wind);
+        leafabscission_coef = 0.5;
         debris[] = {QEGVAR(fx_debris,Debris)};
         debris_coef = 0.3;
 

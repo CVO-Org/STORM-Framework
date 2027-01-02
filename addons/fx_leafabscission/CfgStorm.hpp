@@ -3,13 +3,13 @@
 class CfgStorm_Effects {
     // Leaves fall from trees near the players. The server picks the trees, so all players see the same tree.
     // The particles themselves are local on every client
-    class leaves {
+    class leafabscission {
         runOn = "server";
         onApply  = QFUNC(apply);
         onUpdate = QFUNC(update);
         onRemove = QFUNC(remove);
-        property = "leaves";
-        slot = "leaves";
+        property = "leafabscission";
+        slot = "leafabscission";
 
         class entries {
             ENTRY_NUMBER(maxTrees,0,50,1,"");
@@ -37,7 +37,7 @@ class CfgStorm_Effects {
 class CfgStorm_EffectPresets {
     class GVAR(base) {
         scope = 0;
-        effect = "leaves";
+        effect = "leafabscission";
 
         // Trees with falling leaves around a group of players at intensity 1. A lone player gets half of them,
         // a group of 4 or more all of them. 0 at intensity 0

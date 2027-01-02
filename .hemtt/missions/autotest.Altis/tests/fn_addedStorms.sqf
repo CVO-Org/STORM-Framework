@@ -71,12 +71,12 @@ autotest_storms_slots = {
             ["particles_coef", "1"],
             ["particles",      "storm_presets_Snow"],
             ["weather",        5],
-            ["leaves_coef",    0.1]
+            ["leafabscission_coef", 0.1]
         ];
         ["wrong changes: the rest still works", ["autotest_wrong", SAND, _changes] call storm_core_fnc_addStorm, true] call autotest_fnc_checkEqual;
         _storm = [ROOT, "autotest_wrong"] call storm_core_fnc_loadClass;
         private _source = [ROOT, SAND] call storm_core_fnc_loadClass;
-        ["the good one is used", _storm get "leaves_coef", 0.1] call autotest_fnc_checkEqual;
+        ["the good one is used", _storm get "leafabscission_coef", 0.1] call autotest_fnc_checkEqual;
         {
             [_x + " stays", _storm getOrDefault [_x, "none"], _source getOrDefault [_x, "none"]] call autotest_fnc_checkEqual;
         } forEach ["fog", "fog_viewdistance", "autotest", "sounds_coef", "particles_coef", "particles", "weather"];

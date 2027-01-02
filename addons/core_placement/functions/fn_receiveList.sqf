@@ -12,7 +12,7 @@
 * None
 *
 * Example:
-* ["leaves", []] call storm_core_placement_fnc_receiveList
+* ["leafabscission", []] call storm_core_placement_fnc_receiveList
 *
 * Public: No
 */

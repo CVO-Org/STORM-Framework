@@ -71,7 +71,7 @@
             } forEach _slots;
         } forEach ("getNumber (_x >> 'scope') == 2" configClasses (configFile >> "CfgStorms"));
         ["no effect is in a storm for nothing", _wrong, []] call autotest_fnc_checkEqual;
-        ["the leaves of the monsoon come down with the rain", [["CfgStorm_EffectPresets", (["Monsoon"] call storm_core_fnc_getStormSlots) get "leaves" select 1] call storm_core_fnc_loadClass, 0] call storm_core_fnc_getSignalIntensity, 1] call autotest_fnc_checkEqual;
+        ["the leaves of the monsoon come down with the rain", [["CfgStorm_EffectPresets", (["Monsoon"] call storm_core_fnc_getStormSlots) get "leafabscission" select 1] call storm_core_fnc_loadClass, 0] call storm_core_fnc_getSignalIntensity, 1] call autotest_fnc_checkEqual;
     }],
 
     ["The stronger one counts", {

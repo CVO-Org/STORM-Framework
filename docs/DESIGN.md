@@ -47,7 +47,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `fx_fog` | Fog, set by how far one can see in metres, see [Fog](#fog) |
 | `fx_lightning` | Lightning strikes near the players |
 | `fx_debris` | Falling rocks, flying debris and large hailstones near the players |
-| `fx_leaves` | Leaves falling from trees near the players, with or without a storm |
+| `fx_leafabscission` | Leaves falling from trees near the players, with or without a storm |
 | `fx_fires` | Fires around the players, on the ground and in plants |
 | `fx_blowing` | Sand and snow that the wind blows over the ground near the players: the [streamers](#streamers) and the [plumes](#plumes) |
 | `fx_blink` | Blinking of players without eye protection |
@@ -154,7 +154,7 @@ The state therefore has one entry per active effect preset, called a slot. Its I
 | `blink` | `blink` | One | The new preset goes on with the running pause |
 | `interference` | `interference` | One | The compass changes to the new values |
 | `exposure` | `exposure` | One | The darkening moves to the new value |
-| `leaves` | `leaves` | One | The trees are picked by the new preset |
+| `leafabscission` | `leafabscission` | One | The trees are picked by the new preset |
 | `fires` | `fires` | One | The fires are picked by the new preset |
 | `blowing` | `blowing_<preset>` | Any number | Of several presets with streamers, the one that wants more spots counts. So they change half way |
 | `plumes` | `plumes_<preset>` | Any number | The same. `SandPlumes` has twice as many spots as `SnowPlumes`, so they change after two thirds of the way |
@@ -323,8 +323,8 @@ class CfgStorms {
             colorCorrections = "storm_presets_CC_Mars_Storm";
             blur = "storm_presets_DB_20";
         };
-        leaves = "storm_fx_leaves_Wind";
-        leaves_coef = 0.5;                                  // weaker than the rest of the storm
+        leafabscission = "storm_fx_leafabscission_Wind";
+        leafabscission_coef = 0.5;                          // weaker than the rest of the storm
 
         class modifiers {
             class Red {
@@ -341,7 +341,7 @@ class CfgStorms {
 
 | Kind | Properties |
 |---|---|
-| One effect preset | `weather`, `wind`, `fog`, `exposure`, `ai_skill`, `blink`, `leaves`, `fires`, `interference` |
+| One effect preset | `weather`, `wind`, `fog`, `exposure`, `ai_skill`, `blink`, `leafabscission`, `fires`, `interference` |
 | A list | `particles[]`, `sounds[]`, `lightning[]`, `debris[]` |
 | A class with one effect preset per type | `postProcessing` with `colorCorrections`, `filmGrain`, `blur` |
 
@@ -422,7 +422,7 @@ Since 2027-01-01 there are 21 storms. 13 of the 35 before were another storm wit
 | Meteors (`storm_fx_debris_Meteors`), harmless | `MeteorShower` 1 |
 | Meteors that kill (`storm_fx_debris_Meteors_Dangerous`) | `MeteorShower` with `Severe` 1 |
 | Large hailstones (`storm_fx_debris_Hailstones`), they injure from 80 % on | `Hailstorm` with `Severe` 1 |
-| Leaves from the trees (`storm_fx_leaves_Wind`), as many as the wind allows | `Hurricane`, `Gale` and `Thunderstorm` 1, `Hailstorm` 0.6, `Monsoon` 0.6 without the wind (`leaves_signal = ""`), because the rain brings them down, `Sandstorm`, `IonStorm`, `WildfireSmoke` and `Firestorm` 0.5 |
+| Leaves from the trees (`storm_fx_leafabscission_Wind`), as many as the wind allows | `Hurricane`, `Gale` and `Thunderstorm` 1, `Hailstorm` 0.6, `Monsoon` 0.6 without the wind (`leafabscission_signal = ""`), because the rain brings them down, `Sandstorm`, `IonStorm`, `WildfireSmoke` and `Firestorm` 0.5 |
 | Fires around the players (`storm_fx_fires_`), [harmless](#fires) | `Firestorm` `Firestorm` 1, `WildfireSmoke` `Wildfire` 1 |
 | [Streamers](#streamers) of sand (`storm_fx_blowing_SandStreamers`) | `Sandstorm` 1, also with `Drift` |
 | Streamers of snow (`storm_fx_blowing_SnowStreamers`) | `Snowstorm`, `Whiteout`, `GroundBlizzard` 1 |
@@ -850,7 +850,7 @@ A source has about `lifeTime / interval` live particles at full intensity. All s
 | `Sparks_Soft`, the same with a softer glow, to mix with them | 700 |
 | `HeatShimmer` | 320 |
 | `Leaves`, `Leaves_Dry`, `Twigs` | 700, 350, 60 |
-| `fx_leaves`, all trees together | At most 20 drops per second on a client, about 300 to 400 |
+| `fx_leafabscission`, all trees together | At most 20 drops per second on a client, about 300 to 400 |
 | `fx_fires`, each fire: embers 210, flames 50 to 75, glow 12 to 24, a large one also smoke 35 and sparks 80 | About 270 to 430, ten fires of `Firestorm` about 3,300 |
 | `fx_blowing`, the streamers of one group | About 100 |
 | `fx_blowing`, the plumes of one group | About 2,700, by day and at night. All groups near a camera together at most about 7,000 |
@@ -1090,9 +1090,9 @@ Measured in the suite `debris`, rocks with both trails and a light, script time 
 - Only on the terrain: not on water, roofs and in trees. On a road it is always a burnt spot.
 - At most 60 at once, the oldest makes room. They stay after the storm until their time is over. Late joiners don't see the ones from before.
 
-## Falling leaves
+## Leaf fall
 
-Leaves fall from trees near the players and sail away with the wind (#40). Effect `leaves`, preset `storm_fx_leaves_Wind`. It follows the [signal](#signals) `wind`: more wind gives more trees, a wider radius and more leaves. It is separate from the particle preset `Branches`, which follows the player. Both stay.
+Leaves fall from trees near the players and sail away with the wind (#40). Players read "Leaf fall" ("Laubfall" in German), the code uses the scientific term, leaf abscission (#273). Effect `leafabscission`, preset `storm_fx_leafabscission_Wind`. It follows the [signal](#signals) `wind`: more wind gives more trees, a wider radius and more leaves. It is separate from the particle preset `Branches`, which follows the player. Both stay.
 
 | Entry of a preset | Meaning | `Wind` |
 |---|---|---|
@@ -1104,7 +1104,7 @@ Leaves fall from trees near the players and sail away with the wind (#40). Effec
 | `intervalMin`, `intervalMax` | Seconds between two leaves of a tree at intensity 1 and near 0. A large crown drops more | 0.4, 6 |
 | `leaves`, `needles`, `bush` | Cloudlet for each kind of plant, `""` for nothing | own leaves |
 
-- **Shared code:** groups, choice of the trees, the list and the loops are in `core_placement`, see [Shared placement](#shared-placement). `fx_leaves` only brings what belongs to leaves: which plants, how many, the fog, and the particles.
+- **Shared code:** groups, choice of the trees, the list and the loops are in `core_placement`, see [Shared placement](#shared-placement). `fx_leafabscission` only brings what belongs to leaves: which plants, how many, the fog, and the particles.
 - **The server picks the trees,** every 2 seconds, so all players see the leaves on the same tree. The particles are local and not identical, which is fine. Every client gets the list, and then only what changes in it; the intensity in it moves in steps of 0.1.
 - **Around whom:** the normal players, see [Around whom](#around-whom). A Zeus and a remote-controlled unit only get leaves of their own when no normal player is connected.
 - **Groups:** players within the radius of each other share their trees. A tree stays for a random time between `lifeMin` and `lifeMax`, then another one takes over, which reads like single gusts. A tree is also dropped when it is destroyed, when no player is within `radiusMax`, or when the intensity goes down.
@@ -1112,15 +1112,15 @@ Leaves fall from trees near the players and sail away with the wind (#40). Effec
 - **Plants:** trees and bushes of the terrain (`nearestTerrainObjects`), not destroyed or hidden. Only a few random ones are looked at closely, so a forest costs no more than a field. Placed trees only through a module.
 - **Groups next to each other** never take trees from each other: the groups are formed the same way every time, and every tree belongs to the group whose first player is nearest.
 - **Kind of plant:** a class per model in `CfgStorm_Trees` (`kind`, and the crown box `center` and `size`), otherwise words in the model name (`pinus`, `fir` ... are needles; palms, cacti and dead trees drop nothing), otherwise leaves, a bush small leaves. Without a class, the crown is the upper part of the bounding box (about 60 to 80 % of the height, for a bush only 60 to 70 %, and 35 % of the width), and the leaves start in a box whose corners stay inside it. The classes for the models of the game come later from a config session in game, like the ACRE relays.
-- **Client:** a particle source in the crown of every listed tree within 400 m of the camera. All of them together drop at most 20 leaves per second; above that every interval is stretched by the same factor (see the particle limit). Gone at once when the tree is destroyed or leaves the list. The client setting `storm_fx_leaves_set_strength` makes fewer leaves, 0 % none.
+- **Client:** a particle source in the crown of every listed tree within 400 m of the camera. All of them together drop at most 20 leaves per second; above that every interval is stretched by the same factor (see the particle limit). Gone at once when the tree is destroyed or leaves the list. The client setting `storm_fx_leafabscission_set_strength` makes fewer leaves, 0 % none.
 
 ### Three ways to start it
 
-1. **Storm:** the storm forces it for its duration (slot `leaves`). Which storms do it is in the table under [Storms of the mod](#storms-of-the-mod).
-2. **Background:** the server setting `storm_fx_leaves_set_background`, off by default. Leaves fall whenever the wind is above `signalMin`, also without a storm.
-3. **One tree:** `storm_fx_leaves_fnc_addTree` (public, any machine) gives one tree leaves with a preset, intensity and duration, -1 until the mission ends. Such a tree doesn't wait for the wind. `storm_fx_leaves_fnc_removeTree` takes them away. The Eden module `storm_fx_leaves_Tree` uses a synchronised object or the nearest plant within 15 m; the Zeus modules `..._Tree_Few` (intensity 0.3) and `..._Tree_Many` (1) take the nearest plant until the mission ends. The module stays at the tree as a helper: when a Zeus deletes it, the leaves stop at once. Placing another one on the same tree takes the leaves away too. Scripts can pass a helper object of their own. A tree of a module drops leaves even if it is a palm.
+1. **Storm:** the storm forces it for its duration (slot `leafabscission`). Which storms do it is in the table under [Storms of the mod](#storms-of-the-mod).
+2. **Background:** the server setting `storm_fx_leafabscission_set_background`, off by default. Leaves fall whenever the wind is above `signalMin`, also without a storm.
+3. **One tree:** `storm_fx_leafabscission_fnc_addTree` (public, any machine) gives one tree leaves with a preset, intensity and duration, -1 until the mission ends. Such a tree doesn't wait for the wind. `storm_fx_leafabscission_fnc_removeTree` takes them away. The Eden module `storm_fx_leafabscission_Tree` uses a synchronised object or the nearest plant within 15 m; the Zeus modules `..._Tree_Few` (intensity 0.3) and `..._Tree_Many` (1) take the nearest plant until the mission ends. The module stays at the tree as a helper: when a Zeus deletes it, the leaves stop at once. Placing another one on the same tree takes the leaves away too. Scripts can pass a helper object of their own. A tree of a module drops leaves even if it is a palm.
 
-**Helper objects** (Zorn, 2026-12-29): while there is a Zeus, every tree that drops leaves has a helper with the storm icon, named "STORM: Leaves". For trees of the modules it is the module, for all others a plain logic of the server (`storm_fx_leaves_fnc_updateHelpers`). Every Zeus can see and delete it, also one that comes later (within 2 seconds). Deleting it stops the leaves of this tree for everyone at once. No storm and no background chooses the tree again until a storm ends or nothing wants leaves any more; a module or `addTree` can still use it. When the server ends a tree itself, it deletes the helper and the tree stays free.
+**Helper objects** (Zorn, 2026-12-29): while there is a Zeus, every tree that drops leaves has a helper with the storm icon, named "STORM: Leaf fall". For trees of the modules it is the module, for all others a plain logic of the server (`storm_fx_leafabscission_fnc_updateHelpers`). Every Zeus can see and delete it, also one that comes later (within 2 seconds). Deleting it stops the leaves of this tree for everyone at once. No storm and no background chooses the tree again until a storm ends or nothing wants leaves any more; a module or `addTree` can still use it. When the server ends a tree itself, it deletes the helper and the tree stays free.
 
 **Both layers at once** (see #41): the storm and the background don't add up. The one with more trees (intensity times `maxTrees`) picks the trees, see [Signals](#signals). A tree of a module counts once, with the stronger intensity. The end of a storm leaves the background and the modules alone: the loop on the server stops only when none of the three wants leaves.
 
@@ -1753,7 +1753,7 @@ Every effect declares three things. They are independent of each other.
 | Reach | Effects | What defines it |
 |---|---|---|
 | World | `weather`, `wind`, `fog` | One value for everyone. The server sets it, the game sends it to all machines |
-| Place | `leaves`, `lightning`, `fires`, `debris`, `blowing`, `plumes` | A placed event: the server picks time and place, every client shows it near its camera |
+| Place | `leafabscission`, `lightning`, `fires`, `debris`, `blowing`, `plumes` | A placed event: the server picks time and place, every client shows it near its camera |
 | Player | `particle`, `post`, `exposure`, `sound` | Follows the camera. Every client on its own, nothing is sent |
 | Unit | `blink`, `interference`, `ai_skill` | Changes what a unit can do, on the machine where the unit is local |
 
@@ -1791,7 +1791,7 @@ If a storm and a signal both want an effect, the stronger one counts and nothing
 | A background setting, without a storm | The one of the signal. A preset without a signal does nothing there |
 | Both | The one that wants more of it counts: intensity times the main entry of the preset, like `maxTrees`, `spots` or `irritation` |
 
-So a storm never makes an effect stronger than the wind allows, and a storm with little wind has few leaves. A single storm can leave the signal out: `leaves_signal = ""`.
+So a storm never makes an effect stronger than the wind allows, and a storm with little wind has few leaves. A single storm can leave the signal out: `leafabscission_signal = ""`.
 
 **In code:** `storm_core_fnc_getSignal` returns the value, `storm_core_fnc_getSignalIntensity` what it means for a preset, and `storm_core_fnc_getSource` picks the stronger one. `storm_core_signals` holds a name and its code, registered in preInit on every machine. Nothing is sent: the game already sends the wind, and effects that the server places follow the wind of the server.
 
@@ -1874,7 +1874,7 @@ There are two layers of addons, and the prefix says which one an addon belongs t
 | Layer | Prefix | What it is | Addons |
 |---|---|---|---|
 | Engines | `core_` | Shows or plays something, but knows no weather and has no presets of its own, only their base classes | `core`, `core_placement`, `core_sound`, `core_particle`, `core_post` |
-| Effects | `fx_` | Something a storm does. Uses the engines | `fx_weather`, `fx_wind`, `fx_fog`, `fx_lightning`, `fx_fires`, `fx_leaves`, `fx_debris`, `fx_blowing`, `fx_blink`, `fx_interference`, `fx_skill` |
+| Effects | `fx_` | Something a storm does. Uses the engines | `fx_weather`, `fx_wind`, `fx_fog`, `fx_lightning`, `fx_fires`, `fx_leafabscission`, `fx_debris`, `fx_blowing`, `fx_blink`, `fx_interference`, `fx_skill` |
 | The rest | none | | `main`, `presets`, `modules`, `dev` |
 
 - An `fx_` addon depends on `core_` addons, never on another `fx_` addon.

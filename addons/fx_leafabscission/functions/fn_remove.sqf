@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* onRemove of the effect "leaves", on the server: the storm no longer drives the trees. The background setting and the
+* onRemove of the effect "leafabscission", on the server: the storm no longer drives the trees. The background setting and the
 * modules go on; the loop stops by itself once nothing wants leaves any more.
 *
 * Arguments:
@@ -12,7 +12,7 @@
 * None
 *
 * Example:
-* ["leaves"] call storm_fx_leaves_fnc_remove
+* ["leafabscission"] call storm_fx_leafabscission_fnc_remove
 *
 * Public: No
 */

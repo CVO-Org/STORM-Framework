@@ -104,7 +104,7 @@ flowchart TD
 
 | `runOn` | The effect runs on | Effects |
 |---|---|---|
-| `server` | the server only | `weather`, `fog`, `lightning`, `debris`, `leaves`, `fires`, `blowing`, `plumes` |
+| `server` | the server only | `weather`, `fog`, `lightning`, `debris`, `leafabscission`, `fires`, `blowing`, `plumes` |
 | `client` | every machine with a player, as soon as the player unit exists | `particle`, `sound`, `post`, `exposure`, `blink`, `interference` |
 | `all` | every machine | `ai_skill`, for the AI that is local to it |
 
@@ -220,7 +220,7 @@ flowchart LR
         fx_fog["fx_fog<br/>fog"]
         fx_lightning["fx_lightning<br/>lightning"]
         fx_debris["fx_debris<br/>debris"]
-        fx_leaves["fx_leaves<br/>leaves"]
+        fx_leafabscission["fx_leafabscission<br/>leafabscission"]
         fx_fires["fx_fires<br/>fires"]
         fx_blowing["fx_blowing<br/>blowing: streamers<br/>plumes"]
     end
@@ -243,7 +243,7 @@ flowchart LR
     core -->|onApply, onUpdate, onRemove| client
     core -->|"onApply, onUpdate, onRemove<br/>of particle, sound, post, exposure"| engines
     core -->|onApply, onUpdate, onRemove| everywhere
-    fx_leaves -->|"its rule for a place,<br/>what to show"| placement
+    fx_leafabscission -->|"its rule for a place,<br/>what to show"| placement
     fx_fires -->|"its rule for a place,<br/>what to show"| placement
     fx_blowing -->|"its rule for a place,<br/>what to show"| placement
     fx_lightning -->|"around whom,<br/>groups"| placement

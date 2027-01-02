@@ -8,7 +8,8 @@
       2. An effect uses no other effect, and not presets.
       3. An engine uses no effect and not presets, and it has only base classes of effect presets.
       4. An effect and presets have every engine that they use in requiredAddons, and presets every effect.
-      5. No file of the repository has a name from before 0.6.6, when the engines were fx_ and some effects sfx_.
+      5. No file of the repository has a name from before 0.6.6, when the engines were fx_, some effects sfx_,
+         and fx_leafabscission was called leaves.
     Comments don't count for 2 to 4. Runs on GitHub too (.github\workflows\validate_addons.yml).
     Exit code 0 when everything fits, 1 otherwise.
 
@@ -75,7 +76,7 @@ foreach ($addon in $addons) {
 }
 
 # The brackets keep this file from finding itself. Sounds of the game are in a folder Sfx, they are no problem
-$old = '[s]fx_[a-z]|(?<![a-z])[f]x_(particle|sound|post)(?![a-z])|[S]FX [A-Z]'
+$old = '[s]fx_[a-z]|(?<![a-z])[f]x_(particle|sound|post|leaves)(?![a-z])|[S]FX [A-Z]'
 Push-Location $root
 try { $files = @(git -c core.quotepath=off ls-files --cached --others --exclude-standard) } finally { Pop-Location }
 if ($files.Count -eq 0) { throw "git lists no files in $root" }

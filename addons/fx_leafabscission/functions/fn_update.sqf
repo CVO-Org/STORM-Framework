@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* onUpdate of the effect "leaves", on the server: stores the intensity for the loop of the addon.
+* onUpdate of the effect "leafabscission", on the server: stores the intensity for the loop of the addon.
 *
 * Arguments:
 * 0: Slot ID <STRING>
@@ -13,7 +13,7 @@
 * None
 *
 * Example:
-* ["leaves", "storm_fx_leaves_Wind", 0.5] call storm_fx_leaves_fnc_update
+* ["leafabscission", "storm_fx_leafabscission_Wind", 0.5] call storm_fx_leafabscission_fnc_update
 *
 * Public: No
 */

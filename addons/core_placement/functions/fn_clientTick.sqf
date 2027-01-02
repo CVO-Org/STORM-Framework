@@ -13,7 +13,7 @@
 * None
 *
 * Example:
-* ["leaves"] call storm_core_placement_fnc_clientTick
+* ["leafabscission"] call storm_core_placement_fnc_clientTick
 *
 * Public: No
 */

@@ -121,7 +121,7 @@ private _fnc_toTrees = {
 // the trees of a client against those that the server sent
 private _fnc_compareTrees = {
     params ["_unit", "_name"];
-    private _sent = ((storm_core_placement_server getOrDefault ["leaves", createHashMap]) getOrDefault ["sent", []]) apply { getPosWorld (_x select 0) };
+    private _sent = ((storm_core_placement_server getOrDefault ["leafabscission", createHashMap]) getOrDefault ["sent", []]) apply { getPosWorld (_x select 0) };
     private _distance = round (_unit distance2D _site);
     (([_unit, "placement"] call _fnc_ask) param [5, []]) params [["_runs", false], ["_got", []]];
     private _nulls = { _x select 0 } count _got;
@@ -131,7 +131,7 @@ private _fnc_compareTrees = {
     ["N04", _runs && { (_got apply { _x select 2 }) isEqualTo [1, 1, 1] }, format ["%1 one particle source for each tree | %2", _name, _got apply { _x select 2 }]] call _fnc_check;
 };
 
-private _fnc_checkNoLeaves = {
+private _fnc_checkNoLeafabscission = {
     params ["_unit", "_name"];
     (([_unit, "placement"] call _fnc_ask) param [5, []]) params [["_runs", true], ["_got", [0]], ["_sources", -1]];
     ["N04", !_runs && { _got isEqualTo [] } && { _sources isEqualTo 0 },
@@ -307,21 +307,21 @@ private _fnc_checkSettings = {
 [_player1, "client 1"] call _fnc_checkSafe;
 private _start = getPosATL _player1;
 private _site = _start;
-private _trees = ([_site, TREE_RADIUS, TREES] call storm_fx_leaves_fnc_findTrees) apply { _x select 0 };
+private _trees = ([_site, TREE_RADIUS, TREES] call storm_fx_leafabscission_fnc_findTrees) apply { _x select 0 };
 if ( count _trees < TREES ) then {
     // not enough near the start: around a tree further away, with a safe place for the players
     {
         private _place = getPosATL (_x select 0);
-        _trees = ([_place, TREE_RADIUS, TREES] call storm_fx_leaves_fnc_findTrees) apply { _x select 0 };
+        _trees = ([_place, TREE_RADIUS, TREES] call storm_fx_leafabscission_fnc_findTrees) apply { _x select 0 };
         if ( count _trees isEqualTo TREES && { ([_place, SPOT_RADIUS] call mptest_fnc_findSpot) isNotEqualTo [] } ) exitWith { _site = _place };
         _trees = [];
-    } forEach ([_start, SEARCH_RADIUS, 10] call storm_fx_leaves_fnc_findTrees);
+    } forEach ([_start, SEARCH_RADIUS, 10] call storm_fx_leafabscission_fnc_findTrees);
 };
 private _hasTrees = count _trees isEqualTo TREES;
 if ( _hasTrees ) then {
     ["N04", "INFO", format ["2P trees | on %1, %2 m from the start", worldName, round (_start distance2D _site)]] call mptest_fnc_log;
     [_player1] call _fnc_toTrees;
-    { [_x, "storm_fx_leaves_Wind", 1] call storm_fx_leaves_fnc_addTree } forEach _trees;
+    { [_x, "storm_fx_leafabscission_Wind", 1] call storm_fx_leafabscission_fnc_addTree } forEach _trees;
 } else {
     ["N04", "INFO", format ["2P skipped | %1 has no safe place with %2 trees within %3 m", worldName, TREES, SEARCH_RADIUS]] call mptest_fnc_log;
 };
@@ -395,7 +395,7 @@ if ( isNull _player2 ) exitWith {
     ["mptest_fires"] call storm_fx_fires_fnc_remove;
     { [_x] call storm_fx_blowing_fnc_remove } forEach ["mptest_streamers", "mptest_plumes"];
     call _fnc_freeWind;
-    { [_x] call storm_fx_leaves_fnc_removeTree } forEach _trees;
+    { [_x] call storm_fx_leafabscission_fnc_removeTree } forEach _trees;
 };
 [_player2, "client 2"] call _fnc_checkSafe;
 [_player2, "N02", "client 2, a late joiner"] call _fnc_compare;
@@ -448,8 +448,8 @@ mptest_placementCount = 0;
 ["mptest_fires"] call storm_fx_fires_fnc_remove;
 { [_x] call storm_fx_blowing_fnc_remove } forEach ["mptest_streamers", "mptest_plumes"];
 call _fnc_freeWind;
-{ [_x] call storm_fx_leaves_fnc_removeTree } forEach _trees;
-private _ended = [{ [TYPE, "leaves", "fires", "streamers", "plumes"] findIf { _x in storm_core_placement_server } isEqualTo -1 }, 10] call _fnc_waitFor;
+{ [_x] call storm_fx_leafabscission_fnc_removeTree } forEach _trees;
+private _ended = [{ [TYPE, "leafabscission", "fires", "streamers", "plumes"] findIf { _x in storm_core_placement_server } isEqualTo -1 }, 10] call _fnc_waitFor;
 ["N03", _ended, format ["the loops of the server end | %1, left: %2", _ended, keys storm_core_placement_server]] call _fnc_check;
 uiSleep 3;
 (call mptest_fnc_placementClient) params ["_runs", "", "", "_shows"];
@@ -457,8 +457,8 @@ uiSleep 3;
 [_player1, "N03", "client 1"] call _fnc_checkNothing;
 [_player2, "N03", "client 2"] call _fnc_checkNothing;
 if ( _hasTrees ) then {
-    [_player1, "client 1"] call _fnc_checkNoLeaves;
-    [_player2, "client 2"] call _fnc_checkNoLeaves;
+    [_player1, "client 1"] call _fnc_checkNoLeafabscission;
+    [_player2, "client 2"] call _fnc_checkNoLeafabscission;
 };
 [_player1, "client 1"] call _fnc_checkNoFires;
 [_player2, "client 2"] call _fnc_checkNoFires;
@@ -474,7 +474,7 @@ private _player3 = [3, "N03"] call _fnc_join;
 [_player1, "client 1 at the end"] call _fnc_checkSafe;
 if ( isNull _player3 ) exitWith {};
 [_player3, "N03", "client 3, joined after the end", true] call _fnc_checkNothing;
-if ( _hasTrees ) then { [_player3, "client 3, joined after the end"] call _fnc_checkNoLeaves };
+if ( _hasTrees ) then { [_player3, "client 3, joined after the end"] call _fnc_checkNoLeafabscission };
 [_player3, "client 3, joined after the end"] call _fnc_checkNoFires;
 [_player3, "client 3, joined after the end"] call _fnc_checkNoSpots;
 [_player3, "client 3"] call _fnc_checkSafe;

@@ -34,9 +34,9 @@ private _fnc_bursts = {
     [_type in storm_core_placement_client, _data getOrDefault ["list", []], count (_data getOrDefault ["shown", createHashMap])]
 };
 private _fires = storm_core_placement_client getOrDefault ["fires", createHashMap];
-private _leaves = storm_core_placement_client getOrDefault ["leaves", createHashMap];
-private _sources = _leaves getOrDefault ["shown", createHashMap];
-private _trees = (_leaves getOrDefault ["list", []]) apply {
+private _leafabscission = storm_core_placement_client getOrDefault ["leafabscission", createHashMap];
+private _sources = _leafabscission getOrDefault ["shown", createHashMap];
+private _trees = (_leafabscission getOrDefault ["list", []]) apply {
     private _tree = _x select 0;
     private _shown = (_sources getOrDefault [[_tree] call storm_core_placement_fnc_getKey, []]) param [1, []];
     [isNull _tree, getPosWorld _tree, { !isNull (_x select 0) } count _shown]
@@ -49,7 +49,7 @@ private _trees = (_leaves getOrDefault ["list", []]) apply {
     mptest_placementShows,
     (missionNamespace getVariable ["storm_core_placement_received", createHashMap]) getOrDefault ["mptest_places", 0],
     [
-        "leaves" in storm_core_placement_client,
+        "leafabscission" in storm_core_placement_client,
         _trees,
         count allMissionObjects "#particlesource"
     ],

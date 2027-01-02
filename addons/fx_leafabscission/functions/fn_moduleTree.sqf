@@ -6,9 +6,9 @@
 /*
 * Author: Zorn
 * Function of the modules that give one tree falling leaves.
-* - Eden (storm_fx_leaves_Tree): on the server, when the module is activated. A synchronised object comes first,
+* - Eden (storm_fx_leafabscission_Tree): on the server, when the module is activated. A synchronised object comes first,
 *   otherwise the plant of the terrain nearest to the module. Intensity and duration come from the attributes.
-* - Zeus (storm_fx_leaves_Tree_Few, _Many): on the machine of the Zeus. The nearest plant gets the intensity of the
+* - Zeus (storm_fx_leafabscission_Tree_Few, _Many): on the machine of the Zeus. The nearest plant gets the intensity of the
 *   module until the mission ends. The module stays at the tree: when a Zeus deletes it, the leaves stop. If the plant
 *   already has leaves of a module, they are taken away together with both modules.
 *
@@ -21,7 +21,7 @@
 * None
 *
 * Example:
-* [_logic, [], true] call storm_fx_leaves_fnc_moduleTree
+* [_logic, [], true] call storm_fx_leafabscission_fnc_moduleTree
 *
 * Public: No
 */
