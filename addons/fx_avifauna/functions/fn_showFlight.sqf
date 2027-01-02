@@ -18,7 +18,7 @@
 *   sits),
 *   "speed" (metres per second of a bird that catches up) and "distance" (metres beyond which the birds are deleted).
 * - The setting "Visible birds" says which share of a flock is shown. Any share above 0 shows at least one bird.
-* - A flock that is too far away is not shown. storm_fx_avifauna_fnc_showTick looks again every second, also for a machine
+* - A flock that is further away than "drawDistance" of its species is not shown. storm_fx_avifauna_fnc_showTick looks again every second, also for a machine
 *   that joins while a flock flies.
 * - A new flight while the birds are in the air: they keep flying and turn to the new path. Those that are still in the
 *   plant come out at once.

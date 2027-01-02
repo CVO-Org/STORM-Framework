@@ -113,10 +113,11 @@ class CfgStorm_Avifauna {
         class Crow {
             // CfgNonAIVehicles class of one bird
             vehicle = QGVAR(Crow);
-            // The birds of a flock that flies, see storm_fx_avifauna_fnc_showFlight. Metres up to which a player sees them: a crow
-            // is a dot of two pixels at 200 m. Seconds between two birds that take off. Metres that a bird is beside the path
-            // of its flock, at least and at most. And how much faster than the flock a bird that is behind catches up
-            drawDistance = 400;
+            // The birds of a flock that flies, see storm_fx_avifauna_fnc_showFlight. Metres up to which a player sees them: on
+            // a screen of 1080 lines a crow is a dot of about 3 pixels at 400 m and of 1 to 2 at 800 m. Seconds between two
+            // birds that take off. Metres that a bird is beside the path of its flock, at least and at most. And how much
+            // faster than the flock a bird that is behind catches up
+            drawDistance = 800;
             lag = 0.25;
             spreadMin = 1;
             spreadMax = 4;
