@@ -35,3 +35,4 @@ class CfgPatches {
 #include "CfgFunctions.hpp"
 #include "XEH\CfgXEH.hpp"
 #include "CfgNonAIVehicles.hpp"
+#include "CfgStorm_Avifauna.hpp"

@@ -2,16 +2,135 @@
 <Project name="storm">
     <Package name="fx_avifauna">
         <Container name="CBA_Settings">
-            <Key ID="STR_storm_fx_avifauna_set_enable">
-                <English>Enable</English>
+            <Key ID="STR_storm_fx_avifauna_set_airMax">
+                <English>Flocks in the air at most</English>
+                <German>Schwärme in der Luft höchstens</German>
             </Key>
-            <Key ID="STR_storm_fx_avifauna_set_enable_desc">
-                <English>Will Enable the fx_avifauna System.</English>
+            <Key ID="STR_storm_fx_avifauna_set_airMax_desc">
+                <English>How many groups of crows fly near the same group of players at once. If more are disturbed, their trees just fall silent. Pairs always fly.</English>
+                <German>Wie viele Krähengruppen gleichzeitig nahe derselben Spielergruppe fliegen. Werden mehr aufgescheucht, verstummen deren Bäume nur. Paare fliegen immer.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_amount">
+                <English>Amount</English>
+                <German>Menge</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_amount_desc">
+                <English>How many flocks there are, and how often they arrive, move and cross the sky. It is multiplied with the value of the terrain: a forest has more crows than an island with few trees.</English>
+                <German>Wie viele Schwärme es gibt, und wie oft sie ankommen, umziehen und über den Himmel ziehen. Der Wert wird mit dem des Geländes malgenommen: Ein Wald hat mehr Krähen als eine Insel mit wenigen Bäumen.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_fallen">
+                <English>Crows over the fallen</English>
+                <German>Krähen über den Gefallenen</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_fallen_desc">
+                <English>Crows circle over a place with several dead, by day and some minutes after the last shot.</English>
+                <German>Krähen kreisen über einem Ort mit mehreren Toten, am Tag und einige Minuten nach dem letzten Schuss.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_flocksMax">
+                <English>Flocks at most</English>
+                <German>Schwärme höchstens</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_flocksMax_desc">
+                <English>How many flocks there are on the whole map at once, with players near them. If the players are spread over more places than that, every place gets fewer.</English>
+                <German>Wie viele Schwärme es auf der ganzen Karte gleichzeitig gibt, in deren Nähe Spieler sind. Sind die Spieler auf mehr Orte verteilt, bekommt jeder Ort weniger.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_mark">
+                <English>Mark players</English>
+                <German>Spieler markieren</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_mark_dead">
+                <English>Unconscious and dead players</English>
+                <German>Bewusstlose und tote Spieler</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_mark_desc">
+                <English>Crows circle over players who are down. It gives their position away, to friend and foe.</English>
+                <German>Krähen kreisen über Spielern, die am Boden liegen. Das verrät ihre Position, an Freund und Feind.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_mark_off">
+                <English>Off</English>
+                <German>Aus</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_mark_unconscious">
+                <English>Unconscious players</English>
+                <German>Bewusstlose Spieler</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_mode">
+                <English>Birds</English>
+                <German>Vögel</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_mode_desc">
+                <English>Flocks of crows sit in trees near the players, call, and fly away from shots, explosions, vehicles and storms. All players have the same flocks. A module of the mission or a script counts before this setting.</English>
+                <German>Krähenschwärme sitzen in Bäumen nahe der Spieler, rufen, und fliegen vor Schüssen, Explosionen, Fahrzeugen und Stürmen davon. Alle Spieler haben dieselben Schwärme. Ein Modul der Mission oder ein Skript zählt vor dieser Einstellung.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_mode_everywhere">
+                <English>On every terrain</English>
+                <German>Auf jedem Gelände</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_mode_off">
+                <English>Off</English>
+                <German>Aus</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_mode_terrain">
+                <English>As the terrain says</English>
+                <German>Wie es zum Gelände passt</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_people">
+                <English>Crows react to people</English>
+                <German>Krähen reagieren auf Menschen</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_people_desc">
+                <English>Uneasy: a flock calls more when someone comes close. Scolding: crows also remember who shot at them, call harshly and circle over that unit when it comes back. Both give positions away.</English>
+                <German>Unruhig: Ein Schwarm ruft mehr, wenn jemand nahe kommt. Schimpfen: Krähen merken sich außerdem, wer auf sie geschossen hat, rufen scharf und kreisen über dieser Einheit, wenn sie zurückkommt. Beides verrät Positionen.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_people_off">
+                <English>Off</English>
+                <German>Aus</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_people_scolding">
+                <English>Uneasy and scolding</English>
+                <German>Unruhig und schimpfend</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_people_uneasy">
+                <English>Uneasy</English>
+                <German>Unruhig</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_quietTime">
+                <English>Quiet time</English>
+                <German>Ruhezeit</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_quietTime_desc">
+                <English>How long the birds stay afraid, and so how long they stay away. At 100 % a flock comes back some minutes after a single shot, and half an hour or more after a firefight.</English>
+                <German>Wie lange die Vögel Angst haben, und damit wie lange sie wegbleiben. Bei 100 % kommt ein Schwarm einige Minuten nach einem einzelnen Schuss zurück, und eine halbe Stunde oder später nach einem Gefecht.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_sensitivity">
+                <English>Sensitivity</English>
+                <German>Empfindlichkeit</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_sensitivity_desc">
+                <English>From how far away shots, explosions, vehicles and aircraft frighten the birds, and how much. 0 %: only storms and modules drive birds away.</English>
+                <German>Aus welcher Entfernung Schüsse, Explosionen, Fahrzeuge und Flugzeuge die Vögel erschrecken, und wie stark. 0 %: Nur Stürme und Module vertreiben die Vögel.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_visible">
+                <English>Visible birds</English>
+                <German>Sichtbare Vögel</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_visible_desc">
+                <English>How many birds of each flock you see. Lower it if they cost too many frames. 0 % only leaves the calls.</English>
+                <German>Wie viele Vögel jedes Schwarms du siehst. Niedriger einstellen, wenn sie zu viele Bilder pro Sekunde kosten. Bei 0 % bleiben nur die Rufe.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_volume">
+                <English>Volume of the birds</English>
+                <German>Lautstärke der Vögel</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_set_volume_desc">
+                <English>How loud the calls and wings of the birds are. 0 % turns them off.</English>
+                <German>Wie laut die Rufe und Flügel der Vögel sind. 0 % schaltet sie aus.</German>
             </Key>
         </Container>
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_storm_fx_avifauna_set_cat_main">
-                <English>storm - Effects: Birds</English>
+                <English>storm - FX Birds</English>
+                <German>storm - FX Vögel</German>
             </Key>
         </Container>
     </Package>
