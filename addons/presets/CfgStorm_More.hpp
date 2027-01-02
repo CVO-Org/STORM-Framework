@@ -8,6 +8,8 @@
         scope = 2;
         displayName = CSTRING(DustHaze);
         description = CSTRING(DustHaze_desc);
+        // haze doesn't drive birds away: they only call less
+        avifauna_coef = 0.3;
 
         fog_viewDistance = 350;
         particles[] = {QEGVAR(presets,Dust_50), QEGVAR(presets,Dust_High), QEGVAR(presets,HeatShimmer)};
@@ -27,6 +29,8 @@
         scope = 2;
         displayName = CSTRING(Heatwave);
         description = CSTRING(Heatwave_desc);
+        // in the heat the birds only call less
+        avifauna_coef = 0.3;
 
         weather = QEGVAR(fx_weather,Heatwave);
         wind_speed = 1.5;
@@ -43,6 +47,8 @@
         scope = 2;
         displayName = CSTRING(GroundBlizzard);
         description = CSTRING(GroundBlizzard_desc);
+        // the snow drifts near the ground: most flocks go to their retreat, none leaves the area
+        avifauna_coef = 0.6;
 
         weather = QEGVAR(fx_weather,GroundBlizzard);
         wind_speed = 12;
@@ -64,6 +70,8 @@
         scope = 2;
         displayName = CSTRING(IceFog);
         description = CSTRING(IceFog_desc);
+        // fog doesn't drive birds away
+        avifauna = "";
 
         weather = QEGVAR(fx_weather,IceFog);
         wind_speed = 0;
@@ -127,6 +135,8 @@
         scope = 2;
         displayName = CSTRING(DenseFog);
         description = CSTRING(DenseFog_desc);
+        // fog doesn't drive birds away
+        avifauna = "";
 
         weather = QEGVAR(fx_weather,DenseFog);
         fog_viewDistance = 25;
@@ -172,6 +182,8 @@
         scope = 2;
         displayName = CSTRING(Monsoon);
         description = CSTRING(Monsoon_desc);
+        // heavy rain: most flocks go to their retreat, none leaves the area
+        avifauna_coef = 0.6;
 
         weather = QEGVAR(fx_weather,Monsoon);
         wind_speed = 2;
@@ -248,6 +260,8 @@
         scope = 2;
         displayName = CSTRING(MeteorShower);
         description = CSTRING(MeteorShower_desc);
+        // the birds feel what comes: they leave the area at the very beginning, before the sky shows anything
+        avifauna = QEGVAR(fx_avifauna,Premonition);
 
         weather = QEGVAR(fx_weather,ClearSky);
         wind_speed = 0;

@@ -560,6 +560,26 @@ autotest_helper_fnc_frightValue = {
         ["the storm is over: nothing is left of it", count storm_fx_avifauna_storms, 0] call autotest_fnc_checkEqual;
         ["and the flock comes back", [{ ((_this get "flight") param [0, ""]) isEqualTo "arrive" }, 10, _flock] call autotest_fnc_waitFor, _flock get "flight"] call autotest_fnc_check;
         isNil { [_flock] call storm_fx_avifauna_fnc_land };
+
+        // a storm with a premonition, like the meteor shower: the birds are gone before it shows
+        private _early = [];
+        isNil {
+            [_flock] call autotest_helper_fnc_frightReset;
+            ["avifaunaTest", "storm_fx_avifauna_Premonition", 0.005] call storm_fx_avifauna_fnc_apply;
+            _early pushBack ([_flock] call storm_fx_avifauna_fnc_getStorm);
+            ["avifaunaTest", "", 0.07] call storm_fx_avifauna_fnc_update;
+            _early pushBack ([_flock] call storm_fx_avifauna_fnc_getStorm);
+        };
+        ["with a premonition a flock still sits in the first moment, and is to leave the area at 7 % of the storm", _early, [0, 4]] call autotest_fnc_checkEqual;
+        ["so it flies off, out of the area and not to a retreat", [{ ((_this get "flight") param [0, ""]) isEqualTo "leave" }, 10, _flock] call autotest_fnc_waitFor, _flock get "flight"] call autotest_fnc_check;
+        ["the meteor shower of the mod has it, the dense fog leaves the birds alone", [
+            (["MeteorShower"] call storm_core_fnc_getStormSlots) getOrDefault ["avifauna", []],
+            "avifauna" in (["DenseFog"] call storm_core_fnc_getStormSlots)
+        ], [["avifauna", "storm_fx_avifauna_Premonition", 1], false]] call autotest_fnc_checkEqual;
+        isNil {
+            ["avifaunaTest"] call storm_fx_avifauna_fnc_remove;
+            [_flock] call autotest_helper_fnc_frightReset;
+        };
     }],
 
     ["Lightning, and what a player hears", {

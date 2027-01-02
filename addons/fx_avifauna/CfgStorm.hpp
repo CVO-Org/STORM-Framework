@@ -14,12 +14,12 @@ class CfgStorm_Effects {
         inEveryStorm = 1;
 
         class entries {
-            ENTRY_NUMBER(quietFrom,0,1,0.05,"");
+            ENTRY_NUMBER(quietFrom,0,1,0.01,"");
             ENTRY_NUMBER(quietRate,0,1,0.05,"");
-            ENTRY_NUMBER(retreatMin,0,1,0.05,"");
-            ENTRY_NUMBER(retreatMax,0,1,0.05,"");
-            ENTRY_NUMBER(leaveMin,0,1,0.05,"");
-            ENTRY_NUMBER(leaveMax,0,1,0.05,"");
+            ENTRY_NUMBER(retreatMin,0,1,0.01,"");
+            ENTRY_NUMBER(retreatMax,0,1,0.01,"");
+            ENTRY_NUMBER(leaveMin,0,1,0.01,"");
+            ENTRY_NUMBER(leaveMax,0,1,0.01,"");
             ENTRY_NUMBER(returnShare,0.1,1,0.05,"");
         };
     };
@@ -47,5 +47,19 @@ class CfgStorm_EffectPresets {
     // What every storm does that doesn't say otherwise
     class GVAR(Scare): GVAR(base) {
         scope = 2;
+    };
+
+    // A premonition: the birds feel what comes and leave the area at the very beginning of the storm, when nothing of it
+    // shows yet, one flock after the other while the storm is between 1 and 6 % of its way. With a build-up of 10 minutes to
+    // full intensity that is between its 6th and its 36th second. A storm that builds up within seconds sends them all off
+    // at once. They come back when the storm is over. For a warning of several minutes before a storm there is the module
+    // "Ominous flight of birds"
+    class GVAR(Premonition): GVAR(base) {
+        scope = 2;
+        quietFrom = 0;
+        retreatMin = 0.06;
+        retreatMax = 0.06;
+        leaveMin = 0.01;
+        leaveMax = 0.06;
     };
 };

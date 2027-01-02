@@ -141,6 +141,8 @@ class CfgStorms {
         scope = 2;
         displayName = CSTRING(CalmSnowfall);
         description = CSTRING(CalmSnowfall_desc);
+        // calm snow: the birds call less, and only a few flocks go to their retreat
+        avifauna_coef = 0.4;
 
         weather = QEGVAR(fx_weather,SnowStorm_Calm);
         wind_speed = 5;

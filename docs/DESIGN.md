@@ -1234,13 +1234,25 @@ The effect `avifauna` runs on the server and has `inEveryStorm = 1`: every storm
 
 The limits of a flock follow from its seed, so the flocks go one after the other while a storm builds up, with the wind, and come back slowly after it. A new flock in a storm that it would flee from is created gone. The storm changes nothing about how many flocks the players get.
 
+**Premonition** (Zorn, 2027-01-02): birds feel some things before they happen, as before an earthquake. The preset `storm_fx_avifauna_Premonition` has the limits `leaveMin = 0.01` and `leaveMax = 0.06` and no retreat: the flocks leave the area at the very beginning of the storm, one after the other, when nothing of it shows yet. For the players it is the first sign that something is coming. With the usual build-up of 10 minutes to full intensity they go between its 6th and its 36th second; the meteors of `MeteorShower` fall from the start, about once a minute at first. A storm that builds up within seconds sends all flocks off at once. The storm itself is not delayed, so the warning is never longer than the build-up allows. For a warning of several minutes before a storm there is the module "Ominous flight of birds".
+
+What the storms of the mod say (all others say nothing, so the birds flee from them):
+
+| Storm | Line | At full intensity |
+|---|---|---|
+| `CalmSnowfall` | `avifauna_coef = 0.4;` | The flocks call less, a few go to their retreat |
+| `DustHaze`, `Heatwave` | `avifauna_coef = 0.3;` | The flocks only call less |
+| `GroundBlizzard`, `Monsoon` | `avifauna_coef = 0.6;` | Most flocks go to their retreat, none leaves the area |
+| `DenseFog`, `IceFog` | `avifauna = "";` | The birds stay as they are |
+| `MeteorShower` | `avifauna = "storm_fx_avifauna_Premonition";` | All flocks are gone before the first impacts |
+
 ### Sounds
 
 22 sounds of crows and of wings in `addons/fx_avifauna/data`, all CC0, with their sources in `LICENSE.md` there. They are played in 3D with `playSound3D`, local to each machine.
 
 ### Testing
 
-The suites `avifauna` (settings, control chain, flocks around a player, memory, limits, calls) and `avifaunaFright` (points, levels, the way back, habits, the limit in the air, vehicles, the machine of the shooter, lightning, storm) of the autotest mission.
+The suites `avifauna` (settings, control chain, flocks around a player, memory, limits, calls) and `avifaunaFright` (points, levels, the way back, habits, the limit in the air, vehicles, the machine of the shooter, lightning, storm and premonition) of the autotest mission.
 
 ## Fires
 

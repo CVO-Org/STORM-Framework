@@ -21,7 +21,7 @@ class CfgPatches {
         requiredAddons[] = {
             QPVAR(core), QPVAR(core_particle), QPVAR(core_sound), QPVAR(core_post),
             QPVAR(fx_weather), QPVAR(fx_fog), QPVAR(fx_wind), QPVAR(fx_skill), QPVAR(fx_blink), QPVAR(fx_leafabscission),
-            QPVAR(fx_lightning), QPVAR(fx_debris), QPVAR(fx_fires), QPVAR(fx_blowing), QPVAR(fx_interference),
+            QPVAR(fx_lightning), QPVAR(fx_debris), QPVAR(fx_fires), QPVAR(fx_blowing), QPVAR(fx_interference), QPVAR(fx_avifauna),
             "cba_main"
         };
 
