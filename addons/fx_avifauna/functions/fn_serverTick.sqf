@@ -21,6 +21,9 @@
 * - It also ends the flights, lets a flock that fled come back when its home is calm again, looks for vehicles and aircraft
 *   near the flocks that a player is near, sends the flocks away that a storm is too strong for, and lets a calm flock move
 *   to another plant now and then.
+* - No new flock in a zone without birds, see storm_fx_avifauna_fnc_isBlocked. A flock that flies away for good is deleted
+*   when it is gone, see storm_fx_avifauna_fnc_deleteFlock.
+* - It keeps the helper objects for Zeus, see storm_fx_avifauna_fnc_updateHelpers.
 *
 * Arguments:
 * None
@@ -33,6 +36,9 @@
 *
 * Public: No
 */
+
+// also while the birds are off: a Zeus that comes later gets the modules that keep the flocks away
+[] call FUNC(updateHelpers);
 
 private _values = [] call FUNC(getValues);
 private _mode = _values get "mode";
@@ -72,6 +78,8 @@ private _calm = _config get "calm";
         if ( _time >= (_flight select 3) + (_flight select 4) ) then { [_flock] call FUNC(land) };
         continue
     };
+    // it flew away for good: the end of this run deletes it, and it doesn't come back before
+    if ( _flock get "isRemoved" ) then { continue };
 
     if ( (_flock get "mood") isEqualTo "uneasy" && { _time >= _flock get "timeMood" } ) then {
         _flock set ["mood", "calm"];
@@ -162,7 +170,7 @@ private _present = [];
     // storm_fx_avifauna_fnc_findPlaces, so it never makes a group have too many
     private _active = [];
     {
-        if ( (_y get "kind") isEqualTo _kind && { _y get "isNear" } && { !(_y get "isFixed") } ) then { _active pushBack [_y get "home", _x, NEVER + _x] };
+        if ( (_y get "kind") isEqualTo _kind && { _y get "isNear" } && { !(_y get "isFixed") } && { !(_y get "isRemoved") } ) then { _active pushBack [_y get "home", _x, NEVER + _x] };
     } forEach _record;
 
     {
@@ -171,8 +179,12 @@ private _present = [];
         if ( _data isEqualType 0 ) then {
             _present pushBack _data;
         } else {
-            // no new flock where it isn't calm
-            if ( count _present < _flocksMax && { ([_data select 0] call FUNC(getFright)) < _calm } ) then {
+            // no new flock where it isn't calm, and none in a zone without birds
+            if (
+                count _present < _flocksMax
+                && { ([_data select 0] call FUNC(getFright)) < _calm }
+                && { !([_data select 0] call FUNC(isBlocked)) }
+            ) then {
                 private _flock = [_kind, _plant, _data] call FUNC(addFlock);
                 // in a storm that it would flee from it is gone already, and comes when the storm is over. And some fly in by day
                 if ( ([_flock] call FUNC(getStorm)) > 0 || { _rate > 0 && { random 1 < _config get "arriveshare" } } ) then {
@@ -190,6 +202,11 @@ private _present = [];
     _flock set ["isNear", _x in _present];
     // a flock that left the area is only remembered
     private _isGone = (_flock get "level") isEqualTo 4 && { (_flock get "flight") isEqualTo [] };
+    // it flies away for good: the others see it until it is gone, and then nothing is left of it
+    if ( _flock get "isRemoved" ) then {
+        if ( _isGone ) then { [_flock] call FUNC(deleteFlock) };
+        continue
+    };
     if ( !_isGone && { _x in _present || { _flock get "isFixed" } } ) then {
         _flock set ["timeNear", _time];
         if ( !(_flock get "isPublic") && { !(_flock get "isHidden") } ) then { [_flock] call FUNC(publish) };
@@ -204,7 +221,7 @@ private _present = [];
             || { (_flock get "level") isEqualTo 0 && { _time - (_flock get "timeNear") > _config get "memory" } }
         };
         if ( _isForgotten || { _home isEqualType objNull && { isNull _home || { damage _home >= 1 } } } ) then {
-            _record deleteAt _x;
+            [_flock] call FUNC(deleteFlock);
         };
     };
 } forEach keys _record;

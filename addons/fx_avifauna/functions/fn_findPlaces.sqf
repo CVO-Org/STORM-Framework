@@ -9,6 +9,7 @@
 *   than distanceMin, only those are returned, with their id. So a group of players gets the flock back that sat there before,
 *   and a flock that is remembered never makes a group have too many.
 * - Otherwise plants that no flock lives or sits in, see storm_fx_avifauna_fnc_findPlants.
+* - Nothing in a zone without birds, see storm_fx_avifauna_fnc_isBlocked, and no flock that flies away for good.
 *
 * Arguments:
 * 0: Center <ARRAY>
@@ -41,11 +42,13 @@ private _taken = [];
         (_y get "kind") isEqualTo _kind
         && { !(_y get "isNear") }
         && { !(_y get "isFixed") }
+        && { !(_y get "isRemoved") }
         && { _home isEqualType objNull }
         && { !isNull _home }
         && { damage _home < 1 }
         && { _home distance2D _position <= _radius }
         && { _targets findIf { _x distance2D _home < _distanceMin } < 0 }
+        && { !([_y get "homePosition"] call FUNC(isBlocked)) }
     ) then {
         _remembered pushBack [_home, _x];
     };
@@ -53,4 +56,6 @@ private _taken = [];
 
 if ( _remembered isNotEqualTo [] ) exitWith { _remembered select [0, _count] };
 
-(_this call (GVAR(definition) get "findPlants")) select { !((_x select 0) in _taken) }
+(_this call (GVAR(definition) get "findPlants")) select {
+    !((_x select 0) in _taken) && { !([(_x select 1) select 0] call FUNC(isBlocked)) }
+}

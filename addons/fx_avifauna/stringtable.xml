@@ -191,5 +191,181 @@
                 <German>Ein Schwarm kommt zurück, wenn der Sturm unter diesem Anteil seiner Grenze liegt. So fliegt er an der Grenze nicht hin und her.</German>
             </Key>
         </Container>
+        <Container name="Helpers">
+            <Key ID="STR_storm_fx_avifauna_helper">
+                <English>STORM: Birds</English>
+                <German>STORM: Vögel</German>
+            </Key>
+        </Container>
+        <Container name="Modules">
+            <Key ID="STR_storm_fx_avifauna_module_Mission">
+                <English>Birds: in this mission</English>
+                <German>Vögel: in dieser Mission</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Mission_desc">
+                <English>Turns the birds on or off for this mission, and says how many flocks there are and how easily they are frightened. It counts before the settings of the server, and a script variable counts before it. Place it once.</English>
+                <German>Schaltet die Vögel für diese Mission ein oder aus und legt fest, wie viele Schwärme es gibt und wie leicht sie sich erschrecken. Es zählt vor den Einstellungen des Servers, eine Skriptvariable zählt vor dem Modul. Nur einmal setzen.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Remove">
+                <English>Birds: remove flocks</English>
+                <German>Vögel: Schwärme entfernen</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Remove_All_Away">
+                <English>Birds: drive all flocks away</English>
+                <German>Vögel: alle Schwärme vertreiben</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Remove_All_Instant">
+                <English>Birds: remove all flocks</English>
+                <German>Vögel: alle Schwärme entfernen</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Remove_Away">
+                <English>Birds: drive flocks away (300 m)</English>
+                <German>Vögel: Schwärme vertreiben (300 m)</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Remove_Instant">
+                <English>Birds: remove flocks (300 m)</English>
+                <German>Vögel: Schwärme entfernen (300 m)</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Remove_desc">
+                <English>Removes the flocks around the module or on the whole map, also those of bird trees. They fly away or are gone at once. Afterwards new flocks may come at once, after a time, or not while the module exists: that makes a place without birds. A bird tree that is set later still gets its flock. Synchronised triggers start it later. Without one, it starts with the mission.</English>
+                <German>Entfernt die Schwärme um das Modul oder auf der ganzen Karte, auch die von Vogelbäumen. Sie fliegen davon oder sind sofort weg. Danach dürfen neue Schwärme sofort kommen, nach einer Zeit, oder nicht, solange das Modul existiert: So entsteht ein Ort ohne Vögel. Ein Vogelbaum, der später gesetzt wird, bekommt trotzdem seinen Schwarm. Synchronisierte Auslöser starten es später. Ohne Auslöser geht es mit der Mission los.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Remove_stays">
+                <English>No new flocks come until this module is deleted.</English>
+                <German>Es kommen keine neuen Schwärme, bis dieses Modul gelöscht wird.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Scare">
+                <English>Birds: scare a tree</English>
+                <German>Vögel: Baum aufscheuchen</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Scare_desc">
+                <English>The nearest flock within 100 m of the module takes off and moves to a plant nearby. Flocks next to it may follow. Synchronised triggers start it later. Without one, it starts with the mission.</English>
+                <German>Der nächste Schwarm im Umkreis von 100 m um das Modul fliegt auf und zieht zu einer Pflanze in der Nähe. Schwärme daneben können folgen. Synchronisierte Auslöser starten es später. Ohne Auslöser geht es mit der Mission los.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Tree">
+                <English>Birds: tree</English>
+                <German>Vögel: Baum</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Tree_Group">
+                <English>Birds: tree, group</English>
+                <German>Vögel: Baum, Gruppe</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Tree_Group_Tame">
+                <English>Birds: tree, group used to noise</English>
+                <German>Vögel: Baum, Gruppe an Lärm gewöhnt</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Tree_Pair">
+                <English>Birds: tree, pair</English>
+                <German>Vögel: Baum, Paar</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Tree_Pair_Tame">
+                <English>Birds: tree, pair used to noise</English>
+                <German>Vögel: Baum, Paar an Lärm gewöhnt</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Tree_desc">
+                <English>Puts a flock of crows into one tree, whatever the setting 'Birds' says. Synchronise an object with the module, or place the module within 15 m of a tree of the terrain. With neither, the birds sit where the module is, for example on a tower, a wreck or a pole. Synchronised triggers start it later.</English>
+                <German>Setzt einen Krähenschwarm in einen Baum, egal was die Einstellung 'Vögel' sagt. Ein Objekt mit dem Modul synchronisieren oder das Modul bis 15 m an einen Baum der Karte setzen. Ohne beides sitzen die Vögel dort, wo das Modul ist, zum Beispiel auf einem Turm, einem Wrack oder einem Mast. Synchronisierte Auslöser starten es später.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_afterwards">
+                <English>Afterwards</English>
+                <German>Danach</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_afterwards_desc">
+                <English>Whether new flocks may come here by themselves afterwards. A bird tree can always be set.</English>
+                <German>Ob danach von selbst neue Schwärme hierher kommen dürfen. Ein Vogelbaum lässt sich immer setzen.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_afterwards_free">
+                <English>New flocks may come at once</English>
+                <German>Neue Schwärme dürfen sofort kommen</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_afterwards_module">
+                <English>No new flocks while the module exists</English>
+                <German>Keine neuen Schwärme, solange das Modul existiert</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_afterwards_time">
+                <English>No new flocks for a time</English>
+                <German>Eine Zeit lang keine neuen Schwärme</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_amount">
+                <English>Amount in percent</English>
+                <German>Menge in Prozent</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_amount_desc">
+                <English>How many flocks there are, from 0 to 200. It is multiplied with the value of the terrain: a forest has more crows than an island with few trees.</English>
+                <German>Wie viele Schwärme es gibt, von 0 bis 200. Der Wert wird mit dem des Geländes malgenommen: Ein Wald hat mehr Krähen als eine Insel mit wenigen Bäumen.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_kind">
+                <English>Flock</English>
+                <German>Schwarm</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_kind_desc">
+                <English>A group of crows, the taller the tree the more of them, or a pair.</English>
+                <German>Eine Gruppe Krähen, je höher der Baum, desto mehr, oder ein Paar.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_kind_group">
+                <English>Group</English>
+                <German>Gruppe</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_kind_pair">
+                <English>Pair</English>
+                <German>Paar</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_manner">
+                <English>The flocks</English>
+                <German>Die Schwärme</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_manner_away">
+                <English>Fly away</English>
+                <German>Fliegen davon</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_manner_desc">
+                <English>Fly away: they leave the area and are gone when they are far away. At once: they just disappear.</English>
+                <German>Fliegen davon: Sie verlassen die Gegend und sind weg, sobald sie weit entfernt sind. Sofort: Sie verschwinden einfach.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_manner_instant">
+                <English>Are gone at once</English>
+                <German>Sind sofort weg</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_mode_desc">
+                <English>Off, as it fits the terrain, or on every terrain: then a terrain without crows gets a few too.</English>
+                <German>Aus, wie es zum Gelände passt, oder auf jedem Gelände: Dann bekommt auch ein Gelände ohne Krähen ein paar.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_noFlock">
+                <English>There is no flock within 100 m.</English>
+                <German>Im Umkreis von 100 m ist kein Schwarm.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_radius">
+                <English>Radius in metres</English>
+                <German>Radius in Metern</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_radius_desc">
+                <English>The flocks within this distance of the module are removed. 0: on the whole map.</English>
+                <German>Die Schwärme in diesem Abstand um das Modul werden entfernt. 0: auf der ganzen Karte.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_sensitivity">
+                <English>Sensitivity in percent</English>
+                <German>Empfindlichkeit in Prozent</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_sensitivity_desc">
+                <English>From how far away shots, explosions, vehicles and aircraft frighten the birds, and how much, from 0 to 200.</English>
+                <German>Aus welcher Entfernung Schüsse, Explosionen, Fahrzeuge und Flugzeuge die Vögel erschrecken, und wie stark, von 0 bis 200.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_tame">
+                <English>Used to noise</English>
+                <German>An Lärm gewöhnt</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_tame_desc">
+                <English>For crows at an airfield or a base: they ignore vehicles, aircraft and shots far away for good. A shot nearby, a bullet that passes close and an explosion still frighten them.</English>
+                <German>Für Krähen an einem Flugplatz oder einer Basis: Sie beachten Fahrzeuge, Flugzeuge und entfernte Schüsse dauerhaft nicht. Ein Schuss in der Nähe, eine Kugel, die nah vorbeifliegt, und eine Explosion erschrecken sie trotzdem.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_time">
+                <English>Time</English>
+                <German>Zeit</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_time_desc">
+                <English>How long no new flocks come, for 'No new flocks for a time'.</English>
+                <German>Wie lange keine neuen Schwärme kommen, für 'Eine Zeit lang keine neuen Schwärme'.</German>
+            </Key>
+        </Container>
     </Package>
 </Project>

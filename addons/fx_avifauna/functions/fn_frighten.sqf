@@ -16,6 +16,8 @@
 *   explosion that makes it more afraid sends it away.
 * - A flock gets used to the causes of CfgStorm_Avifauna >> Habits: every time it takes off from one of them, that one counts less
 *   the next time, down to nothing. One of the "alarms" of the config ends that.
+* - A flock that is used to noise ("isTame", see storm_fx_avifauna_fnc_addTree) is used to all of them from the start, and no
+*   alarm ends that.
 *
 * Arguments:
 * 0: Flock, see storm_fx_avifauna_fnc_addFlock <HASHMAP>
@@ -38,12 +40,13 @@ private _config = [] call FUNC(getConfig);
 private _time = CBA_missionTime;
 
 private _habits = _flock get "habits";
-if ( _cause in (_config get "alarms") ) then {
+private _isTame = _flock get "isTame";
+if ( !_isTame && { _cause in (_config get "alarms") } ) then {
     _habits = createHashMap;
     _flock set ["habits", _habits];
 };
 private _limit = (_config get "habits") getOrDefault [_cause, 0];
-private _count = _habits getOrDefault [_cause, 0];
+private _count = [_habits getOrDefault [_cause, 0], _limit] select _isTame;
 if ( _limit > 0 ) then { _points = _points * (1 - (_count min _limit) / _limit) };
 if ( _points <= 0 ) exitWith { 0 };
 

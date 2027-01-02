@@ -59,8 +59,8 @@ if ( isNil "_cause" ) then { _cause = _from };
 // the way away from the cause. Right on top of it, any way
 private _away = [_cause getDir _from, random 360] select (_cause distance2D _from < 1);
 
-// a plant of the kind in a ring around the flock, on the side away from the cause, in which no other flock sits or lives:
-// [plant, [perch ASL, height]] or []
+// a plant of the kind in a ring around the flock, on the side away from the cause, in which no other flock sits or lives,
+// and which is in no zone without birds: [plant, [perch ASL, height]] or []
 private _fnc_findPlant = {
     params ["_distanceMin", "_distanceMax"];
     private _taken = [];
@@ -70,7 +70,7 @@ private _fnc_findPlant = {
     for "_try" from 1 to TRIES do {
         private _center = _from getPos [_distanceMin + random (_distanceMax - _distanceMin), _away - SPREAD + random (2 * SPREAD)];
         _found = [_center, ((_distanceMax - _distanceMin) / 4) max PLANT_RADIUS, 1, _request] call (GVAR(definition) get "findPlants");
-        _found = _found select { !((_x select 0) in _taken) };
+        _found = _found select { !((_x select 0) in _taken) && { !([(_x select 1) select 0] call FUNC(isBlocked)) } };
         if ( _found isNotEqualTo [] ) exitWith {};
     };
     _found param [0, []]
@@ -125,12 +125,17 @@ if ( _level isEqualTo 5 ) then {
 if ( _pattern isEqualTo "" && { _level isEqualTo 5 } ) exitWith { [] };
 
 if ( _level isEqualTo 3 ) then {
-    // the retreat of the area around its home, if there is one and the flock isn't in it already
+    // the retreat of the area around its home, if there is one, the flock isn't in it already, and it is in no zone without birds
     private _size = _config get "cellsize";
     private _homePosition = _flock get "homePosition";
     private _key = [floor ((_homePosition select 0) / _size), floor ((_homePosition select 1) / _size)];
     private _found = GVAR(retreats) getOrDefault [_key, []];
-    if ( _found isNotEqualTo [] && { isNull (_found select 0) || { damage (_found select 0) >= 1 } || { (_found select 0) isEqualTo _place } } ) then { _found = [] };
+    if ( _found isNotEqualTo [] && {
+        isNull (_found select 0)
+        || { damage (_found select 0) >= 1 }
+        || { (_found select 0) isEqualTo _place }
+        || { [(_found select 1) select 0] call FUNC(isBlocked) }
+    } ) then { _found = [] };
     if ( _found isEqualTo [] ) then {
         _found = [_kind get "retreatmin", _kind get "retreatmax"] call _fnc_findPlant;
         if ( _found isNotEqualTo [] ) then { GVAR(retreats) set [_key, _found] };

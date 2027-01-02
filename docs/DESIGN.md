@@ -1159,9 +1159,9 @@ Leaves fall from trees near the players and sail away with the wind (#40). Playe
 
 ## Birds
 
-Flocks of crows sit in the plants near the players, call, and flee from noise and from storms (#267). Addon `fx_avifauna`; avifauna is the word for the birds of a region. Like the leaf fall it is there without a storm, and a storm is only one of the things that drive the birds away. This section says what is built. Visible birds, the modules, the crows over the fallen, the reaction to people and the following flock come with later steps of 0.6.7.
+Flocks of crows sit in the plants near the players, call, and flee from noise and from storms (#267). Addon `fx_avifauna`; avifauna is the word for the birds of a region. Like the leaf fall it is there without a storm, and a storm is only one of the things that drive the birds away. This section says what is built. Visible birds, the crows over the fallen, the reaction to people, the following flock and the ominous flight come with later steps of 0.6.7.
 
-**Who turns them on.** The birds are off by default. Each of the three values "Birds" (off, as the terrain says, on every terrain), "Amount" and "Sensitivity" comes from the first of these that has one: a script variable on the server (`storm_fx_avifauna_mode`, `_amount`, `_sensitivity`), the module of the mission (`storm_fx_avifauna_module`), the CBA setting of the server. So a script, a mission maker or a server admin can turn them on, also in a game mode without access to the mission file.
+**Who turns them on.** The birds are off by default. Each of the three values "Birds" (off, as the terrain says, on every terrain), "Amount" and "Sensitivity" comes from the first of these that has one: a script variable on the server (`storm_fx_avifauna_mode`, `_amount`, `_sensitivity`), the module of the mission (`storm_fx_avifauna_Mission` in Eden, which fills `storm_fx_avifauna_module`), the CBA setting of the server. So a script, a mission maker or a server admin can turn them on, also in a game mode without access to the mission file.
 
 | Setting | Who | Meaning | Default |
 |---|---|---|---|
@@ -1250,13 +1250,33 @@ What the storms of the mod say (all others say nothing, so the birds flee from t
 | `DenseFog`, `IceFog` | `avifauna = "";` | The birds stay as they are |
 | `MeteorShower`, `Armageddon`, `AshRain` | `avifauna = "storm_fx_avifauna_Premonition";` | All flocks are gone before the first impacts or the first ash |
 
+### Modules and script functions
+
+The modules are in the category of the storm module. A Zeus module has no attributes, so there are variants of it, as for the leaf fall. Every module only calls a script function, and those can be called on any machine: the server does the work.
+
+| What | Eden | Zeus | Script |
+|---|---|---|---|
+| Birds in this mission | `storm_fx_avifauna_Mission`: "Birds", and "Amount" and "Sensitivity" in percent, 0 to 200. Once per mission, the last one counts | | `storm_fx_avifauna_mode`, `_amount`, `_sensitivity` on the server |
+| Bird tree | `..._Tree`: group or pair, "Used to noise" | `..._Tree_Group`, `..._Tree_Pair`, and each as `..._Tame` | `storm_fx_avifauna_fnc_addTree`, `..._fnc_removeTree` |
+| Scare a tree | `..._Scare`, also with a repeatable trigger | `..._Scare_Zeus`, gone after use | `..._fnc_scare` |
+| Remove flocks | `..._Remove`: radius (0 is the whole map), fly away or gone at once, and what happens afterwards | `..._Remove_Away` and `..._Remove_Instant` (300 m), `..._Remove_All_Away`, `..._Remove_All_Instant` | `..._fnc_removeFlocks` |
+
+- **Bird tree:** a synchronised object comes first, then the nearest standing plant of the kind within 15 m, then the place of the module itself: crows on a tower, a wreck or a pole. A place is as tall as it is above the ground, and the number of birds follows the height. The flock is fixed (`isFixed`): it is there whatever "Birds" says, doesn't move by itself, isn't forgotten and doesn't count for the limits. It still flees from noise and storms and comes back, and it goes when its tree or object is destroyed. A home has one flock: setting it again replaces the first, and a Zeus who places a module onto a bird tree takes the flock away. Two places within 3 m are the same (`PLACE_RADIUS`).
+- **Used to noise** (`isTame`): for crows at an airfield or a base. The flock is used to everything of `Habits` from the start (vehicles, aircraft, shots far away), and no alarm ends that. A shot nearby, a bullet, an explosion, lightning, an earthquake and a neighbour that takes off frighten it as usual.
+- **Scare:** the nearest flock within 100 m that sits or circles over its plant takes off and lands in a plant nearby, away from the place, and neighbours may follow. It works whatever "Sensitivity" says and also for a flock that is used to noise. The flock gets the fright of level 2, so it stays away for some minutes.
+- **Remove:** every flock goes whose home or whose place right now is within the radius, also a bird tree. "Fly away" is the flight out of the area, and the flock is deleted when it is gone (`isRemoved`). A flock that no machine knows goes at once.
+- **Zones without birds** (`storm_fx_avifauna_zones`, `storm_fx_avifauna_fnc_isBlocked`): after "Remove" new flocks may come at once, after a time, or not while the module exists. In a zone the server puts no flock of its own, and no flock flees to a plant or a retreat in it. A bird tree can still be set there. The Zeus modules always make a zone that lasts as long as the module: a Zeus who wants birds back deletes it. Every Zeus can do that, also one who comes later.
+- **At the start of a mission:** the modules for a bird tree and for scaring wait until the mission runs. "Remove" acts at once. So a "Remove" module without a trigger never takes a bird tree of Eden away, and one that a trigger starts later does.
+- **Helper objects:** as for the [leaf fall](#leaf-fall). While there is a Zeus, every bird tree of a module or a script has a helper named "STORM: Birds": the module itself, or a plain logic of the server (`storm_fx_avifauna_fnc_updateHelpers`). Every Zeus can see and delete it. Deleting it takes the flock away at once, and for 10 minutes the server puts no flock of its own within 2 m of where the birds sat (`HELPER_BLOCK`, `HELPER_RADIUS`). A flock that the server places around the players has no helper.
+- The modules show the animal icon of the game until the birds have their own.
+
 ### Sounds
 
 22 sounds of crows and of wings in `addons/fx_avifauna/data`, all CC0, with their sources in `LICENSE.md` there. They are played in 3D with `playSound3D`, local to each machine.
 
 ### Testing
 
-The suites `avifauna` (settings, control chain, flocks around a player, memory, limits, calls) and `avifaunaFright` (points, levels, the way back, habits, the limit in the air, vehicles, the machine of the shooter, lightning, storm and premonition, earthquake) of the autotest mission.
+The suites `avifauna` (settings, control chain, flocks around a player, memory, limits, calls) and `avifaunaFright` (points, levels, the way back, habits, the limit in the air, vehicles, the machine of the shooter, lightning, storm and premonition, earthquake) and `avifaunaModules` (bird tree, used to noise, scaring, removing, zones, the module of the mission, helpers for Zeus) of the autotest mission. The functions of the modules are called by hand there: what Eden and Zeus show of them is nothing a test can tell.
 
 ## Fires
 

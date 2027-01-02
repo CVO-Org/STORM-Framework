@@ -16,7 +16,10 @@
 *   "revision" (goes up with every value that is sent), "isPublic" (the other machines know it),
 *   "isHidden" (it flies without being shown, because too many flocks are in the air),
 *   "isNear" (a player was near it in the last run of the server),
-*   "isFixed" (set by a module or a script: it doesn't count for the limits), "timeNear" (when a player was near last).
+*   "isFixed" (set by a module or a script: it doesn't count for the limits), "timeNear" (when a player was near last),
+*   "isTame" (used to noise: vehicles, aircraft and far shots never frighten it, see storm_fx_avifauna_fnc_frighten),
+*   "isRemoved" (it flies away for good, and is deleted when it is gone, see storm_fx_avifauna_fnc_deleteFlock),
+*   "helpers" (the module or the object of a script that it goes with when that is deleted, in an array, or empty).
 * - The number of birds follows the height of what they sit on, between countMin and countMax of the kind.
 *
 * Arguments:
@@ -72,7 +75,10 @@ private _flock = createHashMapFromArray [
     ["isNear",       false],
     ["isHidden",     false],
     ["isFixed",      _isFixed],
-    ["timeNear",     CBA_missionTime]
+    ["timeNear",     CBA_missionTime],
+    ["isTame",       false],
+    ["isRemoved",    false],
+    ["helpers",      []]
 ];
 GVAR(record) set [_id, _flock];
 

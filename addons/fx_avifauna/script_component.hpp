@@ -48,3 +48,13 @@
 #define MODE_OFF 0
 #define MODE_TERRAIN 1
 #define MODE_EVERYWHERE 2
+
+// Metres around a place in which the nearest flock is scared, see storm_fx_avifauna_fnc_scare
+#define SCARE_RADIUS 100
+// A Zeus deleted the helper of a flock: for this many seconds the server puts no flock of its own within this many metres of
+// where the birds sat, which is that plant
+#define HELPER_BLOCK 600
+#define HELPER_RADIUS 2
+// Two homes that are positions are the same place within this many metres: a Zeus who places a module onto another one
+// means the same flock
+#define PLACE_RADIUS 3
