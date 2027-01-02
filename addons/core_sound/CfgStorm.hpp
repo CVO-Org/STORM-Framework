@@ -82,13 +82,4 @@ class CfgStorm_EffectPresets {
         // seconds between two starts. The sounds have to be longer by the time they fade
         interval = 15;
     };
-
-
-    // hailstones that patter down everywhere around the player. The single large ones are in fx_debris
-    class GVAR(AmbienceHail): GVAR(base) {
-        scope = 2;
-        type = "ambience";
-        sounds[] = {QGVAR(AmbienceHail1), QGVAR(AmbienceHail2), QGVAR(AmbienceHail3)};
-        volume = 1.8;
-    };
 };

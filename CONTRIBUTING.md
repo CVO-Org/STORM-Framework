@@ -20,6 +20,7 @@ Use the issue templates (Bug Report / Feature Request). For bugs, the mod versio
 - `hemtt check` - lint and validate
 - `hemtt launch` - build and start Arma 3 with the test mission
 - New addons: `tools\new-addon.bat`
+- Names of addons: `core_` for an engine, `fx_` for an effect, see [Names](docs/DESIGN.md#names). `tools\check-addons.ps1` checks them, and that no effect needs another one
 
 ## Code style
 - 4 spaces, no tabs, CRLF line endings (see `.editorconfig`).

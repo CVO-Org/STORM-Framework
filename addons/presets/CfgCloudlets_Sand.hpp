@@ -3,34 +3,8 @@
     // the player, so a few hundred of each are enough. All vectors are {x, up, y}.
     // Lamps light up a particle as a whole, but not the fog. So the classes for the night are smaller, darker and fainter.
 
-    class GVAR(Sand_base): GVAR(base) {
-        // Picture 8 of this row is soft and has no shape of its own, picture 13 is a torn patch of dust.
-        // animationSpeed jumps to the last one of particleFSFrameCount
-        particleShape = "\A3\data_f\ParticleEffects\Universal\Universal";
-        particleType = "Billboard";
-        particleFSNtieth = 16;
-        particleFSIndex = 12;
-        particleFSFrameCount = 8;
-        particleFSLoop = 0;
-        animationSpeed[] = {1000};
-
-        position[] = {0, 0, 0};
-        moveVelocity[] = {0, 0, 0};
-        circleRadius = 0;
-        circleVelocity[] = {0, 0, 0};
-        angleVar = 360;
-        rotationVelocity = 1;
-        rotationVelocityVar = 20;
-
-        // they start at rest, then the wind takes them along
-        weight = 1.28;
-        volume = 1;
-        rubbing = 0.5;
-        destroyOnWaterSurface = 1;
-    };
-
     // Haze: even and without visible shapes. Gives depth, and a cone of light at lamps
-    class GVAR(SandHaze): GVAR(Sand_base) {
+    class GVAR(SandHaze): EGVAR(core_particle,Cloud_base) {
         lifeTime = 6;
         lifeTimeVar = 2;
         position[] = {0, 2.5, 0};
@@ -51,7 +25,7 @@
     };
 
     // Veils of sand close to the ground
-    class GVAR(SandLow): GVAR(Sand_base) {
+    class GVAR(SandLow): EGVAR(core_particle,Cloud_base) {
         particleShape = "\A3\data_f\ParticleEffects\Universal\smoke";
         particleFSNtieth = 1;
         particleFSIndex = 0;
@@ -82,7 +56,7 @@
     };
 
     // Grains close to the eyes, every one is a particle of its own. Several in one picture look like a swarm of insects
-    class GVAR(SandGrains): GVAR(Sand_base) {
+    class GVAR(SandGrains): EGVAR(core_particle,Cloud_base) {
         particleFSIndex = 13;
         particleFSFrameCount = 2;
         lifeTime = 1.5;

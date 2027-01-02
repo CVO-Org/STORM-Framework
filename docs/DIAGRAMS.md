@@ -200,12 +200,18 @@ flowchart LR
 
     subgraph coreBox["The framework"]
         core["core<br/>public functions, checks, state,<br/>events, loop, clean-up"]
-        placement["core_placement<br/>places around the players:<br/>groups, choice, list, showing"]
         main["main<br/>macros, version, shared texts"]
     end
 
+    subgraph engines["Engines: they show or play something"]
+        placement["core_placement<br/>places around the players:<br/>groups, choice, list, showing"]
+        core_particle["core_particle<br/>particle"]
+        core_sound["core_sound<br/>sound"]
+        core_post["core_post<br/>post, exposure"]
+    end
+
     subgraph data["Config"]
-        presets["presets<br/>the storms of the mod<br/>CfgStorms"]
+        presets["presets<br/>the storms of the mod, and<br/>particles, looks and the hail<br/>for the engines"]
     end
 
     subgraph server["Effects on the server"]
@@ -220,9 +226,6 @@ flowchart LR
     end
 
     subgraph client["Effects on every client"]
-        core_particle["core_particle<br/>particle"]
-        core_sound["core_sound<br/>sound"]
-        core_post["core_post<br/>post, exposure"]
         fx_blink["fx_blink<br/>blink"]
         fx_interference["fx_interference<br/>interference"]
     end
@@ -235,8 +238,10 @@ flowchart LR
     dev -->|the same| core
     mission -->|the same| core
     presets -.->|storms| core
+    presets -.->|effect presets| engines
     core -->|onApply, onUpdate, onRemove| server
     core -->|onApply, onUpdate, onRemove| client
+    core -->|"onApply, onUpdate, onRemove<br/>of particle, sound, post, exposure"| engines
     core -->|onApply, onUpdate, onRemove| everywhere
     fx_leaves -->|"its rule for a place,<br/>what to show"| placement
     fx_fires -->|"its rule for a place,<br/>what to show"| placement
@@ -244,7 +249,9 @@ flowchart LR
     fx_lightning -->|"around whom,<br/>groups"| placement
     fx_debris -->|"around whom,<br/>groups"| placement
     fx_fog -->|"who counts as a player"| placement
-    fx_wind -->|"its sounds for storms"| core_sound
+    fx_wind -->|"base class of its sounds,<br/>how much a building shields"| core_sound
+    fx_blowing -->|"base classes, amount"| core_particle
+    fx_lightning -->|"flash in the fog"| core_post
     server -.->|"own events: what every player sees"| client
 ```
 
@@ -252,9 +259,9 @@ flowchart LR
 - A storm skips the effects that are not loaded, with a line in the log. `presets` needs the add-ons of the effects its storms use, and the effects with a Zeus module need `modules`.
 - `core_placement` knows no effect by name either. An effect registers a type with its rule for a place and what to show there. The server then picks the places and sends the changes of the list, and every client shows those near its camera. The leaves, the fires, the streamers and the plumes use all of this. Lightning and debris are single events, so they only ask it around whom they come down, and who can be harmed. The fog only asks who counts as a player.
 - The effects on the server that players have to see send their own events: `storm_fx_lightning_show`, `storm_fx_debris_show`, and the events of `fx_weather` and `fx_wind` named in part 5.
-- `fx_wind` is the only effect that needs another one: `core_sound` plays its sounds. That ends when `core_sound` becomes an engine (#250).
+- The prefix says what an add-on is: `core_` is an engine, `fx_` an effect, see [Names](DESIGN.md#names). An effect uses engines, never another effect and never `presets`. An engine knows no effect and no preset by name. `tools\check-addons.ps1` checks this.
+- `core_particle`, `core_sound` and `core_post` are effects for `core` as well: a storm names their presets in `particles[]`, `sounds[]`, `postProcessing` and `exposure`. They run on every client. They have only base classes, the presets are in `presets`, `fx_wind` and the missions.
 - `dev` holds the preset editor and the feedback scenario (#246). Before that, they were the add-ons `editor` and `feedback`.
-- The plan to rename the add-ons by what they are (`core_` for engines, `fx_` for effects) is in [DESIGN.md](DESIGN.md). This picture shows the names of today.
 
 ## 8. Where the data is kept
 

@@ -67,7 +67,7 @@ Open `addons\storms\CfgStorms.hpp`. A storm is made of parts, called effect pres
 Good to know:
 - **Start small.** Change one value, check, look at it in the game, then change the next one.
 - **You can leave out values.** Then the value of the base class counts, the one after the `:`.
-- **You can use the parts of STORM.** The Config Viewer of the game shows all of them with their full names, under `CfgStorm_EffectPresets`: in the editor, open **Tools > Config Viewer**. They are also in the files `CfgStorm*.hpp` in the [addons of STORM](https://github.com/CVO-Org/STORM-Framework/tree/main/addons), but with short names: `GVAR(Snow)` in the addon `core_particle` is `storm_presets_Snow`. The pattern is `storm_<addon>_<name>`.
+- **You can use the parts of STORM.** The Config Viewer of the game shows all of them with their full names, under `CfgStorm_EffectPresets`: in the editor, open **Tools > Config Viewer**. They are also in the [addons of STORM](https://github.com/CVO-Org/STORM-Framework/tree/main/addons), but with short names: particles, colours and most sounds in the folder `effects` of `presets`, the others in the files `CfgStorm*.hpp` of their effect. `GVAR(Snow)` in the addon `presets` is `storm_presets_Snow`. The pattern is `storm_<addon>_<name>`.
 - **Intensity:** all values are those of the full storm. At half intensity, the storm is half way between the normal weather and your values.
 
 ### Add a second storm
@@ -80,7 +80,7 @@ A modifier changes a few things of a storm, for example its colour or how far yo
 1. In `CfgStorms.hpp`, look at the class `Light` in `class modifiers`. Copy it and give the copy a new class name, a new `displayName` and a new `description`.
 2. Write only the lines that should be different from the storm.
 
-You can also add a modifier to a storm of STORM: write `class Sandstorm { class modifiers { ... }; };` next to your storm, and add `"storm_presets"` to `requiredAddons[]` in `config.cpp`.
+You can also add a modifier to a storm of STORM: write `class Sandstorm { class modifiers { ... }; };` next to your storm. It needs `"storm_presets"` in `requiredAddons[]` in `config.cpp`, which is already there.
 
 ### Add your own sound
 1. Save it as `.ogg` with one channel (mono), for example with [Audacity](https://www.audacityteam.org/), in `addons\storms\data`.

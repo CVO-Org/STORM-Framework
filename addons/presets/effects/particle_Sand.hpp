@@ -1,10 +1,10 @@
-    // Moving sand, made for the modifier Drift of Sandstorm. Included at the end of CfgStorm_EffectPresets. It has the own
-    // clouds of CfgStorm_Own.hpp instead of SandHaze and SandLow now; these two stay for missions. The denser clouds that fly with the wind
+    // Moving sand, made for the modifier Drift of Sandstorm. Included in CfgStorm_EffectPresets. It has the own
+    // clouds of particle_Own.hpp instead of SandHaze and SandLow now; these two stay for missions. The denser clouds that fly with the wind
     // are the plumes of fx_blowing
     // Live particles of all of them at full intensity: about 1,900 by day, 2,100 at night
 
     // even haze around the player: 500, at night 1,250
-    class GVAR(SandHaze): GVAR(base) {
+    class GVAR(SandHaze): EGVAR(core_particle,base) {
         scope = 2;
         cloudlet = QGVAR(SandHaze);
         cloudletNight = QGVAR(SandHaze_Night);
@@ -17,7 +17,7 @@
     };
 
     // wider veils between them: 600
-    class GVAR(SandLow): GVAR(base) {
+    class GVAR(SandLow): EGVAR(core_particle,base) {
         scope = 2;
         cloudlet = QGVAR(SandLow);
         cloudletNight = QGVAR(SandLow_Night);
@@ -33,7 +33,7 @@
     };
 
     // single grains close to the eyes: 750
-    class GVAR(SandGrains): GVAR(base) {
+    class GVAR(SandGrains): EGVAR(core_particle,base) {
         scope = 2;
         cloudlet = QGVAR(SandGrains);
         cloudletInside = QGVAR(SandGrains_Inside);

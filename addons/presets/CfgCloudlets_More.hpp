@@ -1,4 +1,4 @@
-    // Included at the end of CfgCloudlets, for the presets in CfgStorm_More.hpp
+    // Included at the end of CfgCloudlets, for the presets in effects\particle_More.hpp
 
     // Ash: grey flakes that sink slower than snow
     class GVAR(Ash): GVAR(Snow) {
@@ -42,7 +42,7 @@
 
 
     // Embers: the sparks of a fire in the game, but alive for longer and carried by the wind
-    class GVAR(Embers): GVAR(base) {
+    class GVAR(Embers): EGVAR(core_particle,base) {
         particleShape = "\A3\data_f\ParticleEffects\Universal\Universal";
         particleType = "Billboard";
         particleFSNtieth = 16;
@@ -181,7 +181,7 @@
 
     // Rain that splashes on the ground: the crown of water in the sheet of the game, the 15th picture in row 12. It stands still,
     // because the picture shows the splash already
-    class GVAR(RainSplash): GVAR(base) {
+    class GVAR(RainSplash): EGVAR(core_particle,base) {
         particleShape = "\A3\data_f\ParticleEffects\Universal\Universal";
         particleType = "Billboard";
         particleFSNtieth = 16;
@@ -214,7 +214,7 @@
 
 
     // Tiny ice crystals that hang in very cold air and flash when they turn. A negative alpha makes them glow
-    class GVAR(IceCrystals): GVAR(base) {
+    class GVAR(IceCrystals): EGVAR(core_particle,base) {
         particleShape = "\A3\data_f\ParticleEffects\Universal\Universal";
         particleType = "Billboard";
         particleFSNtieth = 16;
@@ -249,7 +249,7 @@
 
 
     // Heat shimmer: only bends the picture behind it
-    class GVAR(HeatShimmer): GVAR(base) {
+    class GVAR(HeatShimmer): EGVAR(core_particle,base) {
         particleShape = "\A3\data_f\ParticleEffects\Universal\Refract";
         particleType = "Billboard";
 
@@ -282,7 +282,7 @@
 
     // Leaves and twigs of Gale, close to the ground. The weight of the falling leaves of the game, so they don't fly away.
     // Vectors are {x, up, y}
-    class GVAR(Leaves): GVAR(base) {
+    class GVAR(Leaves): EGVAR(core_particle,base) {
         particleShape = "\A3\Plants_F\_Leafs\leaf_damage_small_green.p3d";
         particleType = "SpaceObject";
 

@@ -1,67 +1,18 @@
 // What a single particle looks like and how it moves. How many there are and where they start is STORM's own business,
-// see CfgStorm.hpp.
+// see effects\particle.hpp.
 // https://community.bistudio.com/wiki/Arma_3:_Particle_Effects
 //
 // setParticleClass can't calculate: one value like "0.5 * speedSize" makes the whole class useless for scripts.
 
 class CfgCloudlets {
     // All vectors are {x, up, y}, not {x, y, up}
-    class Default;
-    class GVAR(base): Default {
-        interval = 1; // always replaced by the interval of the effect preset
-
-        particleFSNtieth = 1;
-        particleFSIndex = 0;
-        particleFSFrameCount = 1;
-        particleFSLoop = 1;
-
-        animationName = "";
-        onTimerScript = "";
-        beforeDestroyScript = "";
-        timerPeriod = 1;
-
-        angle = 0;
-        angleVar = 0;
-        rotationVelocityVar = 0;
-        sizeVar = 0;
-        lifeTimeVar = 0;
-        colorVar[] = {0, 0, 0, 0};
-        positionVar[] = {0, 0, 0};
-        positionVarConst[] = {0, 0, 0};
-        moveVelocityVar[] = {0, 0, 0};
-        moveVelocityVarConst[] = {0, 0, 0};
-
-        randomDirectionPeriod = 0;
-        randomDirectionPeriodVar = 0;
-        randomDirectionIntensity = 0;
-        randomDirectionIntensityVar = 0;
-
-        sizeCoef = 1;
-        colorCoef[] = {1, 1, 1, 1};
-        animationSpeedCoef = 1;
-        emissiveColor[] = {{0, 0, 0, 0}, {0, 0, 0, 0}};
-
-        onSurface = "false"; // with "true" and a circleRadius, the particles start on the ground far below an aircraft
-        keepOnSurface = "false";
-        surfaceOffset = 0;
-        bounceOnSurface = 0;
-        bounceOnSurfaceVar = 0;
-        destroyOnWaterSurface = 0;
-        destroyOnWaterSurfaceOffset = 0;
-        destroyAfterCrossing = "false";
-
-        ignoreWind = "false";
-        blockAIVisibility = "false"; // the AI sees through it, cheaper
-
-        // the game drops fewer and larger particles far away from the camera. The sources of fast aircraft are far ahead
-        smokeSizeCoef = 1;
-        smokeIntervalCoef = 1;
-    };
+    class EGVAR(core_particle,base);
+    class EGVAR(core_particle,Cloud_base);
 
 
     // Dust: large, nearly transparent clouds. The torn patch of dust that the game uses for its own dust, the 13th picture
     // in row 12. The round ball of cl_basic looked like an object
-    class GVAR(Dust): GVAR(base) {
+    class GVAR(Dust): EGVAR(core_particle,base) {
         particleShape = "\A3\data_f\ParticleEffects\Universal\Universal";
         particleType = "Billboard";
         particleFSNtieth = 16;
@@ -165,7 +116,7 @@ class CfgCloudlets {
 
     // Branches: 3D twigs that tumble through the air. Density and resistance of the falling leaves of the game: before,
     // they were 1,000 times lighter than air and rose to about 1,400 m
-    class GVAR(Branches): GVAR(base) {
+    class GVAR(Branches): EGVAR(core_particle,base) {
         particleShape = "\A3\data_f\ParticleEffects\Hit_Leaves\Sticks_Green";
         particleType = "SpaceObject";
 
@@ -200,7 +151,7 @@ class CfgCloudlets {
 
 
     // Snow: flakes that fall close to the player
-    class GVAR(Snow): GVAR(base) {
+    class GVAR(Snow): EGVAR(core_particle,base) {
         particleShape = "\A3\data_f\cl_basic";
         particleType = "Billboard";
 

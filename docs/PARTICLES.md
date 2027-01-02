@@ -352,7 +352,7 @@ Own work has no licence problem. Pictures from the internet need a licence that 
 
 ### Test plan
 
-Five experiments, sorted by what they tell us. Variants go into `tools\pictures\storms\variants.hpp`, their classes into `addons\core_particle`. The views `motion`, `dark` and `house` exist only on the local branch `sandstorm-look`. Every run needs a go of the test coordinator.
+Five experiments, sorted by what they tell us. Variants go into `tools\pictures\storms\variants.hpp`, their classes into `addons\presets`. The views `motion`, `dark` and `house` exist only on the local branch `sandstorm-look`. Every run needs a go of the test coordinator.
 
 | # | Question | Variants | Look at |
 |---|---|---|---|

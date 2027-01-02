@@ -17,20 +17,6 @@
                 <German>storm - Core Sound</German>
             </Key>
         </Container>
-        <Container name="CfgSounds">
-            <Key ID="STR_storm_presets_AmbienceHail1">
-                <English>STORM: Ambience hail 1</English>
-                <German>STORM: Ambiente Hagel 1</German>
-            </Key>
-            <Key ID="STR_storm_presets_AmbienceHail2">
-                <English>STORM: Ambience hail 2</English>
-                <German>STORM: Ambiente Hagel 2</German>
-            </Key>
-            <Key ID="STR_storm_presets_AmbienceHail3">
-                <English>STORM: Ambience hail 3</English>
-                <German>STORM: Ambiente Hagel 3</German>
-            </Key>
-        </Container>
         <Container name="Entries">
             <Key ID="STR_storm_core_sound_entry_direction">
                 <English>Direction</English>

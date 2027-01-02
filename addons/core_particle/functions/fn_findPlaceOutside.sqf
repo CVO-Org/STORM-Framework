@@ -8,7 +8,7 @@
 // metres above the place without a roof
 #define ROOF 40
 #define TRIES 8
-// metres towards the player without a wall, because the particles start around the place. See CfgCloudlets_Inside.hpp
+// metres towards the player without a wall, because the particles start around the place. See CfgCloudlets_Inside.hpp of presets
 #define MARGIN 2
 
 /*
@@ -17,7 +17,7 @@
 * anything in the way until they are on the ground. So they are visible through windows and doors, but not in the room.
 *
 * Notes:
-* - The way is as long as the wind can take a particle in its life. See CfgCloudlets_Inside.hpp.
+* - The way is as long as the wind can take a particle in its life. See CfgCloudlets_Inside.hpp of presets.
 * - Heights count from the ground, or from the floor of the player if that is higher.
 *
 * Arguments:

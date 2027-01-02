@@ -1,9 +1,9 @@
-    // Particles with STORM's own textures, see CfgCloudlets_Own.hpp. Included at the end of CfgStorm_EffectPresets.
+    // Particles with STORM's own textures, see CfgCloudlets_Own.hpp. Included in CfgStorm_EffectPresets.
     // The modifier Drift of Sandstorm uses the clouds.
 
     // soft dust clouds: 4 presets with one row each, 100 live clouds each, day and night. With the upper layer
     // 500 together
-    class GVAR(Dust_Cloud_Own): GVAR(base) {
+    class GVAR(Dust_Cloud_Own): EGVAR(core_particle,base) {
         scope = 2;
         cloudlet = QGVAR(Dust_Cloud_Own);
         cloudletNight = QGVAR(Dust_Cloud_Own_Night);

@@ -4,7 +4,7 @@
 class CfgCloudlets {
     // All vectors are {x, up, y}, not {x, y, up}
     class EGVAR(core_particle,base);
-    class EGVAR(core_particle,Sand_base);
+    class EGVAR(core_particle,Cloud_base);
 
     // Sand streak: a long, thin, torn streak of sand that flies just above the ground.
     // The source stands still for a moment (burstTime in CfgStorm.hpp), so the streaks that fly off make a band
@@ -62,7 +62,7 @@ class CfgCloudlets {
     // Plume: a source stands still for a moment (burstTime in CfgStorm.hpp), and the wind takes the particles along almost at once. So the
     // cloud is long, and flies past in one piece. The particles start far apart, and are large and faint: close together they make a ball
     // with an edge
-    class GVAR(SandPlumes): EGVAR(core_particle,Sand_base) {
+    class GVAR(SandPlumes): EGVAR(core_particle,Cloud_base) {
         particleFSFrameCount = 13;
         lifeTime = 4.5;
         lifeTimeVar = 0.8;

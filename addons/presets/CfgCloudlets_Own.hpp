@@ -1,4 +1,4 @@
-    // Included at the end of CfgCloudlets: classes with STORM's own textures, for the presets in CfgStorm_Own.hpp.
+    // Included at the end of CfgCloudlets: classes with STORM's own textures, for the presets in effects\particle_Own.hpp.
     // extras\textures has the scripts that made the textures and the models.
     // Each sheet has 4 x 4 pictures. The clouds take the first picture of one row per class, and a storm uses four
     // classes. A night class must keep the particleShape and particleFSNtieth of its day class: setParticleClass
@@ -6,7 +6,7 @@
 
     // Soft cloud: a soft, uneven cloud of dust without painted light, as haze around the player. Started from
     // "Haze" in docs\PARTICLES.md, part 3
-    class GVAR(Dust_Cloud_Own): GVAR(base) {
+    class GVAR(Dust_Cloud_Own): EGVAR(core_particle,base) {
         particleShape = QPATHTOF(data\clouds.p3d);
         particleType = "Billboard";
         particleFSNtieth = 4;

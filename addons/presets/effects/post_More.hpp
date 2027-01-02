@@ -1,7 +1,7 @@
-    // Colours of the storms in addons\presets\CfgStorm_More.hpp. Included at the end of CfgStorm_EffectPresets.
+    // Colours of the storms in CfgStorm_More.hpp. Included in CfgStorm_EffectPresets.
 
     // dark and nearly without colour, with a reddish light
-    class GVAR(CC_Ash): GVAR(CC_base) {
+    class GVAR(CC_Ash): EGVAR(core_post,CC_base) {
         scope = 2;
         brightness = 0.7;
         contrast = 0.95;
@@ -10,7 +10,7 @@
     };
 
     // the end of the world: dark and hard, lit by fire
-    class GVAR(CC_Armageddon): GVAR(CC_base) {
+    class GVAR(CC_Armageddon): EGVAR(core_post,CC_base) {
         scope = 2;
         brightness = 0.9;
         contrast = 1.2;
@@ -21,7 +21,7 @@
     };
 
     // washed out, with a sickly yellow green
-    class GVAR(CC_Fallout): GVAR(CC_base) {
+    class GVAR(CC_Fallout): EGVAR(core_post,CC_base) {
         scope = 2;
         brightness = 0.9;
         contrast = 0.85;
@@ -32,7 +32,7 @@
 
 
     // a hot day without clouds: clear, bright, with hard shadows and golden light
-    class GVAR(CC_Heat): GVAR(CC_base) {
+    class GVAR(CC_Heat): EGVAR(core_post,CC_base) {
         scope = 2;
         contrast = 1.1;
         blending_rgba[] = {1, 0.75, 0.4, 0.1};
@@ -41,13 +41,13 @@
 
 
     // more sand colours. Unlike CC_Mars_Storm, everything else keeps a bit of its own colour
-    class GVAR(CC_Sand_Red): GVAR(CC_base) {
+    class GVAR(CC_Sand_Red): EGVAR(core_post,CC_base) {
         scope = 2;
         brightness = 0.85;
         contrast = 0.95;
         colorization_rgba[] = {1.15, 0.55, 0.3, 0.2};
     };
-    class GVAR(CC_Sand_Yellow): GVAR(CC_base) {
+    class GVAR(CC_Sand_Yellow): EGVAR(core_post,CC_base) {
         scope = 2;
         brightness = 0.95;
         contrast = 0.9;
@@ -55,7 +55,7 @@
         blending_rgba[] = {0.8, 0.65, 0.3, 0.15};
         colorization_rgba[] = {1.12, 0.95, 0.55, 0.3};
     };
-    class GVAR(CC_Sand_Brown): GVAR(CC_base) {
+    class GVAR(CC_Sand_Brown): EGVAR(core_post,CC_base) {
         scope = 2;
         brightness = 0.65;
         contrast = 0.95;
@@ -65,7 +65,7 @@
 
 
     // very cold air: pale, with a touch of blue
-    class GVAR(CC_IceFog): GVAR(CC_base) {
+    class GVAR(CC_IceFog): EGVAR(core_post,CC_base) {
         scope = 2;
         brightness = 1.05;
         blending_rgba[] = {0.7, 0.85, 1, 0.08};
@@ -74,7 +74,7 @@
 
 
     // warm rain in the tropics: dull and blue green
-    class GVAR(CC_Monsoon): GVAR(CC_base) {
+    class GVAR(CC_Monsoon): EGVAR(core_post,CC_base) {
         scope = 2;
         brightness = 0.85;
         contrast = 0.95;
@@ -85,7 +85,7 @@
 
     // Smoke of a wildfire with the sun behind it: amber, dark shapes, hardly any blue. Use it with Exposure_Smoke, which makes the day darker.
     // Bright by itself, so sparks and fires can glow
-    class GVAR(CC_Wildfire): GVAR(CC_base) {
+    class GVAR(CC_Wildfire): EGVAR(core_post,CC_base) {
         scope = 2;
         blending_rgba[] = {0.5, 0.25, 0.08, 0.04};
         colorization_rgba[] = {1.8, 0.93, 0.05, 0.5};
@@ -93,7 +93,7 @@
 
 
     // The middle of a fire: deep orange, and even the night isn't black
-    class GVAR(CC_Firestorm): GVAR(CC_base) {
+    class GVAR(CC_Firestorm): EGVAR(core_post,CC_base) {
         scope = 2;
         blending_rgba[] = {0.9, 0.4, 0.05, 0.3};
         colorization_rgba[] = {1.8, 0.5, 0, 0.2};

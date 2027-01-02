@@ -1,4 +1,4 @@
-    // Particles of the storms in addons\presets\CfgStorm_More.hpp. Included at the end of CfgStorm_EffectPresets.
+    // Particles of the storms in CfgStorm_More.hpp. Included in CfgStorm_EffectPresets.
 
     // volcanic ash: 6,000 live particles
     class GVAR(Ash): GVAR(Snow) {
@@ -24,7 +24,7 @@
     };
 
     // glowing embers in the wind: 1,000
-    class GVAR(Embers): GVAR(base) {
+    class GVAR(Embers): EGVAR(core_particle,base) {
         scope = 2;
         cloudlet = QGVAR(Embers);
         cloudletInside = QGVAR(Embers_Inside);
@@ -72,7 +72,7 @@
     };
 
     // rain that splashes on the ground: 220
-    class GVAR(RainSplash): GVAR(base) {
+    class GVAR(RainSplash): EGVAR(core_particle,base) {
         scope = 2;
         cloudlet = QGVAR(RainSplash);
         cloudletInside = QGVAR(RainSplash_Inside);
@@ -86,7 +86,7 @@
     };
 
     // glittering ice in very cold air: 1,250
-    class GVAR(IceCrystals): GVAR(base) {
+    class GVAR(IceCrystals): EGVAR(core_particle,base) {
         scope = 2;
         cloudlet = QGVAR(IceCrystals);
         cloudletInside = QGVAR(IceCrystals_Inside);
@@ -98,7 +98,7 @@
     };
 
     // hot air above the ground: 320
-    class GVAR(HeatShimmer): GVAR(base) {
+    class GVAR(HeatShimmer): EGVAR(core_particle,base) {
         scope = 2;
         cloudlet = QGVAR(HeatShimmer);
         interval = 0.025;
@@ -110,7 +110,7 @@
     };
 
     // leaves, dry leaves and twigs of Gale: 700, 350 and 60
-    class GVAR(Leaves): GVAR(base) {
+    class GVAR(Leaves): EGVAR(core_particle,base) {
         scope = 2;
         cloudlet = QGVAR(Leaves);
         cloudletInside = QGVAR(Leaves_Inside);

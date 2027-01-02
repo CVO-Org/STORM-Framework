@@ -39,13 +39,12 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `main` | Macros, version, shared strings |
 | `core` | Config loading, public functions, state, events, loop, cleanup |
 | `core_placement` | Places around the players for effects: groups, choice, list for every client, showing what is near. Used by leaves, fires, streamers, plumes, lightning and debris, and by the fog for who counts as a player, see [Shared placement](#shared-placement) |
+| `core_particle` | Particle sources around the player |
+| `core_sound` | Plays sounds: steady layers in 2D, single sounds in 3D around the player and at buildings |
+| `core_post` | Post-processing |
 | `fx_weather` | Overcast, rain, waves, lightning, temperature, wet ground |
 | `fx_wind` | Wind and gusts, the sound of the wind that is always there, and the wind sounds for storms, see [Wind](#wind) |
 | `fx_fog` | Fog, set by how far one can see in metres, see [Fog](#fog) |
-| `core_particle` | Particle sources around the player |
-| `core_sound` | Sounds of a storm: steady layers in 2D, single sounds in 3D around the player and at buildings. Has the hail, the wind sounds are in `fx_wind` |
-| `core_post` | Post-processing |
-| `fx_skill` | AI sub-skills |
 | `fx_lightning` | Lightning strikes near the players |
 | `fx_debris` | Falling rocks, flying debris and large hailstones near the players |
 | `fx_leaves` | Leaves falling from trees near the players, with or without a storm |
@@ -53,11 +52,12 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `fx_blowing` | Sand and snow that the wind blows over the ground near the players: the [streamers](#streamers) and the [plumes](#plumes) |
 | `fx_blink` | Blinking of players without eye protection |
 | `fx_interference` | Disturbed compass, radios and electronic devices |
-| `presets` | The storms that ship with the mod |
+| `fx_skill` | AI sub-skills |
+| `presets` | The storms that ship with the mod, and the effect presets that belong to no single effect: particles, looks and the sound of hail |
 | `modules` | Storm module for Zeus and Eden |
 | `dev` | Tools around the framework: the preset editor for mission makers (see [Preset editor](#preset-editor-141)) and the scenario to watch and rate the storms (see [Feedback scenario](#feedback-scenario)). It is part of the stable version, and it runs no code by itself: nothing happens until someone starts a scenario or calls a function (#246) |
 
-Effect addons depend on `core`, and on `core_placement` if they use it, never on each other. One exception until #250: `fx_wind` needs `core_sound`, which plays its sounds and becomes the engine `core_sound` then. `core` and `core_placement` do not know any effect by name. Only `presets` depends on all of them.
+The prefix says what an addon is, see [Names](#names): `core_` is an engine, `fx_` an effect. An effect depends on the engines it uses, never on another effect and never on `presets`. The engines do not know any effect or preset by name, and have only the base classes of their presets. Only `presets` depends on all of them. `tools\check-addons.ps1` checks these rules, also on GitHub for every pull request.
 
 ## Request flow
 
@@ -233,9 +233,9 @@ An effect registers itself in `CfgStorm_Effects`. `core` reads the class and cal
 class CfgStorm_Effects {
     class particle {
         runOn = "client";                           // "server", "client" (hasInterface) or "all"
-        onApply  = "storm_core_particle_fnc_apply";   // new state for a slot: create or retarget
-        onUpdate = "storm_core_particle_fnc_update";  // optional, every loop run with the current intensity
-        onRemove = "storm_core_particle_fnc_remove";  // target 0 reached: delete everything
+        onApply  = "storm_core_particle_fnc_apply"; // new state for a slot: create or retarget
+        onUpdate = "storm_core_particle_fnc_update"; // optional, every loop run with the current intensity
+        onRemove = "storm_core_particle_fnc_remove"; // target 0 reached: delete everything
         slot = "";                                  // optional default for all presets, e.g. "fog" for an exclusive effect
         property = "particles";                     // its name in a storm, see "Storms"
         stackable = 1;                              // optional, a storm has a list of its presets
@@ -254,7 +254,7 @@ class CfgStorm_EffectPresets {
     };
     class storm_presets_Snow: storm_core_particle_base {
         scope = 2;
-        cloudlet = "storm_presets_Snow";        // CfgCloudlets class
+        cloudlet = "storm_presets_Snow";            // CfgCloudlets class
         /* effect-specific values */
     };
 };
@@ -363,7 +363,7 @@ A modifier changes one thing about its storm. It has the same properties as a st
 
 ### Storms of the mod
 
-All in the addon `presets`. Some come from the old beta, the others were added from 2026-12-17 on, and their own effect presets are in the files `CfgStorm_More.hpp` and `CfgCloudlets_More.hpp` of the effect addons. Zorn played and rated all storms of the mod on 2026-12-25, the values here are the ones after that.
+All in the addon `presets`. Some come from the old beta, the others were added from 2026-12-17 on, and their own effect presets are in the files with `_More` at the end, in `presets` and in the addons of their effects. Zorn played and rated all storms of the mod on 2026-12-25, the values here are the ones after that.
 
 Since 2027-01-01 there are 21 storms. 13 of the 35 before were another storm with one thing changed, they are modifiers now, and `SnowStorm_Calm_Bleak` is `CalmSnowfall` with `Bleak` (#239).
 
@@ -798,7 +798,7 @@ Values of a particle preset. Only `cloudlet` is necessary, missing values come f
 - **Two layers of clouds:** dust, smoke and haze start near the ground, and a preset with `_High` adds larger clouds from 4 to 15 m, also right above the player. It is a preset of its own, because more variation in height would thin out the dust at the ground. The dust and smoke at the ground have 70 % of their old number for it, so the total stays below the old one. The upper classes have no `circleRadius`: with it, nothing was visible above the player. Dust and soft clouds are darker than the fog there, in its colour nobody saw them. In the dense fog of `Sandstorm` they can still hardly be seen when looking up (video, 2026-12-29). `GroundBlizzard` has no upper layer, because the air above it is clear.
 - **Night:** lamps and headlights light up particles, but not the fog. Bright sand would glow in front of black, so it has darker and smaller classes at night. The change comes when `sunOrMoon` falls below 0.5. The class for the night must use the same `particleShape` and `particleFSNtieth` as the one for the day: `setParticleClass` on a running source doesn't change `particleFSNtieth`, and a change from a single picture to a picture of the `Universal` sheet shows the whole sheet.
 - **In a building:** particles go through roofs and walls, so snow and leaves would fall in the room. While the player is in a building or under the roof of one, a preset with a `cloudletInside` uses 8 sources. Each one stands at a random place outside for about half a second, 3 to 24 m away, and only where no building is above it or on the way of its particles. So the storm can be seen through windows and doors, and the room stays empty.
-  - The classes for it are in `CfgCloudlets_Inside.hpp`: the same look with a small start area and a short life.
+  - The classes for it are in `CfgCloudlets_Inside.hpp` of `presets`: the same look with a small start area and a short life.
   - Dust, smoke and haze have none. They are large and soft, and the game fades them where they are close to a wall.
   - `storm_core_particle_fnc_isInside` decides about it. `storm_core_fnc_isOutside` counts the crowns of trees as a roof, so it would stop snowing in a forest.
   - In a vehicle nothing changes, because it moves too fast for this.
@@ -1742,7 +1742,7 @@ Minimum scenarios for 0.6:
 
 ## Proposal: effects by reach, signals and shared placement
 
-Status: proposal from 2026-12-30. Built so far: storms as one class with modifiers (#239), [Shared placement](#shared-placement) (#248, #261), the [signals](#signals) with the wind (#249), and [wind](#wind) and [fog](#fog) as addons of their own (#262). It replaces the split into `fx_` (simple) and `sfx_` (special), which no longer says anything about an effect.
+Status: proposal from 2026-12-30. Built so far: storms as one class with modifiers (#239), [Shared placement](#shared-placement) (#248, #261), the [signals](#signals) with the wind (#249), [wind](#wind) and [fog](#fog) as addons of their own (#262), and the [names](#names) of the addons (#250). It replaced the split into `fx_` (simple) and `sfx_` (special), which no longer says anything about an effect.
 
 ### Three properties of an effect
 
@@ -1869,18 +1869,18 @@ The same words are used in the code, the configs, the settings and the documents
 
 ### Names
 
-There are two layers of addons, and the prefix says which one an addon belongs to. The old split into `fx_` (simple) and `sfx_` (special) goes away. Before 1.0 a rename needs no migration.
+There are two layers of addons, and the prefix says which one an addon belongs to. Until 0.6.5 there was a split into `fx_` (simple) and `sfx_` (special) effects, and the engines were among them.
 
 | Layer | Prefix | What it is | Addons |
 |---|---|---|---|
-| Engines | `core_` | Shows or plays something, but knows no weather and has no presets of its own | `core` (as today), `core_placement`, `core_sound`, `core_particle`, `core_post` |
-| Effects | `fx_` | Something a storm does. Uses the engines | `fx_weather`, `fx_wind`, `fx_fog`, `fx_lightning`, `fx_fires`, `fx_leaves`, `fx_debris`, `fx_blink`, `fx_interference`, `fx_skill` |
+| Engines | `core_` | Shows or plays something, but knows no weather and has no presets of its own, only their base classes | `core`, `core_placement`, `core_sound`, `core_particle`, `core_post` |
+| Effects | `fx_` | Something a storm does. Uses the engines | `fx_weather`, `fx_wind`, `fx_fog`, `fx_lightning`, `fx_fires`, `fx_leaves`, `fx_debris`, `fx_blowing`, `fx_blink`, `fx_interference`, `fx_skill` |
 | The rest | none | | `main`, `presets`, `modules`, `dev` |
 
 - An `fx_` addon depends on `core_` addons, never on another `fx_` addon.
 - Addon names are lowercase with underscores, like in HEMTT and ACE.
 - The reach of an effect is a property in its config, not part of the addon name.
-- The presets of the engines (dust, snow, embers, the colour looks) move to `presets`, because they belong to no single effect. Presets that belong to one effect stay with it: the wind sounds are in `fx_wind`.
+- The presets of the engines (dust, snow, embers, the colour looks, the sound of hail) are in `presets`, because they belong to no single effect. Presets that belong to one effect stay with it: the wind sounds are in `fx_wind`.
 - Mission makers see the effects sorted by what they are about (wind, view distance, lightning), not by how they are built (sound, particle, post-processing).
 - Thunder stays in `fx_lightning`. `core_sound` is only the engine: 2D, 3D around the player and at the corners of buildings.
 
