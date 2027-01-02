@@ -106,8 +106,8 @@ autotest_helper_fnc_soundStorm = {
         _names = _names apply { configName _x };
         _names sort true;
         ["all presets", _names, [
-            "storm_presets_AmbienceHail", "storm_fx_wind_AmbienceHurricane", "storm_fx_wind_AmbienceWind", "storm_fx_wind_Corners",
-            "storm_fx_wind_Gusts", "storm_fx_wind_WindBursts", "storm_fx_wind_WindLong"
+            "storm_fx_wind_AmbienceHurricane", "storm_fx_wind_AmbienceWind", "storm_fx_wind_Corners",
+            "storm_fx_wind_Gusts", "storm_fx_wind_WindBursts", "storm_fx_wind_WindLong", "storm_presets_AmbienceHail"
         ]] call autotest_fnc_checkEqual;
 
         {

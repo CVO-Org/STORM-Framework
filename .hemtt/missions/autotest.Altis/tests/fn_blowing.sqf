@@ -46,15 +46,44 @@ autotest_helper_fnc_plumesShown = {
     (storm_core_placement_client getOrDefault ["plumes", createHashMap]) getOrDefault ["shown", createHashMap]
 };
 
-// turns the wind, and waits for it. The game can have a gust on top, so only the direction is exact
+// Turns the wind, and waits for it. ACE is paused until blowingWindBack: the weather suite starts its simulation, which replaces the wind
+// every second. A gust that the engine has drawn in a suite before stays on top of the wind, and no script can remove it (see "Wind and gusts" in
+// WEATHER-ENGINE.md). So it is measured and taken off
 autotest_helper_fnc_blowingWind = {
     params ["_speed", "_direction"];
-    setWind [_speed * sin _direction, _speed * cos _direction, true];
-    [{
-        params ["_speed", "_direction"];
-        private _turn = abs (windDir - _direction);
-        vectorMagnitude wind > 0.8 * _speed && { (_turn min (360 - _turn)) < 2 }
-    }, 5, _this] call autotest_fnc_waitFor
+    if ( isNil "autotest_blowingWindBefore" ) then {
+        autotest_blowingWindBefore = [wind, missionNamespace getVariable ["ace_weather_disableWindSimulation", false]];
+        autotest_blowingGust = [0, 0, 0];
+    };
+    ace_weather_disableWindSimulation = true;
+
+    private _wanted = [_speed * sin _direction, _speed * cos _direction, 0];
+    private _end = diag_tickTime + 8;
+    private _isThere = false;
+    while { !_isThere && { diag_tickTime < _end } } do {
+        private _set = _wanted vectorDiff autotest_blowingGust;
+        setWind [_set select 0, _set select 1, true];
+        // until it stands still, the rest is the gust
+        private _last = [1e6, 0, 0];
+        waitUntil {
+            uiSleep 0.3;
+            private _isStill = wind vectorDistance _last < 0.01;
+            _last = wind;
+            _isStill || { diag_tickTime > _end }
+        };
+        _isThere = wind vectorDistance _wanted < 0.3;
+        if ( !_isThere ) then { autotest_blowingGust = wind vectorDiff _set };
+    };
+    _isThere
+};
+
+// the wind and ACE as before the first blowingWind
+autotest_helper_fnc_blowingWindBack = {
+    autotest_blowingWindBefore params ["_wind", "_isAcePaused"];
+    setWind [_wind select 0, _wind select 1, true];
+    ace_weather_disableWindSimulation = _isAcePaused;
+    autotest_blowingWindBefore = nil;
+    autotest_blowingGust = nil;
 };
 
 // what the server asks for, for one preset at an intensity
@@ -226,7 +255,6 @@ autotest_helper_fnc_checkNoStreamers = {
     }, 60],
 
     ["Spots on flat ground, on slopes and next to a house", {
-        private _windBefore = wind;
         // in one go: the wind must not change between the two
         private _fnc_find = {
             params ["_center", "_radius", "_count"];
@@ -306,11 +334,10 @@ autotest_helper_fnc_checkNoStreamers = {
         deleteVehicle _house;
 
         ["none for someone in an aircraft", ([autotest_base vectorAdd [0, 0, 150], 20, 10] call _fnc_find) select 0, []] call autotest_fnc_checkEqual;
-        setWind [_windBefore select 0, _windBefore select 1, true];
+        call autotest_helper_fnc_blowingWindBack;
     }, 120],
 
     ["Number of spots, and the wind turns", {
-        private _windBefore = wind;
         ["condition: wind from the west", [10, 90] call autotest_helper_fnc_blowingWind, wind] call autotest_fnc_check;
 
         // what the server does in a tick
@@ -392,7 +419,7 @@ autotest_helper_fnc_checkNoStreamers = {
         private _isValid = storm_core_placement_types get "streamers" get "isValid";
         ["condition: wind to the north", [10, 5] call autotest_helper_fnc_blowingWind, wind] call autotest_fnc_check;
         ["across north: 10 and 30 degrees", [355, 335] apply { [[0, 0, 0], [[], _x]] call _isValid }, [true, false]] call autotest_fnc_checkEqual;
-        setWind [_windBefore select 0, _windBefore select 1, true];
+        call autotest_helper_fnc_blowingWindBack;
     }, 60],
 
     ["Bursts follow the clock", {
@@ -453,7 +480,6 @@ autotest_helper_fnc_checkNoStreamers = {
     }, 60],
 
     ["A burst has one axis", {
-        private _windBefore = wind;
         // the way of a burst without its source: [direction, velocity, upright vector, seconds]
         private _fnc_way = {
             params ["_rise"];
@@ -516,28 +542,28 @@ autotest_helper_fnc_checkNoStreamers = {
 
         // hardly any wind, and none
         {
-            setWind [_x, 0, true];
-            [{ vectorMagnitude wind < 0.3 }, 5] call autotest_fnc_waitFor;
+            [format ["condition: wind of %1 m/s", _x], [_x, 90] call autotest_helper_fnc_blowingWind, wind] call autotest_fnc_check;
             private _way = [0] call _fnc_way;
             _way params ["_direction", "_velocity"];
             [format ["wind of %1 m/s: there is a direction", _x], abs (vectorMagnitude _direction - 1) < 0.01 && { (_direction + _velocity) findIf { !finite _x } < 0 }, [wind, _way]] call autotest_fnc_check;
             [format ["wind of %1 m/s: the streaks hardly move", _x], vectorMagnitude _velocity < 0.4, _velocity] call autotest_fnc_check;
         } forEach [0.1, 0];
 
-        setWind [_windBefore select 0, _windBefore select 1, true];
+        call autotest_helper_fnc_blowingWindBack;
         call autotest_helper_fnc_checkNoStreamers;
     }, 60],
 
     ["The wind doesn't move a streak in flight", {
         // One particle with the values of the class, and a script that tells where it is. The wind turns by 90 degrees while it flies
-        private _windBefore = wind;
         private _config = configFile >> "CfgCloudlets" >> SAND;
         private _fnc_fly = {
             params ["_rubbing"];
             [10, 90] call autotest_helper_fnc_blowingWind;
             private _start = getPosASL player vectorAdd [0, 5, 2];
-            private _direction = vectorNormalized [wind select 0, wind select 1, 0];
-            private _velocity = [wind select 0, wind select 1, 0];
+            // read once: the wind still moves a little, and the direction has to be the one of the velocity
+            private _velocity = +wind;
+            _velocity set [2, 0];
+            private _direction = vectorNormalized _velocity;
             autotest_particles = [];
             drop [
                 [getText (_config >> "particleShape"), 1, 0, 1, 0], "", "SpaceObject",
@@ -578,7 +604,7 @@ autotest_helper_fnc_checkNoStreamers = {
         private _asideBefore = selectMax ([0] + (_flightBefore apply { _x select 1 }));
         ["condition: with rubbing the wind takes it along", _asideBefore > 5, _asideBefore] call autotest_fnc_check;
 
-        setWind [_windBefore select 0, _windBefore select 1, true];
+        call autotest_helper_fnc_blowingWindBack;
     }, 60],
 
     ["Particles of the night", {
@@ -701,7 +727,6 @@ autotest_helper_fnc_checkNoStreamers = {
     }],
 
     ["Plumes: places, and which kind", {
-        private _windBefore = wind;
         private _fnc_find = {
             params ["_center", "_radius", "_count"];
             private _result = [];
@@ -747,7 +772,7 @@ autotest_helper_fnc_checkNoStreamers = {
         deleteVehicle _house;
 
         ["none for someone in an aircraft", ([autotest_base vectorAdd [0, 0, 150], 35, 10] call _fnc_find) select 0, []] call autotest_fnc_checkEqual;
-        setWind [_windBefore select 0, _windBefore select 1, true];
+        call autotest_helper_fnc_blowingWindBack;
     }, 90],
 
     ["Plumes: sources on the client", {
@@ -810,18 +835,22 @@ autotest_helper_fnc_checkNoStreamers = {
         _lists = _lists apply { private _texts = _x apply { str _x }; _texts sort true; _texts };
         ["the client has the places with their kinds", _lists select 0, _lists select 1] call autotest_fnc_checkEqual;
 
-        private _most = 0;
+        private _sum = 0;
+        private _looks = 0;
         private _wrong = 0;
         private _end = diag_tickTime + 12;
         while { diag_tickTime < _end } do {
             isNil {
                 private _shown = call autotest_helper_fnc_plumesShown;
-                _most = _most max count _shown;
+                _sum = _sum + count _shown;
+                _looks = _looks + 1;
                 _wrong = _wrong + ({ isNull (_x select 1 select 0) } count values _shown);
             };
             uiSleep 0.2;
         };
-        ["some blow, but never all", _most > 0 && { _most < 16 }, _most] call autotest_fnc_check;
+        // each blows for 3 of 5 seconds, at its own time. For a moment all of them can blow by chance, so the average counts
+        private _share = _sum / (16 * (_looks max 1));
+        ["on average a part of them blows", _share > 0.3 && { _share < 0.9 }, _share] call autotest_fnc_check;
         ["every one that blows has a source", _wrong, 0] call autotest_fnc_checkEqual;
         [0] call autotest_helper_fnc_windSignal;
         ["the wind drops: none, although the storm goes on", [{ call autotest_helper_fnc_plumesActive isEqualTo [] }, 5] call autotest_fnc_waitFor, count call autotest_helper_fnc_plumesActive] call autotest_fnc_check;
