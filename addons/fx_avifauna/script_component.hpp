@@ -44,6 +44,9 @@
 // Seconds between two messages of a machine about where its units made noise
 #define HEARD_TICK 10
 
+// Seconds between two looks of a client for flocks that fly and whose birds it doesn't show yet
+#define SHOW_TICK 1
+
 // Modes of the setting "Birds"
 #define MODE_OFF 0
 #define MODE_TERRAIN 1

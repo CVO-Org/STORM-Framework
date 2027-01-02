@@ -160,6 +160,30 @@ autotest_helper_fnc_frightValue = {
         };
         ["in between it circles over the area", _far > 20, _far] call autotest_fnc_check;
         ["and never goes into the ground", _low, 0] call autotest_fnc_checkEqual;
+
+        // its birds follow this path, so nothing on it is faster or steeper than a crow flies. High up, where no hill lifts it
+        private _high = _from vectorAdd [0, 0, 300];
+        private _highTo = _to vectorAdd [0, 0, 300];
+        private _fnc_fastest = {
+            params ["_position", "_path", "_seed"];
+            _path params ["", "", "", "_timeStart", "_duration"];
+            private _fastest = [0, 0];
+            private _last = [_position, _path, _seed, _timeStart] call storm_fx_avifauna_fnc_getPosition;
+            for "_step" from 1 to (_duration * 10) do {
+                private _point = [_position, _path, _seed, _timeStart + _step / 10] call storm_fx_avifauna_fnc_getPosition;
+                _fastest = [(_fastest select 0) max (10 * (_point distance _last)), (_fastest select 1) max (10 * abs ((_point select 2) - (_last select 2)))];
+                _last = _point;
+            };
+            _fastest
+        };
+        private _speeds = [];
+        {
+            _speeds pushBack ([_highTo, ["nearby", _high, _highTo, 100, 27, 40], _x] call _fnc_fastest);
+            _speeds pushBack ([_high, ["startle", _high, _high, 100, 20, 40], _x] call _fnc_fastest);
+            _speeds pushBack ([_high, ["startle", _high, _high, 100, 60, 18], _x] call _fnc_fastest);
+        } forEach [4, 5, 6, 7];
+        ["on no path a flock is faster than 16 m/s, or climbs and sinks faster than 5 m/s", _speeds select { (_x select 0) > 16 || { (_x select 1) > 5 } }, []] call autotest_fnc_checkEqual;
+        ["and on every path it gets faster than 6 m/s", _speeds select { (_x select 0) < 6 }, []] call autotest_fnc_checkEqual;
     }],
 
     ["A flock takes off by how afraid it is", {

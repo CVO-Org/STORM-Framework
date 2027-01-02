@@ -81,7 +81,13 @@ if ( hasInterface ) then {
     [] call FUNC(startClient);
 }] call CBA_fnc_addEventHandler;
 
-// A flock takes off, with its value, see storm_fx_avifauna_fnc_takeOff
+// A flock takes off, with its value, see storm_fx_avifauna_fnc_takeOff: its sounds and its birds
 if ( hasInterface ) then {
-    [QGVAR(takeOff), { _this call FUNC(showTakeOff) }] call CBA_fnc_addEventHandler;
+    // The flocks whose birds this machine shows, name of the flock -> show, see storm_fx_avifauna_fnc_showFlight
+    GVAR(shows) = createHashMap;
+
+    [QGVAR(takeOff), {
+        _this call FUNC(showTakeOff);
+        _this call FUNC(showFlight);
+    }] call CBA_fnc_addEventHandler;
 };

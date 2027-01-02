@@ -1159,7 +1159,7 @@ Leaves fall from trees near the players and sail away with the wind (#40). Playe
 
 ## Birds
 
-Flocks of crows sit in the plants near the players, call, and flee from noise and from storms (#267). Addon `fx_avifauna`; avifauna is the word for the birds of a region. Like the leaf fall it is there without a storm, and a storm is only one of the things that drive the birds away. This section says what is built. Visible birds, the crows over the fallen, the reaction to people, the following flock and the ominous flight come with later steps of 0.6.7.
+Flocks of crows sit in the plants near the players, call, and flee from noise and from storms (#267). Addon `fx_avifauna`; avifauna is the word for the birds of a region. Like the leaf fall it is there without a storm, and a storm is only one of the things that drive the birds away. This section says what is built. The crows over the fallen, the reaction to people, the following flock and the ominous flight come with later steps of 0.6.7.
 
 **Who turns them on.** The birds are off by default. Each of the three values "Birds" (off, as the terrain says, on every terrain), "Amount" and "Sensitivity" comes from the first of these that has one: a script variable on the server (`storm_fx_avifauna_mode`, `_amount`, `_sensitivity`), the module of the mission (`storm_fx_avifauna_Mission` in Eden, which fills `storm_fx_avifauna_module`), the CBA setting of the server. So a script, a mission maker or a server admin can turn them on, also in a game mode without access to the mission file.
 
@@ -1172,6 +1172,7 @@ Flocks of crows sit in the plants near the players, call, and flee from noise an
 | Sensitivity (`set_sensitivity`) | Server | 0 to 200 %, one factor for the distances and the points of all causes. 0 %: only storms and modules drive birds away | 100 % |
 | Quiet time (`set_quietTime`) | Server | 0 to 200 % of the time the fright needs to halve, so how long the birds stay away | 100 % |
 | Volume (`set_volume`) | Client | 0 to 100 % | 100 % |
+| Visible birds (`set_visible`) | Client | 0 to 100 % of the birds of each flock that flies. Above 0 % at least one. 0 % only leaves the calls | 100 % |
 
 ### Flocks
 
@@ -1222,7 +1223,39 @@ Every cause has a distance and points (`CfgStorm_Avifauna >> Causes`). Nobody on
 
 ### Flight
 
-A flight is part of the value of the flock: `[pattern, from ASL, to ASL, time of the take-off, seconds, metres it rises]`, with the patterns `startle`, `nearby`, `retreat`, `leave`, `home`, `arrive` and `move`. Every machine works out the same path from it and from the seed of the flock (`storm_fx_avifauna_fnc_getPosition`): circles that start and end in the plant for `startle`, otherwise an arc to one side with small turns, never below the ground or the sea. The calls follow the flock along this path. The speed is 11 m/s plus half of the wind along the way, and at least 6 m/s.
+A flight is part of the value of the flock: `[pattern, from ASL, to ASL, time of the take-off, seconds, metres it rises]`, with the patterns `startle`, `nearby`, `retreat`, `leave`, `home`, `arrive` and `move`. Every machine works out the same path from it and from the seed of the flock (`storm_fx_avifauna_fnc_getPosition`): whole circles that start and end in the plant for `startle`, otherwise an arc to one side with small turns, never below the ground or the sea. The calls and the birds follow the flock along this path. The speed is 11 m/s plus half of the wind along the way, and at least 6 m/s.
+
+The birds fly this path, so nothing on it is faster or steeper than a crow flies:
+
+- **Up and down:** a flock climbs after its take-off and sinks before its landing at 3 m/s on average and 4.5 m/s at most, without a jolt at either end. A short flight therefore stays low: 100 m to the next tree rise by 4 to 8 m, not by 25 to 33.
+- **Circles:** a startled flock flies whole circles at 9 m/s, so it comes back to its plant from the side it left it. The shorter the flight, the smaller the circle: 29 m for 20 seconds.
+- **Turns:** one small turn per 120 m of the way, up to 8 m to each side and never more than a twentieth of the way.
+- **Low flight:** 12 m above the ground at least, but next to its plant a flock is as low as the plant: the limit grows by 3 m per second from both ends.
+- Worked out for flights of 60 to 1,500 m and circles of 20 to 60 seconds: at most 13.8 m/s between two plants and 11.3 m/s in a circle.
+
+### Visible birds
+
+A player sees the birds of a flock while it flies (`storm_fx_avifauna_fnc_showFlight`, `_moveBirds`, `_getBirdPosition`). A flock that sits is only heard.
+
+- **Only in the air:** the crow of the game has no pose for sitting, it spreads its wings wherever it is (crow test of 2027-01-02). So a bird is created when it leaves the plant and deleted when it lands in it. The crown hides both.
+- **Objects of each machine:** every machine with a screen creates its own birds with `camCreate`, of the class `storm_fx_avifauna_Crow`: the crow of the game without its own call. Nothing is sent for them. The flight in the value of the flock is enough, and every machine shows the same.
+- **Position, direction and velocity in every frame.** The crow test compared the ways to move a bird:
+
+| Way | Result |
+|---|---|
+| Steering of the game (`camSetPos`) | Doesn't hold a path: −2 to 25 m/s, the birds bunch, and none lands |
+| Simulation off, or a simple object | Frozen with spread wings |
+| Position in every frame | Exact, but the game moves the bird up to 8 cm against it between two frames, and it flies at 5 km/h by its own count |
+| Position, direction and velocity in every frame | Exact to 0.2 m, the bird beats its wings and leans, 39.6 km/h by its own count. **Chosen** |
+| `setVelocityTransformation` | No better than the line above |
+
+- **A flock is strung out along its path:** every bird takes off 0.25 s after the one before and lands as much later. On the way it is 1 to 4 m beside the path, on a side that changes slowly. Nothing of that in the plant, so the birds come out of one place and go into one.
+- **It turns to where it flies** and leans into the turn, by its speed and how fast it turns, 50° at most.
+- **A new flight while the birds are in the air:** they are the same birds. They turn to the new path and follow each other closer, and none is faster than 1.6 times the flock, so none jumps. Those that were still in the plant come out at once.
+- **Which flocks:** the message of a take-off shows a flock within 400 m of the camera. At half the resolution of the test a crow was a dot of one or two pixels at 200 m and not to be seen from 400 m on. Once a second a machine looks for flocks that fly and that it doesn't show: it joined later, or the flock came nearer. Beyond 500 m the birds are deleted, and within a second when the server takes the flock away.
+- **Limits:** "Flocks in the air at most" is the limit of the server, "Visible birds" the share of each flock a player wants to see.
+- **Cost:** in the crow test 120 birds moved in every frame cost no frame (56 to 58 per second in every scene) and about 1 ms of script per frame, 6 to 30 birds less than the timer shows. The birds of a flight work out more per bird than that test did. What they cost is measured in the test run of the milestone.
+- One handler per frame moves all birds, and it only exists while a flock is shown.
 
 ### Storms
 
@@ -1276,7 +1309,7 @@ The modules are in the category of the storm module. A Zeus module has no attrib
 
 ### Testing
 
-The suites `avifauna` (settings, control chain, flocks around a player, memory, limits, calls) and `avifaunaFright` (points, levels, the way back, habits, the limit in the air, vehicles, the machine of the shooter, lightning, storm and premonition, earthquake) and `avifaunaModules` (bird tree, used to noise, scaring, removing, zones, the module of the mission, helpers for Zeus) of the autotest mission. The functions of the modules are called by hand there: what Eden and Zeus show of them is nothing a test can tell.
+The suites `avifauna` (settings, control chain, flocks around a player, memory, limits, calls) and `avifaunaFright` (points, levels, the way back, habits, the limit in the air, vehicles, the machine of the shooter, lightning, storm and premonition, earthquake) and `avifaunaModules` (bird tree, used to noise, scaring, removing, zones, the module of the mission, helpers for Zeus) and `avifaunaShow` (a bird on the path of its flock, the objects of a flight from take-off to landing, a new flight in the air, the setting, the distance, a flock that is taken away) of the autotest mission. The functions of the modules are called by hand there: what Eden and Zeus show of them is nothing a test can tell.
 
 ## Fires
 

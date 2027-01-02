@@ -16,6 +16,7 @@ class CfgFunctions {
             class findPlaces {};
             class findPlants {};
             class frighten {};
+            class getBirdPosition {};
             class getConfig {};
             class getFlocks {};
             class getFright {};
@@ -29,12 +30,14 @@ class CfgFunctions {
             class getTraffic {};
             class getValues {};
             class handleFired {};
+            class hideFlight {};
             class isBlocked {};
             class land {};
             class moduleMission {};
             class moduleRemove {};
             class moduleScare {};
             class moduleTree {};
+            class moveBirds {};
             class playCall {};
             class publish {};
             class quake {};
@@ -47,7 +50,9 @@ class CfgFunctions {
             class sendCells {};
             class serverTick {};
             class shareHelper {};
+            class showFlight {};
             class showTakeOff {};
+            class showTick {};
             class slot {};
             class startClient {};
             class startNoise {};

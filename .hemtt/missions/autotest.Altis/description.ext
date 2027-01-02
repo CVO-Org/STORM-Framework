@@ -91,6 +91,7 @@ class CfgFunctions {
             class avifauna {};
             class avifaunaFright {};
             class avifaunaModules {};
+            class avifaunaShow {};
             class addedStorms {};
             class editor {};
             class placement {};

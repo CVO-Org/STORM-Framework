@@ -22,3 +22,6 @@ GVAR(isStarted) = true;
 
 // the calls, from the next slot on
 [{ [] call FUNC(slot) }, [], SLOT - (CBA_missionTime mod SLOT)] call CBA_fnc_waitAndExecute;
+
+// the birds of the flocks that fly already, and of those that come into view
+[{ [] call FUNC(showTick) }, SHOW_TICK] call CBA_fnc_addPerFrameHandler;
