@@ -14,12 +14,14 @@
 * - Between two plants a flock isn't turned around. The points count, so it lands afraid.
 * - While a flock circles after it was startled, vehicles, aircraft and a neighbour flock change nothing. A shot, a bullet or an
 *   explosion that makes it more afraid sends it away.
+* - A flock gets used to the causes of CfgStorm_Avifauna >> Habits: every time it takes off from one of them, that one counts less
+*   the next time, down to nothing. One of the "alarms" of the config ends that.
 *
 * Arguments:
 * 0: Flock, see storm_fx_avifauna_fnc_addFlock <HASHMAP>
 * 1: Points <NUMBER>
 * 2: Position ASL of what frightens it <ARRAY>
-* 3: Cause, a class of CfgStorm_Avifauna >> Causes in lower case <STRING> (default: "shot")
+* 3: What it was, see storm_fx_avifauna_fnc_getPoints <STRING> (default: "shot")
 *
 * Return Value:
 * Level it took off with, 0 if it didn't <NUMBER>
@@ -32,7 +34,19 @@
 
 params ["_flock", "_points", "_position", ["_cause", "shot"]];
 
+private _config = [] call FUNC(getConfig);
 private _time = CBA_missionTime;
+
+private _habits = _flock get "habits";
+if ( _cause in (_config get "alarms") ) then {
+    _habits = createHashMap;
+    _flock set ["habits", _habits];
+};
+private _limit = (_config get "habits") getOrDefault [_cause, 0];
+private _count = _habits getOrDefault [_cause, 0];
+if ( _limit > 0 ) then { _points = _points * (1 - (_count min _limit) / _limit) };
+if ( _points <= 0 ) exitWith { 0 };
+
 _flock set ["fright", [_points, _flock get "fright", _time] call FUNC(addPoints)];
 
 if ( _time < _flock get "timeReaction" ) exitWith { 0 };
@@ -41,7 +55,7 @@ private _pattern = (_flock get "flight") param [0, ""];
 if ( !(_pattern in ["", "startle"]) ) exitWith { 0 };
 if ( _pattern isEqualTo "startle" && { _cause in ["vehicle", "aircraft", "contagion"] } ) exitWith { 0 };
 
-private _kind = ([] call FUNC(getConfig)) get "kinds" get (_flock get "kind");
+private _kind = _config get "kinds" get (_flock get "kind");
 private _fright = [_flock get "position", _flock get "fright", _time, (_kind get "level4") * 0.99] call FUNC(getFright);
 private _level = 1 + ({ _fright >= _kind get _x } count ["level2", "level3", "level4"]);
 
@@ -52,4 +66,6 @@ if ( _away > 0 ) then { _level = _level max ((_away + 1) min 3) };
 if ( _pattern isEqualTo "startle" && { _level isEqualTo 1 } ) exitWith { 0 };
 
 [_flock, _level, _position, _cause isNotEqualTo "contagion"] call FUNC(takeOff);
+// one more time that it took off from this and nothing happened to it
+if ( _limit > 0 ) then { _habits set [_cause, _count + 1] };
 _level

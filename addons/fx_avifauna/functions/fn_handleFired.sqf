@@ -52,7 +52,8 @@ if ( _isExplosive && { !isNull _projectile } ) then {
     }];
 };
 
-if ( _weapon in ["Throw", "Put"] ) exitWith {};
+// a grenade in the hand makes no noise, and a horn has no ammunition
+if ( _weapon in ["Throw", "Put"] || { _ammo isEqualTo "" } ) exitWith {};
 
 private _time = CBA_missionTime;
 if ( _time - (_unit getVariable [QGVAR(timeShot), -SHOT_GAP]) < SHOT_GAP ) exitWith {};

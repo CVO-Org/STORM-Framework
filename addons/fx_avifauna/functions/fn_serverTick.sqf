@@ -15,11 +15,12 @@
 * Notes:
 * - While the birds are off and no flock is left, a run ends at its first lines.
 * - storm_core_placement_fnc_selectPlaces decides which flocks have a player near them and where one is missing. The flocks
-*   themselves are the only record.
+*   themselves are the only record. A flock that is only remembered gets its plant back before a new flock gets another one.
 * - "Flocks at most" is the limit of the whole map. If the groups of players together want more, each gets its share.
 * - Turned off while a mission runs: the flocks go one after the other.
-* - It also ends the flights, lets a flock that fled come back when its home is calm again, and looks for vehicles and aircraft
-*   near the flocks that a player is near.
+* - It also ends the flights, lets a flock that fled come back when its home is calm again, looks for vehicles and aircraft
+*   near the flocks that a player is near, sends the flocks away that a storm is too strong for, and lets a calm flock move
+*   to another plant now and then.
 *
 * Arguments:
 * None
@@ -54,10 +55,11 @@ if ( _rate isNotEqualTo GETMGVAR(rate,-1) ) then {
     publicVariable QGVAR(rate);
 };
 
+// for the machines of the shooters. Not under the name of the script variable, which would count before the setting from then on
 private _sensitivity = _values get "sensitivity";
-if ( _sensitivity isNotEqualTo GETMGVAR(sensitivity,-1) ) then {
-    GVAR(sensitivity) = _sensitivity;
-    publicVariable QGVAR(sensitivity);
+if ( _sensitivity isNotEqualTo GETMGVAR(sensitivityNow,-1) ) then {
+    GVAR(sensitivityNow) = _sensitivity;
+    publicVariable QGVAR(sensitivityNow);
 };
 
 // what the flocks do by themselves
@@ -86,12 +88,35 @@ private _calm = _config get "calm";
     };
     if ( (_flock get "flight") isNotEqualTo [] ) then { continue };
 
-    // away from home: back when its home is calm again, and it is calm itself
+    // a storm sends it to its retreat or out of the area, with the wind
+    private _storm = [_flock] call FUNC(getStorm);
+    if ( _storm > (_flock get "level") ) then {
+        [_flock, _storm, (_flock get "position") vectorDiff ((vectorNormalized wind) vectorMultiply 100), false] call FUNC(takeOff);
+        continue
+    };
+
+    // away from home: back when its home is calm again, it is calm itself, and no storm keeps it away
     if (
         (_flock get "level") > 0
         && { ([_flock get "homePosition", _flock get "fright", _time] call FUNC(getFright)) < _calm }
+        && { ([_flock, true] call FUNC(getStorm)) isEqualTo 0 }
     ) then {
         [_flock, 0, _flock get "position", false] call FUNC(takeOff);
+        continue
+    };
+
+    // a calm move to another plant, by day and where a player is near
+    if (
+        _time >= _flock get "timeMove"
+        && { (_flock get "level") isEqualTo 0 }
+        && { (_flock get "mood") isEqualTo "calm" }
+        && { _flock get "isPublic" }
+        && { _rate > 0 }
+        && { !(_flock get "isFixed") }
+    ) then {
+        if ( ([_flock, 5, nil, false] call FUNC(takeOff)) isEqualTo [] ) then {
+            _flock set ["timeMove", _time + ([_config get "kinds" get (_flock get "kind")] call FUNC(getMoveTime))];
+        };
     };
 } forEach _record;
 
@@ -129,12 +154,15 @@ private _present = [];
         ["lifeMax",     0],
         ["margin",      _config get "margin"],
         ["leadTime",    _config get "leadtime"],
-        ["kind",        _kind]
+        ["kind",        _kind],
+        ["targets",     _targets]
     ];
 
+    // only the flocks that a player was near the last time. One that is only remembered is offered again by
+    // storm_fx_avifauna_fnc_findPlaces, so it never makes a group have too many
     private _active = [];
     {
-        if ( (_y get "kind") isEqualTo _kind && { !(_y get "isFixed") } ) then { _active pushBack [_y get "home", _x, NEVER + _x] };
+        if ( (_y get "kind") isEqualTo _kind && { _y get "isNear" } && { !(_y get "isFixed") } ) then { _active pushBack [_y get "home", _x, NEVER + _x] };
     } forEach _record;
 
     {
@@ -145,7 +173,13 @@ private _present = [];
         } else {
             // no new flock where it isn't calm
             if ( count _present < _flocksMax && { ([_data select 0] call FUNC(getFright)) < _calm } ) then {
-                _present pushBack (([_kind, _plant, _data] call FUNC(addFlock)) get "id");
+                private _flock = [_kind, _plant, _data] call FUNC(addFlock);
+                // in a storm that it would flee from it is gone already, and comes when the storm is over. And some fly in by day
+                if ( ([_flock] call FUNC(getStorm)) > 0 || { _rate > 0 && { random 1 < _config get "arriveshare" } } ) then {
+                    _flock set ["level", 4];
+                    _flock set ["place", objNull];
+                };
+                _present pushBack (_flock get "id");
             };
         };
     } forEach ([_targets, _request, _active, GVAR(definition), _time] call EFUNC(core_placement,selectPlaces));
@@ -153,6 +187,7 @@ private _present = [];
 
 {
     private _flock = _record get _x;
+    _flock set ["isNear", _x in _present];
     // a flock that left the area is only remembered
     private _isGone = (_flock get "level") isEqualTo 4 && { (_flock get "flight") isEqualTo [] };
     if ( !_isGone && { _x in _present || { _flock get "isFixed" } } ) then {

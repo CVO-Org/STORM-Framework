@@ -44,18 +44,18 @@ private _near = [];
     if ( (_y get "level") isEqualTo 4 && { (_y get "flight") isEqualTo [] } ) then { continue };
 
     private _place = [_y get "position", _y get "flight", _y get "seed", _time] call FUNC(getPosition);
-    private _points = [_place, _source, _cause, _direction, _sensitivity] call FUNC(getPoints);
+    ([_place, _source, _cause, _direction, _sensitivity] call FUNC(getPoints)) params ["_points", "_label"];
     if ( _points > 0 ) then {
-        _near pushBack [_place distance _source, _x, _points];
+        _near pushBack [_place distance _source, _x, _points, _label];
     } else {
-        if ( ([_place, _source, _cause, _direction, _sensitivity * _share] call FUNC(getPoints)) > 0 ) then { [_y] call FUNC(unsettle) };
+        if ( (([_place, _source, _cause, _direction, _sensitivity * _share] call FUNC(getPoints)) select 0) > 0 ) then { [_y] call FUNC(unsettle) };
     };
 } forEach GVAR(record);
 
 _near sort true;
 {
-    _x params ["", "_id", "_points"];
-    [GVAR(record) get _id, _points, _source, _cause] call FUNC(frighten);
+    _x params ["", "_id", "_points", "_label"];
+    [GVAR(record) get _id, _points, _source, _label] call FUNC(frighten);
 } forEach _near;
 
 _near apply { _x select 1 }

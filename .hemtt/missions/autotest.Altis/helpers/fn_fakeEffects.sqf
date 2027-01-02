@@ -61,6 +61,8 @@ private _fnc_add = {
 {
     _x params ["_name", "_groups", ["_modifiers", []]];
     private _values = [ ["scope", 2], ["displayname", ""] ];
+    // the real effects that every storm uses, like the birds, stay out: a fake storm has the fake effects only
+    { _values pushBack [toLowerANSI getText (_x >> "property"), ""] } forEach ("getNumber (_x >> 'inEveryStorm') isEqualTo 1" configClasses (configFile >> "CfgStorm_Effects"));
     {
         _x params ["_effect", "_presets", "_coef"];
         _values append [ [_effect, _presets], [_effect + "_coef", _coef] ];

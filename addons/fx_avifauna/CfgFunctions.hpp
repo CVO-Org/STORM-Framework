@@ -7,17 +7,21 @@ class CfgFunctions {
             class addCells {};
             class addFlock {};
             class addPoints {};
+            class apply {};
             class disturb {};
             class draw {};
             class estimateTerrain {};
+            class findPlaces {};
             class findPlants {};
             class frighten {};
             class getConfig {};
             class getFright {};
+            class getMoveTime {};
             class getPerch {};
             class getPoints {};
             class getPosition {};
             class getRate {};
+            class getStorm {};
             class getTerrain {};
             class getTraffic {};
             class getValues {};
@@ -25,6 +29,7 @@ class CfgFunctions {
             class land {};
             class playCall {};
             class publish {};
+            class remove {};
             class report {};
             class sendCells {};
             class serverTick {};
@@ -34,6 +39,7 @@ class CfgFunctions {
             class startNoise {};
             class takeOff {};
             class unsettle {};
+            class update {};
 
         };
     };

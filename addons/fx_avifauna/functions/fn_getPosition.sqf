@@ -69,6 +69,6 @@ if ( _pattern isEqualTo "startle" ) then {
     _point = (_from vectorAdd (_line vectorMultiply _progress)) vectorAdd (_across vectorMultiply _offset) vectorAdd [0, 0, _rise * _bow ^ 0.5];
 };
 
-// over a hill the flock follows the ground
-_point set [2, (_point select 2) max ((getTerrainHeightASL _point) + CLEARANCE * _bow ^ 0.3)];
+// over a hill the flock follows the ground, over the sea the water
+_point set [2, (_point select 2) max (((getTerrainHeightASL _point) max 0) + CLEARANCE * _bow ^ 0.3)];
 _point

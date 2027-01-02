@@ -62,6 +62,8 @@ class CfgStorms {
     class autotest_storm_base {
         scope = 0;
         displayName = "";
+        // no birds, which every storm would have: the suite knows every slot of these storms
+        avifauna = "";
         autotest_stack[] = {};
         autotest_exclusive[] = {};
         autotest_missing[] = {};
@@ -91,6 +93,8 @@ class CfgStorms {
     // modifiers suite (tests\fn_modifiers.sqf)
     class autotest_storm_Modifiers {
         scope = 2;
+        // no birds, which every storm would have: the suite knows every slot of this storm
+        avifauna = "";
         fog_viewDistance = 55;
         particles[] = {"storm_presets_Dust_50"};
         ai_skill = "storm_fx_skill_reducedVisibility";

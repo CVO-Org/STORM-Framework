@@ -58,6 +58,9 @@ autotest_helper_fnc_avifaunaCalls = {
         autotest_avifaunaObjects = [];
 
         private _config = [] call storm_fx_avifauna_fnc_getConfig;
+        // no new flock flies in from far away, so the tests know where every flock is
+        autotest_avifaunaArrive = _config get "arriveshare";
+        _config set ["arriveshare", 0];
         private _kinds = keys (_config get "kinds");
         _kinds sort true;
         ["the kinds of flocks", _kinds, ["group", "pair"]] call autotest_fnc_checkEqual;
@@ -111,12 +114,12 @@ autotest_helper_fnc_avifaunaCalls = {
 
     ["Flocks around a player", {
         // the plants of the test instead of those of the terrain
-        autotest_avifaunaFind = storm_fx_avifauna_definition get "findPlaces";
+        autotest_avifaunaFind = storm_fx_avifauna_definition get "findPlants";
         autotest_avifaunaPlants = createHashMapFromArray [
             ["group", [[[120, 0, 0], 17.5] call autotest_helper_fnc_avifaunaPlant, [[0, 150, 0], 17.5] call autotest_helper_fnc_avifaunaPlant, [[-130, -60, 0], 17.5] call autotest_helper_fnc_avifaunaPlant]],
             ["pair",  [[[60, 60, 0], 5] call autotest_helper_fnc_avifaunaPlant, [[-70, 50, 0], 5] call autotest_helper_fnc_avifaunaPlant, [[0, -90, 0], 5] call autotest_helper_fnc_avifaunaPlant]]
         ];
-        storm_fx_avifauna_definition set ["findPlaces", {
+        storm_fx_avifauna_definition set ["findPlants", {
             params ["", "", "", "_request"];
             (autotest_avifaunaPlants get (_request get "kind")) select { damage (_x select 0) < 1 }
         }];
@@ -194,6 +197,23 @@ autotest_helper_fnc_avifaunaCalls = {
         ["less in rain", ([_sunrise + 3, 1, 1] call storm_fx_avifauna_fnc_getRate) toFixed 2, "0.40"] call autotest_fnc_checkEqual;
     }],
 
+    ["A calm move, and a flock that flies in", {
+        private _group = (["group"] call autotest_helper_fnc_avifaunaOfKind) select 0;
+        private _home = _group get "home";
+
+        // the birds only move by day
+        if ( storm_fx_avifauna_rate > 0 ) then {
+            _group set ["timeMove", 0];
+            ["when its time has come, a calm group moves to another plant", [{ ((_this get "flight") param [0, ""]) isEqualTo "move" }, 10, _group] call autotest_fnc_waitFor, _group get "flight"] call autotest_fnc_check;
+            ["one of the two that are free", (_group get "home") isNotEqualTo _home && { (_group get "home") in ((autotest_avifaunaPlants get "group") apply { _x select 0 }) }, _group get "home"] call autotest_fnc_check;
+            ["its next move is minutes away", (_group get "timeMove") - CBA_missionTime > 400, (_group get "timeMove") - CBA_missionTime] call autotest_fnc_check;
+            isNil { [_group] call storm_fx_avifauna_fnc_land };
+            ["still the same three flocks", count storm_fx_avifauna_record, 3] call autotest_fnc_checkEqual;
+        } else {
+            ["at night no flock moves (the mission runs at night, so the move isn't tested)", true] call autotest_fnc_check;
+        };
+    }],
+
     ["A flock that nobody is near", {
         private _pair = (["pair"] call autotest_helper_fnc_avifaunaOfKind) select 0;
         private _id = _pair get "id";
@@ -245,7 +265,9 @@ autotest_helper_fnc_avifaunaCalls = {
         ["turned off, nothing is remembered", [{ count storm_fx_avifauna_record == 0 }, 20] call autotest_fnc_waitFor, count storm_fx_avifauna_record] call autotest_fnc_check;
         ["and the other machines know no flock", count (call autotest_helper_fnc_avifaunaPublic), 0] call autotest_fnc_checkEqual;
 
-        storm_fx_avifauna_definition set ["findPlaces", autotest_avifaunaFind];
+        storm_fx_avifauna_definition set ["findPlants", autotest_avifaunaFind];
+        ([] call storm_fx_avifauna_fnc_getConfig) set ["arriveshare", autotest_avifaunaArrive];
+        autotest_avifaunaArrive = nil;
         { deleteVehicle _x } forEach autotest_avifaunaObjects;
         autotest_avifaunaObjects = [];
         autotest_avifaunaPlants = nil;

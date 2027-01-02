@@ -2,7 +2,8 @@
 
 /*
 * Author: Zorn
-* Server: the flight of a flock is over. It sits where it flew to and is uneasy for a while, or it is gone.
+* Server: the flight of a flock is over. It sits where it flew to and is uneasy for a while, or it is gone. After a calm move it
+* is calm.
 *
 * Notes:
 * - A startled flock that finds a vehicle or an aircraft still near its plant gets its points again and doesn't land: it
@@ -50,6 +51,7 @@ if ( _pattern isEqualTo "startle" ) then {
 };
 if ( _isAway ) exitWith {};
 
-_flock set ["mood", "uneasy"];
+// after a calm move it is calm
+_flock set ["mood", ["uneasy", "calm"] select (_pattern isEqualTo "move")];
 _flock set ["timeMood", CBA_missionTime + (_config get "uneasytime")];
 if ( _flock get "isPublic" ) then { [_flock] call FUNC(publish) };

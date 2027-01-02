@@ -34,11 +34,14 @@ class CfgStorms {
     class aibattle_skill {
         scope = 2;
         displayName = "AI battle: skills only";
+        // no birds, which every storm would have: a pass checks the slots of its storm
+        avifauna = "";
         ai_skill = "storm_fx_skill_reducedVisibility";
     };
     class aibattle_fog {
         scope = 2;
         displayName = "AI battle: fog only";
+        avifauna = "";
         fog_viewDistance = 13;
         fog_halfHeight = 44;
     };

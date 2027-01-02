@@ -23,8 +23,9 @@
 * - Level 0: back home, from where it sits, or from arriveDistance away if it was gone. 1: startled, it circles and comes back into its plant.
 *   2: to a plant nearby, away from the cause. 3: to a retreat, which the flocks of the same area share for the whole mission.
 *   4: it leaves the area. A level that finds no plant becomes the next one.
+*   5: a calm move to a plant nearby, which is its home from then on. Without a plant it stays.
 * - The flight is [pattern, from ASL, to ASL, time of the take-off, seconds, metres it rises], with the patterns "home", "arrive",
-*   "startle", "nearby", "retreat" and "leave". The take-off is sentinelTime seconds after this call, for the call of the sentinel.
+*   "startle", "nearby", "retreat", "leave" and "move". The take-off is sentinelTime seconds after this call, for the call of the sentinel.
 * - The wind is in the seconds: a flock is faster with the wind than against it.
 * - "Flocks in the air at most": when that many flocks fly within the radius of the players already, this one isn't shown. Its plant
 *   falls silent, and it sits in the new place when its flight is over. Kinds with alwaysFlies = 1 are always shown.
@@ -32,12 +33,12 @@
 *
 * Arguments:
 * 0: Flock, see storm_fx_avifauna_fnc_addFlock <HASHMAP>
-* 1: Level, 0 to 4 <NUMBER>
+* 1: Level, 0 to 5 <NUMBER>
 * 2: Position ASL of what it flees from <ARRAY> (default: where it is)
 * 3: Flocks nearby may take off too <BOOL> (default: true)
 *
 * Return Value:
-* The flight <ARRAY>
+* The flight, empty if the flock stays <ARRAY>
 *
 * Example:
 * [_flock, 2, getPosASL player] call storm_fx_avifauna_fnc_takeOff
@@ -68,7 +69,7 @@ private _fnc_findPlant = {
     private _found = [];
     for "_try" from 1 to TRIES do {
         private _center = _from getPos [_distanceMin + random (_distanceMax - _distanceMin), _away - SPREAD + random (2 * SPREAD)];
-        _found = [_center, ((_distanceMax - _distanceMin) / 4) max PLANT_RADIUS, 1, _request] call (GVAR(definition) get "findPlaces");
+        _found = [_center, ((_distanceMax - _distanceMin) / 4) max PLANT_RADIUS, 1, _request] call (GVAR(definition) get "findPlants");
         _found = _found select { !((_x select 0) in _taken) };
         if ( _found isNotEqualTo [] ) exitWith {};
     };
@@ -88,7 +89,7 @@ if ( _level isEqualTo 0 ) then {
     if ( _newLevel isEqualTo 4 ) then {
         _pattern = "arrive";
         _from = AGLToASL ((ASLToAGL _to) getPos [_kind get "arrivedistance", random 360]);
-        _from set [2, (getTerrainHeightASL _from) + FAR_HEIGHT];
+        _from set [2, ((getTerrainHeightASL _from) max 0) + FAR_HEIGHT];
     };
     _newLevel = 0;
 };
@@ -110,6 +111,18 @@ if ( _level isEqualTo 2 ) then {
         _newLevel = 2;
     };
 };
+
+if ( _level isEqualTo 5 ) then {
+    private _found = [_kind get "nearbymin", _kind get "nearbymax"] call _fnc_findPlant;
+    if ( _found isNotEqualTo [] ) then {
+        _pattern = "move";
+        _place = _found select 0;
+        _to = (_found select 1) select 0;
+        _flock set ["home", _place];
+        _flock set ["homePosition", _to];
+    };
+};
+if ( _pattern isEqualTo "" && { _level isEqualTo 5 } ) exitWith { [] };
 
 if ( _level isEqualTo 3 ) then {
     // the retreat of the area around its home, if there is one and the flock isn't in it already
@@ -136,7 +149,7 @@ if ( _level isEqualTo 4 ) then {
     _pattern = "leave";
     _place = objNull;
     _to = AGLToASL ((ASLToAGL _from) getPos [_kind get "leavedistance", _away]);
-    _to set [2, (getTerrainHeightASL _to) + FAR_HEIGHT];
+    _to set [2, ((getTerrainHeightASL _to) max 0) + FAR_HEIGHT];
     _newLevel = 4;
 };
 
@@ -158,7 +171,8 @@ private _flight = [_pattern, _from, _to, _time + (_config get "sentineltime"), _
 
 // too many in the air already: this one isn't shown
 private _isHidden = false;
-if ( (_kind get "alwaysflies") isNotEqualTo 1 && { _flock get "isPublic" } ) then {
+private _isShown = _flock get "isPublic" || { _flock get "isHidden" };
+if ( (_kind get "alwaysflies") isNotEqualTo 1 && { _isShown } ) then {
     private _radius = (_config get "radius") * (_config get "margin");
     private _flying = {
         (_x get "flight") isNotEqualTo []
@@ -176,10 +190,11 @@ _flock set ["place", _place];
 _flock set ["position", _to];
 _flock set ["level", _newLevel];
 _flock set ["mood", "flight"];
+_flock set ["timeMove", _time + _duration + ([_kind] call FUNC(getMoveTime))];
 _flock set ["isHidden", _isHidden];
 _flock set ["timeReaction", _time + (_config get "reactiontime")];
 
-if ( _flock get "isPublic" ) then {
+if ( _isShown ) then {
     if ( _isHidden ) then {
         [_flock, false] call FUNC(publish);
     } else {

@@ -10,10 +10,14 @@ if ( isServer ) then {
     GVAR(cells) = createHashMap;
     // The retreat of the flocks of an area, [column, row] of the cell of their home -> [plant, [perch ASL, height]]
     GVAR(retreats) = createHashMap;
+    // The storms that run, slot ID -> [effect preset, values, intensity], see storm_fx_avifauna_fnc_apply
+    GVAR(storms) = createHashMap;
 
-    // How storm_core_placement_fnc_selectPlaces finds a plant for a new flock, and whether a flock still has its plant
+    // How storm_core_placement_fnc_selectPlaces finds a place for a flock, and whether a flock still has its plant. "findPlants"
+    // is the search for a free plant alone, which a flock that takes off uses too
     GVAR(definition) = createHashMapFromArray [
-        ["findPlaces", { _this call FUNC(findPlants) }],
+        ["findPlaces", { _this call FUNC(findPlaces) }],
+        ["findPlants", { _this call FUNC(findPlants) }],
         ["isValid",    {
             params ["_plant", "_id"];
             !isNull _plant && { damage _plant < 1 } && { _id in GVAR(record) }

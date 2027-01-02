@@ -63,7 +63,8 @@ autotest_every_slot = {
             ["a storm of the mission that inherits from the mod",       "myMission_WhiteOut"]
         ];
 
-        private _names = keys (["everytest_Plain"] call storm_core_fnc_getStormSlots);
+        // without the birds, a real effect that every storm uses
+        private _names = (keys (["everytest_Plain"] call storm_core_fnc_getStormSlots)) - ["avifauna"];
         _names sort true;
         ["nothing of an effect with types or without a default preset", _names, [SLOT, SLOT_LIST]] call autotest_fnc_checkEqual;
     }],

@@ -30,7 +30,7 @@
 params ["_source", "_cause", ["_direction", []]];
 
 private _namespace = GETMGVAR(flocks,objNull);
-private _sensitivity = GETMGVAR(sensitivity,1);
+private _sensitivity = GETMGVAR(sensitivityNow,1);
 if ( isNull _namespace || { _sensitivity <= 0 } ) exitWith { false };
 
 private _config = [] call FUNC(getConfig);
@@ -56,11 +56,11 @@ private _index = (allVariables _namespace) findIf {
         private _place = [_position, _flight, _seed, _time] call FUNC(getPosition);
         (_flight param [0, ""]) in ["", "startle"]
         && {
-            ([_place, _source, _cause, _direction, _sensitivity] call FUNC(getPoints)) > 0
+            (([_place, _source, _cause, _direction, _sensitivity] call FUNC(getPoints)) select 0) > 0
             || {
                 _flight isEqualTo []
                 && { _mood isEqualTo "calm" }
-                && { ([_place, _source, _cause, _direction, _sensitivity * _share] call FUNC(getPoints)) > 0 }
+                && { (([_place, _source, _cause, _direction, _sensitivity * _share] call FUNC(getPoints)) select 0) > 0 }
             }
         }
     };

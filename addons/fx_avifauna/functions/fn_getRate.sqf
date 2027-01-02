@@ -38,4 +38,7 @@ if ( _sunrise > 0 && { _dayTime >= _sunrise } && { _dayTime < _sunrise + (_confi
 
 _rate = _rate * linearConversion [0, 1, _rain, 1, _config get "rainrate", true];
 
+// a storm that builds up makes them quiet before they go
+_rate = _rate * ([] call FUNC(getStorm));
+
 STEP * round (_rate / STEP)

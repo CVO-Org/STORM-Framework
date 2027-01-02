@@ -83,6 +83,19 @@ class CfgStorm_Avifauna {
         };
     };
 
+    // A flock gets used to what never harmed it. After this many times it doesn't notice the cause any more, and each time
+    // before that a little less. "farshot" is a shot beyond farDistance. A cause without an entry always frightens
+    class Habits {
+        vehicle = 3;
+        aircraft = 3;
+        farshot = 5;
+    };
+    // These end it at once: the flock is as easily frightened as on the first day. "bullet" is a shot whose bullet passes close
+    alarms[] = {"bullet", "explosion", "lightning", "debris"};
+
+    // Share of the new flocks that aren't in their plant yet, but fly in from far away. By day only
+    arriveShare = 0.3;
+
     // How much the flocks call: the half hour after sunrise, in full rain, and on a terrain without crows with "on every terrain"
     dawnTime = 0.5;
     dawnRate = 1.6;
@@ -155,6 +168,10 @@ class CfgStorm_Avifauna {
             // metres it flies before it is gone, and from how far away it comes back
             leaveDistance = 3000;
             arriveDistance = 1500;
+            // seconds after which a calm flock moves to another plant nearby, which is its home from then on. By day only, and
+            // only while a player is near. 0: it stays in its plant
+            moveMin = 420;
+            moveMax = 1500;
             // metres per second in still air, and metres above the ground between two plants
             speed = 11;
             flightMin = 25;
@@ -187,8 +204,10 @@ class CfgStorm_Avifauna {
             loneShare = 0.6;
             // two birds cost next to nothing: they fly even when the limit of flocks in the air is reached
             alwaysFlies = 1;
-            // a pair holds on to its tree: it only goes to a retreat when it is very afraid
+            // a pair holds on to its tree: it only goes to a retreat when it is very afraid, and it doesn't move by itself
             level3 = 8;
+            moveMin = 0;
+            moveMax = 0;
             plants[] = {"TREE", "SMALL TREE", "BUSH"};
             heightMin = 4;
             heightMax = 4;

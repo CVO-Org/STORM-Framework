@@ -2,7 +2,8 @@
 
 /*
 * Author: Zorn
-* Returns how many points of fright a noise has for birds at a place, by the distance and the cause. 0 when they don't notice it.
+* Returns how many points of fright a noise has for birds at a place, by the distance and the cause, and what it was for them.
+* 0 points when they don't notice it.
 *
 * Notes:
 * - The causes, their distances and points are in CfgStorm_Avifauna >> Causes. "Sensitivity" multiplies both.
@@ -18,7 +19,7 @@
 * 4: "Sensitivity" <NUMBER> (default: 1)
 *
 * Return Value:
-* Points <NUMBER>
+* [points, what it was: the cause, "farshot" for a shot beyond farDistance, or "bullet" for a shot that passes close] <ARRAY>
 *
 * Example:
 * [_perch, getPosASL player, "shot"] call storm_fx_avifauna_fnc_getPoints
@@ -30,14 +31,16 @@ params ["_place", "_source", "_cause", ["_direction", []], ["_sensitivity", 1]];
 
 private _causes = ([] call FUNC(getConfig)) get "causes";
 private _config = _causes get _cause;
-if ( isNil "_config" ) exitWith { 0 };
+if ( isNil "_config" ) exitWith { [0, _cause] };
 
 private _points = 0;
+private _label = _cause;
 private _gap = _place distance _source;
 if ( _gap <= (_config get "distance") * _sensitivity ) then {
     _points = _config get "points";
     if ( "fardistance" in _config && { _gap > (_config get "fardistance") * _sensitivity } ) then {
         _points = _config get "farpoints";
+        _label = "far" + _cause;
     };
 };
 
@@ -51,7 +54,8 @@ if ( _direction isNotEqualTo [] ) then {
         && { _place distance (_source vectorAdd (_direction vectorMultiply _along)) <= (_bullet get "distance") * _sensitivity }
     ) then {
         _points = _points max (_bullet get "points");
+        _label = "bullet";
     };
 };
 
-_points * _sensitivity
+[_points * _sensitivity, _label]

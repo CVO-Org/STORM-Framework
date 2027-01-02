@@ -12,8 +12,10 @@
 *   "flight" (empty while it sits, see storm_fx_avifauna_fnc_takeOff), "level" (0 at home, 2 nearby, 3 at a retreat, 4 gone),
 *   "fright" ([points, time when they were counted], see storm_fx_avifauna_fnc_getFright),
 *   "mood", "timeMood" (when it gets calm again), "timeReaction" (until when nothing makes it take off again),
+*   "timeMove" (when it moves to another plant by itself), "habits" (what it got used to, cause -> times),
 *   "revision" (goes up with every value that is sent), "isPublic" (the other machines know it),
 *   "isHidden" (it flies without being shown, because too many flocks are in the air),
+*   "isNear" (a player was near it in the last run of the server),
 *   "isFixed" (set by a module or a script: it doesn't count for the limits), "timeNear" (when a player was near last).
 * - The number of birds follows the height of what they sit on, between countMin and countMax of the kind.
 *
@@ -63,8 +65,11 @@ private _flock = createHashMapFromArray [
     ["mood",         "calm"],
     ["timeMood",     0],
     ["timeReaction", 0],
+    ["timeMove",     CBA_missionTime + ([_config] call FUNC(getMoveTime))],
+    ["habits",       createHashMap],
     ["revision",     0],
     ["isPublic",     false],
+    ["isNear",       false],
     ["isHidden",     false],
     ["isFixed",      _isFixed],
     ["timeNear",     CBA_missionTime]

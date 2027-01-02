@@ -214,6 +214,8 @@ autotest_presets_fnc_checkClean = {
             && { !("_set_" in _x) }
             // the wind can be heard without a storm as well
             && { !(_x in ["storm_fx_weather_baseline", "storm_fx_weather_lastend", "storm_fx_wind_baseline", "storm_fx_wind_lastend", "storm_fx_wind_sound"]) }
+            // the birds are there without a storm as well, their own suites check what they leave
+            && { (_x find "storm_fx_avifauna_") isNotEqualTo 0 }
             && { !isNil { missionNamespace getVariable _x } }
         };
         _left sort true;
@@ -525,7 +527,8 @@ _tests append [
         {
             _x params ["_storm", "_count"];
             [_storm + ": all presets can be used", [_storm] call autotest_presets_fnc_count, [_count, _count]] call autotest_fnc_checkEqual;
-        } forEach [ ["myMission_WhiteOut", 13], ["myMission_DustOnly", 3], ["Sandstorm + myMission_Night", 16] ];
+        // with the birds, which every storm drives away
+        } forEach [ ["myMission_WhiteOut", 14], ["myMission_DustOnly", 4], ["Sandstorm + myMission_Night", 17] ];
 
         private _post = ["CfgStorm_EffectPresets", "myMission_post_Dark"] call storm_core_fnc_getPreset;
         ["own colours: changed value", _post get "brightness", 0.6] call autotest_fnc_checkEqual;
@@ -548,7 +551,7 @@ _tests append [
 
         ["myMission_DustOnly", 4, 1] call storm_core_fnc_request;
         uiSleep 6;
-        ["only what is in the list", keys (storm_core_state get "slots") select { !((_x select [0, 8]) in ["particle", "sound_st"]) && { ((storm_core_state get "slots") get _x) select 3 > 0 } }, []] call autotest_fnc_checkEqual;
+        ["only what is in the list", keys (storm_core_state get "slots") select { !((_x select [0, 8]) in ["particle", "sound_st", "avifauna"]) && { ((storm_core_state get "slots") get _x) select 3 > 0 } }, []] call autotest_fnc_checkEqual;
 
         [4] call storm_core_fnc_stop;
         uiSleep 4;

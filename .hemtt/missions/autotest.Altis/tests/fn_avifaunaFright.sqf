@@ -1,8 +1,8 @@
 /*
 * Author: Zorn
 * What frightens the birds of fx_avifauna and what they do then: the fright of a place and of a flock, the points of a noise, the
-* path of a flight, the four levels, the way back, a flock that takes its neighbour with it, the limit of flocks in the air, what
-* the machine of a shooter reports, lightning, and what a player hears at a take-off.
+* path of a flight, the four levels, the way back, what a flock gets used to, a calm move, a flock that takes its neighbour with it, the limit of flocks in the air, what
+* the machine of a shooter reports, a storm, lightning, and what a player hears at a take-off.
 * The birds stay off: the flocks are set like a script would, so nothing else places one. Invisible helipads stand in for the
 * plants, and the test says which plant a flock finds. A flight is ended by hand instead of waiting for it.
 * What a flight looks like is nothing a test can tell.
@@ -45,6 +45,7 @@ autotest_helper_fnc_frightReset = {
     _flock set ["place", _flock get "home"];
     _flock set ["position", _flock get "homePosition"];
     _flock set ["mood", "calm"];
+    _flock set ["habits", createHashMap];
     storm_fx_avifauna_cells = createHashMap;
     storm_fx_avifauna_retreats = createHashMap;
     [_flock] call storm_fx_avifauna_fnc_publish;
@@ -102,7 +103,7 @@ autotest_helper_fnc_frightValue = {
         private _birds = [0, 0, 0];
         {
             _x params ["_text", "_arguments", "_points"];
-            [_text, _arguments call storm_fx_avifauna_fnc_getPoints, _points] call autotest_fnc_checkEqual;
+            [_text, (_arguments call storm_fx_avifauna_fnc_getPoints) select 0, _points] call autotest_fnc_checkEqual;
         } forEach [
             ["a shot nearby",                          [_birds, [50, 0, 0], "shot"], 2],
             ["a shot further away counts less",        [_birds, [150, 0, 0], "shot"], 1],
@@ -119,6 +120,14 @@ autotest_helper_fnc_frightValue = {
             ["twice as sensitive: further, and more",  [_birds, [350, 0, 0], "shot", [], 2], 2],
             ["half as sensitive: not as far",          [_birds, [150, 0, 0], "shot", [], 0.5], 0]
         ];
+
+        private _labels = [
+            [_birds, [50, 0, 0], "shot"],
+            [_birds, [150, 0, 0], "shot"],
+            [[10, 250, 0], _birds, "shot", [0, 1, 0]],
+            [_birds, [390, 0, 0], "lightning"]
+        ] apply { (_x call storm_fx_avifauna_fnc_getPoints) select 1 };
+        ["what a noise was for the birds", _labels, ["shot", "farshot", "bullet", "lightning"]] call autotest_fnc_checkEqual;
     }],
 
     ["A path that every machine works out", {
@@ -155,9 +164,9 @@ autotest_helper_fnc_frightValue = {
 
     ["A flock takes off by how afraid it is", {
         // the plants a flock finds are those the test names
-        autotest_frightFind = storm_fx_avifauna_definition get "findPlaces";
+        autotest_frightFind = storm_fx_avifauna_definition get "findPlants";
         autotest_frightFree = [];
-        storm_fx_avifauna_definition set ["findPlaces", { +autotest_frightFree }];
+        storm_fx_avifauna_definition set ["findPlants", { +autotest_frightFree }];
 
         // no flock takes its neighbour with it, except where a test wants it to
         private _contagion = ([] call storm_fx_avifauna_fnc_getConfig) get "causes" get "contagion";
@@ -223,6 +232,76 @@ autotest_helper_fnc_frightValue = {
         ["and flies home when it is", [{ ((_this get "flight") param [0, ""]) isEqualTo "home" }, 10, _flock] call autotest_fnc_waitFor, _flock get "flight"] call autotest_fnc_check;
         isNil { [_flock] call storm_fx_avifauna_fnc_land };
         ["where it sits in its own plant again", [_flock get "level", _flock get "place"], [0, _flock get "home"]] call autotest_fnc_checkEqual;
+    }],
+
+    ["A flock gets used to what doesn't harm it", {
+        private _flock = autotest_frightFlock;
+        private _perch = _flock get "homePosition";
+
+        // six shots from far away, each after the flock has landed and all is calm again
+        private _lifted = [];
+        isNil {
+            [_flock] call autotest_helper_fnc_frightReset;
+            autotest_frightFree = [];
+            for "_i" from 1 to 6 do {
+                _flock set ["flight", []];
+                _flock set ["fright", [0, 0]];
+                _flock set ["timeReaction", 0];
+                storm_fx_avifauna_cells = createHashMap;
+                [_perch vectorAdd [150, 0, 0], "shot"] call storm_fx_avifauna_fnc_disturb;
+                _lifted pushBack ((_flock get "flight") isNotEqualTo []);
+            };
+        };
+        ["five far shots lift the flock, the sixth doesn't any more", _lifted, [true, true, true, true, true, false]] call autotest_fnc_checkEqual;
+
+        private _habits = -1;
+        private _again = false;
+        isNil {
+            _flock set ["flight", []];
+            _flock set ["timeReaction", 0];
+            [_perch vectorAdd [0, -250, 0], "shot", [0, 1, 0]] call storm_fx_avifauna_fnc_disturb;
+            _habits = count (_flock get "habits");
+
+            [_flock] call autotest_helper_fnc_frightReset;
+            [_perch vectorAdd [150, 0, 0], "shot"] call storm_fx_avifauna_fnc_disturb;
+            _again = (_flock get "flight") isNotEqualTo [];
+            [_flock] call autotest_helper_fnc_frightReset;
+        };
+        ["a bullet that passes close ends that", _habits, 0] call autotest_fnc_checkEqual;
+        ["so the next far shot lifts it again", _again] call autotest_fnc_check;
+    }],
+
+    ["A calm move to another plant", {
+        private _flock = autotest_frightFlock;
+        private _name = format ["flock_%1", _flock get "id"];
+        private _home = [_flock get "home", _flock get "homePosition"];
+        private _next = [[350, 100, 0], 17.5] call autotest_helper_fnc_frightPlant;
+
+        private _flight = [];
+        isNil {
+            [_flock] call autotest_helper_fnc_frightReset;
+            autotest_frightFree = [_next];
+            _flight = [_flock, 5, nil, false] call storm_fx_avifauna_fnc_takeOff;
+        };
+        ["a calm flock moves to a plant nearby", _flight param [0, ""], "move"] call autotest_fnc_checkEqual;
+        ["which is its home from then on", [_flock get "home", _flock get "homePosition", _flock get "level"], [_next select 0, (_next select 1) select 0, 0]] call autotest_fnc_checkEqual;
+        ["no bird warns before it", ([_name, _flock call autotest_helper_fnc_frightValue, true] call storm_fx_avifauna_fnc_showTakeOff) param [0, "none"], ""] call autotest_fnc_checkEqual;
+
+        isNil { [_flock] call storm_fx_avifauna_fnc_land };
+        ["there it sits and is calm", [_flock get "flight", _flock get "mood"], [[], "calm"]] call autotest_fnc_checkEqual;
+
+        isNil {
+            autotest_frightFree = [];
+            _flight = [_flock, 5, nil, false] call storm_fx_avifauna_fnc_takeOff;
+        };
+        ["without another plant it stays", [_flight, _flock get "flight"], [[], []]] call autotest_fnc_checkEqual;
+
+        // back to where the other tests expect it
+        isNil {
+            _flock set ["home", _home select 0];
+            _flock set ["homePosition", _home select 1];
+            [_flock] call autotest_helper_fnc_frightReset;
+        };
     }],
 
     ["An explosion, and no plant to go to", {
@@ -326,18 +405,22 @@ autotest_helper_fnc_frightValue = {
         ["a running engine is the cause", isEngineOn _vehicle] call autotest_fnc_check;
 
         // a flight is ended by hand here, sooner than a real one would end
-        sleep 1;
+        private _rounds = [];
         isNil {
             autotest_frightFree = [_near];
-            _flock set ["timeReaction", 0];
-            [_flock] call storm_fx_avifauna_fnc_land;
+            for "_i" from 1 to 3 do {
+                _flock set ["timeReaction", 0];
+                _flock set ["fright", [0, 0]];
+                [_flock] call storm_fx_avifauna_fnc_land;
+                _rounds pushBack ((_flock get "flight") param [0, ""]);
+            };
         };
-        ["still there when the flock wants to land: it circles on", (_flock get "flight") param [0, ""], "startle"] call autotest_fnc_checkEqual;
-        isNil {
-            _flock set ["timeReaction", 0];
-            [_flock] call storm_fx_avifauna_fnc_land;
-        };
-        ["the third time it has enough and moves to a plant nearby", [(_flock get "flight") param [0, ""], _flock get "place"], ["nearby", _near select 0]] call autotest_fnc_checkEqual;
+        ["still there when the flock wants to land: it circles on twice, then it is used to the vehicle and lands", _rounds, ["startle", "startle", ""]] call autotest_fnc_checkEqual;
+        sleep 5;
+        ["and stays in its plant next to the running engine", [_flock get "flight", (_flock get "habits") getOrDefault ["vehicle", 0]], [[], 3]] call autotest_fnc_checkEqual;
+
+        isNil { [(_flock get "position") vectorAdd [300, 0, 0], "explosion"] call storm_fx_avifauna_fnc_disturb };
+        ["an explosion ends that, and sends it to the plant the test offers", [count (_flock get "habits"), (_flock get "flight") param [0, ""], _flock get "place"], [0, "retreat", _near select 0]] call autotest_fnc_checkEqual;
 
         deleteVehicle _vehicle;
         isNil { [_flock] call autotest_helper_fnc_frightReset };
@@ -423,6 +506,62 @@ autotest_helper_fnc_frightValue = {
         };
     }],
 
+    ["A storm", {
+        private _flock = autotest_frightFlock;
+        (date call BIS_fnc_sunriseSunsetTime) params ["_sunrise"];
+        private _retreat = [[900, -300, 0], 17.5] call autotest_helper_fnc_frightPlant;
+
+        private _rates = [];
+        private _levels = [];
+        isNil {
+            [_flock] call autotest_helper_fnc_frightReset;
+            autotest_frightFree = [_retreat];
+
+            ["avifaunaTest", "storm_fx_avifauna_Scare", 0.3] call storm_fx_avifauna_fnc_apply;
+            _rates pushBack (([_sunrise + 3, 1, 0] call storm_fx_avifauna_fnc_getRate) toFixed 2);
+            _levels pushBack ([_flock] call storm_fx_avifauna_fnc_getStorm);
+
+            ["avifaunaTest", "", 0.7] call storm_fx_avifauna_fnc_update;
+            _rates pushBack (([_sunrise + 3, 1, 0] call storm_fx_avifauna_fnc_getRate) toFixed 2);
+            _levels pushBack ([_flock] call storm_fx_avifauna_fnc_getStorm);
+
+            ["avifaunaTest", "", 1] call storm_fx_avifauna_fnc_update;
+            _levels pushBack ([_flock] call storm_fx_avifauna_fnc_getStorm);
+
+            ["avifaunaTest", "", 0.25] call storm_fx_avifauna_fnc_update;
+            _levels pushBack ([_flock, true] call storm_fx_avifauna_fnc_getStorm);
+
+            ["avifaunaTest", "", 0.3] call storm_fx_avifauna_fnc_update;
+        };
+        ["a weak storm makes the flocks call less, a strong one leaves a quarter", _rates, ["0.75", "0.25"]] call autotest_fnc_checkEqual;
+        ["a weak storm leaves the flock where it is", _levels select 0, 0] call autotest_fnc_checkEqual;
+        ["at 0.7 every flock is at its retreat at least", (_levels select 1) >= 3, _levels] call autotest_fnc_check;
+        ["at full strength every flock is gone", _levels select 2, 4] call autotest_fnc_checkEqual;
+        ["well below its limit a flock may come back", _levels select 3, 0] call autotest_fnc_checkEqual;
+
+        sleep 5;
+        ["in the weak storm the flock still sits at home", [_flock get "level", _flock get "flight"], [0, []]] call autotest_fnc_checkEqual;
+
+        ["avifaunaTest", "", 0.69] call storm_fx_avifauna_fnc_update;
+        ["a stronger one sends it to its retreat", [{ ((_this get "flight") param [0, ""]) isEqualTo "retreat" }, 10, _flock] call autotest_fnc_waitFor, _flock get "flight"] call autotest_fnc_check;
+        isNil { [_flock] call storm_fx_avifauna_fnc_land };
+
+        ["avifaunaTest", "", 1] call storm_fx_avifauna_fnc_update;
+        ["the full storm drives it out of the area", [{ ((_this get "flight") param [0, ""]) isEqualTo "leave" }, 10, _flock] call autotest_fnc_waitFor, _flock get "flight"] call autotest_fnc_check;
+        isNil {
+            [_flock] call storm_fx_avifauna_fnc_land;
+            _flock set ["fright", [0, 0]];
+            storm_fx_avifauna_cells = createHashMap;
+        };
+        sleep 5;
+        ["it stays away while the storm lasts, also when all is calm", [_flock get "level", _flock get "flight"], [4, []]] call autotest_fnc_checkEqual;
+
+        ["avifaunaTest"] call storm_fx_avifauna_fnc_remove;
+        ["the storm is over: nothing is left of it", count storm_fx_avifauna_storms, 0] call autotest_fnc_checkEqual;
+        ["and the flock comes back", [{ ((_this get "flight") param [0, ""]) isEqualTo "arrive" }, 10, _flock] call autotest_fnc_waitFor, _flock get "flight"] call autotest_fnc_check;
+        isNil { [_flock] call storm_fx_avifauna_fnc_land };
+    }],
+
     ["Lightning, and what a player hears", {
         private _flock = autotest_frightFlock;
         private _perch = _flock get "homePosition";
@@ -458,7 +597,7 @@ autotest_helper_fnc_frightValue = {
         };
         ["the other machines know no flock", count (allVariables storm_fx_avifauna_flocks select { (_x select [0, 6]) == "flock_" && { !isNil { storm_fx_avifauna_flocks getVariable _x } } }), 0] call autotest_fnc_checkEqual;
 
-        storm_fx_avifauna_definition set ["findPlaces", autotest_frightFind];
+        storm_fx_avifauna_definition set ["findPlants", autotest_frightFind];
         (([] call storm_fx_avifauna_fnc_getConfig) get "causes" get "contagion") set ["chance", autotest_frightChance];
         autotest_frightChance = nil;
         { deleteVehicle _x } forEach autotest_frightObjects;

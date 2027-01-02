@@ -43,6 +43,8 @@ class CfgStorms {
     // mptest_client, mptest_all and mptest_server are the properties of the fake effects
     class mptest_storm_A {
         scope = 2;
+        // no birds, which every storm would have: the scenario knows every slot of this storm
+        avifauna = "";
         mptest_client[] = {"mptest_fx_OnlyA", "mptest_fx_Both"};
         mptest_all[] = {"mptest_fx_All"};
         mptest_server[] = {"mptest_fx_Server"};

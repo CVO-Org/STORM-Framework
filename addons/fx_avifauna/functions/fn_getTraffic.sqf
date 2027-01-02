@@ -28,12 +28,13 @@ _ground set [2, 0];
 
 private _vehicle = _causes get "vehicle";
 private _vehicles = _ground nearEntities [["LandVehicle", "Ship"], (_vehicle get "distance") * _sensitivity];
-private _index = _vehicles findIf { isEngineOn _x };
+// a static weapon has no engine
+private _index = _vehicles findIf { isEngineOn _x && { !(_x isKindOf "StaticWeapon") } };
 if ( _index >= 0 ) exitWith { ["vehicle", getPosASL (_vehicles select _index), (_vehicle get "points") * _sensitivity] };
 
 private _aircraft = _causes get "aircraft";
 _vehicles = _ground nearEntities [["Air"], (_aircraft get "distance") * _sensitivity];
-_index = _vehicles findIf { isEngineOn _x && { ((getPosATL _x) select 2) < _aircraft get "height" } };
+_index = _vehicles findIf { isEngineOn _x && { !(_x isKindOf "ParachuteBase") } && { ((getPosATL _x) select 2) < _aircraft get "height" } };
 if ( _index >= 0 ) exitWith { ["aircraft", getPosASL (_vehicles select _index), (_aircraft get "points") * _sensitivity] };
 
 []

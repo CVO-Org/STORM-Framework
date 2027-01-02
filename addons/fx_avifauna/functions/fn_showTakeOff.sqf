@@ -6,7 +6,7 @@
 * from here: the calls follow the flock by its value, see storm_fx_avifauna_fnc_slot.
 *
 * Notes:
-* - The bird that warns calls when a flock flees, not when it flies home or comes back from far away.
+* - The bird that warns calls when a flock flees, not when it flies home, moves calmly or comes back from far away.
 * - The more birds, the louder the wings.
 * - Returns what it plays for the tests.
 *
@@ -41,7 +41,7 @@ private _sounds = _species get "sounds";
 private _volume = (_species get "volume") * GETMGVAR(set_volume,1);
 
 private _sentinel = "";
-if ( _pattern isNotEqualTo "home" ) then {
+if ( !(_pattern in ["home", "move"]) ) then {
     private _files = _sounds get "caw";
     _sentinel = _files select ((_seed + _revision) mod count _files);
     if ( !_isTest ) then {

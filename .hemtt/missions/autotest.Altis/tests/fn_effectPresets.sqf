@@ -28,9 +28,11 @@
 #define FOG "storm_fx_fog_Default"
 #define SKILL "storm_fx_skill_reducedVisibility"
 
-// effect presets in the running storm, sorted
+// effect presets in the running storm, sorted. Without the default presets of the effects that every storm uses, like the birds
 autotest_presets_used = {
+    private _every = ("getNumber (_x >> 'inEveryStorm') isEqualTo 1" configClasses (configFile >> "CfgStorm_Effects")) apply { toLowerANSI getText (_x >> "defaultPreset") };
     private _used = values ((missionNamespace getVariable ["storm_core_state", createHashMap]) getOrDefault ["slots", createHashMap]) apply { _x select 1 };
+    _used = _used select { !((toLowerANSI _x) in _every) };
     _used sort true;
     _used
 };

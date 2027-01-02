@@ -133,5 +133,63 @@
                 <German>storm - FX Vögel</German>
             </Key>
         </Container>
+        <Container name="Entries">
+            <Key ID="STR_storm_fx_avifauna_entry_leaveMax">
+                <English>All flocks gone at</English>
+                <German>Alle Schwärme weg ab</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_entry_leaveMax_desc">
+                <English>Intensity of the storm at which the last flock has left the area.</English>
+                <German>Intensität des Sturms, bei der auch der letzte Schwarm die Gegend verlassen hat.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_entry_leaveMin">
+                <English>First flock gone at</English>
+                <German>Erster Schwarm weg ab</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_entry_leaveMin_desc">
+                <English>Intensity of the storm at which the first flock leaves the area. Every flock has its own limit up to 'All flocks gone at'.</English>
+                <German>Intensität des Sturms, bei der der erste Schwarm die Gegend verlässt. Jeder Schwarm hat seine eigene Grenze bis 'Alle Schwärme weg ab'.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_entry_quietFrom">
+                <English>Fewer calls from</English>
+                <German>Weniger Rufe ab</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_entry_quietFrom_desc">
+                <English>Intensity of the storm from which the flocks call less.</English>
+                <German>Intensität des Sturms, ab der die Schwärme weniger rufen.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_entry_quietRate">
+                <English>Calls that are left</English>
+                <German>Rufe, die bleiben</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_entry_quietRate_desc">
+                <English>Share of their calls that the flocks still make when the last flock flies to its retreat.</English>
+                <German>Anteil ihrer Rufe, den die Schwärme noch von sich geben, wenn der letzte Schwarm zu seinem Rückzugsort fliegt.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_entry_retreatMax">
+                <English>All flocks at the retreat at</English>
+                <German>Alle Schwärme am Rückzugsort ab</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_entry_retreatMax_desc">
+                <English>Intensity of the storm at which the last flock has flown to its retreat.</English>
+                <German>Intensität des Sturms, bei der auch der letzte Schwarm zu seinem Rückzugsort geflogen ist.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_entry_retreatMin">
+                <English>First flock to the retreat at</English>
+                <German>Erster Schwarm zum Rückzugsort ab</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_entry_retreatMin_desc">
+                <English>Intensity of the storm at which the first flock flies to its retreat, some hundred metres away. Every flock has its own limit up to 'All flocks at the retreat at'.</English>
+                <German>Intensität des Sturms, bei der der erste Schwarm zu seinem Rückzugsort fliegt, einige hundert Meter entfernt. Jeder Schwarm hat seine eigene Grenze bis 'Alle Schwärme am Rückzugsort ab'.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_entry_returnShare">
+                <English>Return below</English>
+                <German>Rückkehr unter</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_entry_returnShare_desc">
+                <English>A flock comes back when the storm is below this share of its limit, so it doesn't fly back and forth at the limit.</English>
+                <German>Ein Schwarm kommt zurück, wenn der Sturm unter diesem Anteil seiner Grenze liegt. So fliegt er an der Grenze nicht hin und her.</German>
+            </Key>
+        </Container>
     </Package>
 </Project>
