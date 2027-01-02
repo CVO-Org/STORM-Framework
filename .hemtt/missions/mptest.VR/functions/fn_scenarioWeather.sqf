@@ -22,6 +22,12 @@
 #define SPEED_MISSION 2.5
 #define SPEED_STORM 6
 #define SPEED_RAIN 25
+// the snowstorm of the mod, in degrees: this much colder, and not warmer than the second one. Written down here, so a change of the mod shows
+#define SNOW_COLDER -15
+#define SNOW_MAX -2
+// The clouds of the storm change the temperature of ACE as well. The mod follows from 0.5 degrees on, ACE rounds to 0.1, and the mod looks
+// only once a minute, while the temperature moves on
+#define STORM_TOLERANCE 1
 
 private _fnc_weatherJoin = {
     params ["_number", "_test"];
@@ -78,11 +84,14 @@ private _fnc_weatherWind = {
 
 // ACE's temperature: the shift on the server, and the same temperature on a client
 private _fnc_weatherTemperature = {
-    params ["_unit", "_name", "_expected"];
+    params ["_unit", "_name", "_isStorm"];
     private _shift = missionNamespace getVariable ["ace_weather_temperatureShiftAPI", 999];
     private _server = missionNamespace getVariable ["ace_weather_currentTemperature", 999];
     private _client = ([_unit, "W05", _name] call _fnc_weather) param [9, 999];
-    ["W05", abs (_shift - _expected) < 0.2, format ["%1 shift | %2, expected %3", _name, _shift, _expected]] call _fnc_check;
+    // in the storm from the temperature that there would be without it right now, not from the one before the storm
+    private _without = _server - _shift;
+    private _expected = if ( _isStorm ) then { ((_without + SNOW_COLDER) min SNOW_MAX) - _without } else { 0 };
+    ["W05", abs (_shift - _expected) < ([0.2, STORM_TOLERANCE] select _isStorm), format ["%1 shift | %2, expected %3", _name, _shift, _expected]] call _fnc_check;
     ["W05", _server < 900 && { abs (_client - _server) < 1 }, format ["%1 temperature | client %2, server %3", _name, _client, _server]] call _fnc_check;
 };
 
@@ -127,7 +136,7 @@ private _storm = [_player1, "W01", "client 1 storm"] call _fnc_weather;
 ["W01", overcast > 0.97, format ["clouds of the server keep the duration | overcast %1", overcast]] call _fnc_check;
 ["W01", missionNamespace getVariable ["ace_weather_disableWindSimulation", false], format ["ACE's wind is paused | wind %1", wind]] call _fnc_check;
 
-[_player1, "client 1 storm", -15] call _fnc_weatherTemperature;
+[_player1, "client 1 storm", true] call _fnc_weatherTemperature;
 
 // ---------------------------------------------------------------- client 6 joins during the storm
 private _player6 = [6, "W02"] call _fnc_weatherJoin;
@@ -137,7 +146,7 @@ if ( isNull _player6 ) exitWith {};
 ["W02", _lateGusts < 0.01 && { abs (_lateWaves - 0.5) < 0.01 }, format ["late joiner: the engine's gusts are off, waves | %1 and %2", _lateGusts, _lateWaves]] call _fnc_check;
 [_player6, "W02", "late joiner"] call _fnc_weatherWind;
 
-[_player6, "late joiner", -15] call _fnc_weatherTemperature;
+[_player6, "late joiner", true] call _fnc_weatherTemperature;
 
 // ---------------------------------------------------------------- rain instead of snow, for all of them
 // the rain of the clients is some seconds behind the server, so a much shorter transition shows the switch
@@ -176,7 +185,7 @@ uiSleep 15;
 private _jip = ["storm_fx_weather_rainParams", "storm_fx_weather_localValues", "storm_fx_wind_engineGusts"] select { !isNil { cba_events_eventNamespaceJIP getVariable _x } };
 ["W04", _jip isEqualTo [], format ["no JIP event left | %1", _jip]] call _fnc_check;
 
-[_player1, "client 1 after the storm", 0] call _fnc_weatherTemperature;
+[_player1, "client 1 after the storm", false] call _fnc_weatherTemperature;
 mptest_temperature params ["_samples", "_lost"];
 terminate _temperatureLoop;
 ["W05", _lost isEqualTo 0 && { _samples > 100 }, format ["temperature never lost on the server | %1 of %2 samples", _lost, _samples]] call _fnc_check;
