@@ -39,6 +39,8 @@
 
 // Seconds in which a shooter is reported once, so a burst is one noise
 #define SHOT_GAP 0.3
+// Seconds within which the players who feel an earthquake tell the server about the same one
+#define QUAKE_TIME 15
 // Seconds between two messages of a machine about where its units made noise
 #define HEARD_TICK 10
 

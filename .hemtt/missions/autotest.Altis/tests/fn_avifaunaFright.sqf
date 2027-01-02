@@ -1,7 +1,7 @@
 /*
 * Author: Zorn
 * What frightens the birds of fx_avifauna and what they do then: the fright of a place and of a flock, the points of a noise, the
-* path of a flight, the four levels, the way back, what a flock gets used to, a calm move, a flock that takes its neighbour with it, the limit of flocks in the air, what
+* path of a flight, the four levels, the way back, what a flock gets used to, a calm move, an earthquake, a flock that takes its neighbour with it, the limit of flocks in the air, what
 * the machine of a shooter reports, a storm, lightning, and what a player hears at a take-off.
 * The birds stay off: the flocks are set like a script would, so nothing else places one. Invisible helipads stand in for the
 * plants, and the test says which plant a flock finds. A flight is ended by hand instead of waiting for it.
@@ -419,8 +419,9 @@ autotest_helper_fnc_frightValue = {
         sleep 5;
         ["and stays in its plant next to the running engine", [_flock get "flight", (_flock get "habits") getOrDefault ["vehicle", 0]], [[], 3]] call autotest_fnc_checkEqual;
 
-        isNil { [(_flock get "position") vectorAdd [300, 0, 0], "explosion"] call storm_fx_avifauna_fnc_disturb };
-        ["an explosion ends that, and sends it to the plant the test offers", [count (_flock get "habits"), (_flock get "flight") param [0, ""], _flock get "place"], [0, "retreat", _near select 0]] call autotest_fnc_checkEqual;
+        // a bullet over this flock only, so the plant it gets doesn't depend on the other flocks
+        isNil { [(_flock get "position") vectorAdd [0, -250, 0], "shot", [0, 1, 0]] call storm_fx_avifauna_fnc_disturb };
+        ["a bullet that passes close ends that, and sends it to the plant the test offers", [count (_flock get "habits"), (_flock get "flight") param [0, ""], _flock get "place"], [0, "retreat", _near select 0]] call autotest_fnc_checkEqual;
 
         deleteVehicle _vehicle;
         isNil { [_flock] call autotest_helper_fnc_frightReset };
@@ -509,13 +510,14 @@ autotest_helper_fnc_frightValue = {
     ["A storm", {
         private _flock = autotest_frightFlock;
         (date call BIS_fnc_sunriseSunsetTime) params ["_sunrise"];
-        private _retreat = [[900, -300, 0], 17.5] call autotest_helper_fnc_frightPlant;
+        // a retreat for every flock of the suite: the storm sends them all
+        private _retreats = [[900, -300, 0], [900, -100, 0], [900, 100, 0], [900, 300, 0]] apply { [_x, 17.5] call autotest_helper_fnc_frightPlant };
 
         private _rates = [];
         private _levels = [];
         isNil {
             [_flock] call autotest_helper_fnc_frightReset;
-            autotest_frightFree = [_retreat];
+            autotest_frightFree = _retreats;
 
             ["avifaunaTest", "storm_fx_avifauna_Scare", 0.3] call storm_fx_avifauna_fnc_apply;
             _rates pushBack (([_sunrise + 3, 1, 0] call storm_fx_avifauna_fnc_getRate) toFixed 2);
@@ -578,8 +580,56 @@ autotest_helper_fnc_frightValue = {
         ], [["avifauna", "storm_fx_avifauna_Premonition", 1], false]] call autotest_fnc_checkEqual;
         isNil {
             ["avifaunaTest"] call storm_fx_avifauna_fnc_remove;
-            [_flock] call autotest_helper_fnc_frightReset;
+            { [_y] call autotest_helper_fnc_frightReset } forEach storm_fx_avifauna_record;
         };
+    }],
+
+    ["An earthquake", {
+        private _flock = autotest_frightFlock;
+        private _retreats = [[-900, -300, 0], [-900, -100, 0], [-900, 100, 0], [-900, 300, 0]] apply { [_x, 17.5] call autotest_helper_fnc_frightPlant };
+
+        private _patterns = [];
+        private _sums = [];
+        private _ids = [];
+        isNil {
+            { [_y] call autotest_helper_fnc_frightReset } forEach storm_fx_avifauna_record;
+            autotest_frightFree = [];
+            storm_fx_avifauna_quake = nil;
+
+            // as the module of ZEN tells every player within its radius. This machine is a player and the server
+            ["zen_common_earthquake", [0]] call CBA_fnc_localEvent;
+            _patterns pushBack ((_flock get "flight") param [0, ""]);
+            _sums pushBack ((_flock get "fright") select 0);
+
+            // a second player, 30 m away, feels the same quake
+            _ids = [(getPosASL player) vectorAdd [30, 0, 0], 0] call storm_fx_avifauna_fnc_quake;
+            _sums pushBack ((_flock get "fright") select 0);
+        };
+        ["a weak quake lifts the flock, and it comes back", _patterns, ["startle"]] call autotest_fnc_checkEqual;
+        ["a second player who feels the same quake adds nothing", [_sums, _ids], [[1, 1], []]] call autotest_fnc_checkEqual;
+
+        private _strong = [];
+        isNil {
+            { [_y] call autotest_helper_fnc_frightReset } forEach storm_fx_avifauna_record;
+            autotest_frightFree = _retreats;
+            storm_fx_avifauna_quake = nil;
+
+            // the strength as a bare number
+            ["zen_common_earthquake", 2] call CBA_fnc_localEvent;
+            _strong = [(_flock get "flight") param [0, ""], count (_flock get "habits")];
+
+            { [_y] call autotest_helper_fnc_frightReset } forEach storm_fx_avifauna_record;
+            storm_fx_avifauna_quake = nil;
+        };
+        ["a strong one sends it to a retreat", _strong, ["retreat", 0]] call autotest_fnc_checkEqual;
+
+        private _far = [];
+        isNil {
+            storm_fx_avifauna_quake = nil;
+            _far = [(getPosASL player) vectorAdd [0, 5000, 0], 3] call storm_fx_avifauna_fnc_quake;
+            storm_fx_avifauna_quake = nil;
+        };
+        ["a quake that a player far away feels frightens no flock here", [_far, _flock get "flight"], [[], []]] call autotest_fnc_checkEqual;
     }],
 
     ["Lightning, and what a player hears", {

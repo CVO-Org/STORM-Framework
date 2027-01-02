@@ -29,6 +29,7 @@ class CfgFunctions {
             class land {};
             class playCall {};
             class publish {};
+            class quake {};
             class remove {};
             class report {};
             class sendCells {};

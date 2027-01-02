@@ -72,6 +72,13 @@ class CfgStorm_Avifauna {
             distance = 150;
             height = 100;
         };
+        // the earthquake of the Zeus module of ZEN: every flock within this distance of a player who feels it, once per quake.
+        // The points are for its four strengths, so a weak one only lifts the flocks and a strong one sends them to their retreats
+        class earthquake {
+            distance = 700;
+            strengthPoints[] = {1, 2, 4, 8};
+            place = 0;
+        };
         // a flock nearby took off: with this chance, and after a delay in seconds. It doesn't spread further
         class contagion {
             distance = 150;
@@ -91,7 +98,7 @@ class CfgStorm_Avifauna {
         farshot = 5;
     };
     // These end it at once: the flock is as easily frightened as on the first day. "bullet" is a shot whose bullet passes close
-    alarms[] = {"bullet", "explosion", "lightning", "debris"};
+    alarms[] = {"bullet", "explosion", "lightning", "debris", "earthquake"};
 
     // Share of the new flocks that aren't in their plant yet, but fly in from far away. By day only
     arriveShare = 0.3;

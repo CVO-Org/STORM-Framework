@@ -46,3 +46,13 @@ if ( isServer ) then {
         (missionNamespace getVariable [_variable, []]) pushBack _overcast;
     }] call CBA_fnc_addEventHandler;
 };
+
+// An earthquake of the Zeus module of ZEN is something loud too, see storm_core_noise in docs/DESIGN.md. ZEN is optional and only
+// the name of its event is used. It tells the players within its radius and not the server, so each of them tells the server
+// where they are. The strength is 0 to 3
+if ( hasInterface ) then {
+    ["zen_common_earthquake", {
+        params [ ["_strength", 0, [0]] ];
+        [QGVAR(noise), [getPosASL player, "earthquake", _strength]] call CBA_fnc_serverEvent;
+    }] call CBA_fnc_addEventHandler;
+};

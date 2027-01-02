@@ -224,14 +224,16 @@ Stopping a storm is the same operation with an empty new storm. This fixes the k
 - `CBA_fnc_globalEventJIP` also runs on dedicated servers and headless clients. `runOn` decides which effects a machine handles.
 - `CBA_fnc_removeGlobalEventJIP` only affects future joiners. Connected machines end the storm on their own when `to` = 0 is reached.
 - Client effects wait until the player unit exists. All effects on a client wait for the mission time of the server: `CBA_missionTime` is -1 until it arrives.
-- **`storm_core_noise`** is for an effect that reacts to a bang, like birds that fly up. Effects don't know each other, so the one that is loud raises this event of `core` and the other one listens to it. The arguments are `[position ASL, kind]`, and the kind is a text in lower case:
+- **`storm_core_noise`** is for an effect that reacts to a bang, like birds that fly up. Effects don't know each other, so the one that is loud raises this event of `core` and the other one listens to it. The arguments are `[position ASL, kind]`, and the kind is a text in lower case. An earthquake has its strength as a third one:
 
     | Kind | Raised by | When and where |
     |---|---|---|
     | `"lightning"` | `storm_fx_lightning_fnc_handleStrike` | Once per [strike](#lightning-strikes), at the strike, also for a single one without a storm |
     | `"debris"` | `storm_fx_debris_fnc_launch` | Once per object of the [debris](#debris), at the moment and the place where it hits the ground, a roof, a wall or the sea. Also [meteors](#meteors) and the parts of [space debris](#space-debris) |
+    | `"earthquake"` | `core` itself, for the Zeus module "Earthquake" of ZEN | Once per player within the radius of the quake, at the place of that player, with the strength 0 to 3. ZEN is optional: `core` only listens to its event `zen_common_earthquake`, which reaches the players and not the server, so the machine of each player sends it on |
 
-    - Only the server raises it and it doesn't leave the server, so a listener is registered there and never gets it twice. Nothing in `core` listens to it.
+    - It only exists on the server, so a listener is registered there. Lightning and debris never come twice. One earthquake comes once for every player who feels it, so a listener counts what arrives within a few seconds as one quake. Nothing in `core` listens to it.
+    - The earthquake of the base game (`BIS_fnc_earthquake`) raises nothing: it is local and has no event, and `core` doesn't poll for it.
     - There is one event per strike or impact, also for hail with several stones per second. A listener that does something costly limits itself.
     - No event for debris that burns up or breaks up in the air, and none for an object that disappears in the air because its storm has ended.
     - The distant lightning of the `weather` effect is drawn by every client for itself, so there is no event for it.
@@ -1194,6 +1196,7 @@ Every cause has a distance and points (`CfgStorm_Avifauna >> Causes`). Nobody on
 | Vehicle with its engine on | 30 m | 1 |
 | Aircraft with its engine on, below 100 m | 150 m | 1 |
 | A neighbour flock that flees | 150 m, with a chance of 70 %, 1 to 4 s later, and only once | 1 |
+| Earthquake of the Zeus module of ZEN | 700 m around every player who feels it | 1, 2, 4 or 8 by its strength |
 
 - **Two sums:** a flock adds up its points, and so does the place: every 200 m cell of the map where something loud happened. Both halve every 5 minutes. A flock is as afraid as the larger of the two, so one that comes to a place where a fight is going on is afraid from the start. The place alone never makes a flock leave the area.
 - **Four levels** by the sum (`level2`, `level3`, `level4` of the kind: 2, 4 and 20 for a group):
@@ -1215,6 +1218,7 @@ Every cause has a distance and points (`CfgStorm_Avifauna >> Causes`). Nobody on
 - **Explosions:** the projectile of an explosive ammunition gets the handler `Explode` on the machine of the shooter. A destroyed vehicle counts on the server (`EntityKilled`).
 - **Lightning and debris:** `fx_lightning` and `fx_debris` raise `storm_core_noise` in `core`, see [Events](#events). `fx_avifauna` listens there, so the effects don't know each other.
 - **Vehicles and aircraft:** the server looks around every flock that a player is near, every 2 seconds. Static weapons and parachutes don't count.
+- **Earthquakes** (Zorn, 2027-01-02): the quake of ZEN comes as `storm_core_noise` with the kind `"earthquake"`, once for every player who feels it. What arrives within 15 s is one quake, and a flock gets its points once (`storm_fx_avifauna_fnc_quake`). The flocks go up in the first second, all around and in any direction: a weak quake only lifts them, a strong one sends them to their retreats. The place doesn't remember a quake. There is no premonition here, because the quake starts with the event; for minutes of warning a Zeus uses "Ominous flight of birds" before it.
 
 ### Flight
 
@@ -1244,7 +1248,7 @@ What the storms of the mod say (all others say nothing, so the birds flee from t
 | `DustHaze`, `Heatwave` | `avifauna_coef = 0.3;` | The flocks only call less |
 | `GroundBlizzard`, `Monsoon` | `avifauna_coef = 0.6;` | Most flocks go to their retreat, none leaves the area |
 | `DenseFog`, `IceFog` | `avifauna = "";` | The birds stay as they are |
-| `MeteorShower` | `avifauna = "storm_fx_avifauna_Premonition";` | All flocks are gone before the first impacts |
+| `MeteorShower`, `Armageddon`, `AshRain` | `avifauna = "storm_fx_avifauna_Premonition";` | All flocks are gone before the first impacts or the first ash |
 
 ### Sounds
 
@@ -1252,7 +1256,7 @@ What the storms of the mod say (all others say nothing, so the birds flee from t
 
 ### Testing
 
-The suites `avifauna` (settings, control chain, flocks around a player, memory, limits, calls) and `avifaunaFright` (points, levels, the way back, habits, the limit in the air, vehicles, the machine of the shooter, lightning, storm and premonition) of the autotest mission.
+The suites `avifauna` (settings, control chain, flocks around a player, memory, limits, calls) and `avifaunaFright` (points, levels, the way back, habits, the limit in the air, vehicles, the machine of the shooter, lightning, storm and premonition, earthquake) of the autotest mission.
 
 ## Fires
 

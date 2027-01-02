@@ -27,10 +27,13 @@ if ( isServer ) then {
 
 // Server: what frightens the birds
 if ( isServer ) then {
-    // a lightning strike and an impact of debris, which the effects raise in core
+    // a lightning strike and an impact of debris, which the effects raise in core, and an earthquake of ZEN, which core passes on
     [QEGVAR(core,noise), {
-        params ["_position", "_kind"];
-        if ( count GVAR(record) > 0 ) then { [_position, _kind] call FUNC(disturb) };
+        params ["_position", "_kind", ["_strength", 0]];
+        if ( count GVAR(record) isEqualTo 0 ) exitWith {};
+        // the ground shakes everywhere, and every player who feels it tells about it
+        if ( _kind isEqualTo "earthquake" ) exitWith { [_position, _strength] call FUNC(quake) };
+        [_position, _kind] call FUNC(disturb);
     }] call CBA_fnc_addEventHandler;
 
     // a shot or an explosion that a flock notices, from the machine of the shooter. The places come with the next one

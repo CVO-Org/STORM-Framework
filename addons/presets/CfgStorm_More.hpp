@@ -236,6 +236,8 @@
         scope = 2;
         displayName = CSTRING(AshRain);
         description = CSTRING(AshRain_desc);
+        // the birds feel what comes: they leave the area at the very beginning, before the sky shows anything
+        avifauna = QEGVAR(fx_avifauna,Premonition);
 
         weather = QEGVAR(fx_weather,AshRain);
         wind_speed = 3;
@@ -283,6 +285,8 @@
         scope = 2;
         displayName = CSTRING(Armageddon);
         description = CSTRING(Armageddon_desc);
+        // the birds feel what comes: they leave the area at the very beginning, before the sky shows anything
+        avifauna = QEGVAR(fx_avifauna,Premonition);
 
         weather = QEGVAR(fx_weather,Armageddon);
         wind_speed = 6;
