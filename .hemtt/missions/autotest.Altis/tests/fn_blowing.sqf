@@ -560,8 +560,10 @@ autotest_helper_fnc_checkNoStreamers = {
             params ["_rubbing"];
             [10, 90] call autotest_helper_fnc_blowingWind;
             private _start = getPosASL player vectorAdd [0, 5, 2];
-            private _direction = vectorNormalized [wind select 0, wind select 1, 0];
-            private _velocity = [wind select 0, wind select 1, 0];
+            // read once: the wind still moves a little, and the direction has to be the one of the velocity
+            private _velocity = +wind;
+            _velocity set [2, 0];
+            private _direction = vectorNormalized _velocity;
             autotest_particles = [];
             drop [
                 [getText (_config >> "particleShape"), 1, 0, 1, 0], "", "SpaceObject",
