@@ -32,7 +32,8 @@ The mod has to be loaded on the server and on all clients. There is one storm at
 - **Your own storm:** start the scenario **STORM Editor** (Singleplayer > Scenarios). You see the storm in the game while you change it. Then copy it as text into the `description.ext` of your mission.
 - **Watch and rate the storms:** start the scenario **STORM Feedback** (Singleplayer > Scenarios). Choose a storm in the list or play all of them, on any terrain. "Copy ratings" copies your ratings as text. Paste it into a [GitHub issue](https://github.com/CVO-Org/STORM-Framework/issues/new), so we can make the storms better.
 - **Wind without a storm:** you always hear the wind. In the addon options, a server or a mission can also let it blow leaves from the trees and sand or snow over the ground, and irritate the eyes. The stronger the wind, the more.
-- **Addon options:** particle amount, volume of the wind, leaf fall, blinking and more. If your frame rate drops in a storm, lower the particle amount first. A server or a mission can force these options. For a fair PvP, force "Particle amount" to 100 % and turn "Fewer particles at low frame rate" off.
+- **Birds:** flocks of crows sit in the trees near the players and call. They fly off from shots, explosions, vehicles, aircraft, lightning, earthquakes and storms, and come back when it has been quiet for a while. You see them while they fly. They are off by default. Turn them on with the module **Birds: in this mission** in the Eden editor, with the addon option "Birds" of the server, or on the server by script: `storm_fx_avifauna_mode = 2;`. More modules for Eden and Zeus: **Birds: tree** puts a flock into one tree or onto an object, **Birds: scare a tree** makes the nearest flock fly off, and **Birds: remove flocks** clears a place or the whole map and can keep it free of birds.
+- **Addon options:** particle amount, volume of the wind, leaf fall, birds, blinking and more. If your frame rate drops in a storm, lower the particle amount first. A server or a mission can force these options. For a fair PvP, force "Particle amount" to 100 % and turn "Fewer particles at low frame rate" off.
 
 ## Storms
 There are 21 storms, and some of them have modifiers. Zeus, the Eden editor and the STORM Editor show these texts too, when you hold the mouse over a storm in the list.
@@ -107,6 +108,7 @@ A modifier changes one thing about a storm. You can switch on several, the last 
 - **Other scripts and mods that change the weather** work against a running storm. The wind of ACE is paused for that time.
 - **Aircraft:** the fog of most storms is the same at every altitude, so pilots are in it too. Only in the snowstorms it gets thinner higher up.
 - **Mods with their own trees:** leaves fall from trees that STORM doesn't know as well, but it guesses the size of the crown and the kind of leaves.
+- **Birds:** there are only crows, and you only see them in the air. The crow of the game can't sit, so a flock in a tree is heard and not seen. The earthquake of the base game doesn't frighten them, only the one of the Zeus module of ZEN.
 
 <!-- workshop-skip -->
 ## Documentation
@@ -126,5 +128,7 @@ A modifier changes one thing about a storm. You can switch on several, the last 
 The thunder is cut from recordings on freesound.org by -CASK-, BobVoldar, CGEffex, GregorQuendel, InspectorJ, Shuhmi, Spennnyyy, lonemonk, pointedjack and qubodup ([CC BY](https://creativecommons.org/licenses/by/4.0/)) and others ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Every file with its source, license and changes is in [`addons/fx_lightning/data/LICENSE.md`](addons/fx_lightning/data/LICENSE.md).
 
 The hail (`addons/presets/data/ambience_hail_*.ogg` and `addons/fx_debris/data/hail_hit_*.ogg`) is cut from [Hailstorm.mp3](https://freesound.org/s/436145/) by [zecchi](https://freesound.org/people/zecchi/) on freesound.org, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Details in [`addons/fx_debris/data/LICENSE.md`](addons/fx_debris/data/LICENSE.md).
+
+The crows and their wings (`addons/fx_avifauna/data`) are cut from recordings on freesound.org by Borgory, iwanPlays, TheKingOfGeeks360, qubodup, Jofae, Kinoton, anebulafont, _stubb and a user who has left the site, all released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). CC0 needs no credit, but thank you anyway. Every file with its source and changes is in [`addons/fx_avifauna/data/LICENSE.md`](addons/fx_avifauna/data/LICENSE.md).
 
 The gust sounds `addons/fx_wind/data/gust_1.ogg` to `gust_8.ogg` are from the pack [Wind Gusts](https://freesound.org/people/ZIP.Creates/packs/40560/) by [ZIP.Creates](https://freesound.org/people/ZIP.Creates/) on freesound.org, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). CC0 needs no credit, but thank you anyway. We made them mono and changed their volume and fades. Details in [`addons/fx_wind/data/LICENSE.md`](addons/fx_wind/data/LICENSE.md).

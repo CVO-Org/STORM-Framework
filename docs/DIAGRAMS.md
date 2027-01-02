@@ -12,6 +12,7 @@ They are made from the code, not from a plan. **When the flow changes, change th
 - [6. The life of one slot](#6-the-life-of-one-slot)
 - [7. Which add-on does what](#7-which-add-on-does-what)
 - [8. Where the data is kept](#8-where-the-data-is-kept)
+- [9. The birds](#9-the-birds)
 
 Words used here: a **machine** is the server, a player's game or a headless client. A **slot** is one place for one effect preset, for example `weather` or `particle_Snow`. The **state** is the one HashMap that describes the running storm.
 
@@ -104,7 +105,7 @@ flowchart TD
 
 | `runOn` | The effect runs on | Effects |
 |---|---|---|
-| `server` | the server only | `weather`, `fog`, `lightning`, `debris`, `leafabscission`, `fires`, `blowing`, `plumes` |
+| `server` | the server only | `weather`, `fog`, `lightning`, `debris`, `leafabscission`, `fires`, `blowing`, `plumes`, `avifauna` |
 | `client` | every machine with a player, as soon as the player unit exists | `particle`, `sound`, `post`, `exposure`, `blink`, `interference` |
 | `all` | every machine | `ai_skill`, for the AI that is local to it |
 
@@ -223,6 +224,7 @@ flowchart LR
         fx_leafabscission["fx_leafabscission<br/>leafabscission"]
         fx_fires["fx_fires<br/>fires"]
         fx_blowing["fx_blowing<br/>blowing: streamers<br/>plumes"]
+        fx_avifauna["fx_avifauna<br/>avifauna: birds. They are<br/>there without a storm too"]
     end
 
     subgraph client["Effects on every client"]
@@ -248,6 +250,9 @@ flowchart LR
     fx_blowing -->|"its rule for a place,<br/>what to show"| placement
     fx_lightning -->|"around whom,<br/>groups"| placement
     fx_debris -->|"around whom,<br/>groups"| placement
+    fx_avifauna -->|"its rule for a place,<br/>around whom, groups"| placement
+    fx_lightning -.->|"event storm_core_noise"| fx_avifauna
+    fx_debris -.->|"event storm_core_noise"| fx_avifauna
     fx_fog -->|"who counts as a player"| placement
     fx_wind -->|"base class of its sounds,<br/>how much a building shields"| core_sound
     fx_blowing -->|"base classes, amount"| core_particle
@@ -317,3 +322,43 @@ flowchart TD
 | Settings | CBA settings of each add-on (`XEH/initSettings.inc.sqf`) | Server admin, mission maker, player | Profile or mission |
 | Storms of the preset editor | Profile of the player: `storm_dev_editor_presets` | `dev` | Until the player deletes them |
 | Ratings of the feedback scenario | Profile of the player: `storm_dev_feedback_ratings`, and the RPT | `dev` | Until the player resets them |
+
+## 9. The birds
+
+The birds of `fx_avifauna` run beside the storm: the server keeps the flocks, and every client works out by itself what it hears and sees of them. The details are in [DESIGN.md](DESIGN.md#birds).
+
+```mermaid
+sequenceDiagram
+    participant S as Server
+    participant N as storm_fx_avifauna_flocks<br/>public namespace, one entry per flock
+    participant C as Every client
+
+    Note over S: fn_serverTick, every 2 s, while the birds are on<br/>or a flock is left
+    S->>S: core_placement: which groups of players<br/>get a flock, and in which plant (fn_findPlaces)
+    S->>N: fn_publish: flock_id = [revision, kind, count,<br/>seed, mood, position, flight]
+    N-->>C: the game sends the changed entry,<br/>also to a player who joins later
+
+    loop fn_slot, every 4 s
+        C->>C: the calls of every flock from its seed,<br/>its mood and the time (fn_playCall)
+    end
+
+    Note over S: something loud: a shot or a vehicle (fn_report of the<br/>machine it is local to), an explosion, storm_core_noise<br/>(lightning, debris, earthquake), or a storm (fn_update)
+    S->>S: fn_disturb, fn_addPoints, fn_frighten:<br/>fright of the flock and of its place, level 1 to 4
+    S->>S: fn_takeOff: pattern, destination, seconds
+    S->>N: the entry with the flight
+    S->>C: event storm_fx_avifauna_takeOff [name, entry]
+    C->>C: fn_showTakeOff: the call of the sentinel, the wings
+    C->>C: fn_showFlight: its own birds, if the flock is near
+
+    loop fn_moveBirds, every frame while a flock is shown
+        C->>C: fn_getBirdPosition, fn_getPosition: the same path<br/>on every machine, from the flight and the seed
+    end
+
+    Note over C: fn_showTick, every second: flocks that fly and are<br/>not shown yet, and flocks that are gone
+    S->>S: later ticks: the flight is over (fn_land), the fright<br/>halves, and the flock flies back when its place is calm
+    S->>N: the entry without a flight, or no entry
+```
+
+- Nothing is sent for a call or for a bird. A flight is one entry and one event, and the time of the server does the rest.
+- A flock is data, not an object: there is nothing a Zeus could select or delete by accident. Only a bird tree of a module or a script gets a helper for Zeus (`fn_updateHelpers`).
+- The modules and the script functions (`fn_addTree`, `fn_scare`, `fn_removeFlocks`) send an event to the server, which changes its flocks like the tick does.
