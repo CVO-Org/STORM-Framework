@@ -7,6 +7,7 @@
 *
 * Notes:
 * - The storm is read without modifiers.
+* - An effect with inEveryStorm = 1 has its default preset in a storm that doesn't name its property, as the storm itself will have.
 *
 * Arguments:
 * 0: Storm, or its values as from storm_core_fnc_readClass <STRING|HASHMAP>
@@ -52,14 +53,24 @@ private _effects = createHashMap;
     private _types = _definition getOrDefault ["types", []];
     private _presets = [];
     private _values = createHashMap;
+    // an effect that every storm uses: a storm that doesn't name the property has the default preset, as in
+    // storm_core_fnc_getStormSlots. "" and {} are in the storm, so they take it out
+    private _default = _definition getOrDefault ["defaultpreset", ""];
+    private _isDefault = (_definition getOrDefault ["ineverystorm", 0]) isEqualTo 1
+        && { _default isNotEqualTo "" }
+        && { _types isEqualTo [] }
+        && { !(_property in _storm) };
 
     switch ( true ) do {
         case ( _types isNotEqualTo [] ): {
             private _level = _storm getOrDefault [_property, createHashMap];
             { [_level, toLowerANSI _x, _definition] call _fnc_single } forEach _types;
         };
-        case ( (_definition getOrDefault ["stackable", 0]) isEqualTo 1 ): { _presets = +(_storm getOrDefault [_property, []]) };
-        default { [_storm, _property, _definition] call _fnc_single };
+        case ( (_definition getOrDefault ["stackable", 0]) isEqualTo 1 ): { _presets = +(_storm getOrDefault [_property, [[], [_default]] select _isDefault]) };
+        default {
+            [_storm, _property, _definition] call _fnc_single;
+            if ( _isDefault && { _presets isEqualTo [] } ) then { _presets pushBack _default };
+        };
     };
 
     _effects set [configName _x, createHashMapFromArray [

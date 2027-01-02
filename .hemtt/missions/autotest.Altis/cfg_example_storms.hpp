@@ -15,7 +15,8 @@ class myMission_WhiteOut: Snowstorm {
     ai_skill_coef = 0.5;                        // the AI sees and aims better than in the storm of the mod: half of the effect, also at full intensity
 };
 
-// A storm from nothing: effects that aren't in it are not changed. Here weather and AI stay as they are
+// A storm from nothing: effects that aren't in it are not changed. Here weather and AI stay as they are.
+// Only the birds leave in every storm. avifauna = ""; would leave them calm, avifauna_coef = 0.3; would only make them call less
 class myMission_DustOnly {
     scope = 2;                                  // 2: can be used, 0: only a base for other classes
     displayName = "Dust";
