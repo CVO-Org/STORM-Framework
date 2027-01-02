@@ -1030,6 +1030,48 @@ autotest_helper_fnc_checkNoDebris = {
         [] call autotest_helper_fnc_checkNoDebris;
     }, 60],
 
+    ["An impact tells whoever listens for a bang", {
+        // what reacts to a bang gets it from core, see "Events" in DESIGN.md: [position ASL, kind], and here the time
+        autotest_noises = [];
+        private _handler = ["storm_core_noise", { autotest_noises pushBack (_this + [CBA_missionTime]) }] call CBA_fnc_addEventHandler;
+
+        // a flight of two seconds, harmless
+        private _values = ["storm_fx_debris_Rocks"] call storm_fx_debris_fnc_getValues;
+        private _site = AGLToASL SITE;
+        private _fnc_launch = {
+            params ["_slot", ["_more", []]];
+            private _flight = createHashMapFromArray ([
+                ["start", _site vectorAdd [0, 0, 40]], ["velocity", [0, 0, -20]], ["gravity", 0], ["time", 2],
+                ["impact", _site], ["rest", _site], ["restnormal", [0, 0, 1]], ["water", false]
+            ] + _more);
+            [_flight, _values, _slot] call storm_fx_debris_fnc_launch;
+        };
+
+        private _start = CBA_missionTime;
+        [""] call _fnc_launch;
+        uiSleep 1;
+        ["nothing at the launch", autotest_noises, []] call autotest_fnc_checkEqual;
+        uiSleep 2;
+        ["one at the impact, with its place", autotest_noises apply { _x select [0, 2] }, [[_site, "debris"]]] call autotest_fnc_checkEqual;
+        private _time = ((autotest_noises param [0, [[], "", -100]]) select 2) - _start;
+        ["after the time of the flight", abs (_time - 2) < 0.5, _time] call autotest_fnc_check;
+
+        // one that burns up in the air, and one whose storm ends while it is in the air
+        autotest_noises = [];
+        ["", [["vanishes", true]]] call _fnc_launch;
+        ["autotest_slot", "storm_fx_debris_Rocks"] call storm_fx_debris_fnc_apply;
+        ["autotest_slot"] call _fnc_launch;
+        uiSleep 0.5;
+        ["autotest_slot"] call storm_fx_debris_fnc_remove;
+        uiSleep 3;
+        ["none if it burns up in the air or its storm has ended", autotest_noises, []] call autotest_fnc_checkEqual;
+
+        ["storm_core_noise", _handler] call CBA_fnc_removeEventHandler;
+        autotest_noises = nil;
+        [""] call storm_fx_debris_fnc_clear;
+        [] call autotest_helper_fnc_checkNoDebris;
+    }, 30],
+
     ["How many at once", {
         private _values = +(["storm_fx_debris_Rocks"] call storm_fx_debris_fnc_getValues);
         // all of them stay in the air during the measurement

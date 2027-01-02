@@ -336,7 +336,15 @@ autotest_helper_fnc_checkNoLightning = {
         private _position = (getPosASL player) vectorAdd [686, 0, 0];
         _position set [2, getTerrainHeightASL _position];
         private _start = CBA_missionTime;
+        // what reacts to a bang gets it from core, see "Events" in DESIGN.md
+        autotest_noises = [];
+        private _noise = ["storm_core_noise", { autotest_noises pushBack _this }] call CBA_fnc_addEventHandler;
         [_position] call storm_fx_lightning_fnc_strike;
+        ["whoever listens for a bang gets one, with the place of the strike", autotest_noises, [[_position, "lightning"]]] call autotest_fnc_checkEqual;
+        [_position, "autotest_unknown"] call storm_fx_lightning_fnc_strike;
+        ["none for a strike that was rejected", count autotest_noises, 1] call autotest_fnc_checkEqual;
+        ["storm_core_noise", _noise] call CBA_fnc_removeEventHandler;
+        autotest_noises = nil;
 
         ["a light", [{ allMissionObjects "#lightpoint" isNotEqualTo [] }, 1] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["a bolt", [{ call autotest_helper_fnc_lightningBolts isNotEqualTo [] }, 2] call autotest_fnc_waitFor] call autotest_fnc_check;

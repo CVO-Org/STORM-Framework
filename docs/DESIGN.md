@@ -208,6 +208,7 @@ Stopping a storm is the same operation with an empty new storm. This fixes the k
 | `storm_fx_wind_engineGusts` | `CBA_fnc_globalEventJIP`, own fixed JIP ID | Target of the engine's gusts for every machine, which the engine doesn't synchronise either, see [Gusts](#gusts) |
 | `storm_core_placement_changes` | `CBA_fnc_globalEvent` | What is new, changed or gone in a list of places, see [Shared placement](#shared-placement) |
 | `storm_core_placement_request`, `storm_core_placement_lists` | `CBA_fnc_serverEvent`, then `CBA_fnc_ownerEvent` | A client that has joined or missed a change asks for the whole lists |
+| `storm_core_noise` | `CBA_fnc_localEvent`, on the server | Something loud has happened at a place, for effects that react to it, see below |
 | `storm_fx_lightning_strike` | `CBA_fnc_serverEvent` | A single strike, requested on any machine |
 | `storm_fx_lightning_show` | `CBA_fnc_globalEvent` | A strike as every player sees it, and what it sets on fire. Not for late joiners, they see the next one |
 | `storm_fx_lightning_damage` | `CBA_fnc_targetEvent` | Damage for one unit or vehicle, to the machine where it is local |
@@ -222,6 +223,17 @@ Stopping a storm is the same operation with an empty new storm. This fixes the k
 - `CBA_fnc_globalEventJIP` also runs on dedicated servers and headless clients. `runOn` decides which effects a machine handles.
 - `CBA_fnc_removeGlobalEventJIP` only affects future joiners. Connected machines end the storm on their own when `to` = 0 is reached.
 - Client effects wait until the player unit exists. All effects on a client wait for the mission time of the server: `CBA_missionTime` is -1 until it arrives.
+- **`storm_core_noise`** is for an effect that reacts to a bang, like birds that fly up. Effects don't know each other, so the one that is loud raises this event of `core` and the other one listens to it. The arguments are `[position ASL, kind]`, and the kind is a text in lower case:
+
+    | Kind | Raised by | When and where |
+    |---|---|---|
+    | `"lightning"` | `storm_fx_lightning_fnc_handleStrike` | Once per [strike](#lightning-strikes), at the strike, also for a single one without a storm |
+    | `"debris"` | `storm_fx_debris_fnc_launch` | Once per object of the [debris](#debris), at the moment and the place where it hits the ground, a roof, a wall or the sea. Also [meteors](#meteors) and the parts of [space debris](#space-debris) |
+
+    - Only the server raises it and it doesn't leave the server, so a listener is registered there and never gets it twice. Nothing in `core` listens to it.
+    - There is one event per strike or impact, also for hail with several stones per second. A listener that does something costly limits itself.
+    - No event for debris that burns up or breaks up in the air, and none for an object that disappears in the air because its storm has ended.
+    - The distant lightning of the `weather` effect is drawn by every client for itself, so there is no event for it.
 
 This replaces `jipMonitor` and `jipExists` from the old code.
 
@@ -976,6 +988,7 @@ The names are `storm_fx_lightning_` and the name in the table. Missing values co
 | Thunder | Local, with the delay of the distance (343 m per second). Shakes the camera within 150 m. Nothing is shown or played beyond 10 km |
 | Damage | Only with a preset that has damage. The server finds the units and vehicles and sends each one its damage, so it counts once |
 | Fire | The server decides what burns and for how long, every client shows it. It harms nothing |
+| Bang for other effects | The server raises `storm_core_noise` with the place of the strike, once per strike, see [Events](#events) |
 
 - **Which thunder:** the server chooses one sound of each pool per strike (near up to 500 m, middle up to 2 km, far beyond), never the same one of a pool twice in a row within a slot (the slot keeps the last one, a single strike without a storm has none), and a pitch from 0.85 to 1.1. Every player hears the sound of the pool for his own distance when it arrives, so all players at the same distance hear the same thunder. The pools are `THUNDER_POOLS` in `addons/fx_lightning/script_component.hpp`: 6 near, 25 middle and 18 far sounds, cut from recordings on freesound.org. Source, license and changes of every file are in `addons/fx_lightning/data/LICENSE.md`. Several of them are CC BY: the Workshop page has to credit their authors.
 - **End of a thunder:** its sound source and helper go when the sound has ended, at the latest after 90 s. Both go: the source can stay without its helper.
@@ -1077,6 +1090,7 @@ Meteors that break through dark clouds, for the storm `Armageddon`: larger and f
 - **`distanceMin`** counts for every player who counts as a target, and for the whole way, so a harmless object never flies through one of them. It can fly through a Zeus next to normal players.
 - **On the client** an object is a local simple object without collision, so it can't push a player or stop a car. A roadway LOD would stay solid, so only models without one are used. A trail goes on for `burnTime`, with a fifth of the particles, and at the end of `lifeTime` the object sinks into the ground. One per-frame handler moves all objects and ends with the last one.
 - **End of the storm:** all objects of the slot disappear at once, also those in the air. Those can't harm anything any more.
+- **Bang for other effects:** the server knows the place and the time of the impact when it sends the flight. At that time it raises `storm_core_noise` with the place, once per object, see [Events](#events). Below a wall this is the hit at the wall, before the object falls to the ground.
 - **Models and sounds** are from the base game (`a3\structures_f`, `a3\sounds_f\weapons\hits`), except for:
   - The hailstone, made by `extras/models/make_hailstone.py`: the game has no small ball of ice.
   - The wreckage, made by `extras/models/make_wreck.py` with a metal texture of the game.

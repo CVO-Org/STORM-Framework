@@ -4,6 +4,9 @@
 * Author: Zorn
 * Server: lets lightning strike. Chooses everything that has to look the same for all players, and does the damage.
 *
+* Notes:
+* - Raises storm_core_noise with [position ASL, "lightning"] on the server, once per strike.
+*
 * Arguments:
 * 0: Position ASL <ARRAY>
 * 1: Effect preset <STRING>
@@ -30,6 +33,9 @@ private _thunder = [];
 private _pitch = THUNDER_PITCH_MIN + random (THUNDER_PITCH_MAX - THUNDER_PITCH_MIN);
 private _fire = [_position, _values get "fire"] call FUNC(getFire);
 [QGVAR(show), [_position, _bolt, random 360, _thunder, _pitch, _fire, _values get "mark"]] call CBA_fnc_globalEvent;
+
+// for whatever reacts to a bang, see "Events" in DESIGN.md
+[QEGVAR(core,noise), [_position, "lightning"]] call CBA_fnc_localEvent;
 
 [_position, _values] call FUNC(damageArea);
 

@@ -5,6 +5,9 @@
 * Server: sends an object on its way. Chooses everything that has to look the same for all players, and does the damage when it
 * arrives.
 *
+* Notes:
+* - Raises storm_core_noise with [position ASL of the impact, "debris"] on the server, once per object, at the moment of the impact.
+*
 * Arguments:
 * 0: Flight from storm_fx_debris_fnc_traceFlight, is changed <HASHMAP>
 * 1: Values of the effect preset <HASHMAP>
@@ -57,10 +60,21 @@ if ( _collapses ) then {
 
 [QGVAR(show), [_flight]] call CBA_fnc_globalEvent;
 
+private _storm = GETMGVAR(slots,createHashMap) getOrDefault [_slot, []] param [2, -1];
+
+// for whatever reacts to a bang, see "Events" in DESIGN.md: when and where it hits something. Not if it burns up or breaks up in the air
+if !( _flight getOrDefault ["vanishes", false] ) then {
+    [{
+        params ["_impact", "_slot", "_storm"];
+        // its storm has ended in the meantime, so it has disappeared in the air
+        if ( (GETMGVAR(slots,createHashMap) getOrDefault [_slot, []] param [2, -1]) isNotEqualTo _storm ) exitWith {};
+        [QEGVAR(core,noise), [_impact, "debris"]] call CBA_fnc_localEvent;
+    }, [_impact, _slot, _storm], _flight get "time"] call CBA_fnc_waitAndExecute;
+};
+
 if ( (_values get "damage") > 0 || { (_values get "damagevehicle") > 0 } || { (_values get "damagebuilding") > 0 } ) then {
     // below a wall it is still falling down for a moment, see storm_fx_debris_fnc_animateObject. A building collapses right at the
     // explosion
     private _fall = if ( _collapses ) then { 0 } else { ((_impact select 2) - (_flight get "rest" select 2)) max 0 };
-    private _storm = GETMGVAR(slots,createHashMap) getOrDefault [_slot, []] param [2, -1];
     [FUNC(impact), [_flight, _values, _slot, _storm], (_flight get "time") + sqrt (2 * _fall / 9.81)] call CBA_fnc_waitAndExecute;
 };
