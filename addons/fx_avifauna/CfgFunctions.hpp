@@ -5,6 +5,7 @@ class CfgFunctions {
             file = PATH_TO_FUNC;
 
             class addCells {};
+            class addCircle {};
             class addFlock {};
             class addPoints {};
             class addTree {};
@@ -12,11 +13,13 @@ class CfgFunctions {
             class deleteFlock {};
             class disturb {};
             class draw {};
+            class endCircle {};
             class estimateTerrain {};
             class findPlaces {};
             class findPlants {};
             class frighten {};
             class getBirdPosition {};
+            class getCircles {};
             class getConfig {};
             class getFlocks {};
             class getFright {};
@@ -33,6 +36,7 @@ class CfgFunctions {
             class hideFlight {};
             class isBlocked {};
             class land {};
+            class moduleCircle {};
             class moduleMission {};
             class moduleRemove {};
             class moduleScare {};
@@ -42,12 +46,14 @@ class CfgFunctions {
             class publish {};
             class quake {};
             class remove {};
+            class removeCircle {};
             class removeFlocks {};
             class removeHelper {};
             class removeTree {};
             class report {};
             class scare {};
             class sendCells {};
+            class sendCircle {};
             class serverTick {};
             class shareHelper {};
             class showFlight {};
@@ -56,11 +62,15 @@ class CfgFunctions {
             class slot {};
             class startClient {};
             class startNoise {};
+            class startServer {};
             class takeOff {};
             class toggleTree {};
             class unsettle {};
             class update {};
+            class updateCircle {};
+            class updateFallen {};
             class updateHelpers {};
+            class updateMarks {};
 
         };
     };

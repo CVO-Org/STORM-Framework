@@ -30,7 +30,8 @@ if ( !_isTest && { !hasInterface || { GETMGVAR(set_volume,1) <= 0 } } ) exitWith
 
 _value params FLOCK_PARAMS;
 _flight params ["_pattern", "_from", "", "_timeStart"];
-if ( _pattern isEqualTo "arrive" ) exitWith { [] };
+// a flock that comes from far away, or circles, doesn't take off anywhere
+if ( _pattern in ["arrive", "circle"] ) exitWith { [] };
 
 private _config = [] call FUNC(getConfig);
 private _species = _config get "species" get toLowerANSI (_config get "kinds" get _kind get "species");

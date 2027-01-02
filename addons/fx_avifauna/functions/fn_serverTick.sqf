@@ -24,6 +24,8 @@
 * - No new flock in a zone without birds, see storm_fx_avifauna_fnc_isBlocked. A flock that flies away for good is deleted
 *   when it is gone, see storm_fx_avifauna_fnc_deleteFlock.
 * - It keeps the helper objects for Zeus, see storm_fx_avifauna_fnc_updateHelpers.
+* - It keeps the crows that circle (storm_fx_avifauna_fnc_updateCircle), and sends some over the fallen and over players who
+*   are down (storm_fx_avifauna_fnc_updateFallen, storm_fx_avifauna_fnc_updateMarks).
 *
 * Arguments:
 * None
@@ -49,11 +51,7 @@ private _config = [] call FUNC(getConfig);
 private _time = CBA_missionTime;
 
 // the first time the birds are on: the namespace with the flocks, which every machine gets by itself, also one that joins later
-if ( isNil QGVAR(flocks) ) then {
-    GVAR(flocks) = [true] call CBA_fnc_createNamespace;
-    publicVariable QGVAR(flocks);
-    [QGVAR(start), [], QGVAR(start)] call CBA_fnc_globalEventJIP;
-};
+[] call FUNC(startServer);
 
 private _rate = [] call FUNC(getRate);
 if ( _rate isNotEqualTo GETMGVAR(rate,-1) ) then {
@@ -73,6 +71,12 @@ private _calm = _config get "calm";
 {
     private _flock = _y;
     private _flight = _flock get "flight";
+
+    // it circles: the circle follows its object, and ends with its time, with its object or in a storm
+    if ( "circle" in _flock ) then {
+        [_flock] call FUNC(updateCircle);
+        continue
+    };
 
     if ( _flight isNotEqualTo [] ) then {
         if ( _time >= (_flight select 3) + (_flight select 4) ) then { [_flock] call FUNC(land) };
@@ -127,6 +131,13 @@ private _calm = _config get "calm";
         };
     };
 } forEach _record;
+
+// crows over the fallen while the birds are on, and over players who are down
+if ( _mode isNotEqualTo MODE_OFF && { _time >= GETMGVAR(timeFallen,0) } ) then {
+    GVAR(timeFallen) = _time + (_config get "fallen" get "tick");
+    [] call FUNC(updateFallen);
+};
+[_mode isNotEqualTo MODE_OFF] call FUNC(updateMarks);
 
 // flocks of each kind for a group of 4 or more players
 ([_mode] call FUNC(getTerrain)) params ["_terrainAmount", "_pairShare"];

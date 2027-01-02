@@ -8,7 +8,8 @@
 * Notes:
 * - It works whatever the setting "Sensitivity" says, and also for a flock that is used to noise.
 * - The flock is as afraid as after a shot: it comes back after some minutes, see the setting "Quiet time".
-* - Only a flock that sits, or circles over its plant, is taken: not one that has left the area or is on its way somewhere.
+* - Only a flock that sits, circles over its plant, or circles over a place (storm_fx_avifauna_fnc_addCircle) is taken: not
+*   one that has left the area or is on its way somewhere.
 * - Without a free plant nearby the flock flies to its retreat, and without one it leaves the area, see
 *   storm_fx_avifauna_fnc_takeOff.
 *
@@ -40,7 +41,7 @@ private _time = CBA_missionTime;
 private _nearest = createHashMap;
 private _distanceMin = _radius;
 {
-    if ( _x get "isRemoved" || { (_x get "level") isEqualTo 4 } || { !(((_x get "flight") param [0, ""]) in ["", "startle"]) } ) then { continue };
+    if ( _x get "isRemoved" || { (_x get "level") isEqualTo 4 } || { !(((_x get "flight") param [0, ""]) in ["", "startle", "circle"]) } ) then { continue };
     private _distance = ([_x get "position", _x get "flight", _x get "seed", _time] call FUNC(getPosition)) distance2D _position;
     if ( _distance <= _distanceMin ) then {
         _distanceMin = _distance;

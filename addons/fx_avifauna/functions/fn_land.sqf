@@ -32,6 +32,12 @@ private _position = _flock get "position";
 _flock set ["flight", []];
 _flock set ["isHidden", false];
 
+// it circled before, and has a plant now: from here on it is a flock like any other
+if ( _flock getOrDefault ["isSettling", false] ) then {
+    _flock deleteAt "isSettling";
+    _flock set ["isFixed", false];
+};
+
 if ( _pattern isEqualTo "leave" ) exitWith {
     [_flock, false] call FUNC(publish);
 };

@@ -1159,7 +1159,7 @@ Leaves fall from trees near the players and sail away with the wind (#40). Playe
 
 ## Birds
 
-Flocks of crows sit in the plants near the players, call, and flee from noise and from storms (#267). Addon `fx_avifauna`; avifauna is the word for the birds of a region. Like the leaf fall it is there without a storm, and a storm is only one of the things that drive the birds away. This section says what is built. The crows over the fallen, the reaction to people, the following flock and the ominous flight come with later steps of 0.6.7.
+Flocks of crows sit in the plants near the players, call, and flee from noise and from storms (#267). Addon `fx_avifauna`; avifauna is the word for the birds of a region. Like the leaf fall it is there without a storm, and a storm is only one of the things that drive the birds away. This section says what is built. The reaction to people, the following flock and the ominous flight come with later steps of 0.6.7.
 
 **Who turns them on.** The birds are off by default. Each of the three values "Birds" (off, as the terrain says, on every terrain), "Amount" and "Sensitivity" comes from the first of these that has one: a script variable on the server (`storm_fx_avifauna_mode`, `_amount`, `_sensitivity`), the module of the mission (`storm_fx_avifauna_Mission` in Eden, which fills `storm_fx_avifauna_module`), the CBA setting of the server. So a script, a mission maker or a server admin can turn them on, also in a game mode without access to the mission file.
 
@@ -1171,6 +1171,8 @@ Flocks of crows sit in the plants near the players, call, and flee from noise an
 | Flocks in the air at most (`set_airMax`) | Server | Groups that are shown flying near the same players. One more only falls silent until it has landed. Pairs always fly | 3 |
 | Sensitivity (`set_sensitivity`) | Server | 0 to 200 %, one factor for the distances and the points of all causes. 0 %: only storms and modules drive birds away | 100 % |
 | Quiet time (`set_quietTime`) | Server | 0 to 200 % of the time the fright needs to halve, so how long the birds stay away | 100 % |
+| Crows over the fallen (`set_fallen`) | Server | Crows circle over a place with several dead, see [Circling crows](#circling-crows) | On |
+| Mark players (`set_mark`) | Server | Crows circle over players who are down: off, the unconscious, the unconscious and the dead. It gives their position away | Off |
 | Volume (`set_volume`) | Client | 0 to 100 % | 100 % |
 | Visible birds (`set_visible`) | Client | 0 to 100 % of the birds of each flock that flies. Above 0 % at least one. 0 % only leaves the calls | 100 % |
 
@@ -1223,7 +1225,7 @@ Every cause has a distance and points (`CfgStorm_Avifauna >> Causes`). Nobody on
 
 ### Flight
 
-A flight is part of the value of the flock: `[pattern, from ASL, to ASL, time of the take-off, seconds, metres it rises]`, with the patterns `startle`, `nearby`, `retreat`, `leave`, `home`, `arrive` and `move`. Every machine works out the same path from it and from the seed of the flock (`storm_fx_avifauna_fnc_getPosition`): whole circles that start and end in the plant for `startle`, otherwise an arc to one side with small turns, never below the ground or the sea. The calls and the birds follow the flock along this path. The speed is 11 m/s plus half of the wind along the way, and at least 6 m/s.
+A flight is part of the value of the flock: `[pattern, from ASL, to ASL, time of the take-off, seconds, metres it rises]`, with the patterns `startle`, `nearby`, `retreat`, `leave`, `home`, `arrive` and `move`, and `circle` for [crows that circle over a place](#circling-crows). Every machine works out the same path from it and from the seed of the flock (`storm_fx_avifauna_fnc_getPosition`): whole circles that start and end in the plant for `startle`, otherwise an arc to one side with small turns, never below the ground or the sea. The calls and the birds follow the flock along this path. The speed is 11 m/s plus half of the wind along the way, and at least 6 m/s.
 
 The birds fly this path, so nothing on it is faster or steeper than a crow flies:
 
@@ -1283,6 +1285,35 @@ What the storms of the mod say (all others say nothing, so the birds flee from t
 | `DenseFog`, `IceFog` | `avifauna = "";` | The birds stay as they are |
 | `MeteorShower`, `Armageddon`, `AshRain` | `avifauna = "storm_fx_avifauna_Premonition";` | All flocks are gone before the first impacts or the first ash |
 
+### Circling crows
+
+Crows circle over a place or over an object, and follow the object (`storm_fx_avifauna_fnc_addCircle`, `..._fnc_removeCircle`). Three things use it: a script or the module "Birds: circle of crows", the crows over the fallen, and the crows that mark players who are down.
+
+- **The flock:** a group of 6 to 12 crows without a plant, with the key `circle` (target, end, cause, height). It is there whatever "Birds" says, like a bird tree, and it doesn't count for "Flocks at most" or "Flocks in the air at most". A script or a module can let crows circle in a zone without birds; the fallen and the marks don't start there.
+- **The flight** has the pattern `circle`, with the centre as its target and the height above it (25 to 45 m) as its rise. It never ends by itself (`CIRCLE_TIME`): the server sends the next flight. The crows come in from 1,200 m away, 90 m up, straight to where their way touches the ring, and are as slow as on the ring when they get there (11 m/s down to 9 m/s). From inside the ring they turn at once and the turn widens until it is the ring. The ring is 25 to 45 m wide, from the seed of the flock, and no perfect circle: it gets 15 % wider and narrower and 4 m higher and lower. Worked out for 10 starting points and 3 sizes: at most 11.0 m/s, 4.5 m/s up or down.
+- **Following:** when the object is more than 15 m from the centre, the server sends a new flight to the new centre, at most every 10 seconds. The crows keep up with people on foot. A vehicle leaves them behind, and they catch up when it stops.
+- **How it ends:** when its time is over (10 to 20 minutes by chance, a number of seconds, or never), when its object is gone, when a Zeus deletes its helper, or with `removeCircle`. The crows fly calmly to a plant 100 to 400 m away, which is their home from then on: there they are a flock like any other, and with "Birds" off the server forgets them when they have landed. Without a plant they leave the area.
+- **Fright:** a shot, a bullet, an explosion, lightning or debris drives them away like a flock that sits, but they are never only startled, because there is no plant to come back to. The plant or the retreat they flee to is their new home, and if there is none they are gone for good. A vehicle, an aircraft and a neighbour flock that takes off change nothing for crows in the air. "Scare a tree" takes crows that circle too.
+- **Storm:** a storm that this flock would flee from, to a retreat or out of the area, sends the crows out of the area for good, with the wind. They have no home to wait in.
+- **Sound and look:** the mood of the flock is `uneasy`, so it calls 8 times a minute with mixed calls, and there is no sentinel and no sound of wings when the circle starts. The birds are those of any flight, see [Visible birds](#visible-birds): they follow each other on the ring a quarter of a second apart, so 12 crows are a string of about 25 m. Spreading them around the whole ring needs a place of its own for each bird, which is left for the fine-tuning of the looks.
+- **Helper for Zeus:** the module is the helper of its circle. A circle of a script gets the helper of the server while there is a Zeus, and it moves with the centre. Deleting it ends the circle as above, and nothing is kept empty afterwards.
+
+**Crows over the fallen** (setting "Crows over the fallen", on by default, `storm_fx_avifauna_fnc_updateFallen`). Every 30 seconds while the birds are on, the server looks for 3 dead within 30 m of one of them. Crows come when all of this holds:
+
+- It is day, and no storm is on.
+- Every one of them has been dead for 5 minutes. The server counts from when it first saw the body, so the dead of a fight before the birds were turned on count from then.
+- No noise in the cells around the place for 5 minutes (shots, explosions, lightning, see [Fright](#fright)).
+- A player is within reach of the flocks (400 m and the margin), and the place is in no zone without birds.
+- Fewer than 2 such circles exist, and the place is more than 150 m from every place that had one before.
+
+A body counts once, the dead in a vehicle don't count, and the crows stay 10 to 20 minutes. One circle per look, so a battlefield gets its crows one after the other.
+
+**Crows mark players** (setting "Mark players": off, unconscious players, unconscious and dead players; off by default because it gives a position away, `storm_fx_avifauna_fnc_updateMarks`). By day and while the birds are on, crows circle over a player who has been down for 60 seconds, and stay until the player is up again. Unconscious is what ACE says (`ACE_isUnconscious`) or the game (`lifeState`). During a storm no crows are sent; they come when it is over.
+
+- Once each time a player goes down: crows that a shot drove away don't come back.
+- With "unconscious and dead" the body of a player gets crows 60 seconds after the death, for 10 to 20 minutes, and crows over a player who dies under them stay that long. The server knows the body of a player because it marks the units of all players while the setting is on (`storm_fx_avifauna_isPlayer`, on the server only): the body of a player who died before that gets none.
+- With "unconscious" the circle ends when the player dies.
+
 ### Modules and script functions
 
 The modules are in the category of the storm module. A Zeus module has no attributes, so there are variants of it, as for the leaf fall. Every module only calls a script function, and those can be called on any machine: the server does the work.
@@ -1293,13 +1324,15 @@ The modules are in the category of the storm module. A Zeus module has no attrib
 | Bird tree | `..._Tree`: group or pair, "Used to noise" | `..._Tree_Group`, `..._Tree_Pair`, and each as `..._Tame` | `storm_fx_avifauna_fnc_addTree`, `..._fnc_removeTree` |
 | Scare a tree | `..._Scare`, also with a repeatable trigger | `..._Scare_Zeus`, gone after use | `..._fnc_scare` |
 | Remove flocks | `..._Remove`: radius (0 is the whole map), fly away or gone at once, and what happens afterwards | `..._Remove_Away` and `..._Remove_Instant` (300 m), `..._Remove_All_Away`, `..._Remove_All_Instant` | `..._fnc_removeFlocks` |
+| Circle of crows | `..._Circle`: birds (0: 6 to 12) and minutes (0: as long as the module exists), also with a repeatable trigger | `..._Circle_Zeus`: on a unit, a vehicle or a place, until a Zeus deletes it | `..._fnc_addCircle`, `..._fnc_removeCircle` |
 
 - **Bird tree:** a synchronised object comes first, then the nearest standing plant of the kind within 15 m, then the place of the module itself: crows on a tower, a wreck or a pole. A place is as tall as it is above the ground, and the number of birds follows the height. The flock is fixed (`isFixed`): it is there whatever "Birds" says, doesn't move by itself, isn't forgotten and doesn't count for the limits. It still flees from noise and storms and comes back, and it goes when its tree or object is destroyed. A home has one flock: setting it again replaces the first, and a Zeus who places a module onto a bird tree takes the flock away. Two places within 3 m are the same (`PLACE_RADIUS`).
 - **Used to noise** (`isTame`): for crows at an airfield or a base. The flock is used to everything of `Habits` from the start (vehicles, aircraft, shots far away), and no alarm ends that. A shot nearby, a bullet, an explosion, lightning, an earthquake and a neighbour that takes off frighten it as usual.
 - **Scare:** the nearest flock within 100 m that sits or circles over its plant takes off and lands in a plant nearby, away from the place, and neighbours may follow. It works whatever "Sensitivity" says and also for a flock that is used to noise. The flock gets the fright of level 2, so it stays away for some minutes.
 - **Remove:** every flock goes whose home or whose place right now is within the radius, also a bird tree. "Fly away" is the flight out of the area, and the flock is deleted when it is gone (`isRemoved`). A flock that no machine knows goes at once.
 - **Zones without birds** (`storm_fx_avifauna_zones`, `storm_fx_avifauna_fnc_isBlocked`): after "Remove" new flocks may come at once, after a time, or not while the module exists. In a zone the server puts no flock of its own, and no flock flees to a plant or a retreat in it. A bird tree can still be set there. The Zeus modules always make a zone that lasts as long as the module: a Zeus who wants birds back deletes it. Every Zeus can do that, also one who comes later.
-- **At the start of a mission:** the modules for a bird tree and for scaring wait until the mission runs. "Remove" acts at once. So a "Remove" module without a trigger never takes a bird tree of Eden away, and one that a trigger starts later does.
+- **Circle of crows:** see [Circling crows](#circling-crows). In Eden the crows circle over the first synchronised unit, vehicle or object and follow it, otherwise over the place of the module. A Zeus places the module on a unit or a vehicle, and it goes with it (`curatorCanAttach`), or on the ground. When the crows are driven away, the server deletes the module of the Zeus; the one of Eden stays, so a trigger can start it again. Calling it again for the same object or place goes on with the same crows.
+- **At the start of a mission:** the modules for a bird tree, for scaring and for a circle wait until the mission runs. "Remove" acts at once. So a "Remove" module without a trigger never takes a bird tree of Eden away, and one that a trigger starts later does.
 - **Helper objects:** as for the [leaf fall](#leaf-fall). While there is a Zeus, every bird tree of a module or a script has a helper named "STORM: Birds": the module itself, or a plain logic of the server (`storm_fx_avifauna_fnc_updateHelpers`). Every Zeus can see and delete it. Deleting it takes the flock away at once, and for 10 minutes the server puts no flock of its own within 2 m of where the birds sat (`HELPER_BLOCK`, `HELPER_RADIUS`). A flock that the server places around the players has no helper.
 - The modules show the animal icon of the game until the birds have their own.
 
@@ -1309,7 +1342,7 @@ The modules are in the category of the storm module. A Zeus module has no attrib
 
 ### Testing
 
-The suites `avifauna` (settings, control chain, flocks around a player, memory, limits, calls) and `avifaunaFright` (points, levels, the way back, habits, the limit in the air, vehicles, the machine of the shooter, lightning, storm and premonition, earthquake) and `avifaunaModules` (bird tree, used to noise, scaring, removing, zones, the module of the mission, helpers for Zeus) and `avifaunaShow` (a bird on the path of its flock, the objects of a flight from take-off to landing, a new flight in the air, the setting, the distance, a flock that is taken away) of the autotest mission. The functions of the modules are called by hand there: what Eden and Zeus show of them is nothing a test can tell.
+The suites `avifauna` (settings, control chain, flocks around a player, memory, limits, calls) and `avifaunaFright` (points, levels, the way back, habits, the limit in the air, vehicles, the machine of the shooter, lightning, storm and premonition, earthquake) and `avifaunaModules` (bird tree, used to noise, scaring, removing, zones, the module of the mission, helpers for Zeus) and `avifaunaShow` (a bird on the path of its flock, the objects of a flight from take-off to landing, a new flight in the air, the setting, the distance, a flock that is taken away) and `avifaunaCircle` (the path onto the ring, a circle over a place and over an object that moves, how it ends, fright, storm, removing, the fallen, the marks, the modules, the helper) of the autotest mission. In `avifaunaCircle` civilians of the test stand in for the dead and for a player who is down. The functions of the modules are called by hand there: what Eden and Zeus show of them is nothing a test can tell.
 
 The multiplayer test has a part for the birds (`tools\mptest-local.ps1 -Options only,birds`, `fn_scenarioBirds.sqf`, tests B01 to B07). VR has no trees, so invisible helipads stand in for them and the scenario says which one a flock finds. It checks what only several machines can show: every client knows the same flocks as the server and works out the same calls and the same place of a flock in the air, one disturbance is one take-off for every client, a flock stays away while it is afraid and comes home when it is calm, a storm drives all flocks away and they come back after it, what six flocks in the air cost in frames on the clients and the server, a player who joins while a flock flies sees its birds in the right place, and after the flocks were removed from a client no flock, bird or handler is left on any machine. A bird tree and the removal are called from a client there, so the public functions are tested over the network.
 

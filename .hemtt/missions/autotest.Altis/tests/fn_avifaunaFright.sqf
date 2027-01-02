@@ -165,8 +165,10 @@ autotest_helper_fnc_frightValue = {
         private _high = _from vectorAdd [0, 0, 300];
         private _highTo = _to vectorAdd [0, 0, 300];
         private _fnc_fastest = {
-            params ["_position", "_path", "_seed"];
+            params ["_position", "_path", "_seed", ["_seconds", -1]];
             _path params ["", "", "", "_timeStart", "_duration"];
+            // a circle has no end: some minutes of it
+            if ( _seconds > 0 ) then { _duration = _seconds };
             private _fastest = [0, 0];
             private _last = [_position, _path, _seed, _timeStart] call storm_fx_avifauna_fnc_getPosition;
             for "_step" from 1 to (_duration * 10) do {
@@ -181,6 +183,11 @@ autotest_helper_fnc_frightValue = {
             _speeds pushBack ([_highTo, ["nearby", _high, _highTo, 100, 27, 40], _x] call _fnc_fastest);
             _speeds pushBack ([_high, ["startle", _high, _high, 100, 20, 40], _x] call _fnc_fastest);
             _speeds pushBack ([_high, ["startle", _high, _high, 100, 60, 18], _x] call _fnc_fastest);
+            // crows that circle: from far away and higher, from just outside the ring, from inside it, and from below it
+            _speeds pushBack ([_high, ["circle", _high vectorAdd [600, 200, 90], _high, 100, 1e6, 30], _x, 300] call _fnc_fastest);
+            _speeds pushBack ([_high, ["circle", _high vectorAdd [48, 10, 28], _high, 100, 1e6, 30], _x, 120] call _fnc_fastest);
+            _speeds pushBack ([_high, ["circle", _high vectorAdd [5, 0, 30], _high, 100, 1e6, 30], _x, 120] call _fnc_fastest);
+            _speeds pushBack ([_high, ["circle", _high vectorAdd [20, 0, 0], _high, 100, 1e6, 30], _x, 120] call _fnc_fastest);
         } forEach [4, 5, 6, 7];
         ["on no path a flock is faster than 16 m/s, or climbs and sinks faster than 5 m/s", _speeds select { (_x select 0) > 16 || { (_x select 1) > 5 } }, []] call autotest_fnc_checkEqual;
         ["and on every path it gets faster than 6 m/s", _speeds select { (_x select 0) < 6 }, []] call autotest_fnc_checkEqual;

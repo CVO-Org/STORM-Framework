@@ -15,6 +15,16 @@
 #define TURN_LENGTH 120
 // Metres per second that a flock climbs after its take-off and sinks before its landing. Half as fast again in between
 #define CLIMB 3
+// A flock that circles over a place: metres of its ring, picked between these two, and metres per second at which it sets
+// out for the ring. On the ring it is CIRCLE_SPEED fast
+#define RING_MIN 25
+#define RING_MAX 45
+#define APPROACH_SPEED 11
+// No perfect ring: it gets wider and narrower by this share and higher and lower by this many metres, once in this many
+// seconds and in 1.43 times as many
+#define RING_SWELL 0.15
+#define RING_RISE 4
+#define RING_WAVE 37
 
 /*
 * Author: Zorn
@@ -25,6 +35,9 @@
 * - A flight is [pattern, from ASL, to ASL, time of the take-off, seconds it takes, metres it rises], see
 *   storm_fx_avifauna_fnc_takeOff.
 * - "startle": whole circles over the area that start and end in the plant. A short flight has a small circle.
+* - "circle": [pattern, from ASL, centre ASL, time of the take-off, seconds, metres above the centre]. The flock flies to a
+*   ring around the centre, meets it along the ring, and stays on it for as long as the flight lasts. From inside the ring it
+*   widens its turn until it is on it. See storm_fx_avifauna_fnc_addCircle.
 * - Every other pattern goes from one place to the other in an arc to one side, with small turns, up and down again.
 * - The birds of a flock follow this path, see storm_fx_avifauna_fnc_getBirdPosition. So nothing on it is faster or steeper
 *   than a crow flies: it climbs and sinks without a jolt, and the turns and circles follow the length of the way.
@@ -66,6 +79,75 @@ private _down = ((_duration - _elapsed) / _ramp) min 1;
 private _height = _rise * (_up * _up * (3 - 2 * _up)) * (_down * _down * (3 - 2 * _down));
 
 private _point = [];
+if ( _pattern isEqualTo "circle" ) then {
+    private _radius = RING_MIN + ((_seed + 4) random (RING_MAX - RING_MIN));
+    private _top = (_to select 2) + _rise;
+    private _start = _from select 2;
+    private _distance = _from distance2D _to;
+    private _bearing = _to getDir _from;
+    // seconds it needs at least for the height
+    private _climb = (abs (_top - _start)) / CLIMB;
+
+    // the way to the ring takes this long, and meets it at this bearing from the centre
+    private _approach = 0;
+    private _entry = 0;
+    if ( _distance > _radius + 1 ) then {
+        // from outside: straight to where its way touches the ring, and it is as slow as on the ring when it gets there
+        private _way = sqrt (_distance ^ 2 - _radius ^ 2);
+        _approach = (2 * _way / (APPROACH_SPEED + CIRCLE_SPEED)) max _climb max 1;
+        _entry = _bearing + _side * acos (_radius / _distance);
+        if ( _elapsed < _approach ) then {
+            private _part = _elapsed / _approach;
+            private _first = 2 * _way / _approach - CIRCLE_SPEED;
+            // where the height takes longer than the way, it sets out slowly. At the ring it is as fast as on it either way
+            private _done = if ( _first > 0 ) then {
+                (_first * _elapsed + (CIRCLE_SPEED - _first) * _elapsed ^ 2 / (2 * _approach)) / _way
+            } else {
+                _part ^ (CIRCLE_SPEED * _approach / _way)
+            };
+            private _line = [
+                (_to select 0) + _radius * sin _entry - (_from select 0),
+                (_to select 1) + _radius * cos _entry - (_from select 1)
+            ];
+            // small turns that are gone where the way starts and where it meets the ring. None on a short way
+            private _swing = ([0, TURNS min (TURN_SHARE * _way)] select (_way > TURN_LENGTH / 2)) * (sin (180 * _part)) ^ 2
+                * sin (360 * ((round (_way / TURN_LENGTH)) max 1) * _part + _seed);
+            _point = [
+                (_from select 0) + (_line select 0) * _done + (_line select 1) / _way * _swing,
+                (_from select 1) + (_line select 1) * _done - (_line select 0) / _way * _swing,
+                _start + (_top - _start) * _part * _part * (3 - 2 * _part)
+            ];
+        };
+    } else {
+        // from inside: it turns at once, and the turn gets wider until it is the ring
+        _approach = ((abs (_radius - _distance)) / CLIMB) max _climb max 2;
+        _entry = _bearing + _side * deg (CIRCLE_SPEED * _approach / _radius);
+        if ( _elapsed < _approach ) then {
+            private _part = _elapsed / _approach;
+            private _ease = _part * _part * (3 - 2 * _part);
+            private _angle = _bearing + _side * deg (CIRCLE_SPEED * _elapsed / _radius);
+            private _reach = _distance + (_radius - _distance) * _ease;
+            _point = [
+                (_to select 0) + _reach * sin _angle,
+                (_to select 1) + _reach * cos _angle,
+                _start + (_top - _start) * _ease
+            ];
+        };
+    };
+
+    if ( _elapsed >= _approach ) then {
+        private _ring = _elapsed - _approach;
+        private _part = (_ring / RING_WAVE) min 1;
+        private _ease = _part * _part * (3 - 2 * _part);
+        private _angle = _entry + _side * deg (CIRCLE_SPEED * _ring / _radius);
+        private _reach = _radius * (1 + RING_SWELL * _ease * sin (360 * _ring / RING_WAVE));
+        _point = [
+            (_to select 0) + _reach * sin _angle,
+            (_to select 1) + _reach * cos _angle,
+            _top + RING_RISE * _ease * sin (360 * _ring / (1.43 * RING_WAVE))
+        ];
+    };
+};
 if ( _pattern isEqualTo "startle" ) then {
     // whole circles, so that it comes back to its plant the way it left it
     private _circle = CIRCLE_MIN + (_seed random (CIRCLE_MAX - CIRCLE_MIN));
@@ -78,7 +160,8 @@ if ( _pattern isEqualTo "startle" ) then {
         _radius * (cos _heading + cos _angle),
         _height
     ];
-} else {
+};
+if ( !(_pattern in ["circle", "startle"]) ) then {
     private _line = _to vectorDiff _from;
     private _length = vectorMagnitude [_line select 0, _line select 1, 0];
     private _across = [(_line select 1) / (_length max 1), -(_line select 0) / (_length max 1), 0];

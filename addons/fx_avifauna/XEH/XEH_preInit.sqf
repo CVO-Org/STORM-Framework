@@ -18,6 +18,8 @@ if ( isServer ) then {
     // got them already, see storm_fx_avifauna_fnc_updateHelpers
     GVAR(helpers) = createHashMap;
     GVAR(curators) = [];
+    // The places that had crows over their fallen, positions ASL, see storm_fx_avifauna_fnc_updateFallen
+    GVAR(fallen) = [];
 
     // How storm_core_placement_fnc_selectPlaces finds a place for a flock, and whether a flock still has its plant. "findPlants"
     // is the search for a free plant alone, which a flock that takes off uses too
@@ -57,6 +59,8 @@ if ( isServer ) then {
     [QGVAR(toggleTree), { _this call FUNC(toggleTree) }] call CBA_fnc_addEventHandler;
     [QGVAR(scare), { _this call FUNC(scare) }] call CBA_fnc_addEventHandler;
     [QGVAR(removeFlocks), { _this call FUNC(removeFlocks) }] call CBA_fnc_addEventHandler;
+    [QGVAR(addCircle), { _this call FUNC(addCircle) }] call CBA_fnc_addEventHandler;
+    [QGVAR(removeCircle), { _this call FUNC(removeCircle) }] call CBA_fnc_addEventHandler;
 
     // the module of a Zeus, who is told when there was no flock to scare
     [QGVAR(scareZeus), {

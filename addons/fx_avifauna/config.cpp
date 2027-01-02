@@ -28,7 +28,8 @@ class CfgPatches {
             QGVAR(Mission),
             QGVAR(Tree), QGVAR(Tree_Group), QGVAR(Tree_Pair), QGVAR(Tree_Group_Tame), QGVAR(Tree_Pair_Tame),
             QGVAR(Scare), QGVAR(Scare_Zeus),
-            QGVAR(Remove), QGVAR(Remove_Away), QGVAR(Remove_Instant), QGVAR(Remove_All_Away), QGVAR(Remove_All_Instant)
+            QGVAR(Remove), QGVAR(Remove_Away), QGVAR(Remove_Instant), QGVAR(Remove_All_Away), QGVAR(Remove_All_Instant),
+            QGVAR(Circle), QGVAR(Circle_Zeus)
         };
 
         // List of weapons (CfgWeapons classes) contained in the addon.

@@ -34,6 +34,9 @@ if ( !_isPublic ) exitWith {
     []
 };
 
+// a circle of crows can be the first flock that is told, before the birds were ever on
+[] call FUNC(startServer);
+
 private _revision = (_flock get "revision") + 1;
 _flock set ["revision", _revision];
 _flock set ["isPublic", true];

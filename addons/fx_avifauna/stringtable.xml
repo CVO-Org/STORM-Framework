@@ -198,6 +198,14 @@
             </Key>
         </Container>
         <Container name="Modules">
+            <Key ID="STR_storm_fx_avifauna_module_Circle">
+                <English>Birds: circle of crows</English>
+                <German>Vögel: Krähenkreis</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_Circle_desc">
+                <English>Crows circle over a place, whatever the setting 'Birds' says. Synchronise a unit, a vehicle or an object with the module and they circle over it and follow it. With none, they circle over the module. They come in from far away, and fly to a tree nearby when their time is over or the module is deleted. Shots and storms drive them away. Synchronised triggers start it later.</English>
+                <German>Krähen kreisen über einem Ort, egal was die Einstellung 'Vögel' sagt. Eine Einheit, ein Fahrzeug oder ein Objekt mit dem Modul synchronisieren, dann kreisen sie darüber und folgen ihm. Ohne das kreisen sie über dem Modul. Sie kommen von weit her und fliegen in einen Baum in der Nähe, wenn ihre Zeit um ist oder das Modul gelöscht wird. Schüsse und Stürme vertreiben sie. Synchronisierte Auslöser starten es später.</German>
+            </Key>
             <Key ID="STR_storm_fx_avifauna_module_Mission">
                 <English>Birds: in this mission</English>
                 <German>Vögel: in dieser Mission</German>
@@ -293,6 +301,22 @@
             <Key ID="STR_storm_fx_avifauna_module_amount_desc">
                 <English>How many flocks there are, from 0 to 200. It is multiplied with the value of the terrain: a forest has more crows than an island with few trees.</English>
                 <German>Wie viele Schwärme es gibt, von 0 bis 200. Der Wert wird mit dem des Geländes malgenommen: Ein Wald hat mehr Krähen als eine Insel mit wenigen Bäumen.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_circle_count">
+                <English>Birds</English>
+                <German>Vögel</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_circle_count_desc">
+                <English>How many crows circle. 0: between 6 and 12, by chance.</English>
+                <German>Wie viele Krähen kreisen. 0: zwischen 6 und 12, nach Zufall.</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_circle_time">
+                <English>Minutes</English>
+                <German>Minuten</German>
+            </Key>
+            <Key ID="STR_storm_fx_avifauna_module_circle_time_desc">
+                <English>How long the crows circle. 0: as long as the module exists.</English>
+                <German>Wie lange die Krähen kreisen. 0: solange es das Modul gibt.</German>
             </Key>
             <Key ID="STR_storm_fx_avifauna_module_kind">
                 <English>Flock</English>

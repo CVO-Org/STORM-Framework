@@ -12,8 +12,9 @@
 * - A flock that is away from home and disturbed again goes one level up, up to the retreat. At a retreat it moves on to another one.
 * - One burst is one flight: for reactionTime seconds after a take-off the points count, but the flock doesn't take off again.
 * - Between two plants a flock isn't turned around. The points count, so it lands afraid.
-* - While a flock circles after it was startled, vehicles, aircraft and a neighbour flock change nothing. A shot, a bullet or an
-*   explosion that makes it more afraid sends it away.
+* - A flock that circles over a place (storm_fx_avifauna_fnc_addCircle) flees like one that sits, and that ends its circle.
+* - While a flock circles, after it was startled or over a place, vehicles, aircraft and a neighbour flock change nothing. A
+*   shot, a bullet or an explosion that makes it more afraid sends it away.
 * - A flock gets used to the causes of CfgStorm_Avifauna >> Habits: every time it takes off from one of them, that one counts less
 *   the next time, down to nothing. One of the "alarms" of the config ends that.
 * - A flock that is used to noise ("isTame", see storm_fx_avifauna_fnc_addTree) is used to all of them from the start, and no
@@ -55,8 +56,8 @@ _flock set ["fright", [_points, _flock get "fright", _time] call FUNC(addPoints)
 if ( _time < _flock get "timeReaction" ) exitWith { 0 };
 
 private _pattern = (_flock get "flight") param [0, ""];
-if ( !(_pattern in ["", "startle"]) ) exitWith { 0 };
-if ( _pattern isEqualTo "startle" && { _cause in ["vehicle", "aircraft", "contagion"] } ) exitWith { 0 };
+if ( !(_pattern in ["", "startle", "circle"]) ) exitWith { 0 };
+if ( _pattern in ["startle", "circle"] && { _cause in ["vehicle", "aircraft", "contagion"] } ) exitWith { 0 };
 
 private _kind = _config get "kinds" get (_flock get "kind");
 private _fright = [_flock get "position", _flock get "fright", _time, (_kind get "level4") * 0.99] call FUNC(getFright);

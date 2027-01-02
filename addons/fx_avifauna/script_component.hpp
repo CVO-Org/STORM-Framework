@@ -47,6 +47,9 @@
 // Seconds between two looks of a client for flocks that fly and whose birds it doesn't show yet
 #define SHOW_TICK 1
 
+// Seconds of the flight of a flock that circles: it never ends by itself, the server sends the next flight
+#define CIRCLE_TIME 1e6
+
 // Modes of the setting "Birds"
 #define MODE_OFF 0
 #define MODE_TERRAIN 1

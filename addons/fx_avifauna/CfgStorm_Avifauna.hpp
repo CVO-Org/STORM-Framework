@@ -100,6 +100,40 @@ class CfgStorm_Avifauna {
     // These end it at once: the flock is as easily frightened as on the first day. "bullet" is a shot whose bullet passes close
     alarms[] = {"bullet", "explosion", "lightning", "debris", "earthquake"};
 
+    // Crows that circle over a place or over a unit, see storm_fx_avifauna_fnc_addCircle. Birds of a circle, metres above its
+    // centre and seconds it lasts: picked by chance between these where the call names none. The birds come in from
+    // arriveDistance away, arriveHeight above the ground. Over an object the circle follows when the object is more than
+    // moveDistance from its centre, but not more often than every moveTime seconds
+    class Circle {
+        countMin = 6;
+        countMax = 12;
+        heightMin = 25;
+        heightMax = 45;
+        timeMin = 600;
+        timeMax = 1200;
+        arriveDistance = 1200;
+        arriveHeight = 90;
+        moveDistance = 15;
+        moveTime = 10;
+    };
+    // Crows over the fallen (setting "Crows over the fallen"), see storm_fx_avifauna_fnc_updateFallen: this many dead within
+    // radius metres of each other, every one dead for quietTime seconds and no noise near them for as long, by day. At most
+    // circlesMax such circles at once, none within placeDistance of a place that had one, and the server looks every tick
+    // seconds
+    class Fallen {
+        count = 3;
+        radius = 30;
+        quietTime = 300;
+        circlesMax = 2;
+        placeDistance = 150;
+        tick = 30;
+    };
+    // Crows over players who are down (setting "Crows mark players"), see storm_fx_avifauna_fnc_updateMarks: after this many
+    // seconds
+    class Mark {
+        delay = 60;
+    };
+
     // Share of the new flocks that aren't in their plant yet, but fly in from far away. By day only
     arriveShare = 0.3;
 

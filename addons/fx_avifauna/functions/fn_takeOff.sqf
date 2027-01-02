@@ -30,6 +30,9 @@
 * - "Flocks in the air at most": when that many flocks fly within the radius of the players already, this one isn't shown. Its plant
 *   falls silent, and it sits in the new place when its flight is over. Kinds with alwaysFlies = 1 are always shown.
 * - Flocks nearby may take off too, see the cause "contagion". That doesn't spread further. A neighbour that stays gets uneasy.
+* - A flock that circles (storm_fx_avifauna_fnc_addCircle) has no plant to come back to: it never is only startled, and the
+*   plant it flies to is its home from then on. It is a flock like any other when it has landed there. If it leaves the area,
+*   it is gone for good. It is always shown, and doesn't count for "Flocks in the air at most".
 *
 * Arguments:
 * 0: Flock, see storm_fx_avifauna_fnc_addFlock <HASHMAP>
@@ -56,6 +59,10 @@ private _seed = _flock get "seed";
 
 private _from = [_flock get "position", _flock get "flight", _seed, _time] call FUNC(getPosition);
 if ( isNil "_cause" ) then { _cause = _from };
+
+// it circles: there is no plant to come back to
+private _wasCircling = "circle" in _flock;
+if ( _wasCircling && { _level in [0, 1] } ) then { _level = 2 };
 // the way away from the cause. Right on top of it, any way
 private _away = [_cause getDir _from, random 360] select (_cause distance2D _from < 1);
 
@@ -158,6 +165,20 @@ if ( _level isEqualTo 4 ) then {
     _newLevel = 4;
 };
 
+// the circle is over. The plant it flies to is its home, and without one nothing of it is left when it is gone
+if ( _wasCircling ) then {
+    _flock deleteAt "circle";
+    [_flock] call FUNC(removeHelper);
+    if ( _pattern isEqualTo "leave" ) then {
+        _flock set ["isRemoved", true];
+    } else {
+        _flock set ["home", _place];
+        _flock set ["homePosition", _to];
+        _flock set ["isSettling", true];
+        _newLevel = 0;
+    };
+};
+
 // how long it takes, and how high it goes
 private _duration = 0;
 private _rise = 0;
@@ -177,13 +198,14 @@ private _flight = [_pattern, _from, _to, _time + (_config get "sentineltime"), _
 // too many in the air already: this one isn't shown
 private _isHidden = false;
 private _isShown = _flock get "isPublic" || { _flock get "isHidden" };
-if ( (_kind get "alwaysflies") isNotEqualTo 1 && { _isShown } ) then {
+if ( (_kind get "alwaysflies") isNotEqualTo 1 && { _isShown } && { !_wasCircling } ) then {
     private _radius = (_config get "radius") * (_config get "margin");
     private _flying = {
         (_x get "flight") isNotEqualTo []
         && { !(_x get "isHidden") }
         && { _x get "isPublic" }
         && { (_config get "kinds" get (_x get "kind") get "alwaysflies") isNotEqualTo 1 }
+        && { !("circle" in _x) }
         && { (_x get "id") isNotEqualTo (_flock get "id") }
         && { ([_x get "position", _x get "flight", _x get "seed", _time] call FUNC(getPosition)) distance2D _from <= _radius }
     } count (values GVAR(record));

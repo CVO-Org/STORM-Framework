@@ -316,6 +316,67 @@ class CfgVehicles {
         GVAR(isInstant) = 1;
     };
 
+    // Eden: crows circle over a synchronised unit, vehicle or object, or over the place of the module
+    class GVAR(Circle): Module_F {
+        author = ECSTRING(main,author);
+        scope = 2;
+        scopeCurator = 0;
+        displayName = CSTRING(module_Circle);
+        category = QPVAR(modules);
+        icon = MODULE_ICON;
+        portrait = MODULE_PORTRAIT;
+
+        function = QFUNC(moduleCircle);
+        functionPriority = 2;       // after the modules that remove flocks
+        isGlobal = 0;               // only on the server, which tells the flight to everyone, also to late joiners
+        isTriggerActivated = 1;     // waits for synchronised triggers. Without any, it starts with the mission
+        isDisposable = 0;           // a repeatable trigger can start it again
+
+        class Attributes: AttributesBase {
+            class Count: Edit {
+                property = QGVAR(Circle_Count);
+                displayName = CSTRING(module_circle_count);
+                tooltip = CSTRING(module_circle_count_desc);
+                typeName = "NUMBER";
+                defaultValue = "0";
+            };
+            // in minutes, because a text field shows no unit
+            class Time: Edit {
+                property = QGVAR(Circle_Time);
+                displayName = CSTRING(module_circle_time);
+                tooltip = CSTRING(module_circle_time_desc);
+                typeName = "NUMBER";
+                defaultValue = "0";
+            };
+            class ModuleDescription: ModuleDescription {};
+        };
+
+        class ModuleDescription: ModuleDescription {
+            description = CSTRING(module_Circle_desc);
+            sync[] = {"AnyPerson", "AnyVehicle", "AnyStaticObject"};
+            class EmptyDetector: EmptyDetector {};
+        };
+    };
+
+    // Zeus: place it on a unit or a vehicle, or somewhere else. The crows circle until a Zeus deletes the module
+    class GVAR(Circle_Zeus): Module_F {
+        author = ECSTRING(main,author);
+        scope = 1;
+        scopeCurator = 2;
+        displayName = CSTRING(module_Circle);
+        category = QPVAR(modules);
+        icon = MODULE_ICON;
+        portrait = MODULE_PORTRAIT;
+
+        function = QFUNC(moduleCircle);
+        functionPriority = 2;
+        isGlobal = 1;               // the function itself only acts where the module is local: on the machine of the Zeus
+        isTriggerActivated = 0;
+        curatorCanAttach = 1;       // placed on a unit or a vehicle, the module goes with it
+        GVAR(isZeus) = 1;
+        GVAR(kind) = "circle";      // the server deletes the module when the crows are gone, see storm_fx_avifauna_fnc_removeHelper
+    };
+
     // The server puts one at every flock of a script, so a Zeus can see and delete it. No module: nothing runs on creation
     class GVAR(Helper): Logic {
         author = ECSTRING(main,author);

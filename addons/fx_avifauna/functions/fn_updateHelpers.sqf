@@ -33,8 +33,13 @@ private _flocks = values GVAR(record);
 {
     private _id = _x get "id";
     if ( (_x get "helpers") findIf { isNull _x } >= 0 || { _id in _helpers && { isNull (_helpers get _id) } } ) then {
-        GVAR(zones) pushBack [_x get "homePosition", HELPER_RADIUS, CBA_missionTime + HELPER_BLOCK, []];
-        [_x] call FUNC(deleteFlock);
+        // crows that circle fly to a plant, and nothing has to stay empty
+        if ( "circle" in _x ) then {
+            [_x] call FUNC(endCircle);
+        } else {
+            GVAR(zones) pushBack [_x get "homePosition", HELPER_RADIUS, CBA_missionTime + HELPER_BLOCK, []];
+            [_x] call FUNC(deleteFlock);
+        };
     };
 } forEach _flocks;
 
@@ -42,7 +47,7 @@ private _flocks = values GVAR(record);
 private _own = [];
 private _wanted = createHashMap;
 {
-    if ( !(_x get "isFixed") || { _x get "isRemoved" } || { !((_x get "id") in GVAR(record)) } ) then { continue };
+    if ( !(_x get "isFixed") || { _x get "isRemoved" } || { _x getOrDefault ["isSettling", false] } || { !((_x get "id") in GVAR(record)) } ) then { continue };
     private _objects = _x get "helpers";
     if ( _objects isNotEqualTo [] ) then {
         _own append _objects;
