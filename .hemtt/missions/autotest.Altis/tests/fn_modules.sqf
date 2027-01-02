@@ -102,9 +102,9 @@
             private _fog = ((["Sandstorm", _modifiers] call storm_core_fnc_getStormSlots) getOrDefault ["fog", ["", ""]]) select 1;
             [_text, (["CfgStorm_EffectPresets", _fog] call storm_core_fnc_loadClass) getOrDefault ["viewdistance", -1], _expected] call autotest_fnc_checkEqual;
         } forEach [
-            ["empty: the value of LessFog", ["", "", "", ""], "", 100],
-            ["filled in: it wins over LessFog", ["", "", "", ""], 60, 60],
-            ["also over a fog preset", ["", "fogtest_fx_13", "", ""], 60, 60]
+            ["empty: the value of LessFog", ["", "", "", "", ""], "", 100],
+            ["filled in: it wins over LessFog", ["", "", "", "", ""], 60, 60],
+            ["also over a fog preset", ["", "", "fogtest_fx_13", "", ""], 60, 60]
         ];
 
         // an unknown storm: the request is only read here, core rejects it

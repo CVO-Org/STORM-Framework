@@ -25,12 +25,6 @@
 
 if ( isNil QGVAR(transition) ) exitWith {};
 
-if ( !isNil QGVAR(windHandle) ) then {
-    [GVAR(windHandle)] call CBA_fnc_removePerFrameHandler;
-    GVAR(windHandle) = nil;
-};
-GVAR(gust) = nil;
-
 {
     private _value = GVAR(baseline) get _x;
 
@@ -41,12 +35,6 @@ GVAR(gust) = nil;
         case "temperature": {
             // after a normal transition it is already on the way to 0
             if ( !isNil QGVAR(temperature) && { (GVAR(temperature) select 3) isNotEqualTo 0 } ) then { [0, 0] call FUNC(setTemperature) };
-        };
-        case "wind": {
-            // unlocked, so the engine can change it again. ACE continues from here
-            setWind [_value select 0, _value select 1, false];
-            ace_weather_disableWindSimulation = GVAR(aceWindDisabled);
-            GVAR(aceWindDisabled) = nil;
         };
         default { [_x, _value, 0] call FUNC(setValue) };
     };

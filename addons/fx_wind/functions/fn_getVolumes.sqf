@@ -5,8 +5,8 @@
 
 /*
 * Author: Zorn
-* How loud the wind is at a wind speed. The limits and the volume are in the presets storm_fx_sound_AmbienceWind and
-* storm_fx_sound_AmbienceHurricane.
+* How loud the wind is at a wind speed. The limits and the volume are in the presets storm_fx_wind_AmbienceWind and
+* storm_fx_wind_AmbienceHurricane.
 *
 * Arguments:
 * 0: Wind speed in m/s <NUMBER>
@@ -15,7 +15,7 @@
 * Volume of the wind and of the roar of a strong storm <ARRAY>
 *
 * Example:
-* [vectorMagnitude wind] call storm_fx_sound_fnc_getWindVolumes
+* [vectorMagnitude wind] call storm_fx_wind_fnc_getVolumes
 *
 * Public: No
 */

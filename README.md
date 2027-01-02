@@ -120,11 +120,11 @@ A modifier changes one thing about a storm. You can switch on several, the last 
 ## License
 [Arma Public License No Derivatives (APL-ND)](LICENSE)
 
-**Not covered by this license:** the 13 older wind recordings in `addons/fx_sound/data` (all `*.ogg` except `gust_*.ogg` and `ambience_hail_*.ogg`). They were taken from another storm script and reworked, most of them probably from the "Alias Dust Storm Script". We don't have a clear source or license for them. The rights belong to their authors, and this project can't give you any permission to use them.
+**Not covered by this license:** the 13 older wind recordings in `addons/fx_wind/data` (all `*.ogg` except `gust_*.ogg`). They were taken from another storm script and reworked, most of them probably from the "Alias Dust Storm Script". We don't have a clear source or license for them. The rights belong to their authors, and this project can't give you any permission to use them.
 
 ## Sound credits
 The thunder is cut from recordings on freesound.org by -CASK-, BobVoldar, CGEffex, GregorQuendel, InspectorJ, Shuhmi, Spennnyyy, lonemonk, pointedjack and qubodup ([CC BY](https://creativecommons.org/licenses/by/4.0/)) and others ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)). Every file with its source, license and changes is in [`addons/sfx_lightning/data/LICENSE.md`](addons/sfx_lightning/data/LICENSE.md).
 
 The hail (`addons/fx_sound/data/ambience_hail_*.ogg` and `addons/sfx_debris/data/hail_hit_*.ogg`) is cut from [Hailstorm.mp3](https://freesound.org/s/436145/) by [zecchi](https://freesound.org/people/zecchi/) on freesound.org, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Details in [`addons/sfx_debris/data/LICENSE.md`](addons/sfx_debris/data/LICENSE.md).
 
-The gust sounds `addons/fx_sound/data/gust_1.ogg` to `gust_8.ogg` are from the pack [Wind Gusts](https://freesound.org/people/ZIP.Creates/packs/40560/) by [ZIP.Creates](https://freesound.org/people/ZIP.Creates/) on freesound.org, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). CC0 needs no credit, but thank you anyway. We made them mono and changed their volume and fades. Details in [`addons/fx_sound/data/LICENSE.md`](addons/fx_sound/data/LICENSE.md).
+The gust sounds `addons/fx_wind/data/gust_1.ogg` to `gust_8.ogg` are from the pack [Wind Gusts](https://freesound.org/people/ZIP.Creates/packs/40560/) by [ZIP.Creates](https://freesound.org/people/ZIP.Creates/) on freesound.org, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). CC0 needs no credit, but thank you anyway. We made them mono and changed their volume and fades. Details in [`addons/fx_wind/data/LICENSE.md`](addons/fx_wind/data/LICENSE.md).

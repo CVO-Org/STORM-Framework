@@ -41,17 +41,9 @@ private _targets = createHashMap;
         continue
     };
 
-    if ( _key isEqualTo "wind" ) then {
-        // the preset only has the speed. Without wind there is no direction to keep
-        private _direction = [vectorNormalized _base, [sin windDir, cos windDir, 0]] select (vectorMagnitude _base < 0.1);
-        private _difference = (_direction vectorMultiply _value) vectorDiff _base;
-        _targets set [_key, _base vectorAdd (_difference vectorMultiply _intensity)];
-        continue
-    };
-
     if ( _key isEqualTo "humidity" ) then { _targets set [_key, [_base, _value] select (_intensity > 0)]; continue };
 
     _targets set [_key, _base + (_value - _base) * _intensity];
-} forEach ["overcast", "rain", "gusts", "waves", "lightnings", "wind", "temperature", "humidity"];
+} forEach ["overcast", "rain", "waves", "lightnings", "temperature", "humidity"];
 
 _targets

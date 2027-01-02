@@ -22,7 +22,7 @@ class myMission_DustOnly {
     description = "Only dust in the air, with the weather of the mission.";
 
     particles[] = {"storm_fx_particle_Dust_50", "storm_fx_particle_Branches"};
-    sounds[] = {"storm_fx_sound_WindBursts"};
+    sounds[] = {"storm_fx_wind_WindBursts"};
     sounds_coef = 0.5;
 };
 

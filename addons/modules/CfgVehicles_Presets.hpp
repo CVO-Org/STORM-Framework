@@ -60,8 +60,6 @@
             PRESET_START(Preset_Weather,StartFrom_Weather);
             PRESET_VALUE(Preset_Weather,Overcast,overcast);
             PRESET_VALUE(Preset_Weather,Rain,rain);
-            PRESET_VALUE(Preset_Weather,Wind,wind);
-            PRESET_VALUE(Preset_Weather,Gusts,gusts);
             PRESET_VALUE(Preset_Weather,Waves,waves);
             PRESET_VALUE(Preset_Weather,Lightnings,lightnings);
             PRESET_VALUE(Preset_Weather,Temperature,temperature);
@@ -72,6 +70,25 @@
 
         class ModuleDescription: ModuleDescription {
             description = CSTRING(Preset_Weather_desc);
+        };
+    };
+
+    class GVAR(Preset_Wind): GVAR(PresetBase) {
+        scope = 2;
+        displayName = CSTRING(Preset_Wind);
+        GVAR(effect) = "wind";
+        GVAR(base) = QEGVAR(fx_wind,Default);
+
+        class Attributes: AttributesBase {
+            PRESET_START(Preset_Wind,StartFrom_Wind);
+            PRESET_VALUE(Preset_Wind,Speed,speed);
+            PRESET_VALUE(Preset_Wind,Gusts,gusts);
+            PRESET_VALUE(Preset_Wind,GustPause,gustPause);
+            class ModuleDescription: ModuleDescription {};
+        };
+
+        class ModuleDescription: ModuleDescription {
+            description = CSTRING(Preset_Wind_desc);
         };
     };
 

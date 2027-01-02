@@ -1,7 +1,7 @@
 /*
 * Author: Zorn
 * The effect "sound" through the whole chain: request, loop of core, timers, sounds in the game and cleanup.
-* Whether it sounds good is nothing a test can tell.
+* Whether it sounds good is nothing a test can tell. Most presets are those of the wind (fx_wind).
 *
 * Arguments:
 * None
@@ -15,7 +15,7 @@
 * Public: No
 */
 
-#define SLOT(var1) ("sound_storm_fx_sound_" + var1)
+#define SLOT(var1) ("sound_storm_fx_wind_" + var1)
 
 // a value of a slot, for example "source" or "helper". nil if the slot doesn't exist
 autotest_helper_fnc_soundValue = {
@@ -52,61 +52,20 @@ autotest_helper_fnc_checkNoSounds = {
     };
     _variables = _variables apply { toLowerANSI _x };
     _variables sort true;
-    ["only the settings and the wind are left", _variables, ["storm_fx_sound_set_volume", "storm_fx_sound_set_windvolume", "storm_fx_sound_wind"]] call autotest_fnc_checkEqual;
+    ["only the setting is left", _variables, ["storm_fx_sound_set_volume"]] call autotest_fnc_checkEqual;
 };
 
-// puts a storm with the given sound presets into the cache of the preset loader
+// puts a storm with the given sound presets of the wind into the cache of the preset loader
 autotest_helper_fnc_soundStorm = {
     params ["_name", "_presets"];
     if ( isNil "storm_core_classCache" ) then { storm_core_classCache = createHashMap };
     storm_core_classCache set ["cfgstorms/" + toLowerANSI _name, createHashMapFromArray [
         ["classname", _name], ["scope", 2], ["displayname", ""],
-        ["sounds", _presets apply { "storm_fx_sound_" + _x }]
+        ["sounds", _presets apply { "storm_fx_wind_" + _x }]
     ]];
 };
 
 [
-    ["The wind sound follows the wind", {
-        private _volumes = [0, 5, 10, 15, 20, 30] apply { [_x] call storm_fx_sound_fnc_getWindVolumes };
-        ["no sound without wind", _volumes select 0, [0, 0]] call autotest_fnc_checkEqual;
-        private _wrong = [];
-        { if ( _forEachIndex > 0 && { _forEachIndex < 5 } && { (_x select 0) <= ((_volumes select (_forEachIndex - 1)) select 0) } ) then { _wrong pushBack _x } } forEach _volumes;
-        ["louder with more wind", _wrong, []] call autotest_fnc_checkEqual;
-        ["the roar only in a strong storm", [(_volumes select 3) select 1, ((_volumes select 5) select 1) > 1], [0, true]] call autotest_fnc_checkEqual;
-
-        {
-            private _name = _x;
-            ["the sound exists: " + _name, fileExists ((getArray (configFile >> "CfgSounds" >> _name >> "sound") select 0) trim ["\", 1])] call autotest_fnc_check;
-        } forEach ["storm_fx_sound_AmbienceWind1", "storm_fx_sound_AmbienceHurricane3", "storm_fx_sound_WindGust1", "storm_fx_sound_WindGust8"];
-
-        private _fnc_playing = { (storm_fx_sound_wind get "playing") findIf { soundParams _x isNotEqualTo [] } > -1 };
-        0 setGusts 0;
-        setWind [0, 10, true];
-        storm_fx_sound_wind set ["average", 10];
-        storm_fx_sound_wind set ["next", 0];
-        ["steady wind", [_fnc_playing, 3] call autotest_fnc_waitFor, storm_fx_sound_wind] call autotest_fnc_check;
-
-        // the wind needs many seconds to get to what setWind has set, see WEATHER-ENGINE.md. So the average is compared with the wind that is there
-        setWind [0, 14, true];
-        ["condition: wind", [{ vectorMagnitude wind > 5 }, 40] call autotest_fnc_waitFor, wind] call autotest_fnc_check;
-        isNil {
-            storm_fx_sound_wind set ["average", vectorMagnitude wind / 2];
-            storm_fx_sound_wind set ["nextGust", 0];
-        };
-        ["a gust on top", [{ (storm_fx_sound_wind get "nextGust") > 0 }, 3] call autotest_fnc_waitFor, [wind, storm_fx_sound_wind]] call autotest_fnc_check;
-
-        // below 2 m/s there is nothing to hear
-        setWind [0, 0, true];
-        ["condition: no wind", [{ vectorMagnitude wind < 1.8 }, 60] call autotest_fnc_waitFor, wind] call autotest_fnc_check;
-        storm_fx_sound_wind set ["average", vectorMagnitude wind];
-        storm_fx_sound_wind set ["next", 0];
-        private _playing = +(storm_fx_sound_wind get "playing");
-        uiSleep 3;
-        ["nothing new without wind", (storm_fx_sound_wind get "playing") - _playing, []] call autotest_fnc_checkEqual;
-        { stopSound _x } forEach _playing;
-        setWind [0, 0, false];
-    }, 130],
-
     ["Presets", {
         // the presets follow the wind: with a strong one, only the storm sets the intensity. Until the suite puts it back
         [60] call autotest_helper_fnc_windSignal;
@@ -117,7 +76,7 @@ autotest_helper_fnc_soundStorm = {
             _x params ["_name", "_presets"];
             storm_core_classCache set ["cfgstorms/" + toLowerANSI _name, createHashMapFromArray [
                 ["classname", _name], ["scope", 2], ["displayname", ""],
-                ["sounds", _presets apply { "storm_fx_sound_" + _x }]
+                ["sounds", _presets apply { "storm_fx_wind_" + _x }]
             ]];
         } forEach [
             ["sound_Both",    ["WindLong", "WindBursts"]],
@@ -133,12 +92,12 @@ autotest_helper_fnc_soundStorm = {
         // Own1 and Own2 share a slot. Like classes in a mission that don't inherit from the base class: no other values
         {
             _x params ["_name", "_slot", "_sounds"];
-            storm_core_classCache set ["cfgstorm_effectpresets/storm_fx_sound_" + toLowerANSI _name, createHashMapFromArray [
-                ["classname", "storm_fx_sound_" + _name], ["scope", 2], ["effect", "sound"], ["slot", _slot], ["sounds", _sounds]
+            storm_core_classCache set ["cfgstorm_effectpresets/storm_fx_wind_" + toLowerANSI _name, createHashMapFromArray [
+                ["classname", "storm_fx_wind_" + _name], ["scope", 2], ["effect", "sound"], ["slot", _slot], ["sounds", _sounds]
             ]];
         } forEach [
-            ["Own1",    "autotest_own", ["storm_fx_sound_WindLong1"]],
-            ["Own2",    "autotest_own", ["storm_fx_sound_WindLong2"]],
+            ["Own1",    "autotest_own", ["storm_fx_wind_WindLong1"]],
+            ["Own2",    "autotest_own", ["storm_fx_wind_WindLong2"]],
             ["Mission", "",             ["autotest_sound", "autotest_doesNotExist"]],
             ["Bad",     "",             ["autotest_doesNotExist"]]
         ];
@@ -147,8 +106,8 @@ autotest_helper_fnc_soundStorm = {
         _names = _names apply { configName _x };
         _names sort true;
         ["all presets", _names, [
-            "storm_fx_sound_AmbienceHail", "storm_fx_sound_AmbienceHurricane", "storm_fx_sound_AmbienceWind", "storm_fx_sound_Corners",
-            "storm_fx_sound_Gusts", "storm_fx_sound_WindBursts", "storm_fx_sound_WindLong"
+            "storm_fx_sound_AmbienceHail", "storm_fx_wind_AmbienceHurricane", "storm_fx_wind_AmbienceWind", "storm_fx_wind_Corners",
+            "storm_fx_wind_Gusts", "storm_fx_wind_WindBursts", "storm_fx_wind_WindLong"
         ]] call autotest_fnc_checkEqual;
 
         {
@@ -171,8 +130,8 @@ autotest_helper_fnc_soundStorm = {
     }],
 
     ["Pause and distance follow the intensity", {
-        private _long = ["CfgStorm_EffectPresets", "storm_fx_sound_WindLong"] call storm_core_fnc_getPreset;
-        private _bursts = ["CfgStorm_EffectPresets", "storm_fx_sound_WindBursts"] call storm_core_fnc_getPreset;
+        private _long = ["CfgStorm_EffectPresets", "storm_fx_wind_WindLong"] call storm_core_fnc_getPreset;
+        private _bursts = ["CfgStorm_EffectPresets", "storm_fx_wind_WindBursts"] call storm_core_fnc_getPreset;
 
         {
             _x params ["_intensity", "_pause", "_distanceLong", "_distanceBursts"];
@@ -282,7 +241,7 @@ autotest_helper_fnc_soundStorm = {
 
         ["sound_Own2", 0, 1] call storm_core_fnc_request;
         uiSleep 1.5;
-        ["the second one has replaced it", ["autotest_own", "sounds"] call autotest_helper_fnc_soundValue, ["storm_fx_sound_WindLong2"]] call autotest_fnc_checkEqual;
+        ["the second one has replaced it", ["autotest_own", "sounds"] call autotest_helper_fnc_soundValue, ["storm_fx_wind_WindLong2"]] call autotest_fnc_checkEqual;
         ["the second one plays", ["autotest_own"] call autotest_helper_fnc_soundPlays] call autotest_fnc_check;
         ["the first sound is gone", isNull _first] call autotest_fnc_check;
         ["one timer", call autotest_helper_fnc_soundTimers, 1] call autotest_fnc_checkEqual;
@@ -398,8 +357,8 @@ autotest_helper_fnc_soundStorm = {
     }, 40],
 
     ["Volume of the 2D layers", {
-        private _wind = ["CfgStorm_EffectPresets", "storm_fx_sound_AmbienceWind"] call storm_core_fnc_getPreset;
-        private _hurricane = ["CfgStorm_EffectPresets", "storm_fx_sound_AmbienceHurricane"] call storm_core_fnc_getPreset;
+        private _wind = ["CfgStorm_EffectPresets", "storm_fx_wind_AmbienceWind"] call storm_core_fnc_getPreset;
+        private _hurricane = ["CfgStorm_EffectPresets", "storm_fx_wind_AmbienceHurricane"] call storm_core_fnc_getPreset;
         private _check = {
             params ["_name", "_arguments", "_expected"];
             private _got = _arguments call storm_fx_sound_fnc_getVolume;
@@ -451,7 +410,7 @@ autotest_helper_fnc_soundStorm = {
         ["nothing in open terrain", [player, 75] call storm_fx_sound_fnc_getCorner, []] call autotest_fnc_checkEqual;
 
         // like during a transition: the first sound is due after the pause, 2 seconds at intensity 1
-        ["autotest_corner", "storm_fx_sound_Corners", 1, 1, 60] call storm_fx_sound_fnc_apply;
+        ["autotest_corner", "storm_fx_wind_Corners", 1, 1, 60] call storm_fx_sound_fnc_apply;
         uiSleep 6;
         ["open terrain: waits for the longest pause", ["autotest_corner"] call autotest_helper_fnc_soundPlays, false] call autotest_fnc_checkEqual;
 
@@ -491,7 +450,7 @@ autotest_helper_fnc_soundStorm = {
 
     ["Corners in a running storm without buildings", {
         // what a late joiner gets in the desert: a gust at once, somewhere around
-        ["autotest_corner", "storm_fx_sound_Corners", 1, 1, 0] call storm_fx_sound_fnc_apply;
+        ["autotest_corner", "storm_fx_wind_Corners", 1, 1, 0] call storm_fx_sound_fnc_apply;
         uiSleep 1;
         ["a gust around the player", ["autotest_corner"] call autotest_helper_fnc_soundPlays] call autotest_fnc_check;
         private _distance = (["autotest_corner", "helper"] call autotest_helper_fnc_soundValue) distance2D player;

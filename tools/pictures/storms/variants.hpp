@@ -123,15 +123,17 @@ class CfgStorms {
     class Sandstorm_streamers: Sandstorm {
         particles[] = {"storm_fx_particle_Dust_35", "storm_fx_particle_SandGrains"};
     };
-    // alone, with the wind of the storm but without its fog, colours and other particles
+    // alone, with the wind of the storm but without its weather, fog, colours and other particles
     class snowstreamers_alone: StormBase {
         scope = 2;
-        weather = "storm_fx_weather_GroundBlizzard";
+        wind_speed = 12;
+        wind_gusts = 1;
         blowing[] = {"storm_sfx_blowing_SnowStreamers"};
     };
     class sandstreamers_alone: StormBase {
         scope = 2;
-        weather = "storm_fx_weather_Sandstorm";
+        wind_speed = 15;
+        wind_gusts = 1;
         blowing[] = {"storm_sfx_blowing_SandStreamers"};
     };
 };

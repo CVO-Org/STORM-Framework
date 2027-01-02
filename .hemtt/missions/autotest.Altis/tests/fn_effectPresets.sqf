@@ -22,6 +22,7 @@
 #define IDC_FOG 58108
 #define IDC_AI_SKILL 58109
 #define IDC_LIGHTNING 58110
+#define IDC_WIND 58113
 
 #define ROOT "CfgStorm_EffectPresets"
 #define FOG "storm_fx_fog_Default"
@@ -84,7 +85,8 @@ autotest_presets_entries = {
             [_class + " attributes", _wrong, []] call autotest_fnc_checkEqual;
             [_class + " number of values", _entries, _count] call autotest_fnc_checkEqual;
         } forEach [
-            ["storm_modules_Preset_Weather", "weather",  9],
+            ["storm_modules_Preset_Weather", "weather",  7],
+            ["storm_modules_Preset_Wind",    "wind",     3],
             ["storm_modules_Preset_Fog",     "fog",      3],
             ["storm_modules_Preset_AiSkill", "ai_skill", 9],
             ["storm_modules_Preset_Lightning", "lightning", 14]
@@ -93,7 +95,7 @@ autotest_presets_entries = {
         {
             private _config = configFile >> "CfgVehicles" >> "storm_modules_Storm" >> "Attributes" >> _x;
             ["storm module: " + _x, isClass (configFile >> "Cfg3DEN" >> "Attributes" >> getText (_config >> "control"))] call autotest_fnc_check;
-        } forEach ["Weather", "Fog", "AiSkill", "Lightning"];
+        } forEach ["Weather", "Wind", "Fog", "AiSkill", "Lightning"];
     }],
 
     ["Only valid presets are added", {
@@ -137,10 +139,10 @@ autotest_presets_entries = {
             ["array for a number",                FOG,                         "viewdistance", [100],  1000],
             ["empty string for a number",         FOG,                         "viewdistance", "",     1000],
             ["number above the limit",            FOG,                         "viewdistance", 6000,   1000],
-            ["number for an unset value",         "storm_fx_weather_base",     "wind",     12,        12 ],
-            ["string for an unset value",         "storm_fx_weather_base",     "wind",     "12",      "" ],
-            ["number below the limit",            "storm_fx_weather_base",     "wind",     -1,        "" ],
-            ["unset a value of the weather",      "storm_fx_weather_ClearSky", "wind",     "",        "" ],
+            ["number for an unset value",         "storm_fx_wind_Default",     "speed",    12,        12 ],
+            ["string for an unset value",         "storm_fx_wind_Default",     "speed",    "12",      "" ],
+            ["number below the limit",            "storm_fx_wind_Default",     "speed",    -1,        "" ],
+            ["unset a value of the weather",      "storm_fx_weather_ClearSky", "rain",     "",        "" ],
             ["text of a list",                    "storm_fx_sound_base",       "type",     "corner",  "corner"],
             ["text that isn't in the list",       "storm_fx_sound_base",       "type",     "autotest", "around"],
             ["fixed entry",                       "storm_fx_particle_base",    "cloudlet", "autotest", ""]
@@ -155,22 +157,26 @@ autotest_presets_entries = {
     ["Values of a module", {
         private _logics = [
             ["Fog", [["Name", " autotest_fog "], ["StartFrom", "fogtest_fx_13"], ["ViewDistance", "35,5"], ["HalfHeight", ""], ["Altitude", "1e3"]]],
-            ["Weather", [["Name", "autotest_weather"], ["StartFrom", ""], ["Wind", "12"], ["Rain", "1.5"], ["Temperature", "-7.5"], ["Gusts", "strong"]]],
+            ["Weather", [["Name", "autotest_weather"], ["StartFrom", ""], ["Rain", "1.5"], ["Temperature", "-7.5"], ["Overcast", "much"]]],
+            ["Wind", [["Name", "autotest_wind"], ["StartFrom", ""], ["Speed", "12"], ["Gusts", "strong"], ["GustPause", "20"]]],
             ["Fog", [["Name", "autotest fog"], ["ViewDistance", "100"]]]
         ] apply { _x call autotest_helper_fnc_createPreset };
 
-        ["presets arrive without a storm module", [{ count (missionNamespace getVariable ["storm_core_addedPresets", createHashMap]) isEqualTo 2 }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["presets arrive without a storm module", [{ count (missionNamespace getVariable ["storm_core_addedPresets", createHashMap]) isEqualTo 3 }, 10] call autotest_fnc_waitFor] call autotest_fnc_check;
 
         private _fog = [ROOT, "autotest_fog"] call storm_core_fnc_getPreset;
         ["fog: changed, empty and wrong values", ["viewdistance", "halfheight", "altitude"] apply { _fog get _x }, [35.5, 44, ""]] call autotest_fnc_checkEqual;
 
         private _weather = [ROOT, "autotest_weather"] call storm_core_fnc_getPreset;
         private _base = [ROOT, "storm_fx_weather_base"] call storm_core_fnc_loadClass;
-        ["weather: good values", ["wind", "temperature"] apply { _weather get _x }, [12, -7.5]] call autotest_fnc_checkEqual;
-        ["weather: the others stay", ["rain", "gusts", "overcast"] apply { _weather get _x }, ["rain", "gusts", "overcast"] apply { _base get _x }] call autotest_fnc_checkEqual;
+        ["weather: good value", _weather get "temperature", -7.5] call autotest_fnc_checkEqual;
+        ["weather: the others stay", ["rain", "waves", "overcast"] apply { _weather get _x }, ["rain", "waves", "overcast"] apply { _base get _x }] call autotest_fnc_checkEqual;
+
+        private _wind = [ROOT, "autotest_wind"] call storm_core_fnc_getPreset;
+        ["wind: good and wrong values", ["speed", "gusts", "gustpause"] apply { _wind get _x }, [12, "", 20]] call autotest_fnc_checkEqual;
 
         private _problems = _logics apply { count (([_x] call storm_modules_fnc_readPreset) select 3) };
-        ["texts for the wrong values", _problems, [1, 2, 0]] call autotest_fnc_checkEqual;
+        ["texts for the wrong values", _problems, [1, 2, 1, 0]] call autotest_fnc_checkEqual;
 
         private _before = keys (missionNamespace getVariable ["storm_core_addedPresets", createHashMap]);
         [] call storm_modules_fnc_addPresets;
@@ -255,11 +261,11 @@ autotest_presets_entries = {
         ["fog: no other effect", _entries findIf { _x in ["autotest_skill", SKILL, "storm_fx_weather_SnowStorm"] }, -1] call autotest_fnc_checkEqual;
         ["weather: presets of the mod", "storm_fx_weather_SnowStorm" in ([_display displayCtrl IDC_WEATHER] call autotest_presets_entries)] call autotest_fnc_check;
         ["lightning: distant strikes", "storm_sfx_lightning_Distant" in ([_display displayCtrl IDC_LIGHTNING] call autotest_presets_entries)] call autotest_fnc_check;
-        ["starts with: as in the storm", [IDC_WEATHER, IDC_FOG, IDC_AI_SKILL, IDC_LIGHTNING] apply { lbCurSel (_display displayCtrl _x) }, [0, 0, 0, 0]] call autotest_fnc_checkEqual;
+        ["starts with: as in the storm", [IDC_WEATHER, IDC_WIND, IDC_FOG, IDC_AI_SKILL, IDC_LIGHTNING] apply { lbCurSel (_display displayCtrl _x) }, [0, 0, 0, 0, 0]] call autotest_fnc_checkEqual;
 
         (_display displayCtrl IDC_ACTION) lbSetCurSel 1;
         [_display] call storm_modules_fnc_zeusUpdate;
-        ["off for the end of the storm", [IDC_WEATHER, IDC_FOG, IDC_AI_SKILL, IDC_LIGHTNING] apply { ctrlEnabled (_display displayCtrl _x) }, [false, false, false, false]] call autotest_fnc_checkEqual;
+        ["off for the end of the storm", [IDC_WEATHER, IDC_WIND, IDC_FOG, IDC_AI_SKILL, IDC_LIGHTNING] apply { ctrlEnabled (_display displayCtrl _x) }, [false, false, false, false, false]] call autotest_fnc_checkEqual;
         (_display displayCtrl IDC_ACTION) lbSetCurSel 0;
         [_display] call storm_modules_fnc_zeusUpdate;
 

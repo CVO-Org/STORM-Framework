@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="storm">
+    <Package name="fx_wind">
+        <Container name="CBA_Settings">
+            <Key ID="STR_storm_fx_wind_set_gusts">
+                <English>Gusts during a storm</English>
+                <German>Böen während eines Sturms</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_set_gusts_advanced">
+                <English>Advanced (own gusts)</English>
+                <German>Erweitert (eigene Böen)</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_set_gusts_desc">
+                <English>Advanced: storms with wind make their own gusts, which rise and fall smoothly and are gone when the storm ends. Normal: the gusts of the game. A strong gust of the game can stay for minutes after the storm. Used from the next start or change of a storm.</English>
+                <German>Erweitert: Stürme mit Wind machen eigene Böen, die weich an- und abschwellen und mit dem Ende des Sturms weg sind. Normal: die Böen des Spiels. Eine starke Böe des Spiels kann nach dem Sturm noch minutenlang bleiben. Gilt ab dem nächsten Start oder Wechsel eines Sturms.</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_set_gusts_normal">
+                <English>Normal (gusts of the game)</English>
+                <German>Normal (Böen des Spiels)</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_set_volume">
+                <English>Volume of the wind</English>
+                <German>Lautstärke des Windes</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_set_volume_desc">
+                <English>The wind you hear follows the wind of the game, also without a storm. 0 turns it off. It takes up to 15 seconds until you hear the difference.</English>
+                <German>Der hörbare Wind folgt dem Wind im Spiel, auch ohne Sturm. 0 schaltet ihn aus. Es dauert bis zu 15 Sekunden, bis man den Unterschied hört.</German>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings_Categories">
+            <Key ID="STR_storm_fx_wind_set_cat_main">
+                <English>storm - FX Wind</English>
+                <German>storm - FX Wind</German>
+            </Key>
+        </Container>
+        <Container name="CfgSounds">
+            <Key ID="STR_storm_fx_wind_AmbienceHurricane1">
+                <English>STORM: Ambience hurricane 1</English>
+                <German>STORM: Ambiente Orkan 1</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_AmbienceHurricane2">
+                <English>STORM: Ambience hurricane 2</English>
+                <German>STORM: Ambiente Orkan 2</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_AmbienceHurricane3">
+                <English>STORM: Ambience hurricane 3</English>
+                <German>STORM: Ambiente Orkan 3</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_AmbienceWind1">
+                <English>STORM: Ambience wind 1</English>
+                <German>STORM: Ambiente Wind 1</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_AmbienceWind2">
+                <English>STORM: Ambience wind 2</English>
+                <German>STORM: Ambiente Wind 2</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_AmbienceWind3">
+                <English>STORM: Ambience wind 3</English>
+                <German>STORM: Ambiente Wind 3</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_Gust1">
+                <English>STORM: Gust 1</English>
+                <German>STORM: Bö 1</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_Gust2">
+                <English>STORM: Gust 2</English>
+                <German>STORM: Bö 2</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_Gust3">
+                <English>STORM: Gust 3</English>
+                <German>STORM: Bö 3</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_Gust4">
+                <English>STORM: Gust 4</English>
+                <German>STORM: Bö 4</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_Gust5">
+                <English>STORM: Gust 5</English>
+                <German>STORM: Bö 5</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_Gust6">
+                <English>STORM: Gust 6</English>
+                <German>STORM: Bö 6</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_Gust7">
+                <English>STORM: Gust 7</English>
+                <German>STORM: Bö 7</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_Gust8">
+                <English>STORM: Gust 8</English>
+                <German>STORM: Bö 8</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_WindBurst1">
+                <English>STORM: Wind burst 1</English>
+                <German>STORM: Windböe 1</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_WindBurst2">
+                <English>STORM: Wind burst 2</English>
+                <German>STORM: Windböe 2</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_WindBurst3">
+                <English>STORM: Wind burst 3</English>
+                <German>STORM: Windböe 3</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_WindBurst4">
+                <English>STORM: Wind burst 4</English>
+                <German>STORM: Windböe 4</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_WindBurst5">
+                <English>STORM: Wind burst 5, sandstorm</English>
+                <German>STORM: Windböe 5, Sandsturm</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_WindLong1">
+                <English>STORM: Long wind 1, hurricane</English>
+                <German>STORM: Langer Wind 1, Orkan</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_WindLong2">
+                <English>STORM: Long wind 2, strong wind</English>
+                <German>STORM: Langer Wind 2, starker Wind</German>
+            </Key>
+        </Container>
+        <Container name="Entries">
+            <Key ID="STR_storm_fx_wind_entry_gustPause">
+                <English>Pause between gusts</English>
+                <German>Pause zwischen Böen</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_entry_gustPause_desc">
+                <English>Average time between two of the storm's own gusts. Empty is 12 seconds.</English>
+                <German>Mittlere Zeit zwischen zwei eigenen Böen des Sturms. Leer sind es 12 Sekunden.</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_entry_gusts">
+                <English>Gusts</English>
+                <German>Böen</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_entry_gusts_desc">
+                <English>With wind, the storm makes its own gusts: at 1 up to 40 % more wind.</English>
+                <German>Mit Wind macht der Sturm eigene Böen: bei 1 bis zu 40 % mehr Wind.</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_entry_speed">
+                <English>Wind speed</English>
+                <German>Windgeschwindigkeit</German>
+            </Key>
+            <Key ID="STR_storm_fx_wind_entry_speed_desc">
+                <English>The direction stays as it is. 10 is a fresh breeze, 20 a gale, 32 a hurricane.</English>
+                <German>Die Richtung bleibt, wie sie ist. 10 ist eine frische Brise, 20 ein Sturm, 32 ein Orkan.</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>

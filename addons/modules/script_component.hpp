@@ -28,6 +28,7 @@
 #define IDC_STORM_LIGHTNING 58110
 #define IDC_STORM_MODIFIERS 58111
 #define IDC_STORM_VIEW_DISTANCE 58112
+#define IDC_STORM_WIND 58113
 
 // check mark in the list of the modifiers
 #define CHECK_ON "\a3\ui_f\data\gui\rsccommon\rsccheckbox\checkbox_checked_ca.paa"
@@ -38,7 +39,7 @@
 #define EDEN_H(num) (num * (pixelH * pixelGrid * 0.5))
 
 // effects that can get another effect preset: attribute of the storm module, effect, control in the Zeus dialog
-#define STORM_EFFECTS [["Weather", "weather", IDC_STORM_WEATHER], ["Fog", "fog", IDC_STORM_FOG], ["AiSkill", "ai_skill", IDC_STORM_AI_SKILL], ["Lightning", "lightning", IDC_STORM_LIGHTNING]]
+#define STORM_EFFECTS [["Weather", "weather", IDC_STORM_WEATHER], ["Wind", "wind", IDC_STORM_WIND], ["Fog", "fog", IDC_STORM_FOG], ["AiSkill", "ai_skill", IDC_STORM_AI_SKILL], ["Lightning", "lightning", IDC_STORM_LIGHTNING]]
 
 // messages in the editor
 // seconds. The default of the game is too short for these texts

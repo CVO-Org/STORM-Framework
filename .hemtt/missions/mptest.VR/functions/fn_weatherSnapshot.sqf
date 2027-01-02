@@ -14,7 +14,7 @@
 * 5: Rain parameters are snow <BOOL>
 * 6: Wind in m/s <NUMBER>
 * 7: Gusts, waves, lightnings <ARRAY>
-* 8: Loop for these values runs (clients only) <BOOL>
+* 8: A loop for these values runs (clients only) <BOOL>
 * 9: ACE's temperature, 999 if there is none <NUMBER>
 *
 * Example:
@@ -23,4 +23,4 @@
 * Public: No
 */
 
-[CBA_missionTime, overcast, rain, humidity, rainParams param [5, -1], rainParams param [15, false], vectorMagnitude wind, [gusts, waves, lightnings], !isNil "storm_fx_weather_localHandle", missionNamespace getVariable ["ace_weather_currentTemperature", 999]]
+[CBA_missionTime, overcast, rain, humidity, rainParams param [5, -1], rainParams param [15, false], vectorMagnitude wind, [gusts, waves, lightnings], !isNil "storm_fx_weather_localHandle" || { !isNil "storm_fx_wind_engineGustsHandle" }, missionNamespace getVariable ["ace_weather_currentTemperature", 999]]

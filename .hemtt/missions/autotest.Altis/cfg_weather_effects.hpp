@@ -6,28 +6,7 @@ import storm_fx_weather_SnowStorm from CfgStorm_EffectPresets;
 class weathertest_fx_Rain: storm_fx_weather_Sandstorm {
     rain = 0.8;
     humidity = "";
-    wind = 4;
     class RainParticles {};
-};
-// the storm's own gusts, often, so a test sees several
-class weathertest_fx_Gusts {
-    scope = 2;
-    effect = "weather";
-    wind = 10;
-    gusts = 1;
-    gustPause = 3;
-};
-class weathertest_fx_Hurricane {
-    scope = 2;
-    effect = "weather";
-    wind = 30;
-    gusts = 1;
-    gustPause = 3;
-};
-class weathertest_fx_OnlyWind {
-    scope = 2;
-    effect = "weather";
-    wind = 12;
 };
 class weathertest_fx_Flakes: storm_fx_weather_SnowStorm {
     class RainParticles: RainParticles { dropSpeed = 3; };
@@ -39,6 +18,11 @@ class weathertest_fx_Cold {
 };
 class weathertest_fx_Warm: weathertest_fx_Cold {
     temperature = 10;
+};
+class weathertest_fx_OnlyWaves {
+    scope = 2;
+    effect = "weather";
+    waves = 0.5;
 };
 
 // fog suite (tests\fn_fog.sqf)

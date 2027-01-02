@@ -31,7 +31,7 @@ class GVAR(RscStorm): RscDisplayAttributes {
                     x = 0;
                     y = 0;
                     w = QUOTE(ZEUS_W(26));
-                    h = QUOTE(ZEUS_H(14.2));
+                    h = QUOTE(ZEUS_H(15.3));
 
                     class controls {
                         class ActionLabel: RscText {
@@ -132,46 +132,56 @@ class GVAR(RscStorm): RscDisplayAttributes {
                             y = QUOTE(ZEUS_H(8.8));
                         };
 
-                        class FogLabel: ActionLabel {
-                            text = CSTRING(effect_Fog);
+                        class WindLabel: ActionLabel {
+                            text = CSTRING(effect_Wind);
                             tooltip = CSTRING(effect_desc);
                             y = QUOTE(ZEUS_H(9.9));
                         };
+                        class Wind: Preset {
+                            idc = IDC_STORM_WIND;
+                            y = QUOTE(ZEUS_H(9.9));
+                        };
+
+                        class FogLabel: ActionLabel {
+                            text = CSTRING(effect_Fog);
+                            tooltip = CSTRING(effect_desc);
+                            y = QUOTE(ZEUS_H(11.0));
+                        };
                         class Fog: Preset {
                             idc = IDC_STORM_FOG;
-                            y = QUOTE(ZEUS_H(9.9));
+                            y = QUOTE(ZEUS_H(11.0));
                         };
 
                         class ViewDistanceLabel: ActionLabel {
                             text = CSTRING(value_ViewDistance);
                             tooltip = CSTRING(viewDistance_desc);
-                            y = QUOTE(ZEUS_H(11.0));
+                            y = QUOTE(ZEUS_H(12.1));
                         };
                         class ViewDistance: DurationEdit {
                             idc = IDC_STORM_VIEW_DISTANCE;
                             x = QUOTE(ZEUS_W(10.1));
-                            y = QUOTE(ZEUS_H(11.0));
+                            y = QUOTE(ZEUS_H(12.1));
                             w = QUOTE(ZEUS_W(15.9));
                         };
 
                         class AiSkillLabel: ActionLabel {
                             text = CSTRING(effect_AiSkill);
                             tooltip = CSTRING(effect_desc);
-                            y = QUOTE(ZEUS_H(12.1));
+                            y = QUOTE(ZEUS_H(13.2));
                         };
                         class AiSkill: Preset {
                             idc = IDC_STORM_AI_SKILL;
-                            y = QUOTE(ZEUS_H(12.1));
+                            y = QUOTE(ZEUS_H(13.2));
                         };
 
                         class LightningLabel: ActionLabel {
                             text = CSTRING(effect_Lightning);
                             tooltip = CSTRING(effect_Lightning_desc);
-                            y = QUOTE(ZEUS_H(13.2));
+                            y = QUOTE(ZEUS_H(14.3));
                         };
                         class Lightning: Preset {
                             idc = IDC_STORM_LIGHTNING;
-                            y = QUOTE(ZEUS_H(13.2));
+                            y = QUOTE(ZEUS_H(14.3));
                         };
                     };
                 };

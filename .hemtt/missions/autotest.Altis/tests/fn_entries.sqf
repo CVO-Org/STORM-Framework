@@ -96,8 +96,8 @@
             ["fog",          "viewDistance",   "",                      false],
             ["fog",          "viewDistance",   "200",                   false],
             ["fog",          "viewDistance",   1e39,                    false],
-            ["weather",      "wind",           "",                      true ],
-            ["weather",      "wind",           61,                      false],
+            ["wind",         "speed",          "",                      true ],
+            ["wind",         "speed",          61,                      false],
             // bool
             ["particle",     "needsRain",      1,                       true ],
             ["particle",     "needsRain",      0.5,                     false],

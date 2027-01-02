@@ -129,7 +129,7 @@ autotest_modifiers_changed = {
     ["Unnamed modifier", {
         private _changes = createHashMapFromArray [
             ["FOG_viewDistance", 80],
-            ["sounds", ["storm_fx_sound_WindBursts"]],
+            ["sounds", ["storm_fx_wind_WindBursts"]],
             ["ai_skill_coef", 1],
             ["postProcessing", createHashMapFromArray [["filmGrain", "storm_fx_post_FG_Basic"]]],
             ["typo", 1],
@@ -137,10 +137,10 @@ autotest_modifiers_changed = {
         ];
         private _slots = [["Red", _changes]] call autotest_modifiers_slots;
         ["view distance", [_slots] call autotest_modifiers_sight, 80] call autotest_fnc_checkEqual;
-        ["sound added", _slots get "sound_storm_fx_sound_WindBursts", ["storm_fx_sound_WindBursts", 1]] call autotest_fnc_checkEqual;
+        ["sound added", _slots get "sound_storm_fx_wind_WindBursts", ["storm_fx_wind_WindBursts", 1]] call autotest_fnc_checkEqual;
         ["coefficient of the effect", _slots get "ai_skill", [SKILL, 1]] call autotest_fnc_checkEqual;
         ["one type, next to the named modifier", [SLOT_CC, SLOT_FG] apply { (_slots get _x) select 0 }, ["storm_fx_post_CC_Sand_Red", "storm_fx_post_FG_Basic"]] call autotest_fnc_checkEqual;
-        ["nothing else", [_slots] call autotest_modifiers_changed, ["ai_skill", "fog", SLOT_CC, SLOT_FG, "sound_storm_fx_sound_WindBursts"]] call autotest_fnc_checkEqual;
+        ["nothing else", [_slots] call autotest_modifiers_changed, ["ai_skill", "fog", SLOT_CC, SLOT_FG, "sound_storm_fx_wind_WindBursts"]] call autotest_fnc_checkEqual;
 
         // an effect preset of its own doesn't keep the entries that the storm changed in the old one
         _slots = [[createHashMapFromArray [["fog", "fogtest_fx_13"]]]] call autotest_modifiers_slots;

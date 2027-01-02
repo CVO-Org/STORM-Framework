@@ -9,5 +9,4 @@
 #include "\zrn\storm\addons\main\script_macros.hpp"
 
 
-// how much of the volume is left inside a building or a closed vehicle
-#define INSIDE 0.4
+#include "\zrn\storm\addons\fx_sound\script_sound.hpp"

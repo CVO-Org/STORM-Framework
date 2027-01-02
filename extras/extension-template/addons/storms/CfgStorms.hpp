@@ -8,9 +8,13 @@ class CfgStorms {
         // Own effect presets from the folder "effects", or those of STORM.
         // Delete the line of an effect that your storm doesn't need. A name with [] takes a list, the others take one effect preset
         weather = "mytag_weather_RedDust";
+        // The wind needs no effect preset of its own, its values are in the storm
+        wind_speed = 12;                        // metres per second: 10 is a fresh breeze, 20 a gale, 32 a hurricane
+        wind_gusts = 0.8;                       // 0 to 1, how strong the gusts are
+        wind_gustPause = 12;                    // average seconds between two gusts
         fog = "mytag_fog_RedDust";
         particles[] = {"mytag_particle_RedDust", "storm_fx_particle_Branches"};
-        sounds[] = {"mytag_sound_Wind", "storm_fx_sound_WindLong"};
+        sounds[] = {"mytag_sound_Wind", "storm_fx_wind_WindLong"};
         class postProcessing {
             colorCorrections = "mytag_post_RedDust";
             filmGrain = "storm_fx_post_FG_Storm";

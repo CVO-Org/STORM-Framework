@@ -30,6 +30,7 @@ _effects sort true;
 
 private _texts = createHashMapFromArray [
     ["weather", LLSTRING(feedback_effect_weather)],
+    ["wind", LLSTRING(feedback_effect_wind)],
     ["fog", LLSTRING(feedback_effect_fog)],
     ["particle", LLSTRING(feedback_effect_particle)],
     ["sound", LLSTRING(feedback_effect_sound)],

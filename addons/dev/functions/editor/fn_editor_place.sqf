@@ -63,7 +63,9 @@ private _fnc_setWeather = {
     setWind [_wind select 0, _wind select 1, true];
     forceWeatherChange;
     // a storm that starts soon after the last one would keep the weather from before that one, see storm_fx_weather_fnc_takeBaseline
+    // and storm_fx_wind_fnc_apply
     missionNamespace setVariable ["storm_fx_weather_baseline", nil];
+    missionNamespace setVariable ["storm_fx_wind_baseline", nil];
     call _fnc_showWeather;
 };
 private _stormRuns = { !isNil QEGVAR(core,state) };

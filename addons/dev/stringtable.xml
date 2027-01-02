@@ -106,6 +106,10 @@
                 <English>Weather</English>
                 <German>Wetter</German>
             </Key>
+            <Key ID="STR_storm_dev_editor_effect_wind">
+                <English>Wind</English>
+                <German>Wind</German>
+            </Key>
             <Key ID="STR_storm_dev_editor_effects">
                 <English>Effects</English>
                 <German>Effekte</German>
@@ -733,8 +737,12 @@
                 <German>Sound</German>
             </Key>
             <Key ID="STR_storm_dev_feedback_effect_weather">
-                <English>Weather (wind, clouds, rain)</English>
-                <German>Wetter (Wind, Wolken, Regen)</German>
+                <English>Weather (clouds, rain)</English>
+                <German>Wetter (Wolken, Regen)</German>
+            </Key>
+            <Key ID="STR_storm_dev_feedback_effect_wind">
+                <English>Wind</English>
+                <German>Wind</German>
             </Key>
             <Key ID="STR_storm_dev_feedback_fits">
                 <English>fits</English>

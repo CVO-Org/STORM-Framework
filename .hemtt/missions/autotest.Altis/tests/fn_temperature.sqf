@@ -150,7 +150,7 @@ autotest_temp_check = {
     ["A preset without temperature takes it back", {
         ["weathertest_Cold", 3, 1] call storm_core_fnc_request;
         uiSleep 8;
-        ["weathertest_OnlyWind", 5, 1] call storm_core_fnc_request;
+        ["weathertest_OnlyWaves", 5, 1] call storm_core_fnc_request;
         uiSleep 9;
         ["no shift", abs (call autotest_temp_shift) < 0.1, call autotest_temp_shift] call autotest_fnc_check;
         [0] call storm_core_fnc_stop;
