@@ -48,6 +48,7 @@ A mission maker or Zeus requests a storm with a preset, a duration and an intens
 | `fx_lightning` | Lightning strikes near the players |
 | `fx_debris` | Falling rocks, flying debris and large hailstones near the players |
 | `fx_leafabscission` | Leaves falling from trees near the players, with or without a storm |
+| `fx_avifauna` | Flocks of crows in the plants near the players, with or without a storm. They call, and flee from noise and from storms, see [Birds](#birds) |
 | `fx_fires` | Fires around the players, on the ground and in plants |
 | `fx_blowing` | Sand and snow that the wind blows over the ground near the players: the [streamers](#streamers) and the [plumes](#plumes) |
 | `fx_blink` | Blinking of players without eye protection |
@@ -1154,6 +1155,93 @@ Leaves fall from trees near the players and sail away with the wind (#40). Playe
 
 **Both layers at once** (see #41): the storm and the background don't add up. The one with more trees (intensity times `maxTrees`) picks the trees, see [Signals](#signals). A tree of a module counts once, with the stronger intensity. The end of a storm leaves the background and the modules alone: the loop on the server stops only when none of the three wants leaves.
 
+## Birds
+
+Flocks of crows sit in the plants near the players, call, and flee from noise and from storms (#267). Addon `fx_avifauna`; avifauna is the word for the birds of a region. Like the leaf fall it is there without a storm, and a storm is only one of the things that drive the birds away. This section says what is built. Visible birds, the modules, the crows over the fallen, the reaction to people and the following flock come with later steps of 0.6.7.
+
+**Who turns them on.** The birds are off by default. Each of the three values "Birds" (off, as the terrain says, on every terrain), "Amount" and "Sensitivity" comes from the first of these that has one: a script variable on the server (`storm_fx_avifauna_mode`, `_amount`, `_sensitivity`), the module of the mission (`storm_fx_avifauna_module`), the CBA setting of the server. So a script, a mission maker or a server admin can turn them on, also in a game mode without access to the mission file.
+
+| Setting | Who | Meaning | Default |
+|---|---|---|---|
+| Birds (`set_mode`) | Server | Off, as the terrain says, on every terrain | Off |
+| Amount (`set_amount`) | Server | 0 to 200 % of the flocks | 100 % |
+| Flocks at most (`set_flocksMax`) | Server | Flocks on the whole map that a player is near. If the groups of players together want more, each gets its share | 12 |
+| Flocks in the air at most (`set_airMax`) | Server | Groups that are shown flying near the same players. One more only falls silent until it has landed. Pairs always fly | 3 |
+| Sensitivity (`set_sensitivity`) | Server | 0 to 200 %, one factor for the distances and the points of all causes. 0 %: only storms and modules drive birds away | 100 % |
+| Quiet time (`set_quietTime`) | Server | 0 to 200 % of the time the fright needs to halve, so how long the birds stay away | 100 % |
+| Volume (`set_volume`) | Client | 0 to 100 % | 100 % |
+
+### Flocks
+
+- **The flocks are the only record.** The server keeps them in `storm_fx_avifauna_record` (id to flock, see `storm_fx_avifauna_fnc_addFlock` for the keys). There is no second list of trees or places.
+- **Two kinds** (`CfgStorm_Avifauna >> Kinds`): a `group`, whose number of birds follows the height of its plant, and a `pair`, which holds on to its tree. A terrain says how many flocks it has and which share of them are pairs (`Terrains`): Livonia 1, Altis 0.6, a desert 0. A terrain without a class is estimated once from its trees (`storm_fx_avifauna_fnc_estimateTerrain`) and never gets 0. "On every terrain" gives a terrain with 0 an amount of 0.3 where its plants are tall enough. A mission or another mod can add classes.
+- **Where:** `core_placement` picks the plants, as for the leaves: 6 flocks for a group of 4 or more players at "Amount" 100 % on a terrain with amount 1, within 400 m, none closer than 40 m, ahead of players who move. A flock keeps its plant for good. What the server places by itself is placed around the normal players, see [Around whom](#around-whom).
+- **Memory:** a flock that no player is near any more is only remembered, for 30 minutes (`memory`): the other machines don't know it. When players come back, it gets its plant back before a new flock is made, so the same crows sit in the same tree. A remembered flock doesn't count for the group of players, so it never makes one have too many.
+- **For every machine:** a flock that a player is near is one value in the namespace `storm_fx_avifauna_flocks`, which is public and so also reaches a machine that joins later: `flock_<id>` is `[revision, kind, count, seed, mood, position ASL, flight]`. Everything a client plays follows from this value and the time: which bird calls when, with which sound and pitch, and where the flock is on its flight. So all players hear the same crows at the same place, and the server sends nothing while a flock only sits.
+- **Calls:** by day only. More in the half hour after sunrise, less in rain, and less when a storm builds up. An uneasy flock calls more.
+- **Calm moves:** by day a calm group moves to a free plant 100 to 400 m away every 7 to 25 minutes (`moveMin`, `moveMax`), which is its home from then on. Of the new flocks 30 % are not in their plant yet and fly in from 1500 m (`arriveShare`).
+
+### Fright
+
+Every cause has a distance and points (`CfgStorm_Avifauna >> Causes`). Nobody on foot drives the birds away.
+
+| Cause | Within | Points |
+|---|---|---|
+| Shot | 200 m | 2, beyond 100 m 1 |
+| Suppressed shot | 50 m | 1 |
+| Bullet that passes | 20 m beside the flock, up to 300 m from the muzzle | 4 |
+| Explosion, lightning strike, impact of debris, exploding vehicle | 400 m | 4 |
+| Vehicle with its engine on | 30 m | 1 |
+| Aircraft with its engine on, below 100 m | 150 m | 1 |
+| A neighbour flock that flees | 150 m, with a chance of 70 %, 1 to 4 s later, and only once | 1 |
+
+- **Two sums:** a flock adds up its points, and so does the place: every 200 m cell of the map where something loud happened. Both halve every 5 minutes. A flock is as afraid as the larger of the two, so one that comes to a place where a fight is going on is afraid from the start. The place alone never makes a flock leave the area.
+- **Four levels** by the sum (`level2`, `level3`, `level4` of the kind: 2, 4 and 20 for a group):
+  1. Startled: it circles for 20 to 60 s and comes back into its plant.
+  2. Nearby: to a free plant 100 to 400 m away, on the side away from the cause.
+  3. Retreat: to a plant 600 to 1500 m away. The flocks of an area share one retreat, and it is remembered for the mission.
+  4. Gone: it leaves the area, 3000 m far. The other machines don't know it until it comes back.
+- **Back home** when its home is calm again (the sum is below `calm`) and no storm keeps it away. A flock that was gone flies in from 1500 m. A flock that is away and disturbed again goes one level up, and from a retreat to another one.
+- **Uneasy first:** a cause up to 1.5 times its distance away (`uneasyShare`), or a neighbour that flew, makes a sitting flock uneasy for 90 s: it calls more and stays. After every flight it is uneasy too.
+- **Take-off:** one bird warns with a sharp call, and 0.6 s later the wings of all are heard, louder for more birds. For 3 s nothing makes the flock take off again.
+- **Getting used to it** (`Habits`): every take-off from a vehicle or an aircraft (3 times) or from a far shot (5 times) makes that cause count less, down to nothing. So a convoy no longer lifts the flock beside the road, and crows at a firing range ignore far shots. A bullet that passes, an explosion, a lightning strike or debris end that at once (`alarms[]`).
+- **A vehicle that stays** gives its point again each time the flock wants to land, so the flock circles on until it is used to it or has moved away.
+- **No new flock** where the place is not calm.
+
+### Who notices what
+
+- **Shots:** the machine of the shooter decides. It handles `FiredMan` and `Fired` of its own units, at most one shot per unit in 0.3 s, and looks in the public namespace whether a flock would notice. Only then it sends an event to the server, so a firefight far from any flock costs no network traffic. The points of the places are added up per cell on each machine and sent every 10 s.
+- **Suppressed:** the weapon in the hands has a muzzle attachment. Weapons that are suppressed by their build count as loud.
+- **Explosions:** the projectile of an explosive ammunition gets the handler `Explode` on the machine of the shooter. A destroyed vehicle counts on the server (`EntityKilled`).
+- **Lightning and debris:** `fx_lightning` and `fx_debris` raise `storm_core_noise` in `core`, see [Events](#events). `fx_avifauna` listens there, so the effects don't know each other.
+- **Vehicles and aircraft:** the server looks around every flock that a player is near, every 2 seconds. Static weapons and parachutes don't count.
+
+### Flight
+
+A flight is part of the value of the flock: `[pattern, from ASL, to ASL, time of the take-off, seconds, metres it rises]`, with the patterns `startle`, `nearby`, `retreat`, `leave`, `home`, `arrive` and `move`. Every machine works out the same path from it and from the seed of the flock (`storm_fx_avifauna_fnc_getPosition`): circles that start and end in the plant for `startle`, otherwise an arc to one side with small turns, never below the ground or the sea. The calls follow the flock along this path. The speed is 11 m/s plus half of the wind along the way, and at least 6 m/s.
+
+### Storms
+
+The effect `avifauna` runs on the server and has `inEveryStorm = 1`: every storm uses its default preset `storm_fx_avifauna_Scare`, so a storm whose config says nothing about birds never leaves them calm (Zorn, 2027-01-02). A storm takes the birds out with `avifauna = "";` and weakens the effect with `avifauna_coef`.
+
+| Entry of a preset | Meaning | `Scare` |
+|---|---|---|
+| `quietFrom` | Intensity from which the flocks call less | 0.1 |
+| `quietRate` | Share of the calls that is left at `retreatMax` | 0.25 |
+| `retreatMin`, `retreatMax` | Between these intensities the flocks go to their retreat, each at its own limit | 0.35, 0.7 |
+| `leaveMin`, `leaveMax` | Between these they leave the area, each at its own limit | 0.7, 0.9 |
+| `returnShare` | A flock comes back when the intensity is below this share of its limit | 0.8 |
+
+The limits of a flock follow from its seed, so the flocks go one after the other while a storm builds up, with the wind, and come back slowly after it. A new flock in a storm that it would flee from is created gone. The storm changes nothing about how many flocks the players get.
+
+### Sounds
+
+22 sounds of crows and of wings in `addons/fx_avifauna/data`, all CC0, with their sources in `LICENSE.md` there. They are played in 3D with `playSound3D`, local to each machine.
+
+### Testing
+
+The suites `avifauna` (settings, control chain, flocks around a player, memory, limits, calls) and `avifaunaFright` (points, levels, the way back, habits, the limit in the air, vehicles, the machine of the shooter, lightning, storm) of the autotest mission.
+
 ## Fires
 
 Fires burn around the players for a while, then others start elsewhere (Zorn, 2026-12-29). Effect `fires` in `fx_fires`. They harm nothing, and nothing burns down.
@@ -1904,7 +1992,7 @@ There are two layers of addons, and the prefix says which one an addon belongs t
 | Layer | Prefix | What it is | Addons |
 |---|---|---|---|
 | Engines | `core_` | Shows or plays something, but knows no weather and has no presets of its own, only their base classes | `core`, `core_placement`, `core_sound`, `core_particle`, `core_post` |
-| Effects | `fx_` | Something a storm does. Uses the engines | `fx_weather`, `fx_wind`, `fx_fog`, `fx_lightning`, `fx_fires`, `fx_leafabscission`, `fx_debris`, `fx_blowing`, `fx_blink`, `fx_interference`, `fx_skill` |
+| Effects | `fx_` | Something a storm does. Uses the engines | `fx_weather`, `fx_wind`, `fx_fog`, `fx_lightning`, `fx_fires`, `fx_leafabscission`, `fx_avifauna`, `fx_debris`, `fx_blowing`, `fx_blink`, `fx_interference`, `fx_skill` |
 | The rest | none | | `main`, `presets`, `modules`, `dev` |
 
 - An `fx_` addon depends on `core_` addons, never on another `fx_` addon.
